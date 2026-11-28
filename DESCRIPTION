@@ -1,0 +1,28 @@
+Package: datareuseR
+Type: Package
+Title: Find, Assess and Describe Open Data for Reuse
+Version: 0.1.0
+Authors@R: 
+    person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-7845-9506"))
+Description: Supports the reuse of open data and public sector information.
+    Searches the official portal for European data (data.europa.eu), which
+    harvests national catalogues such as the Spanish datos.gob.es, and
+    returns tidy tables of datasets and distributions with normalised
+    licences and formats, the five-star open data level of each
+    distribution and the official metadata quality score. Provides a
+    transparent checklist of DCAT-AP metadata elements grouped by FAIR
+    dimensions, profiles of catalogues by publisher, a checker of common
+    problems in CSV files (encoding, separators, headers, numeric formats,
+    total rows), and functions to describe datasets with DCAT-AP metadata
+    in JSON-LD.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Depends: R (>= 4.1.0)
+Imports: jsonlite, stats, utils
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

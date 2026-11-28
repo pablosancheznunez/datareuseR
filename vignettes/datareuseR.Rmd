@@ -1,0 +1,132 @@
+---
+title: "Reusing open data with datareuseR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reusing open data with datareuseR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Reusing open data means finding datasets, judging whether they can be
+reused (licence, format, metadata), preparing the files, and describing
+new datasets so that others can reuse them. `datareuseR` supports each
+step.
+
+```{r}
+library(datareuseR)
+```
+
+## 1. Find
+
+`dr_search()` queries data.europa.eu, the official portal for European
+data, which harvests national catalogues. Datasets from the Spanish
+catalogue datos.gob.es are selected with `catalog = "datos-gob-es"`.
+
+```{r, eval = FALSE}
+res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 200)
+csv <- dr_search("bibliotecas", catalog = "datos-gob-es", format = "CSV")
+one <- dr_dataset(res$datasets$id[1])
+```
+
+For reproducibility, saved responses can be parsed offline. The package
+ships a real response (datasets about libraries in datos.gob.es,
+retrieved on 2026-11-24):
+
+```{r}
+res <- dr_parse_search(dr_example("search_bibliotecas"))
+nrow(res$datasets)
+head(res$datasets[, c("title", "publisher", "n_distributions", "mqa_score")])
+```
+
+Each search returns two tables: datasets and distributions (the files or
+services through which a dataset is offered).
+
+## 2. Assess
+
+### Licences
+
+The same licence is declared in many ways. Normalising declarations is the
+first step to know whether, and under which conditions, data can be reused:
+
+```{r}
+table(res$distributions$licence_declared)[1:6]
+table(res$distributions$licence_id, useNA = "ifany")
+```
+
+Legal notices (`"legal-notice"`) must be read: their openness cannot be
+established automatically.
+
+```{r}
+dr_licences()[, c("licence_id", "open", "attribution", "share_alike", "non_commercial")]
+```
+
+### Formats and the five-star scheme
+
+Many distributions do not declare a format; `dr_format_normalise()` infers
+it from the media type or the file extension. Each format allows a level
+of the five-star scheme for open data.
+
+```{r}
+table(res$distributions$format, useNA = "ifany")
+table(res$distributions$format_stars, useNA = "ifany")
+```
+
+### Metadata
+
+`dr_metadata_check()` applies a transparent checklist of DCAT-AP elements
+grouped by FAIR dimensions, and reports the official score computed by
+data.europa.eu (`mqa_score`) alongside it.
+
+```{r}
+chk <- dr_metadata_check(res)
+round(colMeans(chk[, c("findability", "accessibility", "interoperability",
+                       "reusability", "overall")]), 2)
+colMeans(chk[, grep("^[fair]_", names(chk))])
+```
+
+### Publishers and infomediaries
+
+```{r}
+prof <- dr_profile(res, ref_date = as.Date("2026-11-24"))
+head(prof[, c("publisher", "n_datasets", "share_open_structured",
+              "median_mqa", "top_formats", "median_days_since_update")])
+```
+
+## 3. Prepare
+
+Downloaded files often need cleaning before reuse. `dr_check_csv()` lists
+common problems:
+
+```{r}
+chk_csv <- dr_check_csv(dr_example("bad_csv"))
+chk_csv[!chk_csv$pass, c("check", "severity", "detail")]
+```
+
+```{r, eval = FALSE}
+files <- dr_download(csv$distributions[csv$distributions$format == "CSV", ][1:5, ],
+                     dir = "datos")
+lapply(files, dr_check_csv)
+```
+
+## 4. Describe
+
+When publishing a new or derived dataset, describe it with DCAT-AP metadata
+so that catalogues can harvest it:
+
+```{r}
+m <- dr_dcat(
+  title = "Préstamos de las bibliotecas municipales de Ejemplo",
+  description = "Número anual de préstamos por biblioteca municipal, 2015-2025.",
+  publisher = "Ayuntamiento de Ejemplo",
+  licence = "CC-BY-4.0",
+  keywords = c("bibliotecas", "préstamos", "lectura"),
+  theme = "EDUC",
+  distributions = data.frame(access_url = "https://ejemplo.es/datos/prestamos.csv",
+                             format = "CSV"),
+  issued = "2026-01-15", language = "SPA", frequency = "ANNUAL")
+cat(substr(dr_write_dcat(m), 1, 600))
+```
