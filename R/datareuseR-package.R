@@ -7,6 +7,8 @@
 #'   [dr_parse_search()] parses saved responses offline.
 #' * **Assess** - [dr_licence_normalise()], [dr_format_normalise()],
 #'   [dr_stars()], [dr_metadata_check()] and [dr_profile()].
+#' * **Map a topic** - [dr_landscape()], [dr_landscape_by()], [dr_keywords()]
+#'   and [dr_plot_landscape()].
 #' * **Prepare** - [dr_check_csv()] and [dr_clean_csv()] find and fix problems
 #'   in CSV files; [dr_verify()] tells whether the data changed.
 #' * **Analyse** - [dr_read()], [dr_describe()], [dr_aggregate()],

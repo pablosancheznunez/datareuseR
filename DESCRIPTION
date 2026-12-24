@@ -5,7 +5,7 @@ Version: 1.0.0
 Authors@R: 
     c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506")),
-    person("The Saira Project Authors", role = "cph",
+    person("The Red Hat Project Authors", role = "cph",
            comment = "Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS"))
 Description: Supports the reuse of open data and public sector information.
     Searches the official portal for European data
@@ -16,7 +16,8 @@ Description: Supports the reuse of open data and public sector information.
     score. Provides a transparent checklist of the metadata elements of the
     Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the
     FAIR dimensions (findable, accessible, interoperable, reusable),
-    profiles of catalogues by publisher, reports in HTML, guidance on
+    profiles of catalogues by publisher, maps of the datasets of a topic
+    (publishers, themes, formats, licences and keywords that go together), reports in HTML, guidance on
     whether data under several licences can be combined, citations, and
     checks of links and of changes in downloaded files. Checks and cleans
     common problems in CSV and spreadsheet files (encoding, separators,

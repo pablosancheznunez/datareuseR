@@ -47,6 +47,13 @@
     stringsAsFactors = FALSE)
 }
 
+# Keywords in the first preferred language that has any; else, all of them.
+.dr_keywords_in <- function(items, labels, lang) {
+  k <- vapply(items, function(z) .dr_chr(z$language), character(1))
+  for (l in lang) if (any(k %in% l)) return(labels[k %in% l])
+  labels
+}
+
 #' Parse a response of the data.europa.eu search API
 #'
 #' Converts the JSON returned by the search API of data.europa.eu (as a
@@ -91,6 +98,7 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
       modified = .dr_chr(it$modified),
       categories = .dr_join(cats),
       keywords = .dr_join(kw),
+      keywords_lang = .dr_join(.dr_keywords_in(it$keywords, kw, lang)),
       n_keywords = length(unique(kw)),
       has_spatial = length(it$spatial) > 0 || length(it$spatial_resource) > 0,
       has_temporal = length(it$temporal) > 0,
@@ -134,7 +142,7 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
 .dr_empty_datasets <- function() {
   data.frame(id = character(), title = character(), description = character(), catalog = character(),
              publisher = character(), country = character(), issued = character(), modified = character(),
-             categories = character(), keywords = character(), n_keywords = integer(),
+             categories = character(), keywords = character(), keywords_lang = character(), n_keywords = integer(),
              has_spatial = logical(), has_temporal = logical(), has_contact = logical(),
              periodicity = character(), is_hvd = logical(), n_distributions = integer(),
              mqa_score = numeric(), formats = character(), licences = character(),
@@ -199,7 +207,8 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
 #' @return A list with:
 #'   * `datasets`: `id`, `title`, `description`, `catalog`, `publisher`,
 #'     `country`, `issued`, `modified`, `categories`, `keywords`,
-#'     `n_keywords`, `has_spatial`, `has_temporal`, `has_contact`,
+#'     `keywords_lang` (only those in the preferred language, when there are
+#'     any), `n_keywords`, `has_spatial`, `has_temporal`, `has_contact`,
 #'     `periodicity`, `is_hvd` (high-value dataset), `n_distributions`,
 #'     `mqa_score`, `formats`, `licences`, `max_stars` (five-star level,
 #'     `NA` when the openness of the licence is unknown) and

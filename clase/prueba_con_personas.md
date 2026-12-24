@@ -16,6 +16,7 @@ Léelas de una en una, sin decir qué botón o función usar.
 
 1. Abre la aplicación (`dr_app("es")`) y encuentra datos sobre un tema que te
    interese.
+   ¿Quién publica más sobre él? ¿Cuántos conjuntos se pueden usar ya?
 2. ¿Puedes usar esos datos en un trabajo? ¿Cómo lo sabes?
 3. Abre `visitas_museos.csv`. ¿Se ha leído bien? ¿Qué ha cambiado el programa?
 4. Haz un gráfico que muestre las visitas de cada museo en los dos años.

@@ -22,9 +22,12 @@ library(datareuseR)
 dr_app("es")
 ```
 
-Se abre una aplicación en el navegador. La pista de arriba muestra el recorrido
-de tus datos (origen, limpieza, combinación, filtros e informe) y cuántas filas
-quedan en cada paso. Cada gráfico o tabla se puede añadir a un informe, que se
+Se abre una aplicación en el navegador. Al buscar un tema, cada conjunto de datos
+es una figura: la forma indica el formato y la pintura, la licencia. Arrastra
+sobre los años para elegir una zona, mira los caudales del publicador a la
+licencia, las palabras clave que van juntas o la comparación entre publicadores,
+y abre el conjunto que te interese. Ya con los datos abiertos, cada columna es una
+pila de figuras, huecas donde faltan valores: pulsa una para dibujarla. Cada gráfico o tabla se puede añadir a un informe, que se
 guarda para Word con tus comentarios. En «Cita y código» está el código de R que
 repite lo que has hecho, útil para aprender y para que tu trabajo sea
 reproducible. Los archivos no salen de tu ordenador.
@@ -36,6 +39,25 @@ El resto de la guía hace lo mismo con código.
 ```{r}
 library(datareuseR)
 ```
+
+## Conocer un tema antes de elegir datos
+
+`dr_landscape()` convierte una búsqueda en una tabla con quién publica, de qué,
+en qué formato, con qué licencia y qué se puede usar ya. Aquí, con una búsqueda
+guardada en el paquete:
+
+```{r, fig.width = 9, fig.height = 5.6}
+l <- dr_landscape(dr_parse_search(dr_example("search_bibliotecas")), "es")
+l
+head(dr_landscape_by(l, "publisher")[, 1:5])
+p <- dr_plot_landscape(l, "flows")
+dr_caption(p)
+```
+
+Se puede filtrar como cualquier tabla, por ejemplo `l[l$ready, ]`. Describe lo que
+los publicadores declaran en el portal, no la calidad de los datos, y si la
+búsqueda tiene más resultados de los que has pedido, son los primeros por
+relevancia y no una muestra al azar.
 
 ## 1. Buscar y dejar constancia
 

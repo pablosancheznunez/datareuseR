@@ -37,3 +37,28 @@ test_that("the application combines, filters and writes code that repeats the wo
     expect_equal(ncol(dat()), 7)
   })
 })
+
+test_that("the collection is filtered and its code repeats it", {
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "en")
+    st$hits <- c(dr_parse_search(dr_example("search_bibliotecas")), list(count = 737))
+    st$query <- list(q = "bibliotecas", country = NULL, lang = c("en", "es"), date = "2026-11-24", key = 1)
+    whole <- land()
+    y <- max(whole$year, na.rm = TRUE)
+    words <- function(l) tolower(unlist(strsplit(l$keywords, "; ", fixed = TRUE)))
+    word <- words(whole)[1]
+    for (g in c(sprintf('{"years":[%d,%d,true]}', y, y), '{"years":[null,null,true]}', '{"format":[1,2],"licence":[1]}', '{"ready":true}',
+                sprintf('{"publisher":%s}', jsonlite::toJSON(whole$publisher[1], auto_unbox = TRUE)), sprintf('{"keyword":%s}', jsonlite::toJSON(word, auto_unbox = TRUE)))) {
+      session$setInputs(sel = g)
+      l <- whole
+      for (z in land_prep()[-(1:2)]) eval(parse(text = z))
+      expect_equal(l$id, picked()$id)
+      expect_lt(nrow(l), nrow(whole) + 1)
+    }
+    expect_true(word %in% words(picked()))
+    session$setInputs(sel = "{}", view = "flows", l_caption = "Note", add_land = 1)
+    expect_equal(names(report_list())[1], "Figure 1. bibliotecas, flows")
+    expect_match(code(), "dr_plot_landscape(l, \"flows\")", fixed = TRUE)
+  })
+})

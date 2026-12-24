@@ -15,6 +15,8 @@ data.europa.eu, which harvests national catalogues such as datos.gob.es;
 \code{\link[=dr_parse_search]{dr_parse_search()}} parses saved responses offline.
 \item \strong{Assess} - \code{\link[=dr_licence_normalise]{dr_licence_normalise()}}, \code{\link[=dr_format_normalise]{dr_format_normalise()}},
 \code{\link[=dr_stars]{dr_stars()}}, \code{\link[=dr_metadata_check]{dr_metadata_check()}} and \code{\link[=dr_profile]{dr_profile()}}.
+\item \strong{Map a topic} - \code{\link[=dr_landscape]{dr_landscape()}}, \code{\link[=dr_landscape_by]{dr_landscape_by()}}, \code{\link[=dr_keywords]{dr_keywords()}}
+and \code{\link[=dr_plot_landscape]{dr_plot_landscape()}}.
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
 in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data changed.
 \item \strong{Analyse} - \code{\link[=dr_read]{dr_read()}}, \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}},

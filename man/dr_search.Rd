@@ -51,7 +51,8 @@ A list with:
 \itemize{
 \item \code{datasets}: \code{id}, \code{title}, \code{description}, \code{catalog}, \code{publisher},
 \code{country}, \code{issued}, \code{modified}, \code{categories}, \code{keywords},
-\code{n_keywords}, \code{has_spatial}, \code{has_temporal}, \code{has_contact},
+\code{keywords_lang} (only those in the preferred language, when there are
+any), \code{n_keywords}, \code{has_spatial}, \code{has_temporal}, \code{has_contact},
 \code{periodicity}, \code{is_hvd} (high-value dataset), \code{n_distributions},
 \code{mqa_score}, \code{formats}, \code{licences}, \code{max_stars} (five-star level,
 \code{NA} when the openness of the licence is unknown) and

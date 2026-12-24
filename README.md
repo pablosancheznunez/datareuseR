@@ -11,10 +11,13 @@ library(datareuseR)
 dr_app()              # dr_app("es") in Spanish
 ```
 
-![The application, with a chart of three museums](.github/app.jpg)
+![The application: 499 datasets about libraries in Spain, one mark each, with those of 2024 to 2026 chosen](.github/app.jpg)
 
-Search for data or open your own file, combine it with another, filter it,
-draw charts, summarise by groups, measure trends and associations, and gather
+Search for a topic and see all its datasets as a field: one mark each, with its
+shape for the format and its colour for the licence. Drag to choose a zone,
+follow the flows from publisher to licence, see which keywords go together and
+compare publishers, themes or countries. Then open a dataset, or your own file,
+combine it with another, filter it, draw charts, summarise by groups, measure trends and associations, and gather
 the results in a report for Word. It also saves the clean data, the citation
 and the R code that repeats it all. It runs on your computer.
 
@@ -44,6 +47,7 @@ browseURL(r$files[["report"]])
 |---|---|
 | Find | `dr_search()`, `dr_dataset()`, `dr_download()`: datasets from data.europa.eu, including national catalogues such as datos.gob.es; filters by country, licence, date and high-value datasets; `dr_source()`: data from anywhere else; `dr_check_links()` and `dr_verify()`: broken links, and data that changed after the download |
 | Assess | `dr_licence_normalise()`, `dr_format_normalise()`, `dr_stars()` (five-star open data), `dr_metadata_check()` (DCAT-AP checklist by FAIR dimension, with the official MQA score), `dr_profile()` (publishers and infomediaries), `dr_licence_compatible()` (can these data be combined?), `dr_report()` (HTML report) |
+| Map a topic | `dr_landscape()`: the results of a search as one table, with what can be used now; `dr_landscape_by()`: compare publishers, themes, countries or years; `dr_keywords()`: keywords that go together; `dr_plot_landscape()`: field, flows, keywords and comparison |
 | Prepare | `dr_read()`: CSV, Excel, JSON, GeoJSON and ZIP files; `dr_check_csv()` and `dr_clean_csv()`: find and fix problems, with a log of every change |
 | Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_compare()`: what changed between two versions; `dr_stack()`: put together files with the same columns; `dr_join()`: join data whose keys are written differently |
 | Visualise | `dr_plot()`, `dr_plot_search()`: charts with their source; `dr_caption()`: description of a chart in words; `dr_explore()`: web report on the data |

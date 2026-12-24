@@ -16,8 +16,8 @@ application.}
 Nothing; it runs until the application is closed.
 }
 \description{
-Opens an application in the browser to search for open data, choose a
-dataset or a file of your own, review it, draw charts and save the results:
+Opens an application in the browser to search for open data, study the
+datasets of a topic as a whole, choose one of them or a file of your own, review it, draw charts and save the results:
 clean data, tables for Word or Excel, charts, report, citation, and the R
 code that repeats the work.
 }

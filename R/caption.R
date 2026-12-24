@@ -1,14 +1,16 @@
 #' Describe a chart in words
 #'
-#' Writes a short description of a chart of [dr_plot()], for the figure
+#' Writes a short description of a chart of [dr_plot()] or
+#' [dr_plot_landscape()], for the figure
 #' caption or as alternative text for people who cannot see it. It states what
 #' the chart shows (highest and lowest values, change, association) with the
 #' figures of the data. It does not explain why: that is for the author.
 #'
-#' @param chart What [dr_plot()] returns.
+#' @param chart What [dr_plot()] or [dr_plot_landscape()] returns.
 #' @param labels Optional named vector to replace the names of columns, e.g.
 #'   `c(loans = "loans of books")`.
-#' @param lang `"en"` or `"es"`; by default, that of the chart.
+#' @param lang `"en"` or `"es"`; by default, that of the chart. Charts of
+#'   [dr_plot_landscape()] are always described in their own language.
 #' @return A text.
 #' @export
 #' @examples
@@ -22,6 +24,7 @@ dr_caption <- function(chart, labels = NULL, lang = NULL) {
   if (is.null(m)) stop("`chart` must be what dr_plot() returns.", call. = FALSE)
   if (is.null(lang)) lang <- m$lang
   lang <- match.arg(lang, c("en", "es"))
+  if (startsWith(m$type, "land_")) return(.dr_land_caption(chart, m))
   es <- lang == "es"
   w <- .dr_words(lang)
   N <- function(v) .dr_num(v, lang)
