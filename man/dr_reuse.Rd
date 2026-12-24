@@ -7,16 +7,17 @@
 dr_reuse(x, dir, lang = c("en", "es"), file = NULL, ...)
 }
 \arguments{
-\item{x}{Identifier of a dataset of data.europa.eu; address, DOI or other
-persistent identifier of any dataset, as in \code{\link[=dr_locate]{dr_locate()}}; or the output
-of \code{\link[=dr_dataset]{dr_dataset()}}, \code{\link[=dr_locate]{dr_locate()}}, \code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_search]{dr_search()}} (the first dataset is used).}
+\item{x}{Path of a file; address, DOI or other persistent identifier of any
+dataset, as in \code{\link[=dr_locate]{dr_locate()}}; or the output of \code{\link[=dr_locate]{dr_locate()}} or
+\code{\link[=dr_source]{dr_source()}}.}
 
 \item{dir}{Directory for the files.}
 
 \item{lang}{\code{"en"} or \code{"es"}, for the report and the citation.}
 
 \item{file}{Optional: which file, by its position or title in
-\code{distributions}.}
+\code{distributions}, or the path of the file if you downloaded it yourself,
+which is needed when a repository does not let programs read its files.}
 
 \item{...}{Arguments for \code{\link[=dr_read]{dr_read()}}, such as \code{decimal}.}
 }
@@ -28,8 +29,8 @@ A list with class \code{dr_reuse}: \code{data}, \code{title}, \code{licence} (on
 failed and why).
 }
 \description{
-Takes a dataset of data.europa.eu, or of anywhere else by its address or
-DOI, and does the whole journey: chooses the
+Takes a file of yours, or any dataset by its address or persistent
+identifier, and does the whole journey: chooses the
 file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
 record of its origin, cleans it, writes a clean copy, explores it in a web
 page, describes its licence and writes the citation.
@@ -38,10 +39,13 @@ page, describes its licence and writes the citation.
 If a file cannot be obtained or read, it tries the next one, up to five.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-res <- dr_search("bibliobuses", country = "es", format = "CSV", max = 1)
-r <- dr_reuse(res, tempdir())
+dir <- file.path(tempdir(), "loans")
+r <- dr_reuse(dr_example("loans_csv"), dir)
 r
+unlink(dir, recursive = TRUE)
+if (interactive()) {
+# From the web, with its licence and citation
+r <- dr_reuse("https://doi.org/10.5281/zenodo.23123025", dir)
 browseURL(r$files[["report"]])
-\dontshow{\}) # examplesIf}
+}
 }

@@ -14,14 +14,13 @@ máster y alguien que investigue.
 
 Léelas de una en una, sin decir qué botón o función usar.
 
-1. Abre la aplicación (`dr_app("es")`) y encuentra datos sobre un tema que te
-   interese.
-   ¿Quién publica más sobre él? ¿Cuántos conjuntos se pueden usar ya?
-2. ¿Puedes usar esos datos en un trabajo? ¿Cómo lo sabes?
+1. Abre la aplicación (`dr_app("es")`) y abre estos datos: 10.5281/zenodo.23123025.
+   ¿De quién son?
+2. ¿Puedes usarlos en un trabajo? ¿Cómo lo sabes?
 3. Abre `visitas_museos.csv`. ¿Se ha leído bien? ¿Qué ha cambiado el programa?
 4. Haz un gráfico que muestre las visitas de cada museo en los dos años.
 5. Añade a esos datos los habitantes de cada municipio, que están en
-   `poblacion.csv`.
+   `poblacion.csv`. ¿Ha encajado todo?
 6. Prepara un informe para Word con el gráfico y una tabla, y guarda la cita.
 
 ## Hoja de observación

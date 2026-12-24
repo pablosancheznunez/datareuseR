@@ -7,20 +7,19 @@
 dr_caption(chart, labels = NULL, lang = NULL)
 }
 \arguments{
-\item{chart}{What \code{\link[=dr_plot]{dr_plot()}} or \code{\link[=dr_plot_landscape]{dr_plot_landscape()}} returns.}
+\item{chart}{What \code{\link[=dr_plot]{dr_plot()}} or \code{\link[=dr_plot_connections]{dr_plot_connections()}} returns.}
 
 \item{labels}{Optional named vector to replace the names of columns, e.g.
 \code{c(loans = "loans of books")}.}
 
-\item{lang}{\code{"en"} or \code{"es"}; by default, that of the chart. Charts of
-\code{\link[=dr_plot_landscape]{dr_plot_landscape()}} are always described in their own language.}
+\item{lang}{\code{"en"} or \code{"es"}; by default, that of the chart.}
 }
 \value{
 A text.
 }
 \description{
 Writes a short description of a chart of \code{\link[=dr_plot]{dr_plot()}} or
-\code{\link[=dr_plot_landscape]{dr_plot_landscape()}}, for the figure
+\code{\link[=dr_plot_connections]{dr_plot_connections()}}, for the figure
 caption or as alternative text for people who cannot see it. It states what
 the chart shows (highest and lowest values, change, association) with the
 figures of the data. It does not explain why: that is for the author.

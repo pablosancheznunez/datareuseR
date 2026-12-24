@@ -1,14 +1,13 @@
 # The functions that ask the internet, with prepared answers.
 offline <- function(f, json = list(), headers = character(0), page = NULL) {
   e <- new.env(parent = environment(f))
+  copy <- function(f) { environment(f) <- e; f }
   e$.dr_try_json <- function(url) { i <- which(vapply(names(json), grepl, NA, url, fixed = TRUE)); if (length(i)) json[[i[1]]] }
   e$curlGetHeaders <- function(...) headers
   e$.dr_fetch <- function(url, dest) if (is.null(page)) "no connection" else { writeLines(page, dest); NA_character_ }
-  e$.dr_follow <- datareuseR:::.dr_follow
-  environment(e$.dr_follow) <- e
-  e$.dr_platforms <- lapply(datareuseR:::.dr_platforms, function(p) { environment(p) <- e; p })
-  environment(f) <- e
-  f
+  for (k in c(".dr_follow", ".dr_doi_record", ".dr_redirect", ".dr_sheet_title")) e[[k]] <- copy(getFromNamespace(k, "datareuseR"))
+  e$.dr_repositories <- lapply(datareuseR:::.dr_repositories, copy)
+  copy(f)
 }
 
 test_that("addresses and identifiers are told from topics", {
@@ -20,6 +19,11 @@ test_that("addresses and identifiers are told from topics", {
   type <- function(x) datareuseR:::.dr_identifier(x)$type
   expect_equal(vapply(yes, type, "", USE.NAMES = FALSE), c("address", "DOI", "DOI", "Handle", "Handle", "ARK", "URN", "address", "address"))
   expect_error(dr_locate("libraries"), "Not recognised")
+  # The ways in which people paste a DOI.
+  for (x in c("https://doi.org/10.5281/zenodo.1.", "doi.org/10.5281/zenodo.1", "http://dx.doi.org/10.5281/zenodo.1", "(10.5281/zenodo.1)", "DOI 10.5281/zenodo.1",
+              "DOI: https://doi.org/10.5281/zenodo.1", "<https://doi.org/10.5281/zenodo.1>", " 10.5281/zenodo.1, ", "https://doi.org/10.5281/zenodo.1?x=1")) {
+    expect_equal(datareuseR:::.dr_identifier(x)[c("type", "id")], list(type = "DOI", id = "10.5281/zenodo.1"))
+  }
   expect_error(dr_locate(c("a", "b")), "one address")
   expect_error(dr_locate(NA_character_), "one address")
 })
@@ -37,33 +41,47 @@ test_that("pages that show a file lead to the file", {
   expect_equal(a("https://e.org/a/b", "/c.csv"), "https://e.org/c.csv")
 })
 
-test_that("portals and repositories are read", {
-  ckan <- list(result = list(title = "Libraries", notes = "<p>All &amp; more</p>", organization = list(title = "Town"), metadata_modified = "2025-03-01T10:00:00",
-    license_id = "cc-by", license_url = "https://creativecommons.org/licenses/by/4.0/", tags = list(list(name = "books")),
-    resources = list(list(id = "a", name = "Map", format = "SHP", url = "https://x.org/a.zip"), list(id = "b", name = "Table", format = "CSV", url = "https://x.org/b"))))
-  s <- offline(dr_locate, list("/api/3/action/package_show?id=lib" = ckan))("https://x.org/en/dataset/lib")
-  expect_equal(s$datasets$title, "Libraries")
-  expect_equal(s$datasets$description, "All & more")
-  expect_equal(s$distributions$format, c("SHP", "CSV"))
-  expect_equal(unique(s$distributions$licence_id), "CC-BY-4.0")
-  expect_match(dr_cite(s), "Town (2025). Libraries [Data set]. https://x.org/en/dataset/lib.", fixed = TRUE)
-  s <- offline(dr_locate, list("package_show" = ckan))("https://x.org/dataset/lib/resource/b")
-  expect_equal(s$distributions$title[1], "Table")
-
+test_that("general repositories are read", {
   zenodo <- list(doi = "10.5281/zenodo.7", metadata = list(title = "Loans", creators = list(list(name = "Doe, J"), list(name = "Roe, R")), publication_date = "2024-05-01",
     license = list(id = "cc-by-4.0")), files = list(list(key = "loans.csv", size = 10, links = list(self = "https://zenodo.org/api/records/7/files/loans.csv/content"))))
   handle <- list(values = list(list(type = "HS_ADMIN"), list(type = "URL", data = list(value = "https://zenodo.org/records/7"))))
   s <- offline(dr_locate, list("doi.org/api/handles" = handle, "api/records/7" = zenodo))("10.5281/zenodo.7")
+  expect_s3_class(s, "dr_dataset")
   expect_equal(s$datasets$publisher, "Doe, J; Roe, R")
   expect_equal(s$datasets$doi, "10.5281/zenodo.7")
   expect_equal(s$distributions$format, "CSV")
   expect_match(dr_cite(s), "https://doi.org/10.5281/zenodo.7", fixed = TRUE)
+  expect_output(print(s), "1. loans.csv")
+})
 
-  soc <- list(name = "Crashes", attribution = "Police", rowsUpdatedAt = 1700000000)
-  s <- offline(dr_locate, list("api/views/abcd-1234" = soc))("https://data.x.gov/Safety/Crashes/abcd-1234/about_data")
-  expect_match(s$distributions$download_url, "https://data.x.gov/resource/abcd-1234.csv", fixed = TRUE)
-  expect_equal(s$datasets$modified, "2023-11-14")
-  expect_true(is.na(s$distributions$licence_id))
+test_that("a DOI always gives the record of its registry", {
+  ra <- function(x) list(list(DOI = "10.1/x", RA = x))
+  handle <- list(values = list(list(type = "URL", data = list(value = "https://e.org/x"))))
+  cite <- list(data = list(attributes = list(titles = list(list(title = "Survey")), creators = list(list(name = "Doe, A")), publicationYear = 2020, publisher = "Archive",
+    url = "https://e.org/x", rightsList = list(list(rightsIdentifier = "cc-by-4.0")), types = list(resourceTypeGeneral = "Dataset"),
+    relatedIdentifiers = list(list(relationType = "IsCitedBy", relatedIdentifier = "10.2/a", relatedIdentifierType = "DOI"),
+                              list(relationType = "IsVersionOf", relatedIdentifier = "10.2/b", relatedIdentifierType = "DOI")))))
+  s <- offline(dr_locate, list(doiRA = ra("DataCite"), handles = handle, "api.datacite.org" = cite))("10.1234/x")
+  expect_equal(nrow(s$distributions), 0)
+  expect_match(s$note, "does not let programs read")
+  expect_match(s$note, "https://e.org/x", fixed = TRUE)
+  expect_equal(s$related$id, c("10.2/a", "10.2/b"))
+  expect_match(dr_cite(s), "Doe, A (2020). Survey [Data set]. Archive. https://doi.org/10.1234/x.", fixed = TRUE)
+  expect_output(print(s), "Related works: 2")
+  r <- dr_reuse(s, tempfile(), file = dr_example("loans_csv"))
+  expect_equal(nrow(r$data), 60)
+  expect_match(r$citation, "Survey")
+  expect_error(dr_reuse(s, tempfile()), "file")
+  # Also when the DOI is inside the address of a page.
+  s <- offline(dr_locate, list("api.datacite.org" = cite))("https://e.org/dataset/doi:10.1234/x")
+  expect_equal(s$datasets$title, "Survey")
+
+  article <- list(message = list(title = list("Paper"), author = list(list(family = "Roe", given = "R")), issued = list(`date-parts` = list(list(2019L, 5L))),
+    `container-title` = list("Journal"), type = "journal-article", resource = list(primary = list(URL = "https://e.org/p"))))
+  s <- offline(dr_locate, list(doiRA = ra("Crossref"), "api.crossref.org" = article))("10.1234/p")
+  expect_match(s$note, "is that of a text")
+  expect_equal(s$datasets$publisher, "Roe, R")
+  expect_error(offline(dr_locate, list(doiRA = list(list(status = "DOI does not exist"))))("10.1234/none"), "does not exist")
 })
 
 test_that("any page is searched for its description and its files", {
@@ -83,7 +101,7 @@ test_that("any page is searched for its description and its files", {
   expect_error(offline(dr_locate)("https://x.org/none"), "Could not open")
   s <- offline(dr_locate, page = c("a,b", "1,2"))("https://x.org/service?id=3")
   expect_equal(s$distributions$format, "CSV")
-  expect_error(dr_reuse(s, tempfile(), file = 5), "position or the title")
+  expect_error(dr_reuse(s, tempfile(), file = 5), "position or title")
 })
 
 test_that("files have a name when the page only gives their address", {

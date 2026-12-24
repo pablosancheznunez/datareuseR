@@ -15,8 +15,8 @@ test_that("the application combines, filters and writes code that repeats the wo
   shiny::testServer(shiny::shinyAppDir(dir), {
     session$setInputs(lang = "en", sample = 1)
     expect_equal(nrow(dat()), 60)
-    second(data.frame(municipality = c("Getafe", "Parla"), people = c(10, 20)), "people.csv", NULL, "d2 <- people")
-    session$setInputs(how = "cols", key1 = "municipality", key2 = "municipality", combine_go = 1)
+    second(data.frame(municipality = c("Getafe", "Parla"), people = c(10, 20)), "people.csv", NULL, function(i) paste0("d", i, " <- people"))
+    session$setInputs(how_1 = "cols", ka1_1 = "municipality", kb1_1 = "municipality", ka2_1 = "-", kb2_1 = "-", combine_go = 1)
     expect_true("people" %in% names(dat()))
     session$setInputs(f_col = "municipality", f_set = "Getafe", f_add = 1)
     session$setInputs(f_col = "year", f_from = 2020, f_to = 2030, f_add = 2)
@@ -38,32 +38,64 @@ test_that("the application combines, filters and writes code that repeats the wo
   })
 })
 
-test_that("the collection is filtered and its code repeats it", {
+test_that("a dataset that cannot be read from the web keeps its citation", {
   skip_if_not_installed("shiny")
+  ns <- asNamespace("datareuseR")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en")
-    st$hits <- c(dr_parse_search(dr_example("search_bibliotecas")), list(count = 737))
-    st$query <- list(q = "bibliotecas", country = NULL, lang = c("en", "es"), date = "2026-11-24", key = 1)
-    whole <- land()
-    y <- max(whole$year, na.rm = TRUE)
-    words <- function(l) tolower(unlist(strsplit(l$keywords, "; ", fixed = TRUE)))
-    word <- words(whole)[1]
-    for (g in c(sprintf('{"years":[%d,%d,true]}', y, y), '{"years":[null,null,true]}', '{"format":[1,2],"licence":[1]}', '{"ready":true}',
-                sprintf('{"publisher":%s}', jsonlite::toJSON(whole$publisher[1], auto_unbox = TRUE)), sprintf('{"keyword":%s}', jsonlite::toJSON(word, auto_unbox = TRUE)))) {
-      session$setInputs(sel = g)
-      l <- whole
-      for (z in land_prep()[-(1:2)]) eval(parse(text = z))
-      expect_equal(l$id, picked()$id)
-      expect_lt(nrow(l), nrow(whole) + 1)
-    }
-    expect_true(word %in% words(picked()))
-    session$setInputs(sel = "{}", view = "flows", l_caption = "Note", add_land = 1)
-    expect_equal(names(report_list())[1], "Figure 1. bibliotecas, flows")
-    expect_match(code(), "dr_plot_landscape(l, \"flows\")", fixed = TRUE)
-    # The code next to the chart says what each line does, and runs.
-    how <- strsplit(output$how_find, "\n", fixed = TRUE)[[1]]
-    expect_true(all(startsWith(how[which(grepl("^(s|l|p) <- |^dr_caption", how)) - 1], "#") | grepl("l <- l[", how[grepl("^(s|l|p) <- |^dr_caption", how)], fixed = TRUE)))
-    expect_true(is.expression(parse(text = how)))
+    expect_equal(cur(), "home")
+    session$setInputs(q = "libraries", go = 1)
+    expect_match(st$message, "not a link")
+    one <- list(publisher = "Doe, A.", date = "2020", licence = "CC-BY-4.0", doi = "10.1234/abc", place = "Archive", note = "The repository does not let programs read its files.",
+                related = data.frame(relation = c("IsCitedBy", "IsVersionOf"), id = c("10.1/a", "https://doi.org/10.1/b")))
+    st$found <- list(source = ns$.dr_tables(one, "10.1234/abc", "Loans", "https://doi.org/10.1234/abc"), link = "10.1234/abc", slot = "d", files = integer(0), why = one$note)
+    session$flushReact()
+    card <- paste(unlist(output$found), collapse = " ")
+    expect_match(card, "https://doi.org/10.1234/abc", fixed = TRUE)
+    expect_match(card, "Two steps", fixed = TRUE)
+    expect_match(card, "https://doi.org/10.1/a", fixed = TRUE)
+    session$setInputs(got = list(datapath = dr_example("loans_csv"), name = "mine.csv"))
+    expect_equal(nrow(dat()), 60)
+    expect_true(is.null(st$found))
+    expect_match(cited(), "Doe, A. (2020). Loans", fixed = TRUE)
+    expect_match(code(), "file = \"mine.csv\"", fixed = TRUE)
+  })
+})
+
+test_that("connections are drawn, explained and used to join", {
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "en", sample = 1, least = "0.1")
+    k <- conn()
+    expect_true(nrow(k) > 5)
+    drawing <- paste(unlist(output$conn), collapse = " ")
+    expect_equal(lengths(gregexpr("<path", drawing)), nrow(k))
+    i <- which(k$x == "loans" & k$y == "users")
+    session$setInputs(pair = i)
+    expect_equal(cur(), "chart")
+    session$setInputs(add_conn = 1)
+    expect_match(code(), "dr_connections(d, min_strength = 0.1)", fixed = TRUE)
+    # Two more datasets at once, joined by different columns.
+    session$setInputs(sample_towns = 1)
+    expect_equal(cur(), "combine")
+    session$setInputs(sample_staff = 1)
+    expect_equal(length(st$sets), 2)
+    page <- paste(unlist(output$page), collapse = " ")
+    expect_match(page, "Combine the 3 datasets", fixed = TRUE)
+    expect_match(page, "example_staff.csv", fixed = TRUE)
+    session$setInputs(how_1 = "cols", ka1_1 = "municipality", kb1_1 = "town", ka2_1 = "year", kb2_1 = "year",
+                      how_2 = "cols", ka1_2 = "library", kb1_2 = "library", ka2_2 = "year", kb2_2 = "year", combine_go = 1)
+    expect_true(is.null(st$error2))
+    expect_equal(dim(dat()), c(60L, 11L))
+    expect_match(code(), "dr_combine(list(example_loans.csv = d, example_towns.csv = d2, example_staff.csv = d3)", fixed = TRUE)
+    pdf(NULL)
+    on.exit(dev.off())
+    env <- new.env(parent = globalenv())
+    eval(parse(text = code()), env)
+    expect_equal(env$d$inhabitants, dat()$inhabitants)
+    expect_equal(env$d$staff, dat()$staff)
+    how <- strsplit(output$how_rel, "\n", fixed = TRUE)[[1]]
+    expect_true(any(grepl("# Look for the columns", how, fixed = TRUE)))
   })
 })
 
@@ -71,22 +103,18 @@ test_that("one can go home and come back without losing the work", {
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en")
+    # Without data there is only the home page.
+    session$setInputs(nav = "chart")
     expect_equal(cur(), "home")
-    # Without results the collection is the home page.
-    session$setInputs(nav = "find")
-    expect_equal(cur(), "home")
-    st$hits <- c(dr_parse_search(dr_example("search_bibliotecas")), list(count = 737))
-    st$query <- list(q = "bibliotecas", country = NULL, lang = c("en", "es"), date = "2026-11-24", key = 1)
+    session$setInputs(sample = 1)
+    expect_equal(cur(), "review")
     session$setInputs(nav = "code")
     expect_equal(cur(), "code")
     session$setInputs(nav = "home")
     expect_equal(cur(), "home")
-    expect_false(is.null(st$hits))
     expect_match(paste(unlist(output$page), collapse = " "), "Continue with", fixed = TRUE)
-    session$setInputs(nav = "find")
-    expect_equal(cur(), "find")
-    session$setInputs(nav = "chart")
-    expect_equal(cur(), "find")
+    session$setInputs(nav = "review")
+    expect_equal(nrow(dat()), 60)
   })
 })
 

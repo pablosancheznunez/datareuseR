@@ -1,4 +1,4 @@
-# Dates in the forms used by open data portals. Day before month, as in
+# Dates in the forms used by publishers. Day before month, as in
 # Europe. Returns NULL unless every value is a date.
 .dr_as_date <- function(v) {
   if (inherits(v, "Date")) return(v)
@@ -65,7 +65,7 @@
 #' text with a warning, unless another value of the file settles the doubt or
 #' `decimal` is given.
 #'
-#' ZIP files are opened, also when the portal gives them another extension.
+#' ZIP files are opened, also when they have another extension.
 #'
 #' SPSS, Stata and SAS files need the package 'haven', ODS files need 'readODS'
 #' and Parquet files need 'nanoparquet'. Codes with labels are read as

@@ -4,43 +4,45 @@
 \alias{dr_locate}
 \title{Find a dataset by its address or persistent identifier}
 \usage{
-dr_locate(x, lang = c("es", "en"))
+dr_locate(x)
 }
 \arguments{
 \item{x}{Address or identifier.}
-
-\item{lang}{Preferred languages, in order, for data.europa.eu.}
 }
 \value{
-A list with \code{datasets} (one row) and \code{distributions} (one row for
-each file), as in \code{\link[=dr_search]{dr_search()}}.
+A list with class \code{dr_dataset}: \code{datasets} (one row: title,
+authors in \code{publisher}, date, repository, licences, DOI and address),
+\code{distributions} (one row for each file), \code{related} (articles, versions and
+other data that the record links to, or \code{NULL}) and \code{note}.
 }
 \description{
-Describes a dataset from anywhere on the web in the format of
-\code{\link[=dr_search]{dr_search()}}, with its files, so that \code{\link[=dr_reuse]{dr_reuse()}}, \code{\link[=dr_download]{dr_download()}},
-\code{\link[=dr_cite]{dr_cite()}} and \code{\link[=dr_replication]{dr_replication()}} work with it.
+Says what a dataset is and where its files are, wherever it is published,
+so that \code{\link[=dr_reuse]{dr_reuse()}}, \code{\link[=dr_download]{dr_download()}}, \code{\link[=dr_cite]{dr_cite()}} and \code{\link[=dr_replication]{dr_replication()}}
+work with it.
 }
 \details{
 It takes persistent identifiers, alone or as an address (DOI, Handle, ARK,
-URN:NBN, PURL), the page of a dataset, or the address of a file. It
-knows Zenodo, figshare, Dataverse, OSF, data.europa.eu, datos.gob.es, and
-portals that use CKAN, Opendatasoft or Socrata, as many cities do. In other
-places it looks for the description that repositories write for search
-engines (schema.org) and, failing that, for links to data files.
+URN:NBN, PURL), the page of a dataset, or the address of a file. It relies on
+what repositories have in common and not on a list of them: the
+registries of DOI (DataCite and Crossref), the description that pages carry
+for search engines (schema.org) and, failing that, the links to data files.
+Zenodo, figshare and Dataverse are also asked for their list of files.
 
-An identifier leads to a page, which does not always offer its files to
-programs: if none is found, download the file yourself and open it with
-\code{\link[=dr_read]{dr_read()}}. What is not stated there, such as the licence, is left as
-missing: check it before reusing the data. Complete it with \code{\link[=dr_source]{dr_source()}}.
+Many repositories do not let programs read their files, or ask for an
+account. Then the result has the title, authors, licence and citation, no
+files, and a \code{note} that says what to do: download the file from its page
+and give its path to \code{\link[=dr_reuse]{dr_reuse()}} in \code{file}, which keeps the citation. What is not
+stated, such as the licence, is left as missing: check it before reusing
+the data. Complete it with \code{\link[=dr_source]{dr_source()}}.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-s <- dr_locate("https://datosabiertos.malaga.eu/dataset/bibliotecas")
-s$distributions[, c("title", "format", "licence_id")]
+s <- dr_locate("https://doi.org/10.5281/zenodo.23123025")
+s
 cat(dr_cite(s))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=dr_reuse]{dr_reuse()}} accepts the same addresses and does everything in one
-  step.
+  step; \code{\link[=dr_source]{dr_source()}} describes a dataset by hand.
 }

@@ -37,7 +37,7 @@ Numbers such as \code{"1.234"}, which can be read in two ways, are left as
 text with a warning, unless another value of the file settles the doubt or
 \code{decimal} is given.
 
-ZIP files are opened, also when the portal gives them another extension.
+ZIP files are opened, also when they have another extension.
 
 SPSS, Stata and SAS files need the package 'haven', ODS files need 'readODS'
 and Parquet files need 'nanoparquet'. Codes with labels are read as

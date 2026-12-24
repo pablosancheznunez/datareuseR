@@ -1,123 +1,3 @@
-#' Record of a search, for the methods section
-#'
-#' Documents how the datasets of a study were found and chosen: what was
-#' searched, when and with which filters, how many results there were, how
-#' many were repeated, and which ones were included or excluded and why. It
-#' follows the logic of a PRISMA flow, applied to datasets.
-#'
-#' Workflow: export `$datasets`, decide on each one filling `include` and
-#' `reason`, and pass both columns back to get the final counts and text.
-#'
-#' @param x The output of [dr_search()], or a list of several searches.
-#' @param include Optional: identifiers of the datasets chosen, or a logical
-#'   vector in the order of `$datasets`.
-#' @param reason Optional reasons for exclusion: one for all, or a vector in
-#'   the order of `$datasets`, or named by identifier.
-#' @param lang `"en"` or `"es"`, for the text.
-#' @return A list with class `dr_protocol`: `searches` (one row per search),
-#'   `datasets` (without repetitions, with `include` and `reason`), `counts`,
-#'   `excluded` (number by reason) and `text`, a paragraph to adapt.
-#' @export
-#' @examples
-#' res <- dr_parse_search(dr_example("search_bibliotecas"))
-#' ok <- res$datasets$n_distributions > 0 & !is.na(res$datasets$max_stars)
-#' p <- dr_protocol(res, include = ok, reason = "licence not recognised")
-#' p
-#' f <- tempfile(fileext = ".xlsx")
-#' dr_export(list(Searches = p$searches, Datasets = p$datasets), f)
-dr_protocol <- function(x, include = NULL, reason = NULL, lang = c("en", "es")) {
-  lang <- match.arg(lang)
-  if (is.data.frame(x$datasets)) x <- list(x)
-  if (!length(x) || !all(vapply(x, function(s) is.data.frame(s$datasets), logical(1)))) {
-    stop("`x` must be the output of dr_search() or a list of them.", call. = FALSE)
-  }
-  searches <- do.call(rbind, lapply(seq_along(x), function(i) {
-    s <- x[[i]]$search
-    if (is.null(s)) s <- .dr_search_info("(not recorded)", list(), NA)
-    n <- x[[i]]$count
-    cbind(search = i, s, matches = if (is.null(n)) NA_real_ else as.numeric(n), retrieved = nrow(x[[i]]$datasets),
-          stringsAsFactors = FALSE)
-  }))
-  all <- do.call(rbind, lapply(seq_along(x), function(i) cbind(search = rep(i, nrow(x[[i]]$datasets)), x[[i]]$datasets)))
-  if (!nrow(all)) stop("The searches found no datasets.", call. = FALSE)
-  d <- all[!duplicated(all$id), ]
-  d <- data.frame(id = d$id, title = d$title, publisher = d$publisher, catalog = d$catalog, modified = substr(d$modified, 1, 10),
-                  formats = d$formats, licences = d$licences, url = .dr_url_datasets(d), search = d$search,
-                  include = NA, reason = NA_character_, stringsAsFactors = FALSE)
-  if (is.character(include)) {
-    bad <- setdiff(include, d$id)
-    if (length(bad)) stop("Not among the results: ", paste(bad, collapse = ", "), call. = FALSE)
-    include <- d$id %in% include
-  }
-  if (!is.null(include)) {
-    if (!is.logical(include) || length(include) != nrow(d)) {
-      stop("`include` must have one TRUE or FALSE for each of the ", nrow(d), " datasets, or be their identifiers.", call. = FALSE)
-    }
-    d$include <- include
-  }
-  if (!is.null(reason)) {
-    r <- if (!is.null(names(reason))) unname(reason[d$id]) else {
-      if (!length(reason) %in% c(1, nrow(d))) stop("`reason` must have one value, or one for each dataset.", call. = FALSE)
-      rep_len(as.character(reason), nrow(d))
-    }
-    d$reason <- ifelse(d$include %in% FALSE, r, NA)
-  }
-  counts <- c(retrieved = nrow(all), repeated = nrow(all) - nrow(d), screened = nrow(d),
-              excluded = sum(d$include %in% FALSE), included = sum(d$include %in% TRUE), pending = sum(is.na(d$include)))
-  out <- d$include %in% FALSE
-  ex <- table(ifelse(is.na(d$reason[out]), if (lang == "es") "sin motivo indicado" else "no reason given", d$reason[out]))
-  ex <- data.frame(reason = names(ex), n = as.integer(ex), stringsAsFactors = FALSE)
-  ex <- ex[order(-ex$n), ]
-  rownames(ex) <- NULL
-  rownames(d) <- NULL
-  structure(list(searches = searches, datasets = d, counts = counts, excluded = ex,
-                 text = .dr_protocol_text(searches, counts, ex, lang)), class = c("dr_protocol", "list"))
-}
-
-.dr_search_info <- function(query, filters, when) {
-  f <- filters[!vapply(filters, is.null, logical(1))]
-  data.frame(query = query, filters = paste(names(f), vapply(f, function(v) paste(v, collapse = ", "), character(1)),
-                                           sep = " = ", collapse = "; "),
-             date = if (is.na(when)) NA_character_ else format(when, "%Y-%m-%d %H:%M UTC", tz = "UTC"),
-             source = "data.europa.eu", package_version = as.character(utils::packageVersion("datareuseR")),
-             tables_version = .dr_tables_version(), stringsAsFactors = FALSE)
-}
-
-.dr_protocol_text <- function(s, n, ex, lang) {
-  es <- lang == "es"
-  one <- vapply(seq_len(nrow(s)), function(i) {
-    q <- if (s$query[i] == "(not recorded)") (if (es) "b\u00fasqueda no registrada" else "search not recorded") else if (nzchar(s$query[i])) paste0("\"", s$query[i], "\"") else if (es) "(sin texto)" else "(no text)"
-    fil <- if (nzchar(s$filters[i])) paste0(if (es) ", con los filtros " else ", with the filters ", s$filters[i]) else ""
-    when <- if (is.na(s$date[i])) if (es) "en fecha no registrada" else "on an unrecorded date" else
-      paste(if (es) "el" else "on", substr(s$date[i], 1, 10))
-    hits <- if (is.na(s$matches[i])) "" else sprintf(if (es) " (%s coincidencias, %d recuperadas)" else " (%s matches, %d retrieved)",
-                                                     .dr_num(s$matches[i], lang), s$retrieved[i])
-    paste0(q, fil, ", ", when, hits)
-  }, character(1))
-  ver <- s$package_version[1]
-  where <- paste(unique(unlist(strsplit(s$source, ", ", fixed = TRUE))), collapse = ", ")
-  a <- if (es) {
-    sprintf("Los conjuntos de datos se buscaron en %s con el paquete de R datareuseR (versi\u00f3n %s): %s.", where, ver, paste(one, collapse = "; "))
-  } else {
-    sprintf("Datasets were searched in %s with the R package datareuseR (version %s): %s.", where, ver, paste(one, collapse = "; "))
-  }
-  b <- sprintf(if (es) "De los %d resultados se descartaron %d repetidos y se revisaron %d." else
-    "Of the %d results, %d duplicates were removed and %d were screened.", n[["retrieved"]], n[["repeated"]], n[["screened"]])
-  c <- if (n[["pending"]] == 0) {
-    why <- if (nrow(ex)) paste0(" (", paste0(ex$reason, ": ", ex$n, collapse = "; "), ")") else ""
-    sprintf(if (es) "Se excluyeron %d%s y se incluyeron %d." else "%d were excluded%s and %d were included.",
-            n[["excluded"]], why, n[["included"]])
-  }
-  paste(c(a, b, c), collapse = " ")
-}
-
-#' @export
-print.dr_protocol <- function(x, ...) {
-  cat(paste0(format(names(x$counts)), "  ", x$counts), sep = "\n")
-  cat("\n", paste(strwrap(x$text, 80), collapse = "\n"), "\n", sep = "")
-  invisible(x)
-}
-
 #' Data dictionary
 #'
 #' Writes what each variable of a dataset is: name, meaning, unit, kind,
@@ -168,12 +48,11 @@ dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c
   invisible(out)
 }
 
-#' Describe a source from outside the portal
+#' Describe a dataset by hand
 #'
-#' Statistical institutes, repositories and institutions publish data that
-#' data.europa.eu does not always include. This function describes one of
-#' their datasets in the format of [dr_search()], so that [dr_cite()],
-#' [dr_download()], [dr_reuse()], [dr_report()] and [dr_replication()] work with it.
+#' For data without a DOI, or whose page does not say who publishes them or with
+#' which licence. This function describes a dataset, so that [dr_cite()],
+#' [dr_download()], [dr_reuse()] and [dr_replication()] work with it.
 #'
 #' @param title,publisher Title of the dataset and who publishes it.
 #' @param url Web page of the dataset.
@@ -183,7 +62,7 @@ dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c
 #' @param doi Optional DOI, with or without `https://doi.org/`.
 #' @param format Format of the file; by default, from its extension.
 #' @param description,id Optional.
-#' @return A list with `datasets` and `distributions`, as in [dr_search()].
+#' @return A list with `datasets` and `distributions`, as in [dr_locate()].
 #' @export
 #' @examples
 #' s <- dr_source("Library survey", "Example Institute", "https://example.org/survey",
@@ -196,14 +75,9 @@ dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, da
     if (!grepl("^10\\.[0-9]{4,}/[^[:space:]]+$", doi)) stop("This is not a DOI: ", doi, call. = FALSE)
   }
   if (is.null(id)) id <- .dr_simple_names(substr(paste(publisher, title), 1, 80))
-  js <- list(id = id, title = title, description = description, publisher = list(name = publisher),
-             modified = if (!is.null(date)) as.character(date),
-             distributions = list(list(id = paste0(id, "_1"), access_url = if (is.null(file_url)) url else file_url,
-                                       download_url = file_url, license = licence, format = format)))
-  out <- dr_parse_search(list(result = list(results = list(js))))
-  out$datasets$url <- url
-  out$datasets$doi <- if (is.null(doi)) NA_character_ else doi
-  out
+  one <- list(description = description, publisher = publisher, date = if (!is.null(date)) as.character(date), licence = licence, doi = doi,
+              files = list(list(access_url = if (is.null(file_url)) url else file_url, download_url = file_url, format = format)))
+  .dr_tables(one, id, title, url)
 }
 
 #' Folder to share or deposit a study
@@ -221,7 +95,7 @@ dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, da
 #' @param data A data frame, or a named list of them: the data used in the
 #'   study.
 #' @param title,authors Title of the study and names of the authors.
-#' @param sources Optional output of [dr_search()], [dr_dataset()],
+#' @param sources Optional output of [dr_locate()],
 #'   [dr_source()] or [dr_reuse()], or a list of them, to cite and check their
 #'   licences.
 #' @param originals Optional folder of [dr_download()] with the original files.

@@ -85,11 +85,12 @@ print.dr_comparison <- function(x, ...) {
 #' @param x,y Data frames. All the rows of `x` are kept.
 #' @param by Key columns: names present in both, or a named vector such as
 #'   `c(municipality = "town")` when they differ (`x` first).
-#' @return A list with class `dr_join`: `data` (`x` with the columns of `y`;
-#'   repeated names get the suffix `_y`), `matched` and `unmatched_x` (rows
+#' @param suffix Added to the columns of `y` whose name is already in `x`.
+#' @return A list with class `dr_join`: `data` (`x` with the columns of `y`), `matched` and `unmatched_x` (rows
 #'   of `x`), `unmatched_y` and `unmatched_x_keys`, `unmatched_y_keys` (the
 #'   keys, to review them). It stops when a key is repeated in `y`, since the
 #'   rows of `x` would be multiplied.
+#' @seealso [dr_combine()] for more than two datasets.
 #' @export
 #' @examples
 #' loans <- dr_read(dr_example("loans_csv"))
@@ -97,23 +98,15 @@ print.dr_comparison <- function(x, ...) {
 #' j <- dr_join(loans, people, by = c(municipality = "town"))
 #' j
 #' head(j$data)
-dr_join <- function(x, y, by) {
+dr_join <- function(x, y, by, suffix = "_y") {
   x <- .dr_prepare(x)
   y <- .dr_prepare(y)
   bx <- if (is.null(names(by))) by else ifelse(nzchar(names(by)), names(by), by)
   by <- unname(by)
   .dr_need(x, bx)
   .dr_need(y, by)
-  norm <- function(v, zeros) {
-    s <- if (is.numeric(v)) format(v, scientific = FALSE, trim = TRUE, digits = 15) else as.character(v)
-    simple <- gsub("^_+|_+$", "", gsub("[^[:alnum:]]+", "_", .dr_fold(s)))
-    s <- ifelse(nzchar(simple), simple, s)
-    if (zeros) s <- sub("^0+(?=.)", "", s, perl = TRUE)
-    s[is.na(v)] <- NA
-    s
-  }
   key <- function(d, cols, other, ocols) {
-    k <- lapply(seq_along(cols), function(i) norm(d[[cols[i]]], is.numeric(d[[cols[i]]]) != is.numeric(other[[ocols[i]]])))
+    k <- lapply(seq_along(cols), function(i) .dr_key(d[[cols[i]]], is.numeric(d[[cols[i]]]) != is.numeric(other[[ocols[i]]])))
     miss <- Reduce(`|`, lapply(k, is.na))
     k <- do.call(paste, c(k, sep = "\r"))
     k[miss] <- NA
@@ -129,7 +122,8 @@ dr_join <- function(x, y, by) {
   m <- match(kx, ky, incomparables = NA)
   add <- y[m, setdiff(names(y), by), drop = FALSE]
   clash <- names(add) %in% names(x)
-  names(add)[clash] <- paste0(names(add)[clash], "_y")
+  names(add)[clash] <- paste0(names(add)[clash], suffix)
+  names(add) <- utils::tail(make.unique(c(names(x), names(add)), sep = "_"), length(add))
   data <- cbind(x, add)
   rownames(data) <- NULL
   show <- function(d, cols, i) unique(do.call(paste, c(lapply(cols, function(c) as.character(d[[c]][i])), sep = " / ")))
@@ -238,5 +232,116 @@ print.dr_stack <- function(x, ...) {
   part <- x$columns[nzchar(x$columns$missing_from), ]
   if (nrow(part)) cat("Not in all files: ", paste0(part$column, " (missing from ", part$missing_from, ")", collapse = "; "), "\n", sep = "")
   if (x$repeated) cat("Repeated rows, kept: ", x$repeated, "\n", sep = "")
+  invisible(x)
+}
+
+# The datasets given one by one or in a list, with names.
+.dr_sets <- function(x, more, said) {
+  if (is.data.frame(x)) {
+    d <- c(list(x), more)
+    given <- if (is.null(names(more))) rep("", length(more)) else names(more)
+    given <- c("", given)
+    auto <- vapply(seq_along(d), function(i) if (is.symbol(said[[i]])) as.character(said[[i]]) else paste0("data", i), character(1))
+    names(d) <- ifelse(nzchar(given), given, auto)
+  } else {
+    d <- x
+    if (is.list(d) && is.null(names(d))) names(d) <- paste0("data", seq_along(d))
+  }
+  if (!is.list(d) || !length(d) || !all(vapply(d, is.data.frame, NA))) stop("`x` must be a data frame or a list of data frames.", call. = FALSE)
+  names(d) <- make.unique(names(d))
+  lapply(d, .dr_prepare)
+}
+
+#' Combine several datasets at once
+#'
+#' Puts together two, three or more datasets. Those with the same columns are
+#' stacked with the first one, and the columns of the others are added by what they have
+#' in common, which is looked for as in [dr_connections()]. The order does not
+#' matter: a dataset that only has something in common with the third waits
+#' until the third is in.
+#'
+#' All the rows of the first dataset are kept, so begin with the one that is
+#' studied. When a dataset has several rows for each one of the first, such as
+#' a detail for each month, summarise it before with [dr_aggregate()].
+#'
+#' @param x The first data frame, or a list with all of them.
+#' @param ... More data frames.
+#' @param by How to combine some of them, as a list with their names. For each
+#'   one, `"rows"` to stack it, or the key columns as in [dr_join()]: what
+#'   is already combined first, `c(municipality = "town")`. What is not said is looked for.
+#' @return A list with class `dr_combine`: `data`; `steps`, with a row for each
+#'   dataset added (`dataset`, `how`: `"rows"`, `"columns"` or `"left out"`, `by`,
+#'   `matched` and `unmatched` rows, and `repeated`, whether a row of the dataset was
+#'   used for several rows, so that its amounts cannot be added up); `by`, to
+#'   repeat it; and `parts`, what [dr_stack()] and [dr_join()] returned.
+#' @seealso [dr_licence_compatible()], before publishing the result.
+#' @export
+#' @examples
+#' loans <- dr_read(dr_example("loans_csv"))
+#' towns <- dr_read(dr_example("towns_csv"))
+#' staff <- dr_read(dr_example("staff_csv"))
+#' k <- dr_combine(loans, towns, staff)
+#' k
+#' head(k$data)
+dr_combine <- function(x, ..., by = NULL) {
+  d <- .dr_sets(x, list(...), as.list(substitute(list(x, ...)))[-1])
+  if (length(d) < 2) stop("Give at least two data frames.", call. = FALSE)
+  first <- names(d)[1]
+  rest <- names(d)[-1]
+  if (length(by) && (!is.list(by) || is.null(names(by)) || !all(names(by) %in% rest))) {
+    stop("`by` must be a list with names of the datasets that are added: ", paste(rest, collapse = ", "), call. = FALSE)
+  }
+  like <- function(a, b) length(intersect(.dr_simple_names(names(a)), .dr_simple_names(names(b)))) >= 0.8 * max(length(a), length(b))
+  rows <- rest[vapply(rest, function(k) if (is.null(by[[k]])) like(d[[1]], d[[k]]) else identical(unname(by[[k]]), "rows") && !"rows" %in% names(d[[k]]), NA)]
+  parts <- steps <- used <- list()
+  add <- function(k, how, keys = NA_character_, matched = NA_integer_, unmatched = NA_integer_, repeated = FALSE) {
+    steps[[k]] <<- data.frame(dataset = k, how = how, by = keys, matched = matched, unmatched = unmatched, repeated = repeated, stringsAsFactors = FALSE)
+  }
+  data <- d[[1]]
+  if (length(rows)) {
+    z <- dr_stack(d[c(first, rows)], source = if (any(vapply(d[c(first, rows)], function(k) "source" %in% .dr_simple_names(names(k)), NA))) NULL else "source")
+    data <- z$data
+    parts$rows <- z
+    for (k in rows) { add(k, "rows", matched = nrow(d[[k]])); used[[k]] <- "rows" }
+  }
+  wait <- setdiff(rest, rows)
+  repeat {
+    before <- length(wait)
+    for (k in wait) {
+      y <- d[[k]]
+      keys <- by[[k]]
+      if (is.null(keys)) keys <- .dr_join_keys(data, y, .dr_shared(data, y, .dr_types(data), .dr_types(y), 0.5))
+      if (!length(keys)) next
+      bx <- if (is.null(names(keys))) keys else ifelse(nzchar(names(keys)), names(keys), keys)
+      # The key may be in a dataset that is still waiting.
+      if (!all(bx %in% names(data)) && length(wait) > 1) next
+      z <- tryCatch(dr_join(data, y, keys, suffix = paste0("_", .dr_simple_names(sub("[.][A-Za-z0-9]+$", "", k)))),
+                    error = function(e) stop(k, ": ", conditionMessage(e), call. = FALSE))
+      add(k, "columns", paste(ifelse(bx == keys, bx, paste(bx, "=", keys)), collapse = ", "), z$matched, z$unmatched_x, anyDuplicated(data[bx]) > 0)
+      data <- z$data
+      parts[[k]] <- z
+      used[[k]] <- stats::setNames(unname(keys), bx)
+      wait <- setdiff(wait, k)
+    }
+    if (!length(wait) || length(wait) == before) break
+  }
+  for (k in wait) {
+    if (!is.null(by[[k]])) stop(k, ": Not a column: ", paste(setdiff(if (is.null(names(by[[k]]))) by[[k]] else names(by[[k]]), names(data)), collapse = ", "), call. = FALSE)
+    add(k, "left out")
+  }
+  if (length(wait)) {
+    warning("Left out, because nothing in common identifies their rows: ", paste(wait, collapse = ", "), ". Say the columns in `by`, or summarise them first with dr_aggregate().", call. = FALSE)
+  }
+  steps <- do.call(rbind, unname(steps))
+  structure(list(data = data, steps = steps, by = used, parts = parts), class = c("dr_combine", "list"))
+}
+
+#' @export
+print.dr_combine <- function(x, ...) {
+  cat(sprintf("Combined: %d rows, %d columns.\n", nrow(x$data), ncol(x$data)))
+  s <- x$steps
+  cat(paste0("  ", s$dataset, ": ", ifelse(s$how == "rows", paste(s$matched, "rows added"),
+    ifelse(s$how == "columns", paste0("columns added by ", s$by, "; ", s$matched, " of ", s$matched + s$unmatched, " rows matched"), "left out"))), sep = "\n")
+  if (any(s$repeated)) cat("Amounts of ", paste(s$dataset[s$repeated], collapse = ", "), " are repeated in several rows: do not add them up.\n", sep = "")
   invisible(x)
 }

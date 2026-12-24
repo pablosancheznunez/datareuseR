@@ -13,20 +13,17 @@ dr_example(name = NULL)
 A file path or a character vector of names.
 }
 \description{
-Files shipped for teaching and testing:
+Files to learn with, without the internet:
 \itemize{
-\item \code{"search_bibliotecas"}: a real response of the data.europa.eu search
-API (datasets about libraries from the datos.gob.es catalogue,
-retrieved on 2026-11-24, trimmed to Spanish and English);
-\item \code{"search_europe"}: twenty datasets about libraries from the French,
-German, Italian and Swedish portals, retrieved from the same API on
-2026-12-24, trimmed and without contact data;
-\item \code{"good_csv"} and \code{"bad_csv"}: two small CSV files, one well formed and
-one with typical reuse problems;
 \item \code{"loans_csv"}: yearly loans of six invented libraries, 2016-2025, to
-practise analysis.
+practise analysis;
+\item \code{"towns_csv"}: inhabitants and spending of the towns of those libraries, by
+year, to practise how to connect and join datasets;
+\item \code{"good_csv"} and \code{"bad_csv"}: two small CSV files, one well formed and
+one with typical problems.
 }
 }
 \examples{
 dr_example()
+head(dr_read(dr_example("towns_csv")))
 }

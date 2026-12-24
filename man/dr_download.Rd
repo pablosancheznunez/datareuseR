@@ -7,7 +7,7 @@
 dr_download(distributions, dir, overwrite = FALSE, provenance = TRUE)
 }
 \arguments{
-\item{distributions}{Rows of the \code{distributions} table of \code{\link[=dr_search]{dr_search()}}.}
+\item{distributions}{Rows of the \code{distributions} table of \code{\link[=dr_locate]{dr_locate()}}.}
 
 \item{dir}{Destination directory.}
 
@@ -26,11 +26,11 @@ or \code{access_url} when no download URL is declared) into a directory, and
 records in \code{provenance.csv} where each one came from, when, and its hash
 (SHA-256, or MD5 in versions of R before 4.5), so that \code{\link[=dr_verify]{dr_verify()}} can
 tell later whether the data have changed. Access URLs sometimes point to
-web pages rather than files; see \code{\link[=dr_check_links]{dr_check_links()}}.
+web pages rather than files: \code{\link[=dr_reuse]{dr_reuse()}} notices it.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-res <- dr_search("bibliotecas", catalog = "datos-gob-es", format = "CSV", max = 3)
-paths <- dr_download(res$distributions[res$distributions$format \%in\% "CSV", ], tempdir())
+s <- dr_locate("https://doi.org/10.5281/zenodo.3960218")
+paths <- dr_download(s$distributions[s$distributions$format \%in\% "CSV", ], tempdir())
 \dontshow{\}) # examplesIf}
 }

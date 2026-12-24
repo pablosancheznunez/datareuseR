@@ -1,5 +1,5 @@
 ---
-title: "Prácticas con datos abiertos"
+title: "Prácticas con datos"
 subtitle: "`r if (params$soluciones) 'Con soluciones, para el profesorado' else 'Para el alumnado'`"
 output:
   html_document:
@@ -17,10 +17,9 @@ library(datareuseR)
 s <- params$soluciones
 ```
 
-Cinco prácticas para aprender a encontrar, limpiar, analizar, citar y
-compartir datos abiertos. No necesitan conexión a internet, salvo los apartados
-*Para ampliar*. Los datos son inventados, menos los de la práctica 1, que son
-una respuesta real de data.europa.eu.
+Seis prácticas para aprender a elegir, limpiar, analizar, conectar, citar y
+compartir datos. No necesitan conexión a internet, salvo los apartados
+*Para ampliar*. Los datos son inventados.
 
 **Antes de empezar:**
 
@@ -30,50 +29,51 @@ remotes::install_github("pablosancheznunez/datareuseR")
 library(datareuseR)
 ```
 
-Descarga la carpeta `datos` y ponla en tu carpeta de trabajo. Las prácticas 2
-y 3 también se pueden hacer sin código, con `dr_app("es")`.
+Descarga la carpeta `datos` y ponla en tu carpeta de trabajo. Las prácticas 2,
+3 y 4 también se pueden hacer sin código, con `dr_app("es")`.
 
-# 1. Encontrar datos y justificar la elección
+# 1. Elegir datos y saber si se pueden usar
 
-*45 minutos. Aprenderás a leer una búsqueda, a distinguir licencias y a
-explicar en un trabajo por qué elegiste unos datos.*
+*45 minutos. Aprenderás a distinguir licencias y formatos, y a explicar en un trabajo
+por qué elegiste unos datos.*
+
+`datos/candidatos.csv` tiene ocho conjuntos sobre bibliotecas que alguien ha apuntado
+para un trabajo, con la licencia y el formato tal como los escribe cada página.
 
 ```{r, include = TRUE, echo = TRUE, eval = TRUE}
-res <- dr_parse_search(dr_example("search_bibliotecas"))
+candidatos <- dr_read("datos/candidatos.csv")
 ```
 
-1. ¿Cuántos conjuntos de datos hay? ¿Qué publicadores tienen más?
-2. ¿Qué licencias aparecen? ¿Cuántas distribuciones no tienen una reconocible?
-3. Necesitas archivos CSV o Excel. ¿Cuántos conjuntos te sirven?
-4. Escribe el párrafo de metodología con `dr_protocol()`.
-5. ¿Puedes mezclar datos CC-BY-SA-4.0 con datos ODbL-1.0 y publicar el
+1. ¿Qué licencia tiene cada uno? Usa `dr_licence_normalise()`. ¿Cuáles no se reconocen?
+2. ¿Cuáles están en un formato que se pueda analizar? Usa `dr_format_normalise()`.
+3. ¿Cuáles elegirías? Escribe una frase con el motivo de cada exclusión.
+4. ¿Puedes mezclar datos CC-BY-SA-4.0 con datos ODbL-1.0 y publicar el
    resultado? ¿Y CC-BY-4.0 con CC0-1.0?
 
 ```{r}
 # 1
-nrow(res$datasets)
-head(sort(table(res$datasets$publisher), decreasing = TRUE), 5)
+lic <- dr_licence_normalise(candidatos$licencia)
+data.frame(titulo = candidatos$titulo, lic[, c("licence_id", "open")])
 # 2
-table(res$distributions$licence_id, useNA = "ifany")
+formato <- dr_format_normalise(candidatos$formato)
+sirve <- formato %in% c("CSV", "XLSX", "XLS", "ODS", "JSON")
 # 3
-sirve <- grepl("CSV|XLS", res$datasets$formats)
-sum(sirve)
+candidatos$titulo[sirve & lic$open %in% TRUE]
 # 4
-dr_protocol(res, include = sirve, reason = "sin CSV ni Excel", lang = "es")
-# 5
 dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))$compatible
 dr_licence_compatible(c("CC-BY-4.0", "CC0-1.0"))$compatible
 ```
 
 ```{asis, echo = s}
-**Para comentar.** `legal-notice` significa que hay un aviso legal y alguien
-tiene que leerlo: no es ni abierta ni cerrada hasta entonces. En la 5, las dos
-primeras licencias obligan cada una a publicar el resultado con ella misma, y no
-se pueden cumplir a la vez.
+**Para comentar.** «Todos los derechos reservados» y la casilla vacía dicen lo mismo: sin
+permiso no se puede publicar el resultado, aunque los datos se vean. «Uso no comercial»
+permite un trabajo de clase, pero no es una licencia abierta. Un PDF puede tener los
+mejores datos y no servir. En la 4, las dos primeras licencias obligan cada una a publicar
+el resultado con ella misma, y no se pueden cumplir a la vez.
 ```
 
-*Para ampliar:* repite la búsqueda en directo con `dr_search()` sobre un tema
-tuyo.
+*Para ampliar:* busca un conjunto de datos de tu tema en un repositorio, copia su DOI y
+mira qué dice `dr_locate()`. ¿Qué trabajos lo han usado?
 
 # 2. Limpiar un archivo descuidado
 
@@ -144,7 +144,52 @@ donde hay más gente, y además cada biblioteca aparece diez veces, así que los
 datos no son independientes y los valores p son demasiado optimistas.
 ```
 
-# 4. Unir fuentes y vigilar cambios
+# 4. Buscar conexiones entre conjuntos
+
+*60 minutos. Aprenderás a descubrir qué une a varios conjuntos de datos, a combinarlos y
+a convertir una conexión en una pregunta de investigación.*
+
+```{r, include = TRUE, echo = TRUE, eval = TRUE}
+prestamos <- dr_read(dr_example("loans_csv"))
+municipios <- dr_read(dr_example("towns_csv"))
+personal <- dr_read(dr_example("staff_csv"))
+```
+
+1. Sin usar ninguna función, mira las primeras filas de los tres. ¿Por qué columnas se
+   podrían unir?
+2. Compruébalo con `dr_connections()` y dibújalo con `dr_plot_connections()`.
+3. Únelos con `dr_combine()`. ¿Cuántas filas encajan? ¿De qué avisa?
+4. Calcula los préstamos por habitante de cada municipio en 2025. ¿Por qué no puedes
+   sumar la columna de habitantes?
+5. Busca conexiones en la tabla combinada. Elige una y escribe: la pregunta que te
+   sugiere, dos explicaciones posibles y qué dato te falta para distinguirlas.
+
+```{r}
+# 2
+k <- dr_connections(prestamos, municipios, personal)
+k
+dr_plot_connections(k, lang = "es")
+# 3
+todo <- dr_combine(prestamos, municipios, personal)
+todo
+# 4
+d25 <- subset(todo$data, year == 2025)
+m <- aggregate(loans ~ municipality + inhabitants, d25, sum)
+m$por_habitante <- round(m$loans / m$inhabitants, 3)
+m
+# 5
+dr_plot_connections(dr_connections(todo$data, min_strength = 0.5), lang = "es")
+```
+
+```{asis, echo = s}
+**Para comentar.** En la 1 no basta con el nombre: `municipality` y `town` son lo mismo, y
+«GETAFE» y «Getafe» también. En la 4, un municipio con dos bibliotecas tiene dos filas, y
+sus habitantes se contarían dos veces. En la 5, personal y préstamos van juntos, pero puede
+que se contrate donde ya se presta más, o que los dos dependan del tamaño del municipio.
+Separarlo pide otros datos, como qué pasó antes y después de una contratación.
+```
+
+# 5. Unir fuentes y vigilar cambios
 
 *45 minutos. Aprenderás a cruzar datos de distintos publicadores y a saber qué
 cambió en una nueva versión.*
@@ -177,11 +222,11 @@ cifra corregida (3208 a 3280): sin la copia original, el cambio pasaría
 desapercibido y el análisis no se podría repetir.
 ```
 
-# 5. Citar y compartir
+# 6. Citar y compartir
 
 *45 minutos. Aprenderás a dejar un trabajo que otra persona pueda comprobar.*
 
-1. Describe con `dr_source()` una fuente que no esté en el portal y cítala en
+1. Describe con `dr_source()` una fuente de la que tengas el archivo y cítala en
    texto y en BibTeX.
 2. Escribe el diccionario de los datos de préstamos, con el significado y la
    unidad de tres variables.
@@ -217,7 +262,8 @@ mientras se trabaja, y no al final.
 
 | Criterio | Insuficiente | Correcto | Excelente |
 |---|---|---|---|
-| Elección de los datos | Sin explicar | Fuente y licencia | Además, búsqueda y motivos de exclusión |
+| Elección de los datos | Sin explicar | Fuente y licencia | Además, motivos de exclusión |
+| Conexiones | Unión sin comprobar | Dice qué encaja y qué no | Además, pregunta y explicaciones alternativas |
 | Limpieza | Cambios sin contar | Cambios descritos | Además, dudas resueltas con pruebas |
 | Análisis | Resumen inadecuado | Resumen y gráfico correctos | Además, límites de las conclusiones |
 | Reproducibilidad | Solo el resultado | Datos y código | Carpeta que otra persona repite sin ayuda |

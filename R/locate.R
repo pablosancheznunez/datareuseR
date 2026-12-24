@@ -1,6 +1,17 @@
-# Links and persistent identifiers of datasets, wherever they are.
+# First value of a field, or NA.
+.dr_chr <- function(x) if (is.null(x) || !length(x)) NA_character_ else as.character(x[[1]])
 
-.dr_try_json <- function(url) tryCatch(suppressWarnings(jsonlite::fromJSON(url, simplifyVector = FALSE)), error = function(e) NULL)
+.dr_join <- function(x) {
+  x <- unique(x[!is.na(x) & nzchar(x)])
+  if (length(x)) paste(x, collapse = "; ") else NA_character_
+}
+
+# Read JSON from the web, or NULL. A server that does not answer must not stop the work.
+.dr_try_json <- function(url) {
+  old <- options(timeout = min(15, getOption("timeout")))
+  on.exit(options(old))
+  tryCatch(suppressWarnings(jsonlite::fromJSON(url, simplifyVector = FALSE)), error = function(e) NULL)
+}
 
 .dr_enc <- function(x) utils::URLencode(x, reserved = TRUE)
 
@@ -30,19 +41,36 @@
   paste0(folder, sub("^\\./", "", x))
 }
 
-# Whether a text is an address or an identifier, and not a topic.
-.dr_is_link <- function(x) grepl("^((https?://|www\\.|ark:|urn:nbn:)|(doi|hdl): ?[0-9]|[0-9]+(\\.[0-9]+)*/)[^[:space:]]+$", trimws(x), ignore.case = TRUE)
+# An address or identifier as people paste it: with brackets, a final point,
+# "DOI" before it or no https.
+.dr_tidy_link <- function(x) {
+  x <- trimws(gsub("[\u200b\u200c\u200d\ufeff\u00a0]", " ", x))
+  x <- gsub("^[<(\"'\u201c\u00ab\\[]+|[>\"'\u201d\u00bb\\],;.]+$", "", x, perl = TRUE)
+  # A final bracket belongs to the address when it was opened there.
+  if (grepl(")$", x) && !grepl("(", x, fixed = TRUE)) x <- sub("[).,;]+$", "", x)
+  x <- sub("^(https?://)?((dx|www)\\.)?doi\\.org/\\s*", "https://doi.org/", x, ignore.case = TRUE)
+  x <- sub("^doi\\s*[:=]?\\s*(https?://doi\\.org/)?(?=10\\.[0-9])", "https://doi.org/", x, ignore.case = TRUE, perl = TRUE)
+  x <- sub("^(https?://)?hdl\\.handle\\.net/\\s*", "https://hdl.handle.net/", x, ignore.case = TRUE)
+  # Addresses without https, such as zenodo.org/records/123.
+  if (grepl("^([a-z0-9-]+\\.)+[a-z]{2,}/[^[:space:]]*$", x, ignore.case = TRUE)) x <- paste0("https://", x)
+  x
+}
+
+.dr_is_link <- function(x) {
+  grepl("^((https?://|www\\.|ark:|urn:nbn:)|(doi|hdl): ?[0-9]|[0-9]+(\\.[0-9]+)*/)[^[:space:]]+$", vapply(x, .dr_tidy_link, "", USE.NAMES = FALSE), ignore.case = TRUE)
+}
 
 # What was given: a DOI, another persistent identifier or an address.
 .dr_identifier <- function(x) {
-  x <- trimws(x)
+  given <- x
+  x <- .dr_tidy_link(x)
   hit <- function(re) grepl(re, x, ignore.case = TRUE, perl = TRUE)
   rest <- function(re) sub(re, "", x, ignore.case = TRUE, perl = TRUE)
-  doi <- "^(https?://(dx\\.|www\\.)?doi\\.org/|doi:\\s*)"
+  doi <- "^https://doi\\.org/"
   hdl <- "^(https?://hdl\\.handle\\.net/|hdl:\\s*)"
   if (hit(doi) || hit("^10\\.[0-9]{4,}(\\.[0-9]+)*/\\S+$")) {
     id <- sub("[?#].*$", "", rest(doi))
-    if (!grepl("^10\\.[0-9]{4,}(\\.[0-9]+)*/\\S+$", id)) stop("This is not a DOI: ", x, call. = FALSE)
+    if (!grepl("^10\\.[0-9]{4,}(\\.[0-9]+)*/\\S+$", id)) stop("This is not a DOI: ", given, call. = FALSE)
     return(list(type = "DOI", id = id, url = paste0("https://doi.org/", id)))
   }
   if (hit(hdl) || hit("^[0-9]+(\\.[0-9]+)*/[^\\s/]\\S*$")) return(list(type = "Handle", id = rest(hdl), url = paste0("https://hdl.handle.net/", rest(hdl))))
@@ -50,10 +78,36 @@
   if (hit("^urn:nbn:")) return(list(type = "URN", id = x, url = paste0("https://nbn-resolving.org/", x)))
   if (hit("^https?://[^/\\s]+")) return(list(type = "address", id = NA_character_, url = gsub(" ", "%20", x, fixed = TRUE)))
   if (hit("^www\\.[^/\\s]+")) return(list(type = "address", id = NA_character_, url = paste0("https://", x)))
-  stop("Not recognised: ", x, ". Give the address of the dataset or a persistent identifier: DOI, Handle, ARK, URN:NBN or PURL.", call. = FALSE)
+  stop("Not recognised: ", given, ". Give the address of the dataset or a persistent identifier: DOI, Handle, ARK, URN:NBN or PURL.", call. = FALSE)
 }
 
-# Where an identifier leads. The registries say it without visiting the page.
+# What the registries of DOI say, for any repository: DataCite for data and
+# Crossref for articles.
+.dr_doi_record <- function(id) {
+  ra <- .dr_try_json(paste0("https://doi.org/doiRA/", utils::URLencode(id)))
+  ra <- if (length(ra)) ra[[1]] else NULL
+  if (identical(ra$status, "DOI does not exist")) stop("This DOI does not exist: ", id, ". Check that it is complete.", call. = FALSE)
+  if (identical(ra$RA, "Crossref")) {
+    m <- .dr_try_json(paste0("https://api.crossref.org/works/", utils::URLencode(id)))$message
+    if (is.null(m)) return(NULL)
+    year <- tryCatch(.dr_chr(m$issued[["date-parts"]][[1]]), error = function(e) NA_character_)
+    return(list(title = .dr_chr(m$title), publisher = .dr_authors(lapply(m$author, function(a) paste(c(a$family, a$given), collapse = ", "))), date = if (!is.na(year)) year,
+                doi = id, place = if (length(m[["container-title"]])) .dr_chr(m[["container-title"]]) else .dr_chr(m$publisher), page = .dr_chr(m$resource$primary$URL),
+                text = !identical(m$type, "dataset")))
+  }
+  r <- .dr_try_json(paste0("https://api.datacite.org/dois/", utils::URLencode(id)))$data
+  a <- r$attributes
+  if (is.null(a)) return(NULL)
+  l <- unlist(lapply(a$rightsList, function(z) list(z$rightsIdentifier, z$rightsUri, z$rights)), recursive = FALSE)
+  rel <- lapply(a$relatedIdentifiers, function(z) if (length(z$relatedIdentifier) && z$relatedIdentifierType %in% c("DOI", "URL"))
+    data.frame(relation = .dr_chr(z$relationType), id = .dr_chr(z$relatedIdentifier), stringsAsFactors = FALSE))
+  cited <- lapply(r$relationships$citations$data, function(z) data.frame(relation = "IsCitedBy", id = .dr_chr(z$id), stringsAsFactors = FALSE))
+  list(title = if (length(a$titles)) a$titles[[1]]$title, publisher = .dr_authors(a$creators), date = if (length(a$publicationYear)) .dr_chr(a$publicationYear), doi = id,
+       description = if (length(a$descriptions)) a$descriptions[[1]]$description, licence = if (length(l)) do.call(.dr_which_licence, l), keywords = lapply(a$subjects, function(z) z$subject),
+       place = .dr_chr(if (is.list(a$publisher)) a$publisher$name else a$publisher), page = .dr_chr(a$url), files = lapply(unlist(a$contentUrl), .dr_file),
+       text = isTRUE(a$types$resourceTypeGeneral %in% c("JournalArticle", "Preprint", "Book", "BookChapter", "ConferencePaper", "Dissertation", "Report", "Text")), related = do.call(rbind, c(rel, cited)))
+}
+
 .dr_follow <- function(k) {
   to <- switch(k$type,
     DOI = , Handle = {
@@ -62,11 +116,13 @@
       if (length(v)) .dr_chr(v[[1]]$data$value)
     },
     URN = { u <- .dr_try_json(paste0("https://nbn-resolving.org/json/", k$id))$urls; if (length(u)) .dr_chr(u[[1]]$url) })
-  if (length(to) && !is.na(to)) k$url <- to
-  # Addresses that lead to others, such as PURL, ARK and short links.
-  h <- tryCatch(suppressWarnings(curlGetHeaders(k$url, redirect = TRUE, timeout = 20)), error = function(e) character(0))
-  for (l in grep("^location:", h, ignore.case = TRUE, value = TRUE)) k$url <- .dr_absolute(k$url, trimws(sub("^location:", "", l, ignore.case = TRUE)))
-  k$url
+  if (length(to) && !is.na(to)) to else k$url
+}
+# Addresses that lead to others, such as PURL, ARK and short links.
+.dr_redirect <- function(u) {
+  h <- tryCatch(suppressWarnings(curlGetHeaders(u, redirect = TRUE, timeout = 15)), error = function(e) character(0))
+  for (l in grep("^location:", h, ignore.case = TRUE, value = TRUE)) u <- .dr_absolute(u, trimws(sub("^location:", "", l, ignore.case = TRUE)))
+  u
 }
 
 # Name of a file from its address. Some repositories end theirs in "content".
@@ -118,17 +174,55 @@
   if (is.null(t)) "Google Sheets" else .dr_plain(t)
 }
 
-# A description in the form that dr_parse_search() reads.
-.dr_item <- function(one, id, title) {
-  list(id = id, title = title, description = .dr_plain(one$description), catalog = list(id = one$place), publisher = list(name = .dr_chr(one$publisher)),
-       modified = if (!is.na(.dr_chr(one$date))) .dr_chr(one$date), keywords = lapply(unlist(one$keywords), function(z) list(label = z)),
-       distributions = Map(function(f, i) { f$id <- paste0(id, "_", i); if (is.null(f$license)) f$license <- one$licence; f }, unname(one$files), seq_along(one$files)))
+# The two tables that describe a dataset and its files.
+.dr_tables <- function(one, id, title, url) {
+  f <- unname(one$files)
+  get <- function(k) vapply(f, function(z) .dr_chr(z[[k]]), character(1))
+  own <- .dr_chr(one$licence)
+  d <- data.frame(dataset_id = rep(id, length(f)), distribution_id = if (length(f)) paste0(id, "_", seq_along(f)) else character(0), title = get("title"),
+                  format = get("format"), media_type = get("media_type"), licence_declared = get("license"), access_url = get("access_url"), download_url = get("download_url"),
+                  byte_size = suppressWarnings(as.numeric(get("byte_size"))), stringsAsFactors = FALSE)
+  d$licence_declared[is.na(d$licence_declared)] <- own
+  if (length(f)) d$format <- dr_format_normalise(d$format, d$media_type, .dr_url_of(d))
+  l <- if (length(f)) dr_licence_normalise(d$licence_declared) else data.frame(licence_id = character(0), open = logical(0))
+  d$licence_id <- l$licence_id
+  d$open_licence <- l$open
+  doi <- .dr_chr(one$doi)
+  ds <- data.frame(id = id, title = title, description = .dr_plain(one$description), publisher = .dr_plain(one$publisher), date = .dr_chr(one$date), repository = .dr_plain(one$place),
+                   keywords = .dr_join(vapply(unlist(one$keywords), .dr_plain, character(1))), formats = .dr_join(d$format),
+                   licences = .dr_join(if (length(f)) d$licence_id else dr_licence_normalise(own)$licence_id), n_files = length(f), doi = if (is.na(doi) || !nzchar(doi)) NA_character_ else doi,
+                   url = url, stringsAsFactors = FALSE)
+  rownames(ds) <- NULL
+  structure(list(datasets = ds, distributions = d, related = one$related, note = one$note), class = c("dr_dataset", "list"))
 }
 
-# Each platform turns an address into the same description, or NULL.
-.dr_platforms <- list(
+#' @export
+print.dr_dataset <- function(x, ...) {
+  d <- x$datasets[1, ]
+  cat(d$title, "\n", sep = "")
+  say <- function(k, v) if (!is.na(v)) cat(k, ": ", v, "\n", sep = "")
+  say("By", d$publisher)
+  say("In", d$repository)
+  say("Date", d$date)
+  say("Licence", if (is.na(d$licences)) "not stated or not recognised" else d$licences)
+  say("Page", .dr_url_datasets(d))
+  f <- x$distributions
+  if (nrow(f)) {
+    cat("Files:\n")
+    show <- utils::head(f, 15)
+    cat(paste0("  ", seq_len(nrow(show)), ". ", ifelse(is.na(show$title), .dr_url_of(show), show$title), ifelse(is.na(show$format), "", paste0(" (", show$format, ")"))), sep = "\n")
+    if (nrow(f) > 15) cat("  ... and", nrow(f) - 15, "more\n")
+  }
+  if (length(x$note)) cat(x$note, "\n", sep = "")
+  if (length(x$related) && nrow(x$related)) cat("Related works: ", nrow(x$related), ", in `$related`\n", sep = "")
+  invisible(x)
+}
+
+# Three repositories for data of any subject give the list of files to programs.
+# If one of them changed, its pages would be read like any other.
+.dr_repositories <- list(
   Zenodo = function(u) {
-    id <- .dr_part(u, "^https?://(?:www\\.|sandbox\\.)?zenodo\\.org/records?/([0-9]+)")
+    id <- .dr_part(u, "^https?://(?:www\\.|sandbox\\.)?zenodo\\.org/(?:records?/|doi/10\\.5281/zenodo\\.)([0-9]+)")
     if (is.null(id)) return(NULL)
     r <- .dr_try_json(paste0(.dr_root(u), "/api/records/", id))
     if (!is.null(r$metadata)) .dr_zenodo(r)
@@ -163,62 +257,6 @@
                     if (is.null(d$originalFileName)) d$filename else d$originalFileName,
                     media_type = if (is.null(d$originalFileFormat)) d$contentType else d$originalFileFormat, size = d$filesize)
          }))
-  },
-  OSF = function(u) {
-    id <- .dr_part(u, "^https?://osf\\.io/([a-z0-9]{5})(?:[/?#].*)?$")
-    if (is.null(id)) return(NULL)
-    r <- .dr_try_json(paste0("https://api.osf.io/v2/nodes/", id, "/?embed=license&embed=contributors"))$data
-    if (is.null(r)) return(NULL)
-    f <- Filter(function(z) identical(z$attributes$kind, "file"), .dr_try_json(paste0("https://api.osf.io/v2/nodes/", id, "/files/osfstorage/?page[size]=100"))$data)
-    a <- r$attributes
-    list(title = a$title, publisher = .dr_authors(lapply(r$embeds$contributors$data, function(z) z$embeds$users$data$attributes$full_name)),
-         date = substr(.dr_chr(a$date_modified), 1, 10), description = a$description, licence = .dr_which_licence(r$embeds$license$data$attributes$name), keywords = a$tags,
-         files = lapply(f, function(z) .dr_file(z$links$download, z$attributes$name, size = z$attributes$size)))
-  },
-  "datos.gob.es" = function(u) {
-    id <- .dr_part(u, "^https?://(?:www\\.)?datos\\.gob\\.es/(?:[a-z]{2}/)?catalogo/([^/?#]+)")
-    if (is.null(id)) return(NULL)
-    r <- .dr_try_json(paste0("https://datos.gob.es/apidata/catalog/dataset/", id, ".json"))$result$items
-    if (!length(r)) return(NULL)
-    r <- r[[1]]
-    text <- function(z) if (is.list(z)) { if (!is.null(z[["_value"]])) z[["_value"]] else { i <- Filter(function(k) identical(k[["_lang"]], "es"), z); .dr_chr(if (length(i)) i[[1]][["_value"]] else z[[1]][["_value"]]) } } else z
-    d <- if (!is.null(r$distribution[["_about"]]) || !is.null(r$distribution$accessURL)) list(r$distribution) else r$distribution
-    year <- .dr_part(.dr_chr(if (is.null(r$modified)) r$issued else r$modified), "\\b((?:19|20)[0-9]{2})\\b")
-    list(title = text(r$title), date = year, description = text(r$description), licence = .dr_which_licence(r$license),
-         files = lapply(d, function(z) .dr_file(if (is.null(z$downloadURL)) z$accessURL else z$downloadURL, text(z$title),
-           format = if (is.list(z$format)) NULL else z$format, media_type = if (is.list(z$format)) z$format$value, licence = .dr_which_licence(z$license, r$license))))
-  },
-  CKAN = function(u) {
-    id <- .dr_part(u, "/dataset/([^/?#]+)")
-    if (is.null(id)) return(NULL)
-    r <- .dr_try_json(paste0(sub("/([a-z]{2}(_[A-Za-z]+)?/)?dataset/.*$", "", u), "/api/3/action/package_show?id=", id))$result
-    if (is.null(r$resources)) return(NULL)
-    first <- .dr_part(u, "/resource/([^/?#]+)")
-    f <- r$resources
-    if (!is.null(first)) f <- f[order(vapply(f, function(z) !identical(z$id, first), NA))]
-    list(title = r$title, publisher = .dr_plain(r$organization$title), date = substr(.dr_chr(r$metadata_modified), 1, 10), description = r$notes,
-         licence = .dr_which_licence(r$license_url, r$license_id, r$license_title), keywords = lapply(r$tags, function(z) z$name),
-         files = lapply(f, function(z) .dr_file(z$url, z$name, format = z$format, media_type = z$mimetype, size = suppressWarnings(as.numeric(.dr_chr(z$size))))))
-  },
-  Opendatasoft = function(u) {
-    id <- .dr_part(u, "/explore/(?:dataset|assets)/([^/?#]+)")
-    if (is.null(id)) return(NULL)
-    base <- paste0(.dr_root(u), "/api/explore/v2.1/catalog/datasets/", id)
-    m <- .dr_try_json(base)$metas$default
-    if (is.null(m)) return(NULL)
-    list(title = m$title, publisher = .dr_plain(m$publisher), date = substr(.dr_chr(m$modified), 1, 10), description = m$description, licence = .dr_which_licence(m$license_url, m$license),
-         keywords = m$keyword, files = list(.dr_file(paste0(base, "/exports/csv?use_labels=true"), paste0(id, ".csv")), .dr_file(paste0(base, "/exports/geojson"), paste0(id, ".geojson"))))
-  },
-  Socrata = function(u) {
-    id <- .dr_part(u, "^https?://[^/]+/(?:[^?#]*/)?([a-z0-9]{4}-[a-z0-9]{4})(?:[/?#.].*)?$")
-    if (is.null(id)) return(NULL)
-    base <- paste0(.dr_root(u), "/api/views/", id)
-    r <- .dr_try_json(paste0(base, ".json"))
-    if (is.null(r$name)) return(NULL)
-    at <- suppressWarnings(as.numeric(.dr_chr(r$rowsUpdatedAt)))
-    list(title = r$name, publisher = .dr_plain(r$attribution), date = if (!is.na(at)) format(as.POSIXct(at, origin = "1970-01-01", tz = "UTC"), "%Y-%m-%d"),
-         description = r$description, licence = .dr_which_licence(r$license$termsLink, r$license$name, r$licenseId), keywords = r$tags,
-         files = list(.dr_file(paste0(.dr_root(u), "/resource/", id, ".csv?$limit=50000000"), paste0(id, ".csv"))))
   }
 )
 
@@ -275,91 +313,103 @@
 
 #' Find a dataset by its address or persistent identifier
 #'
-#' Describes a dataset from anywhere on the web in the format of
-#' [dr_search()], with its files, so that [dr_reuse()], [dr_download()],
-#' [dr_cite()] and [dr_replication()] work with it.
+#' Says what a dataset is and where its files are, wherever it is published,
+#' so that [dr_reuse()], [dr_download()], [dr_cite()] and [dr_replication()]
+#' work with it.
 #'
 #' It takes persistent identifiers, alone or as an address (DOI, Handle, ARK,
-#' URN:NBN, PURL), the page of a dataset, or the address of a file. It
-#' knows Zenodo, figshare, Dataverse, OSF, data.europa.eu, datos.gob.es, and
-#' portals that use CKAN, Opendatasoft or Socrata, as many cities do. In other
-#' places it looks for the description that repositories write for search
-#' engines (schema.org) and, failing that, for links to data files.
+#' URN:NBN, PURL), the page of a dataset, or the address of a file. It relies on
+#' what repositories have in common and not on a list of them: the
+#' registries of DOI (DataCite and Crossref), the description that pages carry
+#' for search engines (schema.org) and, failing that, the links to data files.
+#' Zenodo, figshare and Dataverse are also asked for their list of files.
 #'
-#' An identifier leads to a page, which does not always offer its files to
-#' programs: if none is found, download the file yourself and open it with
-#' [dr_read()]. What is not stated there, such as the licence, is left as
-#' missing: check it before reusing the data. Complete it with [dr_source()].
+#' Many repositories do not let programs read their files, or ask for an
+#' account. Then the result has the title, authors, licence and citation, no
+#' files, and a `note` that says what to do: download the file from its page
+#' and give its path to [dr_reuse()] in `file`, which keeps the citation. What is not
+#' stated, such as the licence, is left as missing: check it before reusing
+#' the data. Complete it with [dr_source()].
 #'
 #' @param x Address or identifier.
-#' @param lang Preferred languages, in order, for data.europa.eu.
-#' @return A list with `datasets` (one row) and `distributions` (one row for
-#'   each file), as in [dr_search()].
+#' @return A list with class `dr_dataset`: `datasets` (one row: title,
+#'   authors in `publisher`, date, repository, licences, DOI and address),
+#'   `distributions` (one row for each file), `related` (articles, versions and
+#'   other data that the record links to, or `NULL`) and `note`.
 #' @seealso [dr_reuse()] accepts the same addresses and does everything in one
-#'   step.
+#'   step; [dr_source()] describes a dataset by hand.
 #' @export
 #' @examplesIf interactive()
-#' s <- dr_locate("https://datosabiertos.malaga.eu/dataset/bibliotecas")
-#' s$distributions[, c("title", "format", "licence_id")]
+#' s <- dr_locate("https://doi.org/10.5281/zenodo.23123025")
+#' s
 #' cat(dr_cite(s))
-dr_locate <- function(x, lang = c("es", "en")) {
+dr_locate <- function(x) {
   if (!is.character(x) || length(x) != 1 || is.na(x) || !nzchar(trimws(x))) stop("`x` must be one address or identifier.", call. = FALSE)
   k <- .dr_identifier(x)
-  u <- .dr_direct(k$url)
-  direct <- u != k$url
-  europa <- function(u) .dr_part(u, "^https?://data\\.europa\\.eu/(?:data/datasets|88u/dataset)/([^/?#]+)")
-  named <- function(u) { for (p in names(.dr_platforms)) { r <- .dr_platforms[[p]](u); if (!is.null(r)) { r$place <- p; return(r) } } }
-  if (!is.null(europa(u))) return(dr_dataset(utils::URLdecode(europa(u)), lang))
-  known <- !is.na(dr_format_normalise(NA, url = u)) && !grepl("\\.(html?|php|aspx?)([?#].*)?$", u, ignore.case = TRUE)
-  one <- if (k$type == "address" && !direct && !known) named(u)
-  if (is.null(one) && !direct) {
-    to <- .dr_follow(k)
-    if (to != u || k$type != "address") {
-      u <- .dr_direct(to)
-      if (!is.null(europa(u))) return(dr_dataset(utils::URLdecode(europa(u)), lang))
-      one <- named(u)
+  known <- function(u) !is.na(dr_format_normalise(NA, url = u)) && !grepl("\\.(html?|php|aspx?)([?#].*)?$", u, ignore.case = TRUE)
+  named <- function(u) { for (p in names(.dr_repositories)) { r <- .dr_repositories[[p]](u); if (!is.null(r)) { r$place <- p; return(r) } } }
+  # The address of a page often has its DOI.
+  inside <- if (k$type == "address" && !known(k$url)) .dr_part(utils::URLdecode(k$url), "(10\\.[0-9]{4,}(?:\\.[0-9]+)*/[^\\s?#&]+)")
+  rec <- if (k$type == "DOI") .dr_doi_record(k$id) else if (length(inside)) tryCatch(.dr_doi_record(inside), error = function(e) NULL)
+  u <- .dr_follow(k)
+  if (k$type == "DOI" && u == k$url && length(rec$page) && !is.na(rec$page)) u <- rec$page
+  page <- u
+  u <- .dr_direct(u)
+  file <- u != page || known(u)
+  one <- why <- NULL
+  if (isTRUE(rec$text)) {
+    # The page of an article has tables and links that are not its data.
+    one <- list(note = "This DOI is that of a text, such as an article, and not of a dataset. Look in it for the DOI of its data.")
+  } else if (!file) {
+    one <- named(u)
+    if (is.null(one)) {
+      to <- .dr_redirect(u)
+      if (to != u) {
+        u <- .dr_direct(to)
+        file <- u != to || known(u)
+        if (!file) one <- named(u)
+      }
     }
+  }
+  if (is.null(one) && file) {
+    # A file with a known name needs no reading now.
+    one <- list(files = list(.dr_file(u, if (known(u)) .dr_file_name(u), format = if (!known(u)) "CSV")), title = .dr_sheet_title(u))
   }
   if (is.null(one)) {
     tmp <- tempfile()
     on.exit(unlink(tmp))
-    # A file with a known name needs no reading now.
-    if (direct || known) {
-      one <- list(files = list(.dr_file(u, if (direct && !known) NULL else .dr_file_name(u), format = if (direct && !known) "CSV")), title = .dr_sheet_title(u))
-    } else {
-      why <- .dr_fetch(u, tmp)
-      if (!is.na(why)) stop("Could not open ", u, ": ", why, call. = FALSE)
+    why <- .dr_fetch(u, tmp)
+    if (is.na(why)) {
       if (.dr_is_html(tmp)) {
         html <- paste(.dr_csv_text(tmp)$text, collapse = "\n")
         one <- .dr_schema(html, u)
-        if (is.null(one)) one <- list(title = .dr_plain(.dr_part(html, "(?is)<title[^>]*>(.*?)</title>")))
+        described <- !is.null(one)
+        if (!described) one <- list(title = .dr_plain(.dr_part(html, "(?is)<title[^>]*>(.*?)</title>")))
         if (!length(one$files)) one$files <- .dr_links(html, u)
+        if (!length(one$files) && !described && is.null(rec)) one <- NULL
       } else one <- list(files = list(.dr_file(u, NULL, format = .dr_guess(tmp))))
     }
-  }
-  if (k$type == "DOI") {
-    a <- .dr_try_json(paste0("https://api.datacite.org/dois/", utils::URLencode(k$id)))$data$attributes
-    if (!is.null(a)) {
-      if (length(a$titles)) one$title <- a$titles[[1]]$title
-      who <- .dr_authors(a$creators)
-      if (!is.null(who)) one$publisher <- who
-      if (length(a$publicationYear)) one$date <- .dr_chr(a$publicationYear)
-      if (is.null(one$licence) && length(a$rightsList)) one$licence <- do.call(.dr_which_licence, unlist(lapply(a$rightsList, function(z) list(z$rightsIdentifier, z$rightsUri, z$rights)), recursive = FALSE))
+    if (is.null(one) && is.null(rec)) {
+      if (!is.na(why)) stop("Could not open ", u, ": ", why, call. = FALSE)
+      stop("No data file was found at ", u, ". Download it from that page and open it with dr_read().", call. = FALSE)
     }
-    one$doi <- k$id
   }
-  if (!length(one$files)) {
-    stop("No data file was found at ", u, ". Download it from that page and open it with dr_read().", call. = FALSE)
+  # What the registry says about title, authors and date goes first.
+  if (is.null(one)) one <- list()
+  for (f in c("title", "publisher", "date", "doi", "place")) if (length(rec[[f]]) && !is.na(.dr_chr(rec[[f]]))) one[[f]] <- rec[[f]]
+  for (f in c("description", "licence", "keywords")) if (is.null(one[[f]])) one[[f]] <- rec[[f]]
+  one$related <- rec$related
+  if (!length(one$files)) one$files <- rec$files
+  if (k$type == "DOI") one$doi <- k$id
+  if (!length(one$files) && is.null(one$note)) {
+    one$note <- paste0(if (length(why) && !is.na(why)) "The repository does not let programs read its files." else "The page of the dataset does not list files that programs can open.",
+                       " Download the file from ", page, " and open it with dr_reuse(..., file = \"path of the file\").")
   }
   title <- .dr_plain(one$title)
-  if (is.na(title)) title <- if (is.na(.dr_chr(one$files[[1]]$title))) .dr_file_name(u) else sub("\\.[A-Za-z0-9]+$", "", one$files[[1]]$title)
-  page <- if (k$type %in% c("Handle", "ARK", "URN")) paste0(c(Handle = "https://hdl.handle.net/", ARK = "https://n2t.net/", URN = "https://nbn-resolving.org/")[[k$type]], k$id) else k$url
+  if (is.na(title)) title <- if (!length(one$files) || is.na(.dr_chr(one$files[[1]]$title))) .dr_file_name(u) else sub("\\.[A-Za-z0-9]+$", "", one$files[[1]]$title)
+  own <- if (k$type %in% c("Handle", "ARK", "URN")) paste0(c(Handle = "https://hdl.handle.net/", ARK = "https://n2t.net/", URN = "https://nbn-resolving.org/")[[k$type]], k$id) else k$url
   id <- if (is.na(k$id)) sub("/$", "", sub("^https?://", "", sub("#.*$", "", k$url))) else k$id
-  out <- dr_parse_search(list(result = list(results = list(.dr_item(one, id, title)))), lang)
-  out$datasets$url <- page
-  doi <- .dr_chr(one$doi)
-  out$datasets$doi <- if (is.na(doi) || !nzchar(doi)) NA_character_ else doi
-  out
+  .dr_tables(one, id, title, own)
 }
 
 # Format of a file without a name that says it.

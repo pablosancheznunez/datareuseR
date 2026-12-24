@@ -24,6 +24,8 @@
     win <- iconv(txt, "CP1252", "UTF-8")
     txt <- if (is.na(win)) iconv(txt, "latin1", "UTF-8") else win
   }
+  # Some repositories, such as PANGAEA, write a description between marks first.
+  if (grepl("^[[:space:]]*/[*]", txt)) txt <- sub("(?s)^\\s*/\\*.*?\\*/[ \\t]*\\r?\\n", "", txt, perl = TRUE)
   if (!nzchar(trimws(txt))) stop("The file has no content: ", path, call. = FALSE)
   list(text = txt, utf8 = utf8, bom = bom, from = if (utf8) "UTF-8" else "Windows-1252")
 }

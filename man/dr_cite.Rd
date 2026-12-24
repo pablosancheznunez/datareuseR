@@ -14,8 +14,7 @@ dr_cite(
 )
 }
 \arguments{
-\item{x}{The output of \code{\link[=dr_search]{dr_search()}}, \code{\link[=dr_dataset]{dr_dataset()}}, \code{\link[=dr_source]{dr_source()}} or
-\code{\link[=dr_parse_search]{dr_parse_search()}}.}
+\item{x}{The output of \code{\link[=dr_locate]{dr_locate()}} or \code{\link[=dr_source]{dr_source()}}.}
 
 \item{id}{Identifiers of the datasets to cite; all by default.}
 
@@ -37,9 +36,9 @@ Writes the attribution that most open licences require: publisher, year,
 title, address, licence and date of access.
 }
 \examples{
-res <- dr_parse_search(dr_example("search_bibliotecas"))
-id <- res$datasets$id[1]
-cat(dr_cite(res, id, accessed = "2026-11-24"))
-cat(dr_cite(res, id, lang = "es", accessed = "2026-11-24", changed = TRUE))
-cat(dr_cite(res, id, style = "bibtex", accessed = "2026-11-24"))
+s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
+               licence = "CC-BY-4.0", date = 2025)
+cat(dr_cite(s, accessed = "2026-11-24"))
+cat(dr_cite(s, lang = "es", accessed = "2026-11-24", changed = TRUE))
+cat(dr_cite(s, style = "bibtex", accessed = "2026-11-24"))
 }

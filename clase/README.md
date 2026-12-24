@@ -1,6 +1,6 @@
 # Material de clase
 
-- [practicas.Rmd](practicas.Rmd): cinco prácticas en español, de 45 a 60 minutos,
+- [practicas.Rmd](practicas.Rmd): seis prácticas en español, de 45 a 60 minutos,
   con rúbrica. Del mismo archivo salen las dos versiones:
 
 ```r

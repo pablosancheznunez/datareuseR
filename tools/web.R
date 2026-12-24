@@ -27,6 +27,6 @@ app <- sub("getNamespace(\"datareuseR\")", "web_ns", app, fixed = TRUE)
 head <- c("library(shiny)", "library(jsonlite)", "library(readxl)", "web_ns <- new.env(parent = globalenv())",
           "web_ns$system.file <- function(..., package, mustWork) normalizePath(file.path(\"pkg\", ...), \"/\")",
           "sys.source(\"pkg/code.R\", envir = web_ns)", "attach(web_ns, name = \"datareuseR\")",
-          "options(datareuseR.web = TRUE, datareuseR.app_lang = \"es\", datareuseR.tables = tempfile())")
+          "options(datareuseR.web = TRUE, datareuseR.app_lang = \"es\")")
 write(c(head, app[!grepl("^library\\(", app)]), file.path(out, "app.R"))
 file.copy(c("inst/app/words.R", "inst/app/www"), out, recursive = TRUE)

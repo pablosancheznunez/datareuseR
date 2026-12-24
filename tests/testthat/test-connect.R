@@ -105,35 +105,6 @@ test_that("OpenRefine is asked in its own terms", {
   expect_error(dr_openrefine(data.frame(a = 1), server = "http://127.0.0.1:9", open = FALSE), "does not answer")
 })
 
-test_that("several sources are searched together", {
-  zen <- list(hits = list(total = 2, hits = list(
-    list(doi = "10.5281/zenodo.1", metadata = list(title = "A", creators = list(list(name = "Doe, J")), publication_date = "2024-02-01", license = list(id = "cc-by-4.0")),
-         files = list(list(key = "a.csv", size = 3, links = list(self = "https://zenodo.org/a"))))))
-  )
-  cit <- list(meta = list(total = 7), data = list(list(attributes = list(doi = "10.1/b", titles = list(list(title = "B")), creators = list(list(name = "Roe, R")), publisher = "Dryad", publicationYear = 2020,
-    url = "https://x.org/b", rightsList = list(list(rightsIdentifier = "cc0-1.0"))))))
-  e <- new.env(parent = asNamespace("datareuseR"))
-  e$.dr_try_json <- function(url) if (grepl("zenodo.org/api", url, fixed = TRUE)) zen else if (grepl("datacite", url)) cit
-  copy <- function(f) { environment(f) <- e; f }
-  e$.dr_search_zenodo <- copy(datareuseR:::.dr_search_zenodo)
-  e$.dr_search_datacite <- copy(datareuseR:::.dr_search_datacite)
-  e$.dr_search_europa <- function(...) stop("down")
-  f <- copy(dr_search)
-  expect_warning(s <- f("x"), "data.europa.eu did not answer")
-  expect_equal(s$sources$source, c("Zenodo", "DataCite"))
-  expect_equal(s$count, 9)
-  expect_equal(s$datasets$url, c("https://doi.org/10.5281/zenodo.1", "https://doi.org/10.1/b"))
-  expect_equal(s$distributions$licence_id, c("CC-BY-4.0", "CC0-1.0"))
-  l <- dr_landscape(s)
-  expect_equal(l$publisher, c("Zenodo", "Dryad"))
-  expect_equal(l$ready, c(TRUE, FALSE))
-  expect_match(dr_cite(s)[[2]], "Roe, R (2020). B [Data set]. Dryad. https://doi.org/10.1/b.", fixed = TRUE)
-  expect_match(dr_protocol(s)$text, "searched in data.europa.eu, Zenodo, DataCite with", fixed = TRUE)
-  expect_error(f("x", source = "zenodo", country = "es"), "Only the source")
-  expect_error(f("x", source = "other"), "Unknown source")
-  expect_error(f("x", source = "europa"), "down")
-})
-
 test_that("documents of LibreOffice Writer have tables, texts and pictures", {
   png <- tempfile(fileext = ".png")
   dr_plot(loans(), "library", "loans", file = png, dpi = 40)
@@ -152,4 +123,69 @@ test_that("links to Google Sheets become files", {
   id <- strrep("a", 44)
   u <- paste0("https://docs.google.com/spreadsheets/d/", id, "/edit?usp=sharing#gid=12")
   expect_equal(datareuseR:::.dr_direct(u), paste0("https://docs.google.com/spreadsheets/d/", id, "/export?format=csv&gid=12"))
+})
+
+test_that("connections between columns are found, drawn and explained", {
+  a <- dr_read(dr_example("loans_csv"))
+  b <- dr_read(dr_example("towns_csv"))
+  k <- dr_connections(list(loans = a, towns = b))
+  v <- k[k$kind == "values", ]
+  expect_setequal(paste(v$x, v$y), c("municipality town", "year year"))
+  by <- attr(k, "joins")[[1]]$by
+  expect_equal(by[["municipality"]], "town")
+  expect_equal(by[["year"]], "year")
+  j <- dr_join(a, b, by)$data
+  expect_equal(nrow(j), nrow(a))
+  expect_false(anyNA(j$inhabitants))
+  expect_output(print(k), "municipality")
+  for (l in c("en", "es")) {
+    f <- tempfile(fileext = ".png")
+    p <- dr_plot_connections(k, lang = l, file = f, dpi = 40)
+    expect_true(file.size(f) > 0)
+    expect_match(dr_caption(p, lang = l), "municipality")
+  }
+  one <- dr_connections(a)
+  expect_true(all(one$kind == "together"))
+  expect_true(all(abs(dr_connections(a, min_strength = 0.6)$strength) >= 0.6))
+  # Nothing in common is an answer, not an error.
+  none <- dr_connections(list(x = data.frame(a = letters[1:5]), y = data.frame(b = LETTERS[10:14])))
+  expect_equal(nrow(none), 0)
+  expect_output(print(none), "[a-z]")
+})
+
+test_that("several datasets are combined at once, whatever their order", {
+  a <- dr_read(dr_example("loans_csv"))
+  b <- dr_read(dr_example("towns_csv"))
+  s <- dr_read(dr_example("staff_csv"))
+  k <- dr_combine(a, b, s)
+  expect_equal(dim(k$data), c(60L, 11L))
+  expect_equal(k$steps$dataset, c("b", "s"))
+  expect_equal(k$steps$matched, c(60L, 60L))
+  expect_false(anyNA(k$data$staff))
+  expect_equal(k$steps$repeated, c(TRUE, FALSE))
+  expect_output(print(k), "do not add them up")
+  # Its own answer repeats it.
+  expect_equal(dr_combine(list(a = a, b = b, s = s), by = k$by)$data, k$data)
+  # One that only connects through another, which comes later.
+  zones <- data.frame(zone = c("north", "south", "west"), chief = c("Ana", "Luis", "Eva"))
+  towns <- data.frame(town = c("Getafe", "Leganes", "Parla", "Colmenarejo", "Fuenlabrada"), zone = c("south", "south", "south", "west", "south"))
+  z <- suppressWarnings(dr_combine(list(loans = a, zones = zones, towns = towns)))
+  expect_equal(z$steps$dataset, c("towns", "zones"))
+  expect_equal(unique(z$data$chief[z$data$municipality == "Getafe"]), "Luis")
+  # Same columns: more rows. Names used three times stay different.
+  z <- dr_combine(list(x = a[1:20, ], y = a[21:40, ], v = a[41:60, ]))
+  expect_equal(nrow(z$data), 60)
+  expect_equal(unique(z$data$source), c("x", "y", "v"))
+  u <- data.frame(id = c("p", "q", "r"), n = 1:3)
+  z <- dr_combine(list(a = cbind(u, w = 1, m = 2), b = cbind(u, i = 1, j = 2), c = cbind(u, k = 1, l = 3)), by = list(b = "id", c = "id"))
+  expect_equal(names(z$data), c("id", "n", "w", "m", "n_b", "i", "j", "n_c", "k", "l"))
+  # What cannot be combined is said.
+  expect_warning(z <- dr_combine(a, data.frame(q = 1:3, t = 4:6)), "Left out")
+  expect_equal(z$steps$how, "left out")
+  expect_error(dr_combine(a), "at least two")
+  expect_error(dr_combine(list(a = a, b = b), by = list(b = c(nope = "town"))), "b: Not a column")
+  expect_error(dr_combine(list(a = a, b = b), by = list(b = c(municipality = "town"))), "repeated")
+  f <- tempfile(fileext = ".png")
+  dr_plot_connections(dr_connections(a, b, s), file = f, dpi = 40)
+  expect_true(file.size(f) > 0)
 })

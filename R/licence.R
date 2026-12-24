@@ -100,26 +100,15 @@ print.dr_compatibility <- function(x, ...) {
   invisible(x)
 }
 
-# Page of each dataset: its DOI, the address given in dr_source(), or the portal.
-.dr_url_datasets <- function(d) {
-  out <- .dr_dataset_url(d$id)
-  if (!is.null(d$url)) out <- ifelse(is.na(d$url), out, d$url)
-  if (!is.null(d$doi)) out <- ifelse(is.na(d$doi), out, paste0("https://doi.org/", d$doi))
-  out
-}
-
-.dr_dataset_url <- function(id) {
-  paste0("https://data.europa.eu/data/datasets/", vapply(id, utils::URLencode, character(1), reserved = TRUE,
-                                                        USE.NAMES = FALSE))
-}
+# Page of each dataset: its DOI or its address.
+.dr_url_datasets <- function(d) ifelse(is.na(d$doi), d$url, paste0("https://doi.org/", d$doi))
 
 #' Cite datasets
 #'
 #' Writes the attribution that most open licences require: publisher, year,
 #' title, address, licence and date of access.
 #'
-#' @param x The output of [dr_search()], [dr_dataset()], [dr_source()] or
-#'   [dr_parse_search()].
+#' @param x The output of [dr_locate()] or [dr_source()].
 #' @param id Identifiers of the datasets to cite; all by default.
 #' @param style `"text"` or `"bibtex"`.
 #' @param lang `"en"` or `"es"`, for the fixed words of the citation.
@@ -130,11 +119,11 @@ print.dr_compatibility <- function(x, ...) {
 #'   checked.
 #' @export
 #' @examples
-#' res <- dr_parse_search(dr_example("search_bibliotecas"))
-#' id <- res$datasets$id[1]
-#' cat(dr_cite(res, id, accessed = "2026-11-24"))
-#' cat(dr_cite(res, id, lang = "es", accessed = "2026-11-24", changed = TRUE))
-#' cat(dr_cite(res, id, style = "bibtex", accessed = "2026-11-24"))
+#' s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
+#'                licence = "CC-BY-4.0", date = 2025)
+#' cat(dr_cite(s, accessed = "2026-11-24"))
+#' cat(dr_cite(s, lang = "es", accessed = "2026-11-24", changed = TRUE))
+#' cat(dr_cite(s, style = "bibtex", accessed = "2026-11-24"))
 dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "es"), accessed = Sys.Date(),
                     changed = FALSE) {
   style <- match.arg(style)
@@ -156,7 +145,7 @@ dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "e
   accessed <- format(as.Date(accessed), "%Y-%m-%d")
   out <- vapply(seq_len(nrow(ds)), function(i) {
     d <- ds[i, ]
-    date <- if (is.na(d$modified)) d$issued else d$modified
+    date <- d$date
     year <- if (is.na(date)) w[["nd"]] else substr(date, 1, 4)
     pub <- if (is.na(d$publisher)) w[["np"]] else d$publisher
     title <- sub("\\.$", "", trimws(d$title))
@@ -166,7 +155,7 @@ dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "e
       paste(ifelse(is.na(l$url), l$name, paste0(l$name, " (", l$url, ")")), collapse = "; ")
     url <- .dr_url_datasets(d)
     # A dataset with DOI names its repository too.
-    at <- if (length(d$doi) && !is.na(d$doi) && !is.na(d$catalog)) paste0(d$catalog, ". ") else ""
+    at <- if (length(d$doi) && !is.na(d$doi) && !is.na(d$repository)) paste0(d$repository, ". ") else ""
     if (style == "text") {
       return(paste0(pub, " (", year, "). ", title, " [", w[["data"]], "]. ", at, url, ". ", w[["lic"]], ": ", lic, ". ",
                     w[["acc"]], " ", accessed, ".", if (changed) paste0(" ", w[["chg"]])))

@@ -4,43 +4,47 @@
 \name{datareuseR-package}
 \alias{datareuseR}
 \alias{datareuseR-package}
-\title{datareuseR: Learn to Open, Combine, Analyse and Cite Any Dataset}
+\title{datareuseR: Learn from Any Dataset: Open, Connect, Analyse and Cite It}
 \description{
-Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, web addresses and persistent identifiers (DOI, Handle, ARK, URN or PURL) in research repositories and open data portals, and finds datasets by topic in several sources. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Stacks and joins datasets, and tells whether their licences can be combined. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries, records of searches for the methods section and folders to repeat a study. Describes data with the Data Catalogue Vocabulary Application Profile (DCAT-AP). Includes an application, in English and Spanish, to do it without writing code. Topics are searched in 'DataCite' \url{https://datacite.org}, 'Zenodo' \url{https://zenodo.org} and \url{https://data.europa.eu}.
+Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, and those behind a web address or a persistent identifier (DOI, Handle, ARK, URN or PURL), and keeps their citation. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Finds what connects two or more datasets, combines them by what they have in common, and tells whether their licences allow it. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries and folders to repeat a study. Includes an application, in English and Spanish, to do it without writing code. The internet is only used to open links and identifiers.
 }
 \details{
-Tools to open any dataset, learn from it, and share what was found:
+Tools to open any dataset, learn from it, find what connects it to others and
+share the result. Everything works with files of your own and without the
+internet, which is only used to open links and persistent identifiers.
 
 \itemize{
 \item \strong{Open} - \code{\link[=dr_read]{dr_read()}} for files, \code{\link[=dr_locate]{dr_locate()}} for web addresses and
-persistent identifiers, \code{\link[=dr_search]{dr_search()}} for topics, and \code{\link[=dr_download]{dr_download()}}.
-\item \strong{Assess} - \code{\link[=dr_licence_normalise]{dr_licence_normalise()}}, \code{\link[=dr_format_normalise]{dr_format_normalise()}},
-\code{\link[=dr_stars]{dr_stars()}}, \code{\link[=dr_metadata_check]{dr_metadata_check()}} and \code{\link[=dr_profile]{dr_profile()}}.
-\item \strong{Map a topic} - \code{\link[=dr_landscape]{dr_landscape()}}, \code{\link[=dr_landscape_by]{dr_landscape_by()}}, \code{\link[=dr_keywords]{dr_keywords()}}
-and \code{\link[=dr_plot_landscape]{dr_plot_landscape()}}.
+persistent identifiers, \code{\link[=dr_source]{dr_source()}} to describe data by hand, and
+\code{\link[=dr_download]{dr_download()}}.
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
 in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data changed.
-\item \strong{Analyse} - \code{\link[=dr_read]{dr_read()}}, \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}},
-\code{\link[=dr_trend]{dr_trend()}}, \code{\link[=dr_relations]{dr_relations()}} and \code{\link[=dr_compare]{dr_compare()}}.
-\item \strong{Combine} - \code{\link[=dr_stack]{dr_stack()}} and \code{\link[=dr_join]{dr_join()}}.
-\item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and
-\code{\link[=dr_explore]{dr_explore()}}.
+\item \strong{Connect} - \code{\link[=dr_connections]{dr_connections()}} and \code{\link[=dr_plot_connections]{dr_plot_connections()}} show what
+goes together in one or more datasets; \code{\link[=dr_combine]{dr_combine()}} puts several
+together at once, \code{\link[=dr_join]{dr_join()}} and \code{\link[=dr_stack]{dr_stack()}} two or more in one way, and
+\code{\link[=dr_compare]{dr_compare()}} tells two versions apart.
+\item \strong{Analyse} - \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}}, \code{\link[=dr_trend]{dr_trend()}} and
+\code{\link[=dr_relations]{dr_relations()}}.
+\item \strong{Draw} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}} and \code{\link[=dr_explore]{dr_explore()}}.
 \item \strong{Take it elsewhere} - \code{\link[=dr_export]{dr_export()}}, \code{\link[=dr_ggplot]{dr_ggplot()}},
 \code{\link[=dr_chart_export]{dr_chart_export()}} and \code{\link[=dr_openrefine]{dr_openrefine()}}.
-\item \strong{Research} - \code{\link[=dr_protocol]{dr_protocol()}}, \code{\link[=dr_codebook]{dr_codebook()}}, \code{\link[=dr_source]{dr_source()}},
-\code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_export]{dr_export()}} and \code{\link[=dr_replication]{dr_replication()}}.
-\item \strong{Describe} - \code{\link[=dr_dcat]{dr_dcat()}} and \code{\link[=dr_write_dcat]{dr_write_dcat()}} produce DCAT-AP
-metadata.
+\item \strong{Cite and share} - \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_codebook]{dr_codebook()}},
+\code{\link[=dr_licence_compatible]{dr_licence_compatible()}} and \code{\link[=dr_replication]{dr_replication()}}.
 }
 
 \code{\link[=dr_reuse]{dr_reuse()}} does the whole journey in one step, and \code{\link[=dr_app]{dr_app()}} opens an
-application to do it without code.
-
-Reference tables: \code{\link[=dr_licences]{dr_licences()}}, \code{\link[=dr_formats]{dr_formats()}}, \code{\link[=dr_themes]{dr_themes()}};
-\code{\link[=dr_update_tables]{dr_update_tables()}} brings them up to date.
+application to do it without code. \code{\link[=dr_example]{dr_example()}} has data to learn with.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://pablosancheznunez.com/datareuseR/}
+  \item \url{https://github.com/pablosancheznunez/datareuseR}
+  \item Report bugs at \url{https://github.com/pablosancheznunez/datareuseR/issues}
+}
 }
 \author{
-\strong{Maintainer}: Pablo S<c3><a1>nchez-N<c3><ba><c3><b1>ez \email{psancheznunez@outlook.com} (\href{https://orcid.org/0000-0001-7845-9506}{ORCID}) [copyright holder]
+\strong{Maintainer}: Pablo Sánchez-Núñez \email{psancheznunez@outlook.com} (\href{https://orcid.org/0000-0001-7845-9506}{ORCID}) [copyright holder]
 
 }
 \keyword{internal}

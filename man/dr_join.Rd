@@ -4,17 +4,18 @@
 \alias{dr_join}
 \title{Join two datasets by a common key}
 \usage{
-dr_join(x, y, by)
+dr_join(x, y, by, suffix = "_y")
 }
 \arguments{
 \item{x, y}{Data frames. All the rows of \code{x} are kept.}
 
 \item{by}{Key columns: names present in both, or a named vector such as
 \code{c(municipality = "town")} when they differ (\code{x} first).}
+
+\item{suffix}{Added to the columns of \code{y} whose name is already in \code{x}.}
 }
 \value{
-A list with class \code{dr_join}: \code{data} (\code{x} with the columns of \code{y};
-repeated names get the suffix \code{_y}), \code{matched} and \code{unmatched_x} (rows
+A list with class \code{dr_join}: \code{data} (\code{x} with the columns of \code{y}), \code{matched} and \code{unmatched_x} (rows
 of \code{x}), \code{unmatched_y} and \code{unmatched_x_keys}, \code{unmatched_y_keys} (the
 keys, to review them). It stops when a key is repeated in \code{y}, since the
 rows of \code{x} would be multiplied.
@@ -35,4 +36,7 @@ people <- data.frame(town = c("GETAFE", "LEGANES", "Parla"), population = c(1850
 j <- dr_join(loans, people, by = c(municipality = "town"))
 j
 head(j$data)
+}
+\seealso{
+\code{\link[=dr_combine]{dr_combine()}} for more than two datasets.
 }

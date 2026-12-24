@@ -1,79 +1,60 @@
 # datareuseR 1.0.0
 
 First stable version: names of functions, arguments and columns will not
-change without notice.
+change without notice. The package no longer depends on any data portal: it
+works with the files, links and identifiers that you bring, and needs the
+internet only to open those.
 
 Any dataset:
 
 * `dr_locate()` finds a dataset by its address or persistent identifier (DOI,
-  Handle, ARK, URN:NBN or PURL) in Zenodo, figshare, Dataverse, OSF, portals
-  with CKAN, Opendatasoft or Socrata, and pages that describe or link their
-  files. `dr_reuse()` accepts the same addresses, and `file` chooses which file.
-* `dr_search()` looks for a topic in Zenodo and DataCite too, and not only in
-  data.europa.eu. `source` chooses where.
-* `dr_read()` also reads ODS, JSON Lines, SPSS, Stata, SAS and Parquet files.
-* The application opens all of them from its search box, also to combine them.
+  Handle, ARK, URN:NBN or PURL). It relies on the registries of DOI and on the
+  description that pages carry, so it does not depend on a list of
+  repositories. A DOI gives at least its title, authors, licence, citation and
+  related works.
+* `dr_reuse()` accepts the same addresses, and `file` chooses which file. When a
+  repository does not let programs read its files, download the file by hand and
+  give its path in `file`: the citation is kept.
+* `dr_read()` also reads Excel, ODS, ZIP, JSON Lines, SPSS, Stata, SAS and
+  Parquet files.
+
+Connecting data:
+
+* `dr_connections()` finds which columns go together, and which join several
+  datasets, even when their names and spelling are different.
+  `dr_plot_connections()` draws them.
+* `dr_combine()` puts together two, three or more datasets at once, by what they
+  have in common, and says what matched.
+* `dr_stack()` puts together files with the same structure, such as one per
+  year, and says which columns are missing from which file.
 
 Any tool:
 
-* `dr_export()` writes data in 19 formats: also TSV, ODS, ODT, JSON, JSON Lines,
-  GeoJSON, XML, SQL, SPSS, Stata, SAS, Parquet, RDS and Markdown.
-* `dr_plot()` has six styles (`style`), `colours` and `font`, and also saves
-  TIFF, JPEG, BMP and EPS.
+* `dr_export()` writes data in 19 formats, and reports with charts and texts for Word,
+  LibreOffice and the web.
+* `dr_plot()` has six styles (`style`), `colours`, `font`, `dpi` and `background`,
+  white or transparent, and also saves TIFF, JPEG, BMP and EPS.
 * `dr_ggplot()` turns a chart into a 'ggplot2' object, and `dr_chart_export()`
   prepares it for Flourish, Datawrapper, RAWGraphs and Vega-Lite.
 * `dr_openrefine()` sends data to OpenRefine and `dr_from_openrefine()` brings
   them back with the list of changes.
+* `dr_caption()` describes a chart in words, for the caption or as alternative text.
 
 Use without code:
 
-* `dr_app()` opens an application, in English and Spanish, to study a topic as a
-  whole and to search, combine, filter, analyse and report. The datasets found
-  are a field of marks that can be chosen by dragging. Charts show their values
-  under the pointer. Next to each result there are notes on how to interpret it
-  and its R code, explained line by line. Results are gathered in a report for
-  Word or the web. The name takes you to the start without losing the work, and
-  the Back button of the browser works. The application is also on the web, without installing
-  anything.
+* `dr_app()` opens an application, in English and Spanish, to open, combine,
+  filter, analyse and report. Next to each result there are notes on how to
+  interpret it and its R code, explained line by line. It is also on the web,
+  without installing anything.
 
-Studying a topic and not only one dataset:
+For research and teaching:
 
-* `dr_landscape()` turns a search into one table: publisher, theme, year,
-  format, licence and whether each dataset can be used now.
-* `dr_landscape_by()` compares publishers, themes, countries, formats or years.
-* `dr_keywords()` finds the keywords that go together.
-* `dr_plot_landscape()` draws the field, the flows from publisher to licence,
-  the keywords and the comparison, and `dr_caption()` describes them.
-* `dr_search()` also returns the keywords in the preferred language
-  (`keywords_lang`).
-
-Combining datasets and describing charts:
-
-* `dr_stack()` puts together files with the same structure, such as one per
-  year, and says which columns are missing from which file.
-* `dr_caption()` describes a chart in words, for the figure caption or as
-  alternative text, with the figures of the data.
-
-For research:
-
-* `dr_protocol()` records how the datasets were found and chosen, with the
-  counts and a paragraph for the methods section. `dr_search()` now returns
-  the details of the search.
-* `dr_codebook()` writes the data dictionary.
-* `dr_source()` describes data from outside the portal, with DOI, so that they
-  can be downloaded, analysed and cited like the others.
-* `dr_replication()` prepares a folder with everything needed to repeat a
-  study, ready to deposit.
-* `dr_export()` saves tables for Word, Excel, LaTeX, CSV and HTML. In Word and
-  HTML it also takes charts and texts, to put a report together.
-* `dr_plot()` and `dr_plot_search()` gain `dpi`, 300 by default, and
-  `background`, white or transparent.
-* New vignette in Spanish, "Guía de datareuseR".
+* `dr_codebook()` writes the data dictionary, `dr_source()` describes data by hand,
+  and `dr_replication()` prepares a folder with everything needed to repeat a study.
+* `dr_example()` has three related datasets to learn with, and there is a guide in Spanish.
 
 Reading files, after testing 222 real files of 14 countries:
 
-* `dr_read()` reads Excel files (with 'readxl') and ZIP files, also when the
-  portal gives them another extension.
 * Titles above the table and notes under it are skipped, in CSV and Excel
   files.
 * Numbers with spaces between thousands, or with `%`, are understood, and so
@@ -81,10 +62,10 @@ Reading files, after testing 222 real files of 14 countries:
 * Names such as `articleId` become `article_id`.
 * Large files with dates are read and explored much faster.
 
-Fewer updates needed:
-
-* `dr_update_tables()` downloads the current tables of licences and formats
-  without installing a new version.
+Removed, because they depended on one portal: `dr_search()`, `dr_dataset()`,
+`dr_parse_search()`, `dr_profile()`, `dr_metadata_check()`, `dr_stars()`,
+`dr_report()`, `dr_plot_search()`, `dr_check_links()`, `dr_themes()`, `dr_dcat()`,
+`dr_write_dcat()` and `dr_validate_dcat()`.
 
 # datareuseR 0.3.0
 

@@ -46,6 +46,3 @@ d <- dr_read(dr_example("loans_csv"))
 f <- tempfile(fileext = ".html")
 dr_explore(d, f, title = "Loans")
 }
-\seealso{
-\code{\link[=dr_report]{dr_report()}} for the metadata of the results of a search.
-}

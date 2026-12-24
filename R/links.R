@@ -1,63 +1,5 @@
 .dr_url_of <- function(d) ifelse(is.na(d$download_url), d$access_url, d$download_url)
 
-# HTTP status and content type of a URL, from its headers.
-.dr_head <- function(url, timeout) {
-  args <- list(url = utils::URLencode(url), redirect = TRUE)
-  if ("timeout" %in% names(formals(curlGetHeaders))) args$timeout <- timeout
-  h <- tryCatch(suppressWarnings(do.call(curlGetHeaders, args)), error = function(e) conditionMessage(e))
-  if (is.null(attr(h, "status"))) return(list(status = NA_integer_, type = NA_character_, error = h[1]))
-  ct <- grep("^content-type:", h, ignore.case = TRUE, value = TRUE)
-  type <- if (length(ct)) trimws(sub(";.*$", "", sub("^[^:]*:", "", ct[length(ct)]))) else NA_character_
-  list(status = as.integer(attr(h, "status")), type = tolower(type), error = NA_character_)
-}
-
-.dr_link_result <- function(status, type, format) {
-  if (is.na(status)) return("unreachable")
-  if (status %in% c(404L, 410L)) return("broken")
-  if (status >= 400L || status < 200L) return("uncertain")
-  if (!is.na(type) && grepl("html", type, fixed = TRUE) && !(format %in% "HTML")) return("web_page")
-  "ok"
-}
-
-#' Check the links of distributions
-#'
-#' Asks each server for the headers of the file, without downloading it,
-#' to find out which distributions can be obtained. Each distinct address
-#' is asked once.
-#'
-#' @param distributions Rows of the `distributions` table of [dr_search()].
-#' @param timeout Seconds to wait for each server.
-#' @param delay Seconds between requests, to be polite with the servers.
-#' @return A data frame with one row per distribution: `dataset_id`,
-#'   `distribution_id`, `url`, `status` (HTTP code), `content_type` and
-#'   `result`: `"ok"`; `"web_page"` (the address gives a web page and not
-#'   the declared file); `"broken"` (the server says it does not exist);
-#'   `"unreachable"` (no answer); `"uncertain"` (the server refuses the
-#'   question or has an error, which does not prove that the file is
-#'   missing); or `"no_url"`.
-#' @export
-#' @examplesIf interactive()
-#' res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 5)
-#' table(dr_check_links(res$distributions)$result)
-dr_check_links <- function(distributions, timeout = 10, delay = 0.2) {
-  d <- distributions
-  url <- if (nrow(d)) .dr_url_of(d) else character(0)
-  web <- unique(url[!is.na(url) & grepl("^https?://", url, ignore.case = TRUE)])
-  got <- lapply(seq_along(web), function(i) {
-    if (i > 1) Sys.sleep(delay)
-    .dr_head(web[i], timeout)
-  })
-  m <- match(url, web)
-  status <- vapply(m, function(i) if (is.na(i)) NA_integer_ else got[[i]]$status, integer(1))
-  type <- vapply(m, function(i) if (is.na(i)) NA_character_ else got[[i]]$type, character(1))
-  fmt <- if (is.null(d$format)) rep(NA_character_, nrow(d)) else d$format
-  result <- vapply(seq_along(url), function(i) {
-    if (is.na(url[i])) "no_url" else if (is.na(m[i])) "uncertain" else .dr_link_result(status[i], type[i], fmt[i])
-  }, character(1))
-  data.frame(dataset_id = as.character(d$dataset_id), distribution_id = as.character(d$distribution_id), url = url,
-             status = status, content_type = type, result = result, stringsAsFactors = FALSE)
-}
-
 # SHA-256 where R has it (4.5.0 or later), MD5 otherwise.
 .dr_hash <- function(path, algorithm = NULL) {
   sha <- get0("sha256sum", envir = asNamespace("tools"), mode = "function")
@@ -143,9 +85,9 @@ dr_verify <- function(dir, remote = FALSE) {
 #' records in `provenance.csv` where each one came from, when, and its hash
 #' (SHA-256, or MD5 in versions of R before 4.5), so that [dr_verify()] can
 #' tell later whether the data have changed. Access URLs sometimes point to
-#' web pages rather than files; see [dr_check_links()].
+#' web pages rather than files: [dr_reuse()] notices it.
 #'
-#' @param distributions Rows of the `distributions` table of [dr_search()].
+#' @param distributions Rows of the `distributions` table of [dr_locate()].
 #' @param dir Destination directory.
 #' @param overwrite Download again the files already obtained from the same
 #'   address?
@@ -154,8 +96,8 @@ dr_verify <- function(dir, remote = FALSE) {
 #'   warning).
 #' @export
 #' @examplesIf interactive()
-#' res <- dr_search("bibliotecas", catalog = "datos-gob-es", format = "CSV", max = 3)
-#' paths <- dr_download(res$distributions[res$distributions$format %in% "CSV", ], tempdir())
+#' s <- dr_locate("https://doi.org/10.5281/zenodo.3960218")
+#' paths <- dr_download(s$distributions[s$distributions$format %in% "CSV", ], tempdir())
 dr_download <- function(distributions, dir, overwrite = FALSE, provenance = TRUE) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   d <- distributions

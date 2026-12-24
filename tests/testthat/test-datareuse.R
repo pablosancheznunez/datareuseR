@@ -1,21 +1,7 @@
-res <- dr_parse_search(dr_example("search_bibliotecas"))
-
-test_that("saved API responses are parsed into tidy tables", {
-  expect_equal(nrow(res$datasets), 40)
-  expect_true(all(res$datasets$catalog == "datos-gob-es"))
-  expect_equal(sum(res$datasets$n_distributions), nrow(res$distributions))
-  expect_true(all(res$distributions$dataset_id %in% res$datasets$id))
-  expect_true(all(c("mqa_score", "max_stars", "max_format_stars", "licences") %in% names(res$datasets)))
-  expect_true(is.numeric(res$datasets$mqa_score))
-})
-
-test_that("empty and single-dataset responses are handled", {
-  e <- dr_parse_search(list(result = list(count = 0, results = list())))
-  expect_equal(nrow(e$datasets), 0)
-  raw <- jsonlite::read_json(dr_example("search_bibliotecas"), simplifyVector = FALSE)
-  one <- dr_parse_search(list(result = raw$result$results[[1]]))
-  expect_equal(nrow(one$datasets), 1)
-})
+# A dataset as dr_locate() describes it, without asking the internet.
+res <- .dr_tables(list(publisher = "Town Council", date = "2025-03-01", licence = "CC-BY-4.0", doi = "10.1234/abc", place = "Archive",
+                       files = list(list(title = "loans.csv", download_url = "https://example.org/loans.csv", format = "CSV"))),
+                  "10.1234/abc", "Library loans", "https://doi.org/10.1234/abc")
 
 test_that("licences are normalised", {
   l <- dr_licence_normalise(c(
@@ -36,23 +22,6 @@ test_that("formats are inferred from declaration, media type or URL", {
   expect_equal(f, c("CSV", "XLSX", "JSON", "ODS", "CSV", "RDF_XML"))
 })
 
-test_that("five-star levels follow the scheme", {
-  expect_equal(dr_stars(c("PDF", "XLSX", "CSV", "RDF_XML", "CSV", "CSV", NA),
-                        c(TRUE, TRUE, TRUE, TRUE, FALSE, NA, TRUE)),
-               c(1, 2, 3, 4, 0, NA, NA))
-})
-
-test_that("metadata checklist and profile are consistent", {
-  chk <- dr_metadata_check(res)
-  expect_equal(nrow(chk), nrow(res$datasets))
-  expect_true(all(chk$overall >= 0 & chk$overall <= 1))
-  expect_true(all(c("findability", "accessibility", "interoperability", "reusability") %in% names(chk)))
-  p <- dr_profile(res, ref_date = as.Date("2026-11-24"))
-  expect_equal(sum(p$n_datasets), nrow(res$datasets))
-  expect_true(all(p$share_open_licence >= 0 & p$share_open_licence <= 1))
-  expect_error(dr_profile(res, by = "nope"), "column")
-})
-
 test_that("CSV checker separates good and bad files", {
   g <- dr_check_csv(dr_example("good_csv"))
   expect_true(all(g$pass))
@@ -65,30 +34,8 @@ test_that("CSV checker separates good and bad files", {
   expect_error(dr_check_csv("nope.csv"), "not found")
 })
 
-test_that("DCAT-AP metadata is built, validated and written", {
-  m <- dr_dcat("Título", "Descripción del conjunto de datos.", publisher = "Org",
-               licence = "CC-BY-4.0", keywords = c("a", "b"), theme = "EDUC",
-               distributions = data.frame(access_url = "https://x.es/d.csv", format = "CSV"),
-               issued = "2026-01-01", language = "SPA", frequency = "ANNUAL")
-  g <- m[["@graph"]][[1]]
-  expect_equal(g[["dct:title"]], "Título")
-  expect_equal(g[["dcat:distribution"]][[1]][["dct:license"]][["@id"]],
-               "https://creativecommons.org/licenses/by/4.0/")
-  expect_match(g[["dcat:distribution"]][[1]][["dcat:mediaType"]][["@id"]], "text/csv$")
-  f <- tempfile(fileext = ".jsonld"); dr_write_dcat(m, f)
-  back <- jsonlite::read_json(f)
-  expect_equal(back[["@graph"]][[1]][["dcat:theme"]][[1]][["@id"]],
-               "http://publications.europa.eu/resource/authority/data-theme/EDUC")
-  expect_error(dr_dcat("", "x"), "mandatory")
-  expect_error(dr_dcat("x", "y", theme = "NOPE"), "Unknown theme")
-  expect_error(dr_dcat("x", "y", distributions = data.frame(access_url = NA)), "access_url")
-  expect_error(dr_write_dcat(list()), "dr_dcat")
-})
-
 test_that("reference tables are complete", {
-  expect_equal(nrow(dr_themes()), 13)
   expect_true(all(dr_formats()$stars %in% c(1:4, NA)))
-  expect_true(any(grepl("é", dr_themes()$label_es)) || any(grepl("í", dr_themes()$label_es)))
   expect_error(dr_example("nope"), "Unknown")
 })
 
@@ -121,15 +68,7 @@ test_that("empty and UTF-16 files are told apart", {
   expect_false(chk$pass[chk$check == "encoding_utf8"])
 })
 
-test_that("licences are validated and never lost silently", {
-  d <- data.frame(access_url = "https://x.es/d.csv")
-  expect_error(dr_dcat("x", "y", licence = "nonsense", distributions = d), "dr_licences")
-  expect_warning(dr_dcat("x", "y", licence = "CC-BY-4.0"), "not written")
-})
-
-test_that("empty results and failed downloads are handled", {
-  e <- dr_parse_search(list(result = list(count = 0, results = list())))
-  expect_error(dr_profile(e), "no datasets")
+test_that("failed downloads are handled", {
   dir <- tempfile()
   on.exit(unlink(dir, recursive = TRUE))
   d <- data.frame(access_url = paste0("file:///", tempfile(), ".csv"), download_url = NA, format = "CSV")
@@ -143,23 +82,6 @@ csv_file <- function(...) {
   writeLines(enc2utf8(c(...)), f, useBytes = TRUE)
   f
 }
-
-test_that("responses of other portals with incomplete metadata are parsed", {
-  eu <- dr_parse_search(dr_example("search_europe"))
-  expect_setequal(eu$datasets$country, c("fr", "de", "it", "se"))
-  expect_true(any(is.na(eu$datasets$publisher)))
-  expect_true(any(eu$datasets$n_distributions == 0))
-  expect_equal(sum(eu$datasets$n_distributions), nrow(eu$distributions))
-  expect_equal(nrow(dr_metadata_check(eu)), nrow(eu$datasets))
-  expect_equal(sum(dr_profile(eu, by = "country")$n_datasets), nrow(eu$datasets))
-  expect_equal(length(dr_cite(eu)), nrow(eu$datasets))
-  e <- dr_parse_search(list(result = list(count = 0, results = list())))
-  expect_equal(names(e$datasets), names(eu$datasets))
-  expect_equal(names(e$distributions), names(eu$distributions))
-  bare <- dr_parse_search(list(result = list(results = list(list(id = "a")))))
-  expect_equal(names(bare$distributions), names(eu$distributions))
-  expect_equal(nrow(bare$datasets), 1)
-})
 
 test_that("licences of other countries and versions are recognised", {
   l <- dr_licence_normalise(c(
@@ -227,23 +149,10 @@ test_that("citations carry what licences require", {
   en <- dr_cite(res, id, accessed = "2026-11-24")
   expect_match(en, "Accessed 2026-11-24")
   expect_match(en, "creativecommons.org/licenses/by/4.0")
-  expect_match(en, "data.europa.eu/data/datasets/")
+  expect_match(en, "Town Council (2025). Library loans [Data set]. Archive. https://doi.org/10.1234/abc.", fixed = TRUE)
   expect_match(dr_cite(res, id, lang = "es", changed = TRUE), "Datos modificados")
   expect_match(dr_cite(res, id, style = "bibtex"), "^@misc\\{")
   expect_error(dr_cite(res, "nope"), "Not in")
-})
-
-test_that("link results are told apart", {
-  f <- datareuseR:::.dr_link_result
-  expect_equal(f(200L, "text/csv", "CSV"), "ok")
-  expect_equal(f(200L, "text/html", "CSV"), "web_page")
-  expect_equal(f(200L, "text/html", "HTML"), "ok")
-  expect_equal(f(404L, NA, "CSV"), "broken")
-  expect_equal(f(403L, NA, "CSV"), "uncertain")
-  expect_equal(f(NA, NA, "CSV"), "unreachable")
-  d <- data.frame(dataset_id = "a", distribution_id = "b", access_url = NA, download_url = NA, format = "CSV")
-  expect_equal(dr_check_links(d)$result, "no_url")
-  expect_equal(nrow(dr_check_links(d[0, ])), 0)
 })
 
 test_that("downloads are recorded and changes detected", {
@@ -274,47 +183,6 @@ test_that("downloads are recorded and changes detected", {
   unlink(p[1])
   expect_equal(dr_verify(dir)$local[1], "missing")
   expect_error(dr_verify(src[1]), "provenance.csv")
-})
-
-test_that("DCAT-AP metadata of others is validated", {
-  m <- dr_dcat("x", "y", licence = "CC-BY-4.0", theme = "EDUC",
-               distributions = data.frame(access_url = "https://x.es/d.csv"))
-  v <- dr_validate_dcat(m)
-  expect_true(attr(v, "valid"))
-  expect_equal(v$status[v$property == "dct:publisher"], "missing")
-  other <- paste0("{\"@context\":{\"d\":\"http://www.w3.org/ns/dcat#\",\"dcterms\":\"http://purl.org/dc/terms/\",",
-                  "\"title\":\"http://purl.org/dc/terms/title\"},\"@type\":\"d:Dataset\",\"title\":{\"@value\":\"T\"},",
-                  "\"d:theme\":\"education\",\"d:distribution\":{\"d:accessURL\":\"not a url\"}}")
-  v <- dr_validate_dcat(other)
-  st <- function(p) v$status[v$property == p][1]
-  expect_false(attr(v, "valid"))
-  expect_equal(st("dct:title"), "ok")
-  expect_equal(st("dct:description"), "missing")
-  expect_equal(st("dcat:theme"), "wrong")
-  expect_equal(st("dcat:accessURL"), "wrong")
-  expect_error(dr_validate_dcat("{\"a\": 1}"), "No dcat:Dataset")
-  expect_error(dr_validate_dcat(csv_file("@prefix dcat: <x> .")), "not valid JSON-LD")
-  expect_error(dr_validate_dcat("nope.jsonld"), "not found")
-})
-
-test_that("the HTML report is complete and escaped", {
-  x <- dr_parse_search(dr_example("search_europe"))
-  x$datasets$title[1] <- "<script>alert(1)</script>"
-  f <- tempfile(fileext = ".html")
-  on.exit(unlink(f))
-  for (l in c("en", "es")) {
-    dr_report(x, f, lang = l)
-    h <- paste(readLines(f, encoding = "UTF-8"), collapse = "\n")
-    expect_false(grepl("<script", h, fixed = TRUE))
-    expect_equal(lengths(regmatches(h, gregexpr("<a href", h, fixed = TRUE))), nrow(x$datasets))
-    expect_false(grepl(">NA<", h, fixed = TRUE))
-  }
-  expect_error(dr_report(list(datasets = x$datasets[0, ]), f), "no datasets")
-})
-
-test_that("wrong search filters are rejected before searching", {
-  expect_error(dr_search("x", licence = "nope"), "Unknown licence")
-  expect_error(dr_search("x", from = "yesterday"))
 })
 
 loans <- dr_read(dr_example("loans_csv"))
@@ -432,10 +300,6 @@ test_that("charts are drawn and return their data", {
   expect_true(file.size(f) > 0)
   expect_error(dr_plot(loans, "library", "loans", file = "x.docx"), "must end")
   expect_error(p("nope"), "Not a column")
-  eu <- dr_parse_search(dr_example("search_europe"))
-  for (w in c("formats", "licences", "stars", "publishers", "countries", "updated", "check")) {
-    expect_true(nrow(dr_plot_search(eu, w, file = f)) > 0)
-  }
 })
 
 test_that("the data report is complete and hides personal data", {
@@ -465,6 +329,10 @@ test_that("the whole journey works offline, skipping unreadable files", {
   r <- dr_reuse(one, dir)
   expect_equal(nrow(r$data), 60)
   expect_match(r$tried$problem, "web page")
+  # A file downloaded by hand keeps the citation of the dataset.
+  h <- dr_reuse(one, dir, file = dr_example("loans_csv"))
+  expect_equal(nrow(h$data), 60)
+  expect_equal(h$citation, r$citation)
   expect_true(all(file.exists(r$files)))
   expect_equal(dr_read(r$files[["clean"]])$loans, loans$loans)
   one$distributions$format <- "PDF"
@@ -576,21 +444,6 @@ test_that("tables are exported and Excel files are read", {
   expect_error(dr_read(txt), "not an Excel file")
 })
 
-test_that("searches are recorded and counted", {
-  res <- dr_parse_search(dr_example("search_bibliotecas"))
-  n <- nrow(res$datasets)
-  res$search <- .dr_search_info("bibliotecas", list(country = "es", format = NULL), as.POSIXct("2026-12-24", tz = "UTC"))
-  p <- dr_protocol(list(res, res), include = res$datasets$id[1:2], reason = "no data", lang = "es")
-  expect_equal(unname(p$counts), c(2 * n, n, n, n - 2, 2, 0))
-  expect_equal(p$excluded$n, n - 2L)
-  expect_true(grepl("country = es", p$text, fixed = TRUE) && grepl("2026-12-24", p$text, fixed = TRUE))
-  expect_equal(sum(is.na(p$datasets$reason)), 2)
-  expect_output(print(p), "included")
-  expect_equal(dr_protocol(res)$counts[["pending"]], n)
-  expect_error(dr_protocol(res, include = "zz"), "Not among")
-  expect_error(dr_protocol(res, include = TRUE), "one TRUE or FALSE")
-})
-
 test_that("dictionaries and external sources are described", {
   d <- dr_read(dr_example("loans_csv"))
   k <- dr_codebook(d, c(loans = "Loans"), c(area_m2 = "m2"))
@@ -626,32 +479,3 @@ test_that("a study is prepared to be shared", {
   expect_warning(dr_replication(tempfile(), d["loans"], "T", "A"), "no licence")
 })
 
-test_that("tables are updated only with valid and newer ones", {
-  site <- tempfile("site")
-  user <- tempfile("user")
-  dir.create(site)
-  own <- system.file("extdata", package = "datareuseR")
-  file.copy(file.path(own, .dr_table_files), site)
-  old <- options(datareuseR.tables = user, datareuseR.tables_url = paste0("file:///", sub("^/", "", normalizePath(site, "/")), "/"))
-  on.exit({
-    options(old)
-    rm(list = ls(.dr_cache), envir = .dr_cache)
-  })
-  n <- nrow(dr_licences())
-  s <- readLines(file.path(site, "settings.csv"))
-  l <- readLines(file.path(site, "licences.csv"), encoding = "UTF-8")
-  writeLines(sub("[0-9]{4}-[0-9]{2}-[0-9]{2}", "2099-01-01", s), file.path(site, "settings.csv"))
-  writeLines(c(l, sub("^\"?[^,\"]+\"?", "\"NEW-1\"", l[length(l)])), file.path(site, "licences.csv"), useBytes = TRUE)
-  expect_message(v <- dr_update_tables(), "2099-01-01")
-  expect_equal(v, "2099-01-01")
-  expect_equal(nrow(dr_licences()), n + 1)
-  # A table that would send requests elsewhere is refused.
-  writeLines(sub("data.europa.eu", "example.org", s, fixed = TRUE), file.path(site, "settings.csv"))
-  expect_message(dr_update_tables(), "not valid")
-  expect_equal(nrow(dr_licences()), n + 1)
-  expect_message(dr_update_tables(reset = TRUE), "of the package")
-  expect_equal(nrow(dr_licences()), n)
-  unlink(file.path(site, "formats.csv"))
-  writeLines(s, file.path(site, "settings.csv"))
-  expect_message(dr_update_tables(), "nothing changes")
-})

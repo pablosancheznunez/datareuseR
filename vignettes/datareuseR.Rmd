@@ -11,127 +11,51 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-This guide follows a dataset from the moment it is opened until it is cited and
-shared. Each step can be learnt with your own data: open a file, paste the link
-or the DOI of a dataset, or look for a topic. `dr_app()` does the same without
-writing code.
+This guide follows some data from the moment they are opened until they are cited and
+shared. Repeat each step with your own: a file, a link or the DOI of a dataset. `dr_app()`
+does the same without writing code.
 
 ```{r}
 library(datareuseR)
 ```
 
-## 1. Open or find a dataset
+## 1. Open
 
-Three ways to start:
-
-```{r, eval = FALSE}
-d <- dr_read("my_file.xlsx")                         # a file: CSV, Excel, ODS, JSON, SPSS, Stata...
-r <- dr_reuse("10.5281/zenodo.23123025", "datos")    # a link, or a DOI, Handle, ARK, URN or PURL
-s <- dr_search("air quality", max = 200)             # a topic
-```
-
-`dr_locate()` shows which files a dataset has before downloading any:
+A file of yours, or any dataset on the web, by its address or persistent
+identifier (DOI, Handle, ARK, URN or PURL):
 
 ```{r, eval = FALSE}
-dr_locate("10.5281/zenodo.23123025")$distributions
-r <- dr_reuse("10.5281/zenodo.23123025", "datos", file = "data.csv")
+d <- dr_read("my_file.xlsx")                         # CSV, Excel, ODS, JSON, SPSS, Stata...
+r <- dr_reuse("10.5281/zenodo.23123025", "data")     # downloads, cleans, explores and cites
+r$data
+r$citation
 ```
 
-`dr_search()` asks Zenodo, DataCite (where thousands of repositories register their
-data) and data.europa.eu (the public portals of Europe). The last one has filters:
+`dr_locate()` shows what a dataset is, and which files it has, before downloading any:
 
 ```{r, eval = FALSE}
-res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 200)
-csv <- dr_search("bibliotecas", catalog = "datos-gob-es", format = "CSV")
-one <- dr_dataset(res$datasets$id[1])
-
-# Filters: country, licence, date and high-value datasets
-dr_search("library", country = c("fr", "it"), licence = "CC-BY-4.0", from = "2026-01-01")
-dr_search(country = "es", high_value = TRUE)
+dr_locate("10.5281/zenodo.23123025")
+r <- dr_reuse("10.5281/zenodo.23123025", "data", file = "data.csv")
 ```
 
-For reproducibility, saved responses can be parsed offline. The package
-ships a real response (datasets about libraries in datos.gob.es,
-retrieved on 2026-11-24):
-
-```{r}
-res <- dr_parse_search(dr_example("search_bibliotecas"))
-nrow(res$datasets)
-head(res$datasets[, c("title", "publisher", "n_distributions", "mqa_score")])
-```
-
-Each search returns two tables: datasets and distributions (the files or
-services through which a dataset is offered).
-
-## 2. Assess
-
-### Licences
-
-The same licence is declared in many ways. Normalising declarations is the
-first step to know whether, and under which conditions, data can be reused:
-
-```{r}
-table(res$distributions$licence_declared)[1:6]
-table(res$distributions$licence_id, useNA = "ifany")
-```
-
-Legal notices (`"legal-notice"`) must be read: their openness cannot be
-established automatically.
-
-```{r}
-dr_licences()[, c("licence_id", "open", "attribution", "share_alike", "non_commercial")]
-```
-
-To merge datasets with different licences and publish the result, check
-first whether their conditions can be met together. The answer is guidance,
-not legal advice:
-
-```{r}
-dr_licence_compatible(c("CC-BY-4.0", "etalab-2.0", "CC0-1.0"))
-dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))
-```
-
-### Formats and the five-star scheme
-
-Many distributions do not declare a format; `dr_format_normalise()` infers
-it from the media type or the file extension. Each format allows a level
-of the five-star scheme for open data.
-
-```{r}
-table(res$distributions$format, useNA = "ifany")
-table(res$distributions$format_stars, useNA = "ifany")
-```
-
-### Metadata
-
-`dr_metadata_check()` applies a transparent checklist of DCAT-AP elements
-grouped by FAIR dimensions, and reports the official score computed by
-data.europa.eu (`mqa_score`) alongside it.
-
-```{r}
-chk <- dr_metadata_check(res)
-round(colMeans(chk[, c("findability", "accessibility", "interoperability",
-                       "reusability", "overall")]), 2)
-colMeans(chk[, grep("^[fair]_", names(chk))])
-```
-
-### Publishers and infomediaries
-
-```{r}
-prof <- dr_profile(res, ref_date = as.Date("2026-11-24"))
-head(prof[, c("publisher", "n_datasets", "share_open_structured",
-              "median_mqa", "top_formats", "median_days_since_update")])
-```
-
-### Reports
-
-`dr_report()` puts all this in a web page for readers who do not use R:
+Some repositories do not let programs read their files. Then `dr_locate()` gives
+the title, the authors, the licence and the page. Download the file from
+there and give its path, and the citation is kept:
 
 ```{r, eval = FALSE}
-dr_report(res, "report.html", links = dr_check_links(res$distributions))
+r <- dr_reuse("10.4232/1.13560", "data", file = "Downloads/survey.sav")
 ```
 
-## 3. Prepare
+The rest of the guide needs no connection. It uses three invented datasets that
+come with the package: loans of six libraries, inhabitants of their towns, and staff.
+
+```{r}
+loans <- dr_read(dr_example("loans_csv"))
+towns <- dr_read(dr_example("towns_csv"))
+staff <- dr_read(dr_example("staff_csv"))
+```
+
+## 2. Prepare
 
 Downloaded files often need cleaning before reuse. `dr_check_csv()` lists
 common problems:
@@ -150,23 +74,54 @@ clean$data
 clean$log[, c("step", "column", "n")]
 ```
 
-`dr_download()` keeps a record of where each file came from, when, and its
-hash. `dr_verify()` uses it to find out whether the data have changed:
+`dr_reuse()` and `dr_download()` keep a record of where each file came from, when, and its
+hash. `dr_verify("data", remote = TRUE)` uses it to find out whether the data have changed.
 
-```{r, eval = FALSE}
-files <- dr_download(csv$distributions[csv$distributions$format %in% "CSV", ][1:5, ],
-                     dir = "datos")
-lapply(files[!is.na(files)], dr_check_csv)
-dr_verify("datos", remote = TRUE)
+## 3. Connect
+
+What do these datasets have in common? `dr_connections()` compares the values of
+their columns, and not only the names, without minding case or accents. It also
+finds the columns that vary together inside each one:
+
+```{r, fig.width = 8, fig.height = 4.6}
+k <- dr_connections(loans, towns, staff)
+k
+dr_plot_connections(k)
+```
+
+`dr_combine()` uses it to put them all together, and says what matched:
+
+```{r}
+all <- dr_combine(loans, towns, staff)
+all
+d <- all$data
+```
+
+It warns that the inhabitants of a town are repeated for each of its libraries, so adding them
+up would count people twice. To decide by which columns to join, use `by`:
+
+```{r}
+dr_combine(loans, towns, by = list(towns = c(municipality = "town", year = "year")))
+```
+
+`dr_join()` and `dr_stack()` do it for one dataset, or for files with the same columns, and `dr_compare()`
+lists what changed between two versions.
+
+### Can they be combined?
+
+The same licence is written in many ways. `dr_licence_normalise()` recognises
+them, and `dr_licence_compatible()` tells whether their conditions can be met
+together. The answer is guidance, not legal advice:
+
+```{r}
+dr_licence_normalise(c("cc-by 4.0", "https://creativecommons.org/publicdomain/zero/1.0/"))$licence_id
+dr_licence_compatible(c("CC-BY-4.0", "etalab-2.0", "CC0-1.0"))
+dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))
 ```
 
 ## 4. Analyse and visualise
 
-`dr_read()` cleans a file and gives a data frame. The example has yearly
-loans of six invented libraries:
-
 ```{r}
-d <- dr_read(dr_example("loans_csv"))
 dr_describe(d)[, c("column", "type", "missing", "median", "top")]
 dr_aggregate(d, "municipality", "loans", "sum")
 dr_trend(d, "year", "loans", "sum")
@@ -182,22 +137,16 @@ Choose the summary with care: loans can be added, but percentages cannot. The
 functions warn when a column such as `measure` or `unit` says that the values
 are of different kinds.
 
-To combine data of different publishers, `dr_join()` ignores case and accents
-in the keys and reports what did not match:
+What goes together now that there are more columns? A connection is a question to
+investigate, not an answer: larger towns have larger libraries, and each library
+appears once a year.
 
-```{r}
-people <- data.frame(town = c("GETAFE", "LEGANES", "Pinto"), population = c(185000, 192000, 54000))
-dr_join(d, people, by = c(municipality = "town"))
+```{r, fig.width = 8, fig.height = 5}
+dr_plot_connections(dr_connections(d, min_strength = 0.5))
 ```
 
-`dr_compare()` lists what changed between two versions, and `dr_explore()`
-writes a web report. `dr_reuse()` does everything in one step:
-
-```{r, eval = FALSE}
-res <- dr_search("bibliobuses", country = "es", format = "CSV", max = 1)
-r <- dr_reuse(res, "datos")
-browseURL(r$files[["report"]])
-```
+`dr_caption()` describes any of these charts in words, and `dr_explore()` writes a
+web report on the data.
 
 ### In other tools
 
@@ -221,36 +170,26 @@ d2 <- dr_from_openrefine(o)
 attr(d2, "dr_log")
 ```
 
-## 5. Describe
+## 5. Cite and share
 
-When publishing a new or derived dataset, describe it with DCAT-AP metadata
-so that catalogues can harvest it:
+`dr_reuse()` writes the citation of what it opens. For other data, describe the source once:
 
 ```{r}
-m <- dr_dcat(
-  title = "Préstamos de las bibliotecas municipales de Ejemplo",
-  description = "Número anual de préstamos por biblioteca municipal, 2015-2025.",
-  publisher = "Ayuntamiento de Ejemplo",
-  licence = "CC-BY-4.0",
-  keywords = c("bibliotecas", "préstamos", "lectura"),
-  theme = "EDUC",
-  distributions = data.frame(access_url = "https://ejemplo.es/datos/prestamos.csv",
-                             format = "CSV"),
-  issued = "2026-01-15", language = "SPA", frequency = "ANNUAL")
-cat(substr(dr_write_dcat(m), 1, 600))
+s <- dr_source("Library loans", "Example Institute", "https://example.org/loans",
+               licence = "CC-BY-4.0", date = 2025, doi = "10.1234/example")
+cat(dr_cite(s, accessed = "2026-12-24", changed = TRUE))
 ```
 
-`dr_validate_dcat()` lists what is missing in a description, also in those
-written by others:
+`dr_codebook()` writes the dictionary of the data, and `dr_replication()` a folder with
+everything needed to repeat the study, ready to deposit:
 
 ```{r}
-v <- dr_validate_dcat(m)
-attr(v, "valid")
-v[v$status != "ok", c("class", "property", "level", "status")]
+dir <- file.path(tempdir(), "study")
+dr_replication(dir, d, title = "Loans and size of the libraries", authors = "A. Author",
+               sources = s, licence = "CC-BY-4.0", labels = c(loans = "Loans in the year"))
+list.files(dir, recursive = TRUE)
 ```
 
-Finally, credit the data you used:
-
-```{r}
-cat(dr_cite(res, res$datasets$id[1], accessed = "2026-11-24", changed = TRUE))
+```{r, include = FALSE}
+unlink(dir, recursive = TRUE)
 ```
