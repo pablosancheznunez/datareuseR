@@ -1,3 +1,21 @@
+# datareuseR 0.3.0
+
+The package now covers the whole journey, from the search to the analysis:
+
+* `dr_reuse()` takes a dataset of the portal and, in one step, downloads,
+  cleans, explores and cites it.
+* `dr_read()` reads CSV, TSV, JSON and GeoJSON files ready for analysis.
+* `dr_describe()`, `dr_aggregate()`, `dr_trend()` and `dr_relations()`
+  describe columns, summarise by groups, measure trends and find
+  associations. They warn when a column mixes different measures.
+* `dr_plot()` draws the chart that suits the data, with its source, and
+  `dr_plot_search()` the results of a search.
+* `dr_explore()` writes a web report on the content of a dataset, with
+  warnings about possible personal data.
+* `dr_compare()` lists what changed between two versions of a dataset.
+* `dr_join()` joins datasets whose keys are written in different ways.
+* `dr_clean_csv()` names the Spanish column "Año" `anio`.
+
 # datareuseR 0.2.0
 
 New functions:

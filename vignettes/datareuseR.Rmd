@@ -146,7 +146,46 @@ lapply(files[!is.na(files)], dr_check_csv)
 dr_verify("datos", remote = TRUE)
 ```
 
-## 4. Describe
+## 4. Analyse and visualise
+
+`dr_read()` cleans a file and gives a data frame. The example has yearly
+loans of six invented libraries:
+
+```{r}
+d <- dr_read(dr_example("loans_csv"))
+dr_describe(d)[, c("column", "type", "missing", "median", "top")]
+dr_aggregate(d, "municipality", "loans", "sum")
+dr_trend(d, "year", "loans", "sum")
+```
+
+`dr_plot()` chooses the chart from the kind of columns:
+
+```{r, fig.width = 7, fig.height = 4.2}
+dr_plot(d, "year", "loans", by = "municipality", fun = "sum")
+```
+
+Choose the summary with care: loans can be added, but percentages cannot. The
+functions warn when a column such as `measure` or `unit` says that the values
+are of different kinds.
+
+To combine data of different publishers, `dr_join()` ignores case and accents
+in the keys and reports what did not match:
+
+```{r}
+people <- data.frame(town = c("GETAFE", "LEGANES", "Pinto"), population = c(185000, 192000, 54000))
+dr_join(d, people, by = c(municipality = "town"))
+```
+
+`dr_compare()` lists what changed between two versions, and `dr_explore()`
+writes a web report. `dr_reuse()` does everything in one step:
+
+```{r, eval = FALSE}
+res <- dr_search("bibliobuses", country = "es", format = "CSV", max = 1)
+r <- dr_reuse(res, "datos")
+browseURL(r$files[["report"]])
+```
+
+## 5. Describe
 
 When publishing a new or derived dataset, describe it with DCAT-AP metadata
 so that catalogues can harvest it:

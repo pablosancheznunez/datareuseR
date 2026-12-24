@@ -62,7 +62,9 @@ dr_themes <- function() .dr_read("themes.csv")
 #'   German, Italian and Swedish portals, retrieved from the same API on
 #'   2026-12-24, trimmed and without contact data;
 #' * `"good_csv"` and `"bad_csv"`: two small CSV files, one well formed and
-#'   one with typical reuse problems.
+#'   one with typical reuse problems;
+#' * `"loans_csv"`: yearly loans of six invented libraries, 2016-2025, to
+#'   practise analysis.
 #'
 #' @param name Example name; `NULL` lists them.
 #' @return A file path or a character vector of names.
@@ -72,7 +74,8 @@ dr_themes <- function() .dr_read("themes.csv")
 dr_example <- function(name = NULL) {
   files <- c(search_bibliotecas = "example_search_bibliotecas.json",
              search_europe = "example_search_europe.json",
-             good_csv = "example_good.csv", bad_csv = "example_bad.csv")
+             good_csv = "example_good.csv", bad_csv = "example_bad.csv",
+             loans_csv = "example_loans.csv")
   if (is.null(name)) return(names(files))
   if (!name %in% names(files)) stop("Unknown example. Available: ",
                                     paste(names(files), collapse = ", "), call. = FALSE)

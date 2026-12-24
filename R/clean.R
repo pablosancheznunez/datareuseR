@@ -28,10 +28,17 @@
                           grepl(s, line, fixed = TRUE), numeric(1)))]
 }
 
-.dr_simple_names <- function(x) {
+# Lower case without accents.
+.dr_fold <- function(x) {
   from <- paste0("\u00e1\u00e0\u00e2\u00e3\u00e4\u00e5\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef",
                  "\u00f3\u00f2\u00f4\u00f5\u00f6\u00fa\u00f9\u00fb\u00fc\u00f1\u00e7\u00fd")
-  x <- chartr(from, "aaaaaaeeeeiiiiooooouuuuncy", tolower(x))
+  chartr(from, "aaaaaaeeeeiiiiooooouuuuncy", tolower(x))
+}
+
+.dr_simple_names <- function(x) {
+  # In Spanish, "ano" is not a year.
+  x <- gsub("\\ba\u00f1o", "anio", tolower(x), perl = TRUE)
+  x <- .dr_fold(x)
   x <- gsub("^_+|_+$", "", gsub("[^a-z0-9]+", "_", x))
   ifelse(grepl("^[0-9]", x), paste0("x", x), x)
 }
@@ -222,7 +229,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 
 .dr_csv_lines <- function(d) {
   q <- function(v) {
-    s <- if (is.numeric(v)) vapply(v, format, character(1), digits = 15, scientific = FALSE) else v
+    s <- if (is.numeric(v)) vapply(v, format, character(1), digits = 15, scientific = FALSE) else as.character(v)
     quote <- !is.na(v) & grepl("[\",\r\n]", s)
     s[quote] <- paste0("\"", gsub("\"", "\"\"", s[quote], fixed = TRUE), "\"")
     s[is.na(v)] <- ""

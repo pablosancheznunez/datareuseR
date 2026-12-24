@@ -22,7 +22,9 @@ retrieved on 2026-11-24, trimmed to Spanish and English);
 German, Italian and Swedish portals, retrieved from the same API on
 2026-12-24, trimmed and without contact data;
 \item \code{"good_csv"} and \code{"bad_csv"}: two small CSV files, one well formed and
-one with typical reuse problems.
+one with typical reuse problems;
+\item \code{"loans_csv"}: yearly loans of six invented libraries, 2016-2025, to
+practise analysis.
 }
 }
 \examples{

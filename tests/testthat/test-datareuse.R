@@ -313,3 +313,157 @@ test_that("wrong search filters are rejected before searching", {
   expect_error(dr_search("x", licence = "nope"), "Unknown licence")
   expect_error(dr_search("x", from = "yesterday"))
 })
+
+loans <- dr_read(dr_example("loans_csv"))
+
+test_that("files are read ready for analysis", {
+  expect_equal(dim(loans), c(60L, 7L))
+  expect_true(is.numeric(loans$loans))
+  expect_s3_class(loans$opened, "Date")
+  expect_true(is.data.frame(attr(loans, "dr_log")))
+  expect_warning(dr_read(csv_file("id;v", "a;1.456", "b;2.123")), "1.234")
+  f <- tempfile(fileext = ".geojson")
+  writeLines(paste0("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"n\":\"a\"},",
+                    "\"geometry\":{\"type\":\"Point\",\"coordinates\":[1.5,41]}}]}"), f)
+  expect_equal(dr_read(f), data.frame(n = "a", longitude = 1.5, latitude = 41))
+  j <- tempfile(fileext = ".json")
+  writeLines("{\"meta\":1,\"data\":[{\"a\":1,\"b\":\"x\"},{\"a\":2,\"b\":\"y\"}]}", j)
+  expect_equal(dr_read(j)$a, 1:2)
+  writeLines("{\"a\":1}", j)
+  expect_error(dr_read(j), "No table")
+  expect_error(dr_read(dr_example("good_csv"), format = "PDF"), "does not read")
+  expect_equal(names(dr_read(csv_file("A\u00f1o,n", "2020,1", "2021,2"))), c("anio", "n"))
+})
+
+test_that("columns are described by kind", {
+  d <- dr_describe(loans)
+  expect_equal(d$type, c("category", "category", "year", "number", "number", "number", "date"))
+  expect_equal(d$missing[d$column == "loans"], 1)
+  expect_equal(d$median[d$column == "loans"], stats::median(loans$loans, na.rm = TRUE))
+  x <- data.frame(codigo_postal = c(28001, 28002, 28002), lat = c(40.1, 40.2, 40.3), e = NA, k = 1,
+                  contacto = c("a@b.es", "c@d.es", "e@f.com"))
+  d <- dr_describe(x)
+  expect_equal(d$type[1:3], c("identifier", "coordinate", "empty"))
+  expect_match(d$note[5], "e-mail")
+  expect_match(d$note[4], "Constant")
+  expect_error(dr_describe(1), "data frame")
+})
+
+test_that("groups and trends are computed", {
+  a <- dr_aggregate(loans, "municipality", "loans", "sum")
+  expect_equal(sum(a$value), sum(loans$loans, na.rm = TRUE))
+  expect_equal(sum(a$missing), 1)
+  expect_equal(sum(dr_aggregate(loans, c("municipality", "year"))$share), 1)
+  expect_error(dr_aggregate(loans, "nope"), "Not a column")
+  expect_error(dr_aggregate(loans, "year", "library"), "not numeric")
+  t <- dr_trend(data.frame(y = c(2010:2013, 2015:2017), v = c(1:4, 6:8)), "y", "v")
+  expect_equal(nrow(t), 8)
+  expect_true(is.na(t$value[t$period == "2014"]))
+  expect_equal(attr(t, "slope"), 1)
+  m <- dr_trend(data.frame(d = as.Date(c("2025-01-31", "2025-04-02", "2025-06-30"))), "d")
+  expect_equal(m$period, sprintf("2025-%02d", 1:6))
+  expect_equal(m$value, c(1, 0, 0, 1, 0, 1))
+  q <- dr_trend(data.frame(d = as.Date(c("2025-01-31", "2025-12-02"))), "d", unit = "quarter")
+  expect_equal(q$period, paste0("2025-Q", 1:4))
+  expect_error(dr_trend(loans, "library"), "no dates")
+})
+
+test_that("mixed measures are not summarised silently", {
+  x <- data.frame(year = rep(2020:2022, 2), measure = rep(c("loans", "people"), each = 3), value = c(1:3, 1001:1003))
+  expect_warning(dr_trend(x, "year", "value"), "different measures")
+  expect_warning(dr_aggregate(x, "year", "value"), "different measures")
+  one <- tryCatch(dr_aggregate(x, "measure", "value"), warning = function(w) NULL)
+  expect_equal(one$value, c(1002, 2))
+  f <- tempfile(fileext = ".html")
+  dr_explore(x, f, charts = 0)
+  expect_match(paste(readLines(f, encoding = "UTF-8"), collapse = ""), "names different measures")
+})
+
+test_that("associations use the measure that suits each pair", {
+  r <- dr_relations(loans)
+  k <- r[r$x == "loans" & r$y == "users", ]
+  expect_equal(k$strength, stats::cor(loans$loans, loans$users, method = "spearman", use = "complete.obs"))
+  expect_true(all(r$p_adjusted >= r$p_value))
+  expect_true(all(abs(r$strength) <= 1))
+  expect_equal(nrow(dr_relations(loans["year"])), 0)
+})
+
+test_that("two versions are compared", {
+  new <- loans[-1, ]
+  new$loans[1] <- 1
+  new$extra <- 0
+  c1 <- dr_compare(loans, new, key = c("library", "year"))
+  expect_equal(nrow(c1$removed), 1)
+  expect_equal(nrow(c1$added), 0)
+  expect_equal(c1$changed$new, "1")
+  expect_equal(c1$columns$status, "added")
+  c2 <- dr_compare(loans, loans)
+  expect_equal(nrow(c2$added) + nrow(c2$removed), 0)
+  expect_equal(nrow(dr_compare(loans, loans, c("library", "year"))$changed), 0)
+  expect_equal(nrow(dr_compare(data.frame(a = c(1, 1)), data.frame(a = 1))$removed), 1)
+  expect_error(dr_compare(loans, new, key = "library"), "does not identify")
+})
+
+test_that("keys written differently are joined", {
+  y <- data.frame(town = c("GETAFE", "Legan\u00e9s ", "Pinto"), pop = 1:3)
+  j <- dr_join(loans, y, by = c(municipality = "town"))
+  expect_equal(nrow(j$data), nrow(loans))
+  expect_equal(j$matched, 40)
+  expect_setequal(j$unmatched_x_keys, c("Colmenarejo", "Parla"))
+  expect_equal(j$unmatched_y_keys, "Pinto")
+  z <- dr_join(data.frame(cp = c("08001", NA)), data.frame(cp = c(8001, NA), v = 1:2), "cp")
+  expect_equal(z$data$v, c(1L, NA))
+  expect_error(dr_join(loans, rbind(y, y), by = c(municipality = "town")), "repeated")
+})
+
+test_that("charts are drawn and return their data", {
+  f <- tempfile(fileext = ".pdf")
+  on.exit(unlink(f))
+  p <- function(...) dr_plot(loans, ..., file = f)
+  expect_equal(nrow(p("year", "loans", fun = "sum")), 10)
+  expect_equal(nrow(p("library", "loans", top = 3)), 3)
+  expect_equal(sum(p("loans")$rows), 59)
+  expect_setequal(p("users", "loans", by = "library")$group, c("Central", "Este", "Other"))
+  expect_equal(length(unique(p("year", "loans", by = "municipality", lang = "es")$group)), 4)
+  expect_equal(nrow(p("opened")), 28)
+  expect_true(file.size(f) > 0)
+  expect_error(dr_plot(loans, "library", "loans", file = "x.docx"), "must end")
+  expect_error(p("nope"), "Not a column")
+  eu <- dr_parse_search(dr_example("search_europe"))
+  for (w in c("formats", "licences", "stars", "publishers", "countries", "updated", "check")) {
+    expect_true(nrow(dr_plot_search(eu, w, file = f)) > 0)
+  }
+})
+
+test_that("the data report is complete and hides personal data", {
+  x <- cbind(loans, email = "someone@example.org")
+  f <- tempfile(fileext = ".html")
+  on.exit(unlink(f))
+  for (l in c("en", "es")) {
+    dr_explore(x, f, title = "<b>T</b>", lang = l, charts = 2)
+    h <- paste(readLines(f, encoding = "UTF-8"), collapse = "\n")
+    expect_false(grepl("someone@example.org", h, fixed = TRUE))
+    expect_false(grepl("<b>", h, fixed = TRUE))
+    expect_match(h, if (l == "es") "posibles datos personales" else "possible personal data")
+  }
+  if (any(capabilities(c("png", "cairo")))) expect_match(h, "data:image/png;base64,")
+})
+
+test_that("the whole journey works offline, skipping unreadable files", {
+  dir <- tempfile()
+  on.exit(unlink(dir, recursive = TRUE))
+  web <- tempfile(fileext = ".csv")
+  writeLines("<!DOCTYPE html><html></html>", web)
+  url <- paste0("file:///", sub("^/", "", normalizePath(c(web, dr_example("loans_csv")), "/")))
+  one <- list(datasets = res$datasets[1, ], distributions = res$distributions[c(1, 1), ])
+  one$distributions$dataset_id <- one$datasets$id
+  one$distributions$download_url <- url
+  one$distributions$format <- "CSV"
+  r <- dr_reuse(one, dir)
+  expect_equal(nrow(r$data), 60)
+  expect_match(r$tried$problem, "web page")
+  expect_true(all(file.exists(r$files)))
+  expect_equal(dr_read(r$files[["clean"]])$loans, loans$loans)
+  one$distributions$format <- "PDF"
+  expect_error(dr_reuse(one, dir), "no CSV")
+})

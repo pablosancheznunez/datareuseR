@@ -1,7 +1,7 @@
 Package: datareuseR
 Type: Package
-Title: Find, Assess and Describe Open Data for Reuse
-Version: 0.2.0
+Title: Find, Assess, Analyse and Describe Open Data for Reuse
+Version: 0.3.0
 Authors@R: 
     person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506"))
@@ -18,14 +18,17 @@ Description: Supports the reuse of open data and public sector information.
     whether data under several licences can be combined, citations, and
     checks of links and of changes in downloaded files. Checks and cleans
     common problems in CSV files (encoding, separators, headers, numeric
-    formats, total rows), with a log of every change, and describes and
+    formats, total rows), with a log of every change. Explores the data
+    with descriptions, summaries by group, trends, associations, charts and
+    web reports, compares two versions of a dataset and joins datasets whose
+    keys are written differently. Describes and
     validates datasets with DCAT-AP metadata in the linked-data format
     JSON-LD.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)
-Imports: jsonlite, stats, utils
+Imports: graphics, grDevices, jsonlite, stats, utils
 Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

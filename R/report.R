@@ -50,6 +50,7 @@
 #' @param title Title of the report.
 #' @param lang `"en"` or `"es"`.
 #' @return The path, invisibly.
+#' @seealso [dr_explore()] for the content of a dataset.
 #' @export
 #' @examples
 #' res <- dr_parse_search(dr_example("search_europe"))
@@ -70,8 +71,7 @@ dr_report <- function(x, file, links = NULL, title = NULL, lang = c("en", "es"))
                                        paste(rows, collapse = "\n"), "</tbody></table></div>")
   figures <- c(nrow(ds), nrow(x$distributions), pct(mean(chk$r_open_licence)), pct(mean(chk$i_open_structured)),
                pct(mean(chk$overall)))
-  cards <- paste0("<div><dt>", .dr_esc(w[c("datasets", "files", "open", "structured", "check")]), "</dt><dd>", figures,
-                  "</dd></div>", collapse = "")
+  cards <- .dr_cards(w[c("datasets", "files", "open", "structured", "check")], figures)
   prof <- dr_profile(x)
   pubs <- vapply(seq_len(nrow(prof)), function(i) tr(c(.dr_esc(prof$publisher[i]), prof$n_datasets[i],
     pct(prof$share_open_licence[i]), pct(prof$share_open_structured[i]), pct(prof$median_check[i]))), character(1))
@@ -91,6 +91,27 @@ dr_report <- function(x, file, links = NULL, title = NULL, lang = c("en", "es"))
     }
     tr(cells)
   }, character(1))
+  body <- c(paste0("<h2>", .dr_esc(w[["summary"]]), "</h2>"), cards,
+    paste0("<h2>", .dr_esc(w[["publishers"]]), "</h2>"),
+    table(w[c("publisher", "datasets", "open", "structured", "check")], pubs),
+    paste0("<h2>", .dr_esc(w[["detail"]]), "</h2>"),
+    table(w[c("dataset", "licence", "formats", "stars", "score", "missing", if (!is.null(links)) "links")], detail))
+  .dr_page(file, title, lang, body, c(w[["note"]], paste0(w[["made"]], " ", format(Sys.Date()), ".")))
+}
+
+.dr_cards <- function(labels, figures) {
+  paste0("<dl>", paste0("<div><dt>", .dr_esc(labels), "</dt><dd>", figures, "</dd></div>", collapse = ""), "</dl>")
+}
+
+# Table of plain text; `m` is a character matrix.
+.dr_table <- function(head, m) {
+  rows <- apply(m, 1, function(r) paste0("<tr>", paste0("<td>", .dr_esc(r), "</td>", collapse = ""), "</tr>"))
+  paste0("<div class=\"scroll\"><table><thead><tr>", paste0("<th>", .dr_esc(head), "</th>", collapse = ""),
+         "</tr></thead><tbody>", paste(rows, collapse = "\n"), "</tbody></table></div>")
+}
+
+# Write a web page in one file, without external resources.
+.dr_page <- function(file, title, lang, body, footer) {
   html <- c("<!DOCTYPE html>", paste0("<html lang=\"", lang, "\"><head><meta charset=\"utf-8\">"),
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
     paste0("<title>", .dr_esc(title), "</title><style>"),
@@ -100,15 +121,10 @@ dr_report <- function(x, file, links = NULL, title = NULL, lang = c("en", "es"))
     "dt{color:#55606c;font-size:.9rem}dd{margin:0;font-size:1.6rem;font-weight:600}",
     ".scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}",
     "th,td{text-align:left;vertical-align:top;padding:.5rem .75rem .5rem 0;border-bottom:1px solid #dde3e8}",
-    "th{color:#55606c;font-weight:600}footer{margin-top:2.5rem;color:#55606c;font-size:.9rem}",
-    "</style></head><body>", paste0("<h1>", .dr_esc(title), "</h1>"),
-    paste0("<h2>", .dr_esc(w[["summary"]]), "</h2><dl>", cards, "</dl>"),
-    paste0("<h2>", .dr_esc(w[["publishers"]]), "</h2>"),
-    table(w[c("publisher", "datasets", "open", "structured", "check")], pubs),
-    paste0("<h2>", .dr_esc(w[["detail"]]), "</h2>"),
-    table(w[c("dataset", "licence", "formats", "stars", "score", "missing", if (!is.null(links)) "links")], detail),
-    paste0("<footer><p>", .dr_esc(w[["note"]]), "</p><p>", w[["made"]], " ", format(Sys.Date()), ".</p></footer>"),
-    "</body></html>")
+    "th{color:#55606c;font-weight:600}img{width:100%;height:auto}.note{color:#55606c;font-size:.9rem}",
+    ".charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));gap:1.5rem}footer{margin-top:2.5rem;color:#55606c;font-size:.9rem}",
+    "</style></head><body>", paste0("<h1>", .dr_esc(title), "</h1>"), body,
+    paste0("<footer>", paste0("<p>", .dr_esc(footer), "</p>", collapse = ""), "</footer></body></html>"))
   con <- base::file(file, open = "wb")
   on.exit(close(con))
   writeLines(enc2utf8(html), con, useBytes = TRUE)

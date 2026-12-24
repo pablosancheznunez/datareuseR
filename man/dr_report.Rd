@@ -33,3 +33,6 @@ res <- dr_parse_search(dr_example("search_europe"))
 f <- tempfile(fileext = ".html")
 dr_report(res, f)
 }
+\seealso{
+\code{\link[=dr_explore]{dr_explore()}} for the content of a dataset.
+}

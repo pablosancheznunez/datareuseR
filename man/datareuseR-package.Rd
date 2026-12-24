@@ -6,7 +6,7 @@
 \alias{datareuseR-package}
 \title{datareuseR: reuse of open data and documents}
 \description{
-Supports the reuse of open data and public sector information. Searches the official portal for European data \url{https://data.europa.eu}, which harvests national catalogues such as the Spanish \url{https://datos.gob.es}, and returns tidy tables of datasets and distributions with normalised licences and formats, the five-star open data level of each distribution and the official metadata quality score. Provides a transparent checklist of the metadata elements of the Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the FAIR dimensions (findable, accessible, interoperable, reusable), profiles of catalogues by publisher, reports in HTML, guidance on whether data under several licences can be combined, citations, and checks of links and of changes in downloaded files. Checks and cleans common problems in CSV files (encoding, separators, headers, numeric formats, total rows), with a log of every change, and describes and validates datasets with DCAT-AP metadata in the linked-data format JSON-LD.
+Supports the reuse of open data and public sector information. Searches the official portal for European data \url{https://data.europa.eu}, which harvests national catalogues such as the Spanish \url{https://datos.gob.es}, and returns tidy tables of datasets and distributions with normalised licences and formats, the five-star open data level of each distribution and the official metadata quality score. Provides a transparent checklist of the metadata elements of the Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the FAIR dimensions (findable, accessible, interoperable, reusable), profiles of catalogues by publisher, reports in HTML, guidance on whether data under several licences can be combined, citations, and checks of links and of changes in downloaded files. Checks and cleans common problems in CSV files (encoding, separators, headers, numeric formats, total rows), with a log of every change. Explores the data with descriptions, summaries by group, trends, associations, charts and web reports, compares two versions of a dataset and joins datasets whose keys are written differently. Describes and validates datasets with DCAT-AP metadata in the linked-data format JSON-LD.
 }
 \details{
 \itemize{
@@ -15,10 +15,16 @@ data.europa.eu, which harvests national catalogues such as datos.gob.es;
 \code{\link[=dr_parse_search]{dr_parse_search()}} parses saved responses offline.
 \item \strong{Assess} - \code{\link[=dr_licence_normalise]{dr_licence_normalise()}}, \code{\link[=dr_format_normalise]{dr_format_normalise()}},
 \code{\link[=dr_stars]{dr_stars()}}, \code{\link[=dr_metadata_check]{dr_metadata_check()}} and \code{\link[=dr_profile]{dr_profile()}}.
-\item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} checks CSV files for reuse problems.
+\item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
+in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data changed.
+\item \strong{Analyse} - \code{\link[=dr_read]{dr_read()}}, \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}},
+\code{\link[=dr_trend]{dr_trend()}}, \code{\link[=dr_relations]{dr_relations()}}, \code{\link[=dr_compare]{dr_compare()}} and \code{\link[=dr_join]{dr_join()}}.
+\item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and \code{\link[=dr_explore]{dr_explore()}}.
 \item \strong{Describe} - \code{\link[=dr_dcat]{dr_dcat()}} and \code{\link[=dr_write_dcat]{dr_write_dcat()}} produce DCAT-AP
 metadata.
 }
+
+\code{\link[=dr_reuse]{dr_reuse()}} does the whole journey in one step.
 
 Reference tables: \code{\link[=dr_licences]{dr_licences()}}, \code{\link[=dr_formats]{dr_formats()}}, \code{\link[=dr_themes]{dr_themes()}}.
 }
