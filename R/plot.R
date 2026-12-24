@@ -33,15 +33,40 @@
   formatC(at, format = "f", digits = min(dec, 6), big.mark = big, decimal.mark = if (lang == "es") "," else ".")
 }
 
+# Whether cairo works. In a Mac without XQuartz capabilities() says yes, but
+# the devices only give a warning and write nothing, so it has to be tried.
+.dr_state <- new.env(parent = emptyenv())
+.dr_cairo <- function() {
+  if (is.null(.dr_state$cairo)) {
+    f <- tempfile(fileext = ".svg")
+    before <- grDevices::dev.list()
+    now <- grDevices::dev.cur()
+    ok <- isTRUE(capabilities("cairo")) && tryCatch({
+      grDevices::svg(f, 3, 3)
+      graphics::plot.new()
+      TRUE
+    }, error = function(e) FALSE, warning = function(e) FALSE)
+    for (d in setdiff(grDevices::dev.list(), before)) grDevices::dev.off(d)
+    if (now > 1) grDevices::dev.set(now)
+    .dr_state$cairo <- ok && file.exists(f)
+    unlink(f)
+  }
+  .dr_state$cairo
+}
+
 # Open a device according to the extension of `file`.
 .dr_open <- function(file, width, height, dpi, background = "white") {
   ext <- tolower(sub("^.*\\.", "", basename(file)))
   if (!ext %in% c("png", "svg", "pdf")) stop("`file` must end in .png, .svg or .pdf.", call. = FALSE)
   if (ext == "png") {
     args <- list(filename = file, width = width, height = height, units = "in", res = dpi, pointsize = 12, bg = background)
-    if (isTRUE(capabilities("cairo"))) args$type <- "cairo"
+    if (.dr_cairo()) args$type <- "cairo"
     do.call(grDevices::png, args)
-  } else if (ext == "svg") grDevices::svg(file, width, height, bg = background) else
+  } else if (ext == "svg") {
+    if (.dr_cairo()) grDevices::svg(file, width, height, bg = background) else
+      if (requireNamespace("svglite", quietly = TRUE)) svglite::svglite(file, width, height, bg = background) else
+        stop("On this computer, SVG files need the package svglite: install.packages(\"svglite\"). PNG and PDF work without it.", call. = FALSE)
+  } else
     grDevices::pdf(file, width, height, encoding = "ISOLatin1.enc", bg = background)
 }
 

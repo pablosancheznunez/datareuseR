@@ -540,6 +540,7 @@ server <- function(input, output, session) {
     m <- sub("^Column '(.*)' has no dates or years[.]$", "La columna \u00ab\\1\u00bb no tiene fechas ni a\u00f1os.", m)
     m <- sub("^There is nothing to draw[.]$", "No hay valores que dibujar.", m)
     m <- sub("^`y` must be a numeric column[.]$", "El eje vertical necesita una columna con n\u00fameros.", m)
+    m <- sub("^On this computer, SVG files need the package svglite: (.*)[.] PNG and PDF work without it[.]$", "En este ordenador, los archivos SVG necesitan el paquete svglite: \\1. PNG y PDF funcionan sin \u00e9l.", m)
     sub("^`by` works with lines, scatter plots and maps[.]$", "\u00abColor seg\u00fan\u00bb sirve para l\u00edneas, puntos y mapas.", m)
   }
   sel <- function(id, label, choices, value) selectInput(id, label, choices, value, selectize = FALSE)
@@ -818,7 +819,10 @@ server <- function(input, output, session) {
     output[[if (ext == "") id else paste0(id, "_", ext)]] <- downloadHandler(paste0(name, ".", if (ext == "") id else ext), function(file) {
       f <- tempfile(fileext = paste0(".", if (ext == "") id else ext))
       on.exit(unlink(f))
-      get(f)
+      tryCatch(get(f), error = function(e) {
+        showNotification(tr(conditionMessage(e)), type = "error", duration = NULL)
+        stop(e)
+      })
       file.copy(f, file)
     })
   }

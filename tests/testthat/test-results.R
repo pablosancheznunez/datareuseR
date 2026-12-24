@@ -71,3 +71,22 @@ test_that("charts are saved with a white or a transparent background", {
   expect_false(first("transparent"))
   expect_error(dr_plot(d, "g", "n", file = f[1], background = "red"), "arg")
 })
+
+test_that("charts are saved where cairo does not work", {
+  # As in a Mac without XQuartz.
+  state <- get(".dr_state", asNamespace("datareuseR"))
+  old <- state$cairo
+  state$cairo <- FALSE
+  on.exit(state$cairo <- old)
+  d <- data.frame(g = c("a", "b"), n = 1:2)
+  f <- tempfile(fileext = c(".png", ".svg"))
+  dr_plot(d, "g", "n", file = f[1], dpi = 50)
+  expect_gte(file.size(f[1]), 500)
+  if (requireNamespace("svglite", quietly = TRUE)) {
+    dr_plot(d, "g", "n", file = f[2])
+    expect_match(paste(readLines(f[2], warn = FALSE), collapse = " "), "<svg", fixed = TRUE)
+  } else {
+    expect_error(dr_plot(d, "g", "n", file = f[2]), "svglite")
+  }
+  unlink(f)
+})

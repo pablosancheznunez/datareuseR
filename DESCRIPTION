@@ -17,17 +17,17 @@ Description: Supports the reuse of open data and public sector information.
     Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the
     FAIR dimensions (findable, accessible, interoperable, reusable),
     profiles of catalogues by publisher, maps of the datasets of a topic
-    (publishers, themes, formats, licences and keywords that go together), reports in HTML, guidance on
-    whether data under several licences can be combined, citations, and
+    (publishers, themes, formats, licences and keywords that go together),
+    reports in HTML, guidance on whether data under several licences can be combined, citations, and
     checks of links and of changes in downloaded files. Checks and cleans
     common problems in CSV and spreadsheet files (encoding, separators,
     headers, numeric formats, total rows), with a log of every change.
     Explores the data with descriptions, summaries by group, trends,
-    associations, charts and web reports, compares two versions of a dataset
-    stacks files with the same structure and joins datasets whose keys are
-    written differently. Supports research
-    with records of searches, data dictionaries, tables for word processors
-    and folders to share a study. Describes and validates datasets with
+    associations, charts and web reports, compares two versions of a
+    dataset, stacks files with the same structure and joins datasets whose
+    keys are written differently. Supports research with records of
+    searches, data dictionaries, tables for word processors and folders to
+    share a study. Describes and validates datasets with
     DCAT-AP metadata in the linked-data format JSON-LD. Includes an
     application to use it without writing code.
 License: MIT + file LICENSE
@@ -36,7 +36,7 @@ Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)
 Imports: graphics, grDevices, jsonlite, stats, tools, utils
-Suggests: knitr, readxl, rmarkdown, shiny, testthat (>= 3.0.0)
+Suggests: knitr, readxl, rmarkdown, shiny, svglite, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

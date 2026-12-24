@@ -31,6 +31,7 @@ yourself and open it. The installed version has no such limit.
 install.packages("remotes")
 remotes::install_github("pablosancheznunez/datareuseR")
 install.packages(c("shiny", "readxl"))   # for the application and Excel files
+install.packages("svglite")              # only for SVG charts in a Mac without XQuartz
 ```
 
 ## In one step
