@@ -99,6 +99,8 @@ server <- function(input, output, session) {
   })
   head_ui <- function(k, ..., help = paste0(k, "_h")) div(class = "head", div(h2(w(k)), p(class = "soft", w(help))), div(class = "acts", ...))
   save_b <- function(id, label) downloadButton(id, label, icon = NULL)
+  # Help to interpret, for those who are learning.
+  learn <- function(k) tags$details(class = "pane learn", tags$summary(w("learn")), tags$ul(lapply(split_w(paste0("l_", k)), tags$li)))
   output$error <- renderUI(if (!is.null(st$error)) div(class = "note bad", role = "alert", tags$b(w("failed")), " ", st$error,
     if (!is.null(st$link)) p(tags$a(href = st$link, target = "_blank", rel = "noopener", w("page")))))
   output$page <- renderUI({
@@ -441,7 +443,10 @@ server <- function(input, output, session) {
         conditionalPanel("input.y", sel("fun", w("fun"), pick(funs), was("fun", funs))),
         sel("by", w("by"), c(setNames("", w("no")), cat), was("by", c("", cat))),
         numericInput("top", w("top"), if (is.null(input$top)) 12 else input$top, 2, 60), textInput("title", w("title"), input$title)),
-        div(div(class = "pane", div(id = "stage", class = "chart"), uiOutput("sampled"), p(class = "soft", style = "margin:12px 0 0", w("white"))),
+        div(div(class = "pane", div(id = "stage", class = "chart"), uiOutput("sampled"),
+                div(class = "bar", style = "margin-top:14px;align-items:center", radioButtons("bg", w("bg"), pick(c("white", "transparent")), was("bg", c("white", "transparent")), inline = TRUE),
+                    p(class = "soft", style = "margin:0", w("white_h")))),
+            learn("chart"),
             div(class = "pane", h3(w("desc")), p(class = "soft", w("desc_h")), textAreaInput("caption", NULL, "", rows = 4)),
             div(class = "pane", h3(w("values")), uiOutput("chart_table")))))
   }
@@ -463,7 +468,7 @@ server <- function(input, output, session) {
               top = if (is.null(v("top"))) NULL else max(2, min(60, round(input$top))))
     a[!vapply(a, is.null, NA)]
   })
-  quiet <- function(a, file, dpi = 300) suppressWarnings(do.call(dr_plot, c(list(dat()), a, list(source = if (is.null(cited())) "" else cited(), lang = lang(), file = file, dpi = dpi))))
+  quiet <- function(a, file, dpi = 300, background = "white") suppressWarnings(do.call(dr_plot, c(list(dat()), a, list(source = if (is.null(cited())) "" else cited(), lang = lang(), file = file, dpi = dpi, background = background))))
   sketch <- function(a) {
     f <- tempfile(fileext = ".png")
     on.exit(unlink(f))
@@ -572,7 +577,7 @@ server <- function(input, output, session) {
     tagList(head_ui("groups", save_b("groups_xlsx", "Excel"), save_b("groups_docx", "Word"), actionButton("add_groups", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("g1", w("by1"), cat, was("g1", cat))), div(class = "w2", sel("g2", w("by2"), c(setNames("", w("no")), cat), was("g2", c("", cat)))),
         div(class = "w2", sel("gv", w("value"), c(setNames("", w("count")), n), was("gv", c("", n), c(n, "")[1]))),
-        conditionalPanel("input.gv", div(class = "w1", sel("gf", w("fun2"), pick(funs), was("gf", funs)))))), div(class = "pane", uiOutput("groups_t")))
+        conditionalPanel("input.gv", div(class = "w1", sel("gf", w("fun2"), pick(funs), was("gf", funs)))))), div(class = "pane", uiOutput("groups_t")), learn("groups"))
   }
   grouped <- reactive({
     d <- dat()
@@ -617,7 +622,7 @@ server <- function(input, output, session) {
     tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), actionButton("add_trend", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("tx", w("date"), time, was("tx", time))), div(class = "w2", sel("tv", w("value"), c(setNames("", w("count")), n), was("tv", c("", n), c(n, "")[1]))),
         conditionalPanel("input.tv", div(class = "w1", sel("tf", w("fun2"), pick(funs), was("tf", funs)))), div(class = "w1", sel("tu", w("unit"), pick(units), was("tu", units))))),
-      div(class = "pane", div(id = "stage", class = "chart"), uiOutput("trend_s")), div(class = "pane", uiOutput("trend_t")))
+      div(class = "pane", div(id = "stage", class = "chart"), uiOutput("trend_s")), learn("trend"), div(class = "pane", uiOutput("trend_t")))
   }
   trend_args <- reactive({
     d <- dat()
@@ -639,7 +644,7 @@ server <- function(input, output, session) {
   observeEvent(input$add_trend, { req(trended()); a <- trend_args(); f <- sketch(a); if (!is.character(f)) add_chart(a, paste(dr_caption(f, lang = lang()), trend_text())) })
 
   # Associations
-  rel_ui <- function() tagList(if (is.null(related())) head_ui("rel") else head_ui("rel", save_b("rel_xlsx", "Excel"), save_b("rel_docx", "Word"), actionButton("add_rel", w("add"), class = "btn-key")), div(class = "pane", uiOutput("rel_t")))
+  rel_ui <- function() tagList(if (is.null(related())) head_ui("rel") else head_ui("rel", save_b("rel_xlsx", "Excel"), save_b("rel_docx", "Word"), actionButton("add_rel", w("add"), class = "btn-key")), div(class = "pane", uiOutput("rel_t")), learn("rel"))
   related <- reactive({ r <- tryCatch(suppressWarnings(dr_relations(dat())), error = function(e) NULL); if (is.null(r) || !nrow(r)) NULL else as.data.frame(r) })
   rel_table <- reactive({ r <- req(related()); names(r) <- if (lang() == "es") c("columna", "con", "medida", "fuerza", "filas", "p", "p_ajustada") else names(r); r })
   output$rel_t <- renderUI({
@@ -701,7 +706,7 @@ server <- function(input, output, session) {
   }
   title <- function(k) if (is.null(v("title"))) "" else v("title")
   note <- function() if (is.null(cited())) "" else cited()
-  for (e in c("png", "svg", "pdf")) saver(e, "", function(f) quiet(args(), f), "chart")
+  for (e in c("png", "svg", "pdf")) saver(e, "", function(f) quiet(args(), f, background = if (identical(input$bg, "transparent")) "transparent" else "white"), "chart")
   for (e in c("csv", "xlsx")) saver("data", e, function(f) dr_export(dat(), f))
   for (e in c("docx", "xlsx", "csv")) saver("dict", e, function(f) dr_codebook(dat(), file = f, lang = lang()), "dictionary")
   for (e in c("docx", "xlsx")) {

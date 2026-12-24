@@ -34,21 +34,21 @@
 }
 
 # Open a device according to the extension of `file`.
-.dr_open <- function(file, width, height, dpi) {
+.dr_open <- function(file, width, height, dpi, background = "white") {
   ext <- tolower(sub("^.*\\.", "", basename(file)))
   if (!ext %in% c("png", "svg", "pdf")) stop("`file` must end in .png, .svg or .pdf.", call. = FALSE)
   if (ext == "png") {
-    args <- list(filename = file, width = width, height = height, units = "in", res = dpi, pointsize = 12)
+    args <- list(filename = file, width = width, height = height, units = "in", res = dpi, pointsize = 12, bg = background)
     if (isTRUE(capabilities("cairo"))) args$type <- "cairo"
     do.call(grDevices::png, args)
-  } else if (ext == "svg") grDevices::svg(file, width, height) else
-    grDevices::pdf(file, width, height, encoding = "ISOLatin1.enc")
+  } else if (ext == "svg") grDevices::svg(file, width, height, bg = background) else
+    grDevices::pdf(file, width, height, encoding = "ISOLatin1.enc", bg = background)
 }
 
 # Run a drawing function on a file or on the current device.
-.dr_draw <- function(f, file, width = 8, height = 5, dpi = 300) {
+.dr_draw <- function(f, file, width = 8, height = 5, dpi = 300, background = "white") {
   if (!is.null(file)) {
-    .dr_open(file, width, height, dpi)
+    .dr_open(file, width, height, dpi, background)
     on.exit(grDevices::dev.off())
   } else {
     old <- graphics::par(no.readonly = TRUE)
@@ -165,6 +165,8 @@
 #'   is drawn on the current device.
 #' @param width,height Size of the file in inches.
 #' @param dpi Resolution of PNG files; journals usually ask for 300 or more.
+#' @param background Background of the file: `"white"`, or `"transparent"` to
+#'   place the chart on a slide or poster of another light colour.
 #' @return The data drawn, invisibly, as a data frame.
 #' @export
 #' @examples
@@ -175,7 +177,9 @@
 #' dr_plot(d, "users", "loans")
 dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar", "histogram", "scatter", "map"),
                     fun = c("mean", "sum", "median", "min", "max", "count"), unit = "auto", top = 12, title = NULL,
-                    source = NULL, lang = c("en", "es"), file = NULL, width = 8, height = 5, dpi = 300) {
+                    source = NULL, lang = c("en", "es"), file = NULL, width = 8, height = 5, dpi = 300,
+                    background = c("white", "transparent")) {
+  background <- match.arg(background)
   type <- match.arg(type)
   fun <- match.arg(fun)
   lang <- match.arg(lang)
@@ -214,7 +218,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     lab[is.na(lab) | lab == ""] <- w[["missing"]]
     if (is.null(title)) title <- paste(what, w[["by"]], x)
     sub <- if (nrow(a) < total) sprintf("%s %d / %d", w[["first"]], nrow(a), total) else ""
-    .dr_draw(function() .dr_bars(lab, a$value, title, sub, source, lang), file, width, height, dpi)
+    .dr_draw(function() .dr_bars(lab, a$value, title, sub, source, lang), file, width, height, dpi, background)
     out <- done(a, total = total)
     attr(out, "dr_chart")$plain <- identical(what, y)
     return(invisible(out))
@@ -248,7 +252,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
         k <- a$group == l
         c <- .dr_pal[match(l, levels(g))]
         graphics::lines(a$start[k], a$value[k], col = c, lwd = 2.5, lend = 1)
-        if (sum(k) <= 24) graphics::points(a$start[k], a$value[k], pch = 21, bg = c, col = "white", cex = 1.3)
+        if (sum(k) <= 24) graphics::points(a$start[k], a$value[k], pch = 21, bg = c, col = if (background == "white") "white" else NA, cex = 1.3)
       }
       if (is.null(by)) {
         z <- utils::tail(which(!is.na(a$value)), 1)
@@ -256,7 +260,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
                        pos = if (z > 1 && isTRUE(a$value[z] < a$value[z - 1])) 1 else 3, cex = 0.85, col = .dr_ink, xpd = NA)
       } else .dr_legend(levels(g))
       .dr_titles(title, "", source, !is.null(by))
-    }, file, width, height, dpi)
+    }, file, width, height, dpi, background)
     if (is.null(by)) a$group <- NULL
     return(done(a))
   }
@@ -276,7 +280,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
       at <- pretty(h$breaks, 6)
       graphics::axis(1, at = at, labels = .dr_ticks(at, lang), tick = FALSE, col.axis = .dr_ink2, cex.axis = 0.85, line = -0.6)
       .dr_titles(title, w[["freq"]], source)
-    }, file, width, height, dpi)
+    }, file, width, height, dpi, background)
     return(done(data.frame(from = utils::head(h$breaks, -1), to = h$breaks[-1], rows = h$counts),
                 n = length(v), range = range(v), median = stats::median(v)))
   }
@@ -297,12 +301,12 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     .dr_axis(1, lang, u[1:2])
     col <- .dr_pal[match(a$group, levels(g))]
     big <- nrow(a) > 500
-    graphics::points(a$x, a$y, pch = if (big) 16 else 21, bg = col, col = if (big) grDevices::adjustcolor(col, 0.4) else "white",
+    graphics::points(a$x, a$y, pch = if (big) 16 else 21, bg = col, col = if (big) grDevices::adjustcolor(col, 0.4) else if (background == "white") "white" else NA,
                      cex = if (big) 0.7 else 1.3)
     if (type != "map") graphics::mtext(x, 1, line = 1.7, cex = 0.9, col = .dr_ink2)
     if (!is.null(by)) .dr_legend(levels(g))
     .dr_titles(title, if (type != "map") y else "", source, !is.null(by))
-  }, file, width, height, dpi)
+  }, file, width, height, dpi, background)
   names(a)[1:2] <- c(x, y)
   if (is.null(by)) a$group <- NULL
   done(a)
@@ -325,7 +329,9 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
 #' dr_plot_search(res, "formats")
 #' dr_plot_search(res, "check")
 dr_plot_search <- function(x, what = c("formats", "licences", "stars", "publishers", "countries", "updated", "check"),
-                           top = 12, title = NULL, lang = c("en", "es"), file = NULL, width = 8, height = 5, dpi = 300) {
+                           top = 12, title = NULL, lang = c("en", "es"), file = NULL, width = 8, height = 5, dpi = 300,
+                           background = c("white", "transparent")) {
+  background <- match.arg(background)
   what <- match.arg(what)
   lang <- match.arg(lang)
   ds <- x$datasets
@@ -368,6 +374,6 @@ dr_plot_search <- function(x, what = c("formats", "licences", "stars", "publishe
   if (nrow(a) < total) sub <- paste0(sub, sprintf(" (%s %d / %d)", .dr_words(lang)[["first"]], nrow(a), total))
   src <- paste0(.dr_words(lang)[["source"]], ": data.europa.eu")
   if (is.null(title)) title <- heads[[what]]
-  .dr_draw(function() .dr_bars(a$label, a$value, title, sub, src, lang, if (what == "check") " %" else ""), file, width, height, dpi)
+  .dr_draw(function() .dr_bars(a$label, a$value, title, sub, src, lang, if (what == "check") " %" else ""), file, width, height, dpi, background)
   invisible(a)
 }

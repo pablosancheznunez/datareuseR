@@ -19,7 +19,8 @@ dr_plot(
   file = NULL,
   width = 8,
   height = 5,
-  dpi = 300
+  dpi = 300,
+  background = c("white", "transparent")
 )
 }
 \arguments{
@@ -50,6 +51,9 @@ is drawn on the current device.}
 \item{width, height}{Size of the file in inches.}
 
 \item{dpi}{Resolution of PNG files; journals usually ask for 300 or more.}
+
+\item{background}{Background of the file: \code{"white"}, or \code{"transparent"} to
+place the chart on a slide or poster of another light colour.}
 }
 \value{
 The data drawn, invisibly, as a data frame.

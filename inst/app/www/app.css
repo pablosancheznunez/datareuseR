@@ -108,6 +108,9 @@ pre{background:var(--board);color:var(--text);border:1px solid var(--line);borde
 pre.prose{font:inherit}
 .saves{display:grid;grid-template-columns:minmax(170px,auto) 1fr;gap:12px 20px;align-items:center}
 
+.learn summary{cursor:pointer;font-weight:600}.learn ul{margin:12px 0 0;padding-left:20px;max-width:78ch}.learn li{margin-bottom:8px}
+.radio-inline{color:var(--text)}
+
 @media(max-width:1000px){.studio,.start{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
 .app{display:block}.rail{position:static;height:auto;padding:12px 0 8px;display:block}.brand{padding:0 16px 8px}

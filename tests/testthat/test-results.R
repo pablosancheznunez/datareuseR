@@ -56,3 +56,18 @@ test_that("reports hold charts and texts", {
   expect_match(h, "<p>A &lt;comment&gt;</p>", fixed = TRUE)
   expect_error(dr_export(x, out[3]), "Word and HTML")
 })
+
+test_that("charts are saved with a white or a transparent background", {
+  f <- tempfile(fileext = c(".png", ".svg"))
+  on.exit(unlink(f))
+  d <- data.frame(g = c("a", "b"), n = 1:2)
+  dr_plot(d, "g", "n", file = f[1], dpi = 50)
+  dr_plot(d, "g", "n", file = f[2], background = "transparent")
+  first <- function(bg) {
+    dr_plot(d, "g", "n", file = f[2], background = bg)
+    grepl("<rect[^>]*(rgb\\(100%, ?100%, ?100%\\)|#FFFFFF|white)", paste(readLines(f[2], n = 60, warn = FALSE), collapse = " "), ignore.case = TRUE)
+  }
+  expect_true(first("white"))
+  expect_false(first("transparent"))
+  expect_error(dr_plot(d, "g", "n", file = f[1], background = "red"), "arg")
+})
