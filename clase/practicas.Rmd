@@ -121,6 +121,9 @@ d <- dr_read(dr_example("loans_csv"))
 4. Dibuja los préstamos por biblioteca y guarda el gráfico a 300 ppp.
 5. `dr_relations(d)` dice que préstamos y superficie están muy asociados.
    ¿Significa que ampliar una biblioteca aumenta los préstamos?
+6. ¿Cambian los préstamos según el municipio? Usa `dr_test()` sin `id` y después con
+   `id = "library"`. ¿Por qué cambia tanto la conclusión?
+7. ¿Bajaron de verdad los préstamos de 2019 a 2020? Escríbelo como en un artículo.
 
 ```{r}
 # 1
@@ -134,6 +137,11 @@ dr_plot(d, "year", "loans", fun = "sum", lang = "es")
 dr_plot(d, "year", "loans", by = "library", fun = "sum", lang = "es", file = tempfile(fileext = ".png"))
 # 5
 head(dr_relations(d), 3)
+# 6
+dr_test(d, "loans", "municipality", lang = "es")$text
+dr_test(d, "loans", "municipality", id = "library", lang = "es")$text
+# 7
+dr_test(d, "loans", "year", id = "library", groups = c(2019, 2020), lang = "es")
 ```
 
 ```{asis, echo = s}
@@ -141,7 +149,10 @@ head(dr_relations(d), 3)
 la media responde a otra pregunta. En la 3 hay una caída en 2020: el gráfico
 muestra cuándo, no por qué. En la 5, no: las bibliotecas grandes suelen estar
 donde hay más gente, y además cada biblioteca aparece diez veces, así que los
-datos no son independientes y los valores p son demasiado optimistas.
+datos no son independientes y los valores p son demasiado optimistas. En la 6 se ve:
+sin `id`, 59 filas parecen 59 casos y p es minúscula; con `id` quedan cuatro bibliotecas
+(dos municipios solo tienen una y no se pueden comparar), y con tan pocas no se puede afirmar nada. En la 7 sí: cada biblioteca se compara
+consigo misma. La prueba no dice que la causa fuera la pandemia.
 ```
 
 # 4. Buscar conexiones entre conjuntos

@@ -48,6 +48,8 @@ solutions, in Spanish.
 <figure><img src="img/chart.jpg" width="1280" height="800" loading="lazy" alt="A chart in the application, with the choices of type, axes, summary and style"></figure>
 
 - **Prepare:** review the file, filter it and combine it with others.
+- **Test:** say what you want to compare, and it chooses the statistical test,
+  checks whether it can be trusted and explains the result.
 - **Analyse:** charts, groups, trends and connections, each with a written
   description and a note on how to read it.
 - **Take it with you:** charts in PNG, SVG, PDF, TIFF and more, in six styles, on

@@ -16,7 +16,8 @@ Description: Learn to work with any dataset, from opening it to citing it: each
     Finds what connects two or more datasets, combines them by what they
     have in common, and tells whether their licences allow it. Explores
     them with summaries, trends, associations and charts in several styles,
-    described in words. Exports data and charts to many formats, and takes
+    described in words. Chooses a suitable statistical test, checks its
+    assumptions and explains the result. Exports data and charts to many formats, and takes
     them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs'
     and 'Vega-Lite'. Writes reports, citations, data dictionaries and
     folders to repeat a study. Includes an application, in English and

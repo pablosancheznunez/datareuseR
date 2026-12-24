@@ -68,6 +68,8 @@ dr_caption(p)                                      # the chart in words
 dr_ggplot(p)                                       # go on in ggplot2
 dr_export(d, "loans.sav")                          # or to 18 formats more
 
+dr_test(d, "loans", "year", id = "library", groups = c(2019, 2020))   # did they change?
+
 dr_connections(d, towns, staff)                    # what they have in common
 dr_combine(d, towns, staff)                        # all in one table
 ```
@@ -86,7 +88,7 @@ browseURL(r$files[["report"]])
 | Open | `dr_read()`: files of many formats, cleaned; `dr_locate()` and `dr_reuse()`: any dataset, by its address or persistent identifier; `dr_download()`, `dr_source()`; `dr_verify()`: data that changed after the download |
 | Prepare | `dr_check_csv()` and `dr_clean_csv()`: find and fix problems, with a log of every change; `dr_openrefine()` and `dr_from_openrefine()`: clean in OpenRefine and bring back the data and the changes |
 | Connect | `dr_connections()` and `dr_plot_connections()`: what goes together in one or more datasets; `dr_combine()`: several datasets in one, by what they have in common; `dr_join()` and `dr_stack()`: add columns or rows; `dr_licence_compatible()`: can these data be combined?; `dr_compare()`: what changed between two versions |
-| Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()` |
+| Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_test()`: chooses a statistical test, checks whether it can be trusted and explains the result |
 | Draw | `dr_plot()`: charts with their source, in styles for journals, slides or high contrast; `dr_ggplot()` and `dr_chart_export()`: the chart for other tools; `dr_caption()`: description of a chart in words; `dr_explore()`: web report on the data |
 | Write and share | `dr_cite()`: citations, as text or BibTeX; `dr_codebook()`: data dictionary; `dr_export()`: data in 19 formats, and reports with charts and texts; `dr_replication()`: folder with data, code, dictionary, sources and licences, ready to deposit |
 

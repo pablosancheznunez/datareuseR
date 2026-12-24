@@ -145,6 +145,16 @@ appears once a year.
 dr_plot_connections(dr_connections(d, min_strength = 0.5))
 ```
 
+Did loans really fall in 2020? `dr_test()` chooses the statistical test, checks whether it
+can be trusted and explains the result. With `id`, each library is compared with itself;
+if the rows repeat the same things and you do not say so, it warns you.
+
+```{r}
+dr_test(loans, "loans", "year", id = "library", groups = c(2019, 2020))
+```
+
+Write your question and choose the test (`method`) before looking at the results.
+
 `dr_caption()` describes any of these charts in words, and `dr_explore()` writes a
 web report on the data.
 

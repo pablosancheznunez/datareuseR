@@ -28,6 +28,13 @@ Connecting data:
 * `dr_stack()` puts together files with the same structure, such as one per
   year, and says which columns are missing from which file.
 
+Statistical tests:
+
+* `dr_test()` answers whether something changes with something else. It chooses the test,
+  checks whether it can be trusted, explains the result and says how to
+  write it in a paper. It warns when the rows repeat the same things, such as the
+  same libraries each year, and `id` counts each one once.
+
 Any tool:
 
 * `dr_export()` writes data in 19 formats, and reports with charts and texts for Word,

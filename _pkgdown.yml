@@ -61,7 +61,7 @@ reference:
     desc: What goes together in one or more datasets.
     contents: [dr_connections, dr_plot_connections, dr_combine, dr_join, dr_stack, dr_compare, dr_licence_compatible]
   - title: Analyse and draw
-    contents: [dr_describe, dr_aggregate, dr_trend, dr_relations, dr_plot, dr_caption, dr_explore]
+    contents: [dr_describe, dr_aggregate, dr_trend, dr_relations, dr_test, dr_plot, dr_caption, dr_explore]
   - title: Take it to other tools
     desc: Many formats, ggplot2, Flourish, Datawrapper, RAWGraphs, Vega-Lite and OpenRefine.
     contents: [dr_export, dr_ggplot, dr_chart_export, dr_openrefine]

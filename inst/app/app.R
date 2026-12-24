@@ -6,7 +6,7 @@ options(shiny.maxRequestSize = 300 * 1024^2)
 source("words.R", local = TRUE, encoding = "UTF-8")
 
 looks <- c("classic", "journal", "minimal", "contrast", "dark", "field")
-menu <- list(g_prep = c("review", "table", "filter", "combine"), g_ana = c("chart", "groups", "trend", "rel"), g_out = c("saves", "report", "code"))
+menu <- list(g_prep = c("review", "table", "filter", "combine"), g_ana = c("chart", "groups", "trend", "rel", "test"), g_out = c("saves", "report", "code"))
 opens <- c(".csv", ".tsv", ".txt", ".xlsx", ".xls", ".ods", ".json", ".jsonl", ".ndjson", ".geojson", ".parquet", ".sav", ".por", ".dta", ".sas7bdat", ".xpt", ".zip")
 kinds <- c("auto", "line", "bar", "histogram", "scatter", "map")
 funs <- c("mean", "sum", "median", "min", "max")
@@ -32,7 +32,7 @@ filter_code <- function(f) {
 
 # What each line of the code does, in the order in which they are looked for.
 steps <- c(n_draw = "dr_plot", n_conn = "dr_connections(", n_caption = "dr_caption(", n_reuse = "dr_reuse(", n_data = "r$data", n_read = "dr_read(",
-           n_stack = "dr_combine(", n_group = "dr_aggregate(", n_rel = "dr_relations(", n_describe = "dr_describe(", n_trend = "dr_trend(", n_keep_d = "d[")
+           n_stack = "dr_combine(", n_group = "dr_aggregate(", n_rel = "dr_relations(", n_describe = "dr_describe(", n_trend = "dr_trend(", n_keep_d = "d[", n_test = "dr_test(")
 site <- "https://pablosancheznunez.com/datareuseR/"
 # Only for screen readers.
 sr <- function(x) tags$span(class = "sr", x)
@@ -158,7 +158,7 @@ server <- function(input, output, session) {
     lang()
     st$version
     out <- isolate(switch(k, home = home_ui(), combine = combine_ui(), review = uiOutput("review"), table = table_page(), filter = filter_ui(), chart = chart_ui(),
-                   groups = groups_ui(), trend = trend_ui(), rel = rel_ui(), report = report_ui(), saves = saves_ui(), code = uiOutput("code_page")))
+                   groups = groups_ui(), trend = trend_ui(), rel = rel_ui(), test = test_ui(), report = report_ui(), saves = saves_ui(), code = uiOutput("code_page")))
     if (k == "home") out else div(class = "work", out)
   })
   cell <- function(z) {
@@ -580,6 +580,12 @@ server <- function(input, output, session) {
     "OpenRefine did not create" = "OpenRefine no ha creado el proyecto. Guarda los datos en CSV y \u00e1brelos all\u00ed.",
     "GeoJSON needs numeric" = "GeoJSON necesita columnas num\u00e9ricas llamadas longitude y latitude.", "The coordinates are not degrees" = "Las coordenadas no son grados de longitud y latitud.",
     "The dataset has no table" = "El conjunto de datos no tiene ninguna tabla que se pueda leer.", "The ZIP file has no table" = "El archivo ZIP no contiene ninguna tabla que se pueda leer.",
+    "`outcome`, `by` and `id` must be different" = "Elige columnas distintas en cada lista.",
+    "There are not enough rows with data" = "No hay filas suficientes con datos: hacen falta al menos cuatro.",
+    "Fewer than two groups have two or more" = "No hay dos grupos con dos valores o m\u00e1s que comparar.",
+    "The values are the same in all the groups" = "Los valores son iguales en todos los grupos: no hay nada que comparar.",
+    "With `id`, two categories" = "Con algo que se repite, solo se pueden comparar dos categor\u00edas si cada una tiene dos valores.",
+    "The test cannot be calculated" = "La prueba no se puede calcular con estos datos.",
     "The key is repeated in `y`" = "Esa columna repite valores en el segundo conjunto, y no se sabe con cu\u00e1l unir. Elige otra.",
     "The files have no column in common" = "Los dos conjuntos no tienen ninguna columna en com\u00fan.")
   tr <- function(m) {
@@ -591,6 +597,13 @@ server <- function(input, output, session) {
     m <- sub("^Column '(.*)' is not numeric[.]$", "La columna \u00ab\\1\u00bb no tiene n\u00fameros.", m)
     m <- sub("^(Writing|Reading) [.]?([A-Za-z0-9]+) files needs the package '([^']+)'.*$", "Para los archivos \\2 hace falta el paquete \\3: install.packages(\"\\3\").", m)
     m <- sub("^Column '(.*)' has no dates or years[.]$", "La columna \u00ab\\1\u00bb no tiene fechas ni a\u00f1os.", m)
+    m <- sub("^Column '(.*)' is empty[.]$", "La columna \u00ab\\1\u00bb est\u00e1 vac\u00eda.", m)
+    m <- sub("^Column '(.*)' always has the same value[.]$", "La columna \u00ab\\1\u00bb tiene siempre el mismo valor.", m)
+    m <- sub("^Column '(.*)' has too many different values to compare them as groups[.]$", "La columna \u00ab\\1\u00bb tiene demasiados valores distintos para compararlos como grupos.", m)
+    m <- sub("^Column '(.*)' changes within the same value of '(.*)'[.] Keep one row for each one[.]$", "La columna \u00ab\\1\u00bb cambia dentro del mismo valor de \u00ab\\2\u00bb. Deja una fila para cada uno.", m)
+    m <- sub("^Column '(.*)' does not change within each value of '(.*)'[.]$", "La columna \u00ab\\1\u00bb no cambia dentro de cada valor de \u00ab\\2\u00bb.", m)
+    m <- sub("^There are several rows for the same '(.*)' and '(.*)'[.]$", "Hay varias filas con el mismo valor de \u00ab\\1\u00bb y de \u00ab\\2\u00bb.", m)
+    m <- sub("^Fewer than three values of '(.*)' have data in all the groups[.] Compare fewer groups[.]$", "Menos de tres valores de \u00ab\\1\u00bb tienen datos en todos los grupos. Compara menos grupos.", m)
     m <- sub("^There is nothing to draw[.]$", "No hay valores que dibujar.", m)
     m <- sub("^`y` must be a numeric column[.]$", "El eje vertical necesita una columna con n\u00fameros.", m)
     m <- sub("^No data file was found at (.*)[.] Download it from that page and open it with dr_read\\(\\)[.]$", "No se ha encontrado ning\u00fan archivo de datos en \\1. Desc\u00e1rgalo en esa p\u00e1gina y \u00e1brelo aqu\u00ed.", m)
@@ -911,6 +924,113 @@ server <- function(input, output, session) {
   observeEvent(input$see, see_pair(related()[input$see, ]))
   observeEvent(input$add_rel, add_item(w("rel_all"), utils::head(rel_table(), 20), w("rel_h"), "dr_relations(d)"))
 
+  # Which test, and what it says
+  test_ui <- function() {
+    y <- cols("number", "category", "coordinate")
+    x <- cols("category", "number", "year", "date", "coordinate")
+    if (!length(y) || length(union(x, y)) < 2) return(tagList(head_ui("test"), div(class = "note", w("test_none"))))
+    # It starts with a number and a category, if there are any.
+    y1 <- c(cols("number"), y)[1]
+    x1 <- setdiff(c(cols("category"), x), y1)[1]
+    who <- cols("category", "identifier", "year")
+    how <- c("auto", "means", "ranks")
+    tagList(head_ui("test", save_b("test_xlsx", "Excel"), save_b("test_docx", "Word"), save_b("test_odt", "ODT"), actionButton("add_test", w("add"), class = "btn-key")),
+      div(class = "pane", div(class = "bar", div(class = "w2", sel("qy", w("test_y"), y, was("qy", y, y1))), div(class = "w2", sel("qx", w("test_x"), x, was("qx", x, x1))),
+        div(class = "w2", sel("qi", w("test_id"), c(setNames("", w("no")), who), was("qi", c("", who)))),
+        div(class = "w2", sel("qm", w("test_m"), setNames(how, split_w("test_how")), was("qm", how))))), uiOutput("test_g"), uiOutput("test_r"), learn("test"))
+  }
+  # Values that can be chosen to compare only some of them.
+  test_levels <- reactive({
+    d <- dat()
+    x <- v("qx")
+    req(x, x %in% names(d), x %in% cols("category", "year"))
+    l <- sort(unique(d[[x]][!is.na(d[[x]])]))
+    if (length(l) < 3 || length(l) > 30) NULL else l
+  })
+  output$test_g <- renderUI({
+    l <- test_levels()
+    if (is.null(l)) return(NULL)
+    year <- v("qx") %in% cols("year")
+    old <- isolate(input$qg)
+    div(class = "pane", checkboxGroupInput("qg", w(if (year) "test_years" else "test_some"), as.character(l), if (all(old %in% as.character(l))) old, inline = TRUE))
+  })
+  test_groups <- reactive({
+    l <- tryCatch(test_levels(), error = function(e) NULL)
+    g <- if (!is.null(l)) l[as.character(l) %in% input$qg]
+    if (length(g) > 1) g
+  })
+  tested <- reactive({
+    d <- dat()
+    req(v("qy"), v("qx"), input$qm, all(c(v("qy"), v("qx"), v("qi")) %in% names(d)))
+    tryCatch(suppressWarnings(dr_test(d, v("qy"), v("qx"), v("qi"), test_groups(), input$qm, lang())), error = function(e) conditionMessage(e))
+  })
+  test_code <- function() {
+    g <- test_groups()
+    paste0("dr_test(d, ", quoted(v("qy")), ", ", quoted(v("qx")), if (!is.null(v("qi"))) paste0(", id = ", quoted(v("qi"))),
+           if (length(g)) paste0(", groups = c(", paste(if (is.numeric(g)) g else quoted(as.character(g)), collapse = ", "), ")"),
+           if (input$qm != "auto") paste0(", method = ", quoted(input$qm)), ", lang = ", quoted(lang()), ")")
+  }
+  test_table <- function(r) {
+    g <- r$groups
+    top <- c(group = "test_group", n = "test_n", mean = "mean", sd = "test_sd", median = "median", min = "min", max = "max")
+    if (is.null(g)) return(NULL)
+    # In a table of counts, the names of the other columns come from the data.
+    k <- if ("sd" %in% names(g)) names(g) %in% names(top) else names(g) == "group"
+    names(g)[k] <- vapply(top[names(g)[k]], w, "")
+    g
+  }
+  output$test_r <- renderUI({
+    r <- tested()
+    if (is.character(r)) return(div(class = "note", role = "status", tr(r)))
+    ok <- c(yes = "yes", no = "no", ask = "ask")
+    d <- st$data
+    can <- !is.null(r$follow) && r$follow %in% cols("category", "identifier", "year")
+    round_ <- function(g) { for (k in names(g)) if (is.numeric(g[[k]])) g[[k]] <- vapply(g[[k]], num, "", k = 4); g }
+    figures <- function(g) div(class = "figures", table_ui(round_(g), tall = TRUE, name = w("test")))
+    tagList(
+      div(class = "pane verdict", role = "status", h3(r$question), p(class = "big", r$text[1]), lapply(r$text[-1], p)),
+      div(class = "pane", h3(w("test_trust")), tags$ul(class = "checks", lapply(seq_len(nrow(r$checks)), function(i) { k <- r$checks[i, ]
+        tags$li(class = k$status, tags$b(class = "mark", w(paste0("test_", k$status))), div(tags$b(k$check), tags$br(), if (can) sub(" (Use|Usa) id = .*$", "", k$detail) else k$detail,
+          if (i == 1 && can) tags$button(type = "button", class = "btn", onclick = send("follow", quoted(r$follow)), sprintf(w("test_use"), r$follow)))) })),
+        lapply(r$notes, function(z) p(class = "soft", z))),
+      div(class = "pane", h3(r$test), p(r$why), if (!is.null(r$groups)) figures(test_table(r)),
+        if (!is.null(r$pairs)) div(class = "learn", tags$details(tags$summary(w("test_pairs")), { z <- r$pairs; z$p_adjusted <- ifelse(is.na(z$p_adjusted), "", ifelse(z$p_adjusted < 0.001, paste("<", num(0.001)), vapply(z$p_adjusted, num, "", k = 2))); z <- round_(z); names(z) <- split_w("test_pt"); div(class = "figures two", table_ui(z, tall = TRUE, name = w("test_pairs"))) })),
+        tags$button(type = "button", class = "btn", onclick = send("see_test", "1"), w("see"))),
+      div(class = "pane", h3(w("test_write")), tags$pre(id = "wtest", class = "prose", r$write), tags$button(type = "button", class = "btn", onclick = "dr.copy('wtest',this)", `data-done` = w("copied"), w("copy"))))
+  })
+  observeEvent(input$follow, if (input$follow %in% names(dat())) updateSelectInput(session, "qi", selected = input$follow))
+  observeEvent(input$see_test, {
+    r <- tested()
+    req(is.list(r))
+    y <- r$summary$outcome
+    x <- r$summary$by
+    n <- cols("number", "coordinate")
+    time <- cols("year", "date")
+    open_chart(if (!y %in% n) list(x = x) else if (x %in% n) list(x = x, y = y, type = "scatter") else if (x %in% time) list(x = x, y = y, type = "line") else list(x = x, y = y, type = "bar"))
+  })
+  test_out <- function(r) {
+    es <- lang() == "es"
+    s <- r$summary
+    s$p_value <- signif(s$p_value, 3)
+    s$value <- round(s$value, 3)
+    s$statistic <- round(s$statistic, 3)
+    names(s) <- split_w("test_st")
+    out <- list(r$text)
+    names(out) <- r$question
+    if (!is.null(r$groups)) out[[w("test_values")]] <- test_table(r)
+    out[[r$test]] <- s
+    out[[w("test_trust")]] <- paste0(vapply(r$checks$status, function(k) w(paste0("test_", k)), ""), ". ", r$checks$check, ". ", r$checks$detail)
+    out[[w("test_write")]] <- r$write
+    out
+  }
+  observeEvent(input$add_test, {
+    r <- tested()
+    if (!is.list(r)) return(showNotification(w("no_file"), type = "error"))
+    bad <- r$checks$status == "no"
+    g <- if (is.null(r$groups)) test_out(r)[[r$test]] else test_table(r)
+    add_item(r$question, g, paste(c(r$text, if (any(bad)) paste0(r$checks$check[bad], ": ", r$checks$detail[bad]), r$write), collapse = " "), test_code(), show = c(1, min(3, ncol(g))))
+  })
+
   # Downloads, citation and code
   data_to <- function() {
     a <- list(c("LibreOffice Calc (ODS)" = "ods", "TSV" = "tsv", JSON = "json", "JSON Lines" = "jsonl", GeoJSON = "geojson", Parquet = "parquet", XML = "xml", SQL = "sql"), c("SPSS" = "sav", "Stata" = "dta", "SAS" = "xpt", "R" = "rds"),
@@ -959,10 +1079,11 @@ server <- function(input, output, session) {
     if (!length(st$items)) out <- c(out, "dr_describe(d)", { a <- tryCatch(args(), error = function(e) NULL); if (length(a)) c(paste0("p <- ", plot_code(a)), "dr_caption(p)") })
     paste(out, collapse = "\n")
   })
-  lapply(c("chart", "groups", "trend", "rel"), function(k) output[[paste0("how_", k)]] <- renderText({
+  lapply(c("chart", "groups", "trend", "rel", "test"), function(k) output[[paste0("how_", k)]] <- renderText({
     lines <- c(prep(), switch(k, chart = c(paste0("p <- ", plot_code(args())), "dr_caption(p)"), groups = attr(req(grouped()), "code"),
                        trend = { req(trended()); a <- trend_args()
-                                 c(paste0("p <- ", plot_code(a)), paste0("dr_trend(d, ", paste(vapply(c(a$x, a$y), quoted, ""), collapse = ", "), if (is.null(a$y)) ", NULL", ", ", quoted(a$fun), ", ", quoted(a$unit), ")")) }, rel = c(conn_code(), "dr_relations(d)")))
+                                 c(paste0("p <- ", plot_code(a)), paste0("dr_trend(d, ", paste(vapply(c(a$x, a$y), quoted, ""), collapse = ", "), if (is.null(a$y)) ", NULL", ", ", quoted(a$fun), ", ", quoted(a$unit), ")")) }, rel = c(conn_code(), "dr_relations(d)"),
+                       test = { r <- tested(); req(is.list(r)); c(test_code(), if (!is.null(r$code)) c(paste("#", w("test_plain")), r$code)) }))
     paste(c("library(datareuseR)", "", explain(lines)), collapse = "\n")
   }))
   output$code_page <- renderUI({
@@ -1009,6 +1130,8 @@ server <- function(input, output, session) {
     saver("trend", e, function(f) dr_export(trend_table(), f, title = w("trend"), note = note(), lang = lang()))
     saver("rel", e, function(f) dr_export(rel_table(), f, title = w("rel"), note = note(), lang = lang()), "connections_list")
   }
+  for (e in c("docx", "odt")) saver("test", e, function(f) { r <- tested(); req(is.list(r)); dr_export(test_out(r), f, note = note(), lang = lang()) })
+  saver("test", "xlsx", function(f) { r <- tested(); req(is.list(r)); z <- Filter(is.data.frame, c(test_out(r), if (!is.null(r$pairs)) setNames(list(setNames(r$pairs, split_w("test_pt"))), w("test_pairs")))); dr_export(z, f) })
   for (e in c("png", "svg", "pdf")) saver("conn", e, function(f) conn_plot(req(conn()), f), "connections")
   saver("auto", "html", function(f) dr_explore(dat(), f, title = st$name, citation = cited(), lang = lang()), "automatic_report")
   for (e in c("docx", "odt", "html")) saver("report", e, function(f) {

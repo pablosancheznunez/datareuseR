@@ -132,3 +132,26 @@ test_that("files that cannot be used are refused with a reason in the language c
     }
   })
 })
+
+test_that("the app chooses a test, checks it and writes the code that repeats it", {
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "es")
+    session$setInputs(sample = 1)
+    session$setInputs(nav = "test", qy = "loans", qx = "municipality", qi = "", qm = "auto")
+    expect_equal(tested()$test, "Prueba de Kruskal-Wallis")
+    expect_match(paste(unlist(output$test_r), collapse = " "), "Contar cada library una vez", fixed = TRUE)
+    session$setInputs(qx = "year", qi = "library", qg = c("2019", "2020"))
+    expect_equal(tested()$test, "Prueba t para datos emparejados")
+    env <- new.env()
+    assign("d", dat(), env)
+    expect_equal(eval(parse(text = test_code()), env)$p_value, tested()$p_value)
+    session$setInputs(add_test = 1)
+    expect_equal(length(st$items), 1)
+    expect_match(code(), "dr_test(d, \"loans\", \"year\", id = \"library\", groups = c(2019, 2020)", fixed = TRUE)
+    for (k in c("test_docx", "test_odt", "test_xlsx")) expect_true(file.size(output[[k]]) > 1000)
+    # The reason is told when they cannot be compared.
+    session$setInputs(qx = "loans")
+    expect_match(paste(unlist(output$test_r), collapse = " "), "Elige columnas distintas", fixed = TRUE)
+  })
+})

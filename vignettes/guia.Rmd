@@ -146,6 +146,19 @@ dr_plot_connections(dr_connections(d, min_strength = 0.5), lang = "es")
 Una conexión es una pregunta que investigar, no una respuesta: con muchas parejas alguna
 sale por azar, y dos cosas pueden variar juntas porque una tercera mueve a las dos.
 
+### ¿Es una diferencia real?
+
+Los préstamos bajaron en 2020. `dr_test()` elige la prueba estadística, comprueba si se
+puede confiar en ella y explica el resultado:
+
+```{r}
+dr_test(prestamos, "loans", "year", id = "library", groups = c(2019, 2020), lang = "es")
+```
+
+Con `id` se dice qué se repite: así cada biblioteca se compara consigo misma. Si no lo
+indicas y las filas repiten las mismas bibliotecas cada año, te avisa. Escribe tu
+pregunta y elige la prueba (`method`) antes de mirar los resultados.
+
 `dr_caption()` describe un gráfico con palabras, para el pie de figura o como
 texto alternativo. Dice qué muestran los datos; el porqué lo pones tú.
 
