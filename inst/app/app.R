@@ -849,7 +849,7 @@ server <- function(input, output, session) {
     # Outside tryCatch(), so that controls not ready yet are not taken as an error.
     force(a)
     f <- tempfile(fileext = ".png")
-    on.exit(unlink(f))
+    on.exit(unlink(f), add = TRUE)
     tryCatch(quiet(a, f, 40), error = function(e) tr(conditionMessage(e)))
   }
   drawn <- reactive(sketch(args()))
@@ -1398,7 +1398,7 @@ server <- function(input, output, session) {
     output[[if (ext == "") id else paste0(id, "_", ext)]] <- downloadHandler(paste0(name, ".",
       if (ext == "") id else ext), function(file) {
       f <- tempfile(fileext = paste0(".", if (ext == "") id else ext))
-      on.exit(unlink(f))
+      on.exit(unlink(f), add = TRUE)
       tryCatch(get(f), error = function(e) {
         showNotification(tr(conditionMessage(e)), type = "error", duration = NULL, id = "wrong")
         stop(e)
@@ -1415,7 +1415,7 @@ server <- function(input, output, session) {
   any_of <- function(id, name, get) output[[id]] <- downloadHandler(name, function(file) {
     f <- file.path(tempfile("out"), name())
     dir.create(dirname(f))
-    on.exit(unlink(dirname(f), recursive = TRUE))
+    on.exit(unlink(dirname(f), recursive = TRUE), add = TRUE)
     tryCatch(get(f), error = function(e) { showNotification(tr(conditionMessage(e)), type = "error", duration = NULL,
                                                             id = "wrong"); stop(e) })
     file.copy(f, file)

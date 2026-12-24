@@ -21,7 +21,7 @@ dr_app <- function(lang = c("en", "es"), ...) {
     stop("The application needs the package 'shiny': install.packages(\"shiny\").", call. = FALSE)
   }
   old <- options(datareuseR.app_lang = lang)
-  on.exit(options(old))
+  on.exit(options(old), add = TRUE)
   shiny::runApp(system.file("app", package = "datareuseR", mustWork = TRUE), ...)
   invisible(NULL)
 }

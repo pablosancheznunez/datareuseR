@@ -134,18 +134,15 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     stop("`file` must differ from `path`: the original is never overwritten.", call. = FALSE)
   }
   src <- .dr_csv_text(path)
-  log <- list()
-  note <- function(step, column = NA_character_, n = NA_integer_, detail = "") {
-    log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n),
-                                           detail = detail, stringsAsFactors = FALSE)
-  }
+  log <- .dr_log()
+  note <- log$note
   if (!src$utf8) note("encoding", detail = sprintf("Converted from %s to UTF-8.", src$from))
   if (src$bom) note("byte_order_mark", detail = "Removed.")
   lines <- strsplit(src$text, "\r?\n")[[1]]
   sep <- .dr_csv_sep(utils::head(lines[nzchar(trimws(lines))], 50))
   if (sep != ",") note("separator", detail = sprintf("'%s' read as separator.", if (sep == "\t") "\\t" else sep))
   con <- textConnection(src$text, encoding = "UTF-8")
-  on.exit(close(con))
+  on.exit(close(con), add = TRUE)
   nf <- utils::count.fields(con, sep = sep, quote = "\"", comment.char = "")
   width <- max(nf, na.rm = TRUE)
   tab <- utils::read.table(text = src$text, sep = sep, quote = "\"", colClasses = "character", header = FALSE,
@@ -167,7 +164,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   }
 
   blank_lines <- sum(!nzchar(trimws(lines[seq_len(max(which(nzchar(trimws(lines)))))])))
-  res <- .dr_clean_table(tab, decimal, na, simple_names, drop_totals, blank_lines, log)
+  res <- .dr_clean_table(tab, decimal, na, simple_names, drop_totals, blank_lines, log$all())
   tab <- res$data
   log <- res$log
   if (!is.null(file)) {
@@ -181,11 +178,20 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 
 # Clean a table of text whose first row holds the names. `typed` marks the
 # columns that are already numbers or dates written as text by this package.
-.dr_clean_table <- function(tab, decimal, na, simple_names, drop_totals, blank_lines, log, typed = FALSE) {
+# Collects the changes: `note()` adds one and `all()` returns them.
+.dr_log <- function(steps = list()) {
+  e <- new.env(parent = emptyenv())
+  e$steps <- steps
   note <- function(step, column = NA_character_, n = NA_integer_, detail = "") {
-    log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n),
-                                           detail = detail, stringsAsFactors = FALSE)
+    e$steps[[length(e$steps) + 1L]] <- data.frame(step = step, column = column, n = as.integer(n),
+                                                  detail = detail, stringsAsFactors = FALSE)
   }
+  list(note = note, all = function() e$steps)
+}
+
+.dr_clean_table <- function(tab, decimal, na, simple_names, drop_totals, blank_lines, log, typed = FALSE) {
+  log <- .dr_log(log)
+  note <- log$note
   typed <- rep_len(typed, ncol(tab))
   old <- unlist(tab[1, ], use.names = FALSE)
   tab <- tab[-1, , drop = FALSE]
@@ -202,7 +208,8 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   }
   tab <- .dr_clean_numbers(s$tab, s$typed, decimal, na, note)
   rownames(tab) <- NULL
-  log <- if (length(log)) do.call(rbind, log) else
+  steps <- log$all()
+  log <- if (length(steps)) do.call(rbind, steps) else
     data.frame(step = character(), column = character(), n = integer(), detail = character())
   list(data = tab, log = log)
 }

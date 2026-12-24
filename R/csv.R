@@ -18,10 +18,11 @@
 #' dr_check_csv(dr_example("bad_csv"))
 dr_check_csv <- function(path, max_lines = 10000L) {
   src <- .dr_csv_text(path)
-  res <- list()
+  res <- new.env(parent = emptyenv())
+  res$rows <- list()
   add <- function(check, pass, severity, detail) {
-    res[[length(res) + 1L]] <<- data.frame(check = check, pass = pass, severity = severity,
-                                           detail = detail, stringsAsFactors = FALSE)
+    res$rows[[length(res$rows) + 1L]] <- data.frame(check = check, pass = pass, severity = severity,
+                                                    detail = detail, stringsAsFactors = FALSE)
   }
   txt <- src$text
   utf8 <- src$utf8
@@ -44,7 +45,7 @@ dr_check_csv <- function(path, max_lines = 10000L) {
   add("no_empty_rows", !any(empty), "warning",
       if (any(empty)) sprintf("%d empty row(s), e.g. line %d.", sum(empty), which(empty)[1]) else "No empty rows.")
   con <- textConnection(txt)
-  on.exit(close(con))
+  on.exit(close(con), add = TRUE)
   nf <- utils::count.fields(con, sep = sep, quote = "\"",
                             blank.lines.skip = TRUE, comment.char = "")
   nf <- nf[!is.na(nf)]
@@ -99,7 +100,7 @@ dr_check_csv <- function(path, max_lines = 10000L) {
   add("no_total_rows", !tot, "warning",
       if (tot) "The last row looks like a total; totals should be computed, not stored." else
         "No total rows detected.")
-  out <- do.call(rbind, res)
+  out <- do.call(rbind, res$rows)
   attr(out, "summary") <- list(encoding = enc, separator = sep, rows = nrow(m), columns = ncol)
   out
 }

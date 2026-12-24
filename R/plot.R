@@ -123,7 +123,7 @@
 .dr_draw <- function(f, file, width = 8, height = 5, dpi = 300, background = "white", style = NULL) {
   before <- .dr_state$style
   .dr_state$style <- style
-  on.exit(.dr_state$style <- before)
+  on.exit(.dr_state$style <- before, add = TRUE)
   if (!is.null(file)) {
     .dr_open(file, width, height, dpi, if (background == "white") .dr_s("bg") else background)
     on.exit(grDevices::dev.off(), add = TRUE)

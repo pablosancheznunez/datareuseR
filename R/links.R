@@ -55,7 +55,7 @@ dr_verify <- function(dir, remote = FALSE) {
   if (remote) {
     p$publisher <- vapply(seq_len(nrow(p)), function(i) {
       tmp <- tempfile()
-      on.exit(unlink(tmp))
+      on.exit(unlink(tmp), add = TRUE)
       if (!is.na(.dr_fetch(p$url[i], tmp))) return("not_available")
       s <- same(tmp, i)
       if (is.na(s)) "unknown" else if (s) "unchanged" else "changed"
@@ -69,18 +69,21 @@ dr_verify <- function(dir, remote = FALSE) {
 # Download a file. Returns NA on success or the reason of the failure, and
 # leaves no partial file behind.
 .dr_fetch <- function(url, dest) {
-  why <- NA_character_
+  why <- new.env(parent = emptyenv())
   if (grepl("^https?://", url, ignore.case = TRUE)) url <- utils::URLencode(url)
   # Servers are told which program asks; options(HTTPUserAgent = ) changes the rest.
   old <- options(HTTPUserAgent = paste(c(getOption("HTTPUserAgent"), .dr_agent()), collapse = " "))
-  on.exit(options(old))
+  on.exit(options(old), add = TRUE)
   tryCatch({
     st <- withCallingHandlers(utils::download.file(url, dest, mode = "wb", quiet = TRUE),
-                              warning = function(w) { why <<- conditionMessage(w); invokeRestart("muffleWarning") })
+                              warning = function(w) {
+                                why$text <- conditionMessage(w)
+                                invokeRestart("muffleWarning")
+                              })
     if (st == 0 && file.exists(dest)) return(NA_character_)
-  }, error = function(e) if (is.na(why)) why <<- conditionMessage(e))
+  }, error = function(e) if (is.null(why$text)) why$text <- conditionMessage(e))
   unlink(dest)
-  if (is.na(why)) "unknown error" else why
+  if (is.null(why$text)) "unknown error" else why$text
 }
 
 #' Download distributions

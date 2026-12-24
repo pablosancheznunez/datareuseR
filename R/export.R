@@ -6,7 +6,7 @@
     as.raw(vapply(seq_len(size) - 1, function(k) (v %/% 256^k) %% 256, numeric(1)))
   }
   tmp <- tempfile()
-  on.exit(unlink(tmp))
+  on.exit(unlink(tmp), add = TRUE)
   body <- central <- vector("list", length(parts))
   pos <- 0
   for (i in seq_along(parts)) {
@@ -588,7 +588,7 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
     return(invisible(file))
   }
   con <- base::file(file, open = "wb")
-  on.exit(close(con))
+  on.exit(close(con), add = TRUE)
   writeLines(enc2utf8(out), con, useBytes = TRUE)
   invisible(file)
 }

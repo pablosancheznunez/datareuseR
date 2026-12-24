@@ -9,7 +9,7 @@
 # Read JSON from the web, or NULL. A server that does not answer must not stop the work.
 .dr_try_json <- function(url) {
   old <- options(timeout = min(15, getOption("timeout")))
-  on.exit(options(old))
+  on.exit(options(old), add = TRUE)
   tryCatch(suppressWarnings(jsonlite::fromJSON(url, simplifyVector = FALSE)), error = function(e) NULL)
 }
 
@@ -191,7 +191,7 @@
   g <- .dr_part(u, "^https?://docs\\.google\\.com/spreadsheets/d/([A-Za-z0-9_-]{20,})")
   if (is.null(g)) return(NULL)
   f <- tempfile()
-  on.exit(unlink(f))
+  on.exit(unlink(f), add = TRUE)
   ok <- is.na(.dr_fetch(paste0("https://docs.google.com/spreadsheets/d/", g, "/edit?hl=en"), f))
   t <- if (ok) .dr_part(paste(.dr_csv_text(f)$text, collapse = "\n"), "(?is)<title[^>]*>(.*?) - Google Sheets</title>")
   if (is.null(t)) "Google Sheets" else .dr_plain(t)
@@ -305,14 +305,20 @@ print.dr_dataset <- function(x, ...) {
 # engines, with the vocabulary schema.org.
 .dr_schema <- function(html, base) {
   tags <- regmatches(html, gregexpr("(?is)<script[^>]*application/ld\\+json[^>]*>.*?</script>", html, perl = TRUE))[[1]]
-  found <- NULL
+  # The first dataset found, at any depth.
   look <- function(z, deep = 0) {
-    if (!is.list(z) || !is.null(found) || deep > 4) return(invisible())
-    if (any(grepl("(^|[/:])Dataset$", unlist(z[["@type"]])))) { found <<- z; return(invisible()) }
-    for (k in z) look(k, deep + 1)
+    if (!is.list(z) || deep > 4) return(NULL)
+    if (any(grepl("(^|[/:])Dataset$", unlist(z[["@type"]])))) return(z)
+    for (k in z) {
+      inside <- look(k, deep + 1)
+      if (!is.null(inside)) return(inside)
+    }
+    NULL
   }
-  for (t in tags) look(tryCatch(jsonlite::fromJSON(gsub("(?is)^<script[^>]*>|</script>$", "", t, perl = TRUE),
-                                                   simplifyVector = FALSE), error = function(e) NULL))
+  found <- look(lapply(tags, function(t) {
+    tryCatch(jsonlite::fromJSON(gsub("(?is)^<script[^>]*>|</script>$", "", t, perl = TRUE), simplifyVector = FALSE),
+             error = function(e) NULL)
+  }), -1)
   if (is.null(found)) return(NULL)
   many <- function(z) if (is.null(z)) list() else if (is.list(z) && is.null(names(z))) z else list(z)
   say <- function(z) if (is.list(z)) { if (is.null(z$name)) z$url else z$name } else z
@@ -432,7 +438,7 @@ dr_locate <- function(x) {
   }
   if (is.null(one)) {
     tmp <- tempfile()
-    on.exit(unlink(tmp))
+    on.exit(unlink(tmp), add = TRUE)
     why <- .dr_fetch(u, tmp)
     if (is.na(why)) {
       if (.dr_is_html(tmp)) {

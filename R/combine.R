@@ -196,7 +196,8 @@ dr_stack <- function(x, source = "source", ...) {
   if (length(Reduce(intersect, keys)) == 0) stop("The files have no column in common.", call. = FALSE)
   kind <- function(v) if (inherits(v, "Date")) "date" else if (is.numeric(v)) "number" else
     if (is.logical(v)) "logical" else "text"
-  info <- vector("list", length(all))
+  info <- new.env(parent = emptyenv())
+  info$rows <- vector("list", length(all))
   cols <- lapply(seq_along(all), function(j) {
     v <- Map(function(d, k) {
       i <- match(all[j], k)
@@ -207,9 +208,9 @@ dr_stack <- function(x, source = "source", ...) {
     full <- here & vapply(v, function(z) any(!is.na(z)), logical(1))
     t <- unique(vapply(v[full], kind, character(1)))
     text <- length(t) > 1
-    info[[j]] <<- data.frame(column = name[j], files = sum(here),
-                             missing_from = paste(names(x)[!here], collapse = "; "),
-                             as_text = text, stringsAsFactors = FALSE)
+    info$rows[[j]] <- data.frame(column = name[j], files = sum(here),
+                                 missing_from = paste(names(x)[!here], collapse = "; "),
+                                 as_text = text, stringsAsFactors = FALSE)
     t <- if (length(t) == 1) t else "text"
     blank <- switch(t, date = as.Date(NA), number = NA_real_, logical = NA, NA_character_)
     do.call(c, unname(Map(function(z, d) {
@@ -228,7 +229,7 @@ dr_stack <- function(x, source = "source", ...) {
                                              stringsAsFactors = FALSE), source), data)
   }
   rownames(data) <- NULL
-  info <- do.call(rbind, info)
+  info <- do.call(rbind, info$rows)
   if (any(info$as_text)) {
     warning("Read as text, because the files have different types: ",
             paste(info$column[info$as_text], collapse = ", "), call. = FALSE)
@@ -310,10 +311,12 @@ dr_combine <- function(x, ..., by = NULL) {
                                           .dr_simple_names(names(b)))) >= 0.8 * max(length(a), length(b))
   rows <- rest[vapply(rest, function(k) if (is.null(by[[k]])) like(d[[1]], d[[k]]) else
                       identical(unname(by[[k]]), "rows") && !"rows" %in% names(d[[k]]), NA)]
-  parts <- steps <- used <- list()
+  parts <- used <- list()
+  steps <- new.env(parent = emptyenv())
+  steps$rows <- list()
   add <- function(k, how, keys = NA_character_, matched = NA_integer_, unmatched = NA_integer_, repeated = FALSE) {
-    steps[[k]] <<- data.frame(dataset = k, how = how, by = keys, matched = matched, unmatched = unmatched,
-                              repeated = repeated, stringsAsFactors = FALSE)
+    steps$rows[[k]] <- data.frame(dataset = k, how = how, by = keys, matched = matched, unmatched = unmatched,
+                                  repeated = repeated, stringsAsFactors = FALSE)
   }
   data <- d[[1]]
   if (length(rows)) {
@@ -354,7 +357,7 @@ dr_combine <- function(x, ..., by = NULL) {
     warning("Left out, because nothing in common identifies their rows: ", paste(wait, collapse = ", "),
             ". Say the columns in `by`, or summarise them first with dr_aggregate().", call. = FALSE)
   }
-  steps <- do.call(rbind, unname(steps))
+  steps <- do.call(rbind, unname(steps$rows))
   structure(list(data = data, steps = steps, by = used, parts = parts), class = c("dr_combine", "list"))
 }
 

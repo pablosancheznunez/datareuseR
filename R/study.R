@@ -141,7 +141,7 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
   }
   put <- function(txt, path) {
     con <- base::file(path, open = "wb")
-    on.exit(close(con))
+    on.exit(close(con), add = TRUE)
     writeLines(enc2utf8(txt), con, useBytes = TRUE)
   }
   safe <- make.unique(gsub("[^A-Za-z0-9_-]+", "_", .dr_fold(names(data))), sep = "_")
@@ -177,8 +177,8 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
 
 # What to look at before sharing: personal data and licences.
 .dr_replication_notes <- function(data, sources, licence, es) {
-  notes <- character(0)
-  say <- function(en, sp) notes <<- c(notes, if (es) sp else en)
+  out <- new.env(parent = emptyenv())
+  say <- function(en, sp) out$notes <- c(out$notes, if (es) sp else en)
   for (n in names(data)) {
     p <- grep("personal data", dr_describe(data[[n]])$note, value = FALSE)
     found <- paste0(n, ": ", paste(names(data[[n]])[p], collapse = ", "), ".")
@@ -205,7 +205,7 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
     say("Your data have no licence: without it, others cannot reuse them.",
         "Tus datos no tienen licencia: sin ella, nadie puede reutilizarlos.")
   }
-  notes
+  out$notes
 }
 
 .dr_replication_readme <- function(title, authors, description, tables, originals, code, cites, lic, es) {

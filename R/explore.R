@@ -43,8 +43,9 @@
   num <- num[vapply(num, function(c) length(unique(data[[c]])) > 2, logical(1))]
   geo <- col("coordinate"); s <- .dr_simple_names(geo)
   lon <- geo[grepl("^(lon|lng)", s)][1]; lat <- geo[grepl("^lat", s)][1]
-  out <- list()
-  add <- function(...) out[[length(out) + 1L]] <<- list(...)
+  out <- new.env(parent = emptyenv())
+  out$charts <- list()
+  add <- function(...) out$charts[[length(out$charts) + 1L]] <- list(...)
   m <- .dr_measure(data)
   moves <- function(d, v) varies(suppressWarnings(dr_trend(d, time[1], v))$value)
   if (!is.null(m) && length(num)) {
@@ -65,7 +66,7 @@
   if (length(num) > 1) add(data = data, x = num[2], y = num[1])
   for (v in cat) if (varies(as.integer(table(data[[v]])))) add(data = data, x = v)
   for (v in num) add(data = data, x = v)
-  utils::head(out, max_charts)
+  utils::head(out$charts, max_charts)
 }
 
 # The log of dr_clean_csv() in Spanish.
@@ -282,23 +283,23 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   tried <- data.frame(url = character(), problem = character())
   data <- NULL
   for (i in seq_len(nrow(dist))) {
-    why <- NULL
+    why <- new.env(parent = emptyenv())
     data <- tryCatch({
       path <- withCallingHandlers(dr_download(dist[i, ], dir), warning = function(w) {
-        why <<- conditionMessage(w)
+        why$text <- conditionMessage(w)
         invokeRestart("muffleWarning")
       })
-      if (is.na(path)) stop(if (is.null(why)) "no address" else why)
+      if (is.na(path)) stop(if (is.null(why$text)) "no address" else why$text)
       if (.dr_is_html(path)) stop("The address gives a web page, not a data file.")
       d <- dr_read(path, format = dist$format[i], ...)
       if (!nrow(d)) stop("The file has no rows.")
       d
     }, error = function(e) {
-      why <<- conditionMessage(e)
+      why$text <- conditionMessage(e)
       NULL
     })
     if (!is.null(data)) break
-    tried <- rbind(tried, data.frame(url = .dr_url_of(dist[i, ]), problem = why))
+    tried <- rbind(tried, data.frame(url = .dr_url_of(dist[i, ]), problem = why$text))
   }
   if (is.null(data)) {
     stop("No file of the dataset could be read:\n", paste0("  ", tried$url, ": ", tried$problem, collapse = "\n"),

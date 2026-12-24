@@ -104,7 +104,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   if (!is.null(zip)) {
     path <- zip$path
     format <- zip$format
-    on.exit(unlink(zip$tmp, recursive = TRUE))
+    on.exit(unlink(zip$tmp, recursive = TRUE), add = TRUE)
   }
   if (.dr_is_html(path)) stop("This is a web page, not a data file. The address may have expired or ask for an account.", call. = FALSE)
   log <- NULL
@@ -267,11 +267,8 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   if (sum(n) < 2) stop("The Excel file has no data.", call. = FALSE)
   # The header: first row almost as wide as the typical row of the table.
   start <- which(n >= max(1, 0.8 * stats::median(n[n > 1 | max(n) == 1])))[1]
-  log <- list()
-  note <- function(step, detail, column = NA_character_, n = NA_integer_) {
-    log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n), detail = detail,
-                                           stringsAsFactors = FALSE)
-  }
+  log <- .dr_log()
+  note <- function(step, detail, column = NA_character_, n = NA_integer_) log$note(step, column, n, detail)
   if (length(sheets) > 1) note("sheet", sprintf("Read '%s'; the file has %d sheets.",
                                                 if (is.numeric(s)) sheets[s] else s, length(sheets)))
   above <- raw[seq_len(start - 1), ]
@@ -322,5 +319,5 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
     }
   }
   tab <- as.data.frame(rbind(head, matrix(unlist(txt), nrow = length(txt[[1]]))), stringsAsFactors = FALSE)
-  .dr_clean_table(tab, decimal, na, simple_names, drop_totals, 0L, log, typed)
+  .dr_clean_table(tab, decimal, na, simple_names, drop_totals, 0L, log$all(), typed)
 }

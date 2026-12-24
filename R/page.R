@@ -33,7 +33,7 @@
     "</style></head><body>", paste0("<h1>", .dr_esc(title), "</h1>"), body,
     paste0("<footer>", paste0("<p>", .dr_esc(footer), "</p>", collapse = ""), "</footer></body></html>"))
   con <- base::file(file, open = "wb")
-  on.exit(close(con))
+  on.exit(close(con), add = TRUE)
   writeLines(enc2utf8(html), con, useBytes = TRUE)
   invisible(file)
 }

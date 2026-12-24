@@ -142,7 +142,7 @@ dr_chart_export <- function(p, file = NULL, tool = c("flourish", "datawrapper", 
                paste0("vegaEmbed('#chart', ", gsub("</", "<\\/", out, fixed = TRUE), ");"), "</script></body></html>")
     }
     con <- base::file(file, open = "wb")
-    on.exit(close(con))
+    on.exit(close(con), add = TRUE)
     writeLines(enc2utf8(out), con, useBytes = TRUE)
     return(invisible(out))
   }
@@ -231,7 +231,7 @@ dr_openrefine <- function(data, name = "datareuseR", open = interactive(), serve
   server <- sub("/+$", "", server)
   token <- .dr_refine_token(server)
   f <- tempfile(fileext = ".csv")
-  on.exit(unlink(f))
+  on.exit(unlink(f), add = TRUE)
   dr_export(data, f)
   h <- curl::new_handle(followlocation = FALSE)
   curl::handle_setform(h, `project-file` = curl::form_file(f, "text/csv"), `project-name` = name,
@@ -261,7 +261,7 @@ dr_from_openrefine <- function(project, server = "http://127.0.0.1:3333", ...) {
   r <- .dr_refine_ask(paste0(server, "/command/core/export-rows/data.csv?csrf_token=", .dr_enc(token)), h)
   if (r$status_code != 200 || !length(r$content)) stop("OpenRefine has no project ", project, ".", call. = FALSE)
   f <- tempfile(fileext = ".csv")
-  on.exit(unlink(f))
+  on.exit(unlink(f), add = TRUE)
   writeBin(r$content, f)
   data <- dr_read(f, ...)
   ops <- tryCatch(jsonlite::fromJSON(rawToChar(.dr_refine_ask(paste0(server, "/command/core/get-operations?project=",
