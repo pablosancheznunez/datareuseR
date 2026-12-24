@@ -13,7 +13,7 @@
   Parquet or ZIP.
 - **By link or persistent identifier:** a DOI, Handle, ARK, URN or PURL; a page
   of Zenodo, figshare, Dataverse or OSF; the portal of a city or a country; a file on
-  GitHub or on any website.
+  GitHub, a public sheet of Google Sheets or any website.
 - **By topic:** in Zenodo, in the thousands of repositories that register their
   data in DataCite, such as Dryad or figshare, and in the public portals of Europe.
 
@@ -58,7 +58,7 @@ what is in it.
 - **Analyse:** charts, groups, trends and associations, each with a written
   description and a note on how to read it.
 - **Take it with you:** charts in PNG, SVG, PDF, TIFF and more, in six styles, on
-  white or transparent; tables in 18 formats; a report with your comments.
+  white or transparent; tables in 19 formats; a report with your comments.
 - **Show your work:** the citation of the data and a record of every change
   made to them.
 
@@ -95,7 +95,7 @@ dr_plot_landscape(dr_landscape(s), "flows", file = "flows.png")
 | Flourish, Datawrapper, RAWGraphs | The data of the chart, in the shape that each one expects, to upload them: `dr_chart_export()` |
 | Vega-Lite | The whole chart, or a web page with the values under the pointer |
 | OpenRefine | Your data in a new project, and back with the list of changes: `dr_openrefine()` |
-| Excel, LibreOffice, SPSS, Stata, SAS, databases, Word, LaTeX | The clean data in their own format: `dr_export()` |
+| Excel, LibreOffice (ODS and ODT), SPSS, Stata, SAS, databases, Word, LaTeX | The clean data in their own format: `dr_export()` |
 
 ## Repeat and publish
 

@@ -11,7 +11,11 @@
   x <- .dr_chr(x)
   if (is.na(x)) return(x)
   x <- gsub("<[^>]*>", " ", x)
-  for (k in list(c("&nbsp;", " "), c("&lt;", "<"), c("&gt;", ">"), c("&quot;", "\""), c("&#0?39;|&apos;", "'"), c("&amp;", "&"))) x <- gsub(k[1], k[2], x)
+  for (k in list(c("&nbsp;", " "), c("&lt;", "<"), c("&gt;", ">"), c("&quot;", "\""), c("&apos;", "'"), c("&amp;", "&"))) x <- gsub(k[1], k[2], x)
+  for (k in unique(regmatches(x, gregexpr("&#([0-9]{1,6}|[xX][0-9a-fA-F]{1,5});", x))[[1]])) {
+    n <- strtoi(sub("^[xX]", "0x", gsub("[&#;]", "", k)), if (grepl("[xX]", k)) 16L else 10L)
+    if (!is.na(n) && n > 31 && n < 1114112 && (n < 55296 || n > 57343)) x <- gsub(k, intToUtf8(n), x, fixed = TRUE)
+  }
   x <- trimws(gsub("[[:space:]]+", " ", x))
   if (nzchar(x)) x else NA_character_
 }
@@ -101,6 +105,17 @@
   list(title = m$title, publisher = .dr_authors(m$creators), date = m$publication_date, doi = r$doi, description = m$description,
        licence = .dr_which_licence(if (is.list(m$license)) m$license$id else m$license), keywords = m$keywords, place = "Zenodo",
        files = lapply(r$files, function(f) .dr_file(f$links$self, f$key, size = f$size)))
+}
+
+# Name of a public sheet of Google: its address does not say it.
+.dr_sheet_title <- function(u) {
+  g <- .dr_part(u, "^https?://docs\\.google\\.com/spreadsheets/d/([A-Za-z0-9_-]{20,})")
+  if (is.null(g)) return(NULL)
+  f <- tempfile()
+  on.exit(unlink(f))
+  ok <- is.na(.dr_fetch(paste0("https://docs.google.com/spreadsheets/d/", g, "/edit?hl=en"), f))
+  t <- if (ok) .dr_part(paste(.dr_csv_text(f)$text, collapse = "\n"), "(?is)<title[^>]*>(.*?) - Google Sheets</title>")
+  if (is.null(t)) "Google Sheets" else .dr_plain(t)
 }
 
 # A description in the form that dr_parse_search() reads.
@@ -310,7 +325,7 @@ dr_locate <- function(x, lang = c("es", "en")) {
     on.exit(unlink(tmp))
     # A file with a known name needs no reading now.
     if (direct || known) {
-      one <- list(files = list(.dr_file(u, if (direct && !known) NULL else .dr_file_name(u), format = if (direct && !known) "CSV")))
+      one <- list(files = list(.dr_file(u, if (direct && !known) NULL else .dr_file_name(u), format = if (direct && !known) "CSV")), title = .dr_sheet_title(u))
     } else {
       why <- .dr_fetch(u, tmp)
       if (!is.na(why)) stop("Could not open ", u, ": ", why, call. = FALSE)

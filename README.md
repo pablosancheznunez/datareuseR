@@ -17,15 +17,15 @@ for research, for teaching and for learning on your own.
 **Any dataset.** Files on your computer (CSV, Excel, ODS, JSON, GeoJSON, SPSS, Stata, SAS,
 Parquet, ZIP); persistent identifiers (DOI, Handle, ARK, URN, PURL); pages of Zenodo,
 figshare, Dataverse or OSF; portals that use CKAN, Opendatasoft or Socrata; and files on
-GitHub or any website.
+GitHub, public Google Sheets or any website.
 
 **Learn while you work.** Next to every result you can unfold how to read it,
 with what it does not prove, and how it is done in R, explained line by line.
 There are also [exercises with solutions](https://pablosancheznunez.com/datareuseR/clase/), in Spanish.
 
 **Go on in the tool you prefer.** Charts in 7 image formats and 6 styles, on white or transparent,
-and ready for ggplot2, Flourish, Datawrapper, RAWGraphs and Vega-Lite. Data in 18
-formats, and to OpenRefine and back. Reports and tables for Word.
+and ready for ggplot2, Flourish, Datawrapper, RAWGraphs and Vega-Lite. Data in 19
+formats, and to OpenRefine and back. Reports and tables for Word and LibreOffice.
 
 **Study a whole topic.** Search in Zenodo, in the repositories of DataCite and in the public
 portals of Europe. Each mark is a dataset: the shape is the format and yellow means
@@ -67,7 +67,7 @@ dr_describe(d)
 p <- dr_plot(d, "year", "loans", style = "journal", file = "loans.tiff")
 dr_caption(p)                                      # the chart in words
 dr_ggplot(p)                                       # go on in ggplot2
-dr_export(d, "loans.sav")                          # or to 17 formats more
+dr_export(d, "loans.sav")                          # or to 18 formats more
 ```
 
 Or everything in one step, from an identifier to a report on the data:
@@ -87,7 +87,7 @@ browseURL(r$files[["report"]])
 | Prepare | `dr_check_csv()` and `dr_clean_csv()`: find and fix problems, with a log of every change; `dr_openrefine()` and `dr_from_openrefine()`: clean in OpenRefine and bring back the data and the changes |
 | Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_compare()`: what changed between two versions; `dr_stack()`: put together files with the same columns; `dr_join()`: join data whose keys are written differently |
 | Visualise | `dr_plot()`: charts with their source, in styles for journals, slides or high contrast; `dr_ggplot()` and `dr_chart_export()`: the chart for other tools; `dr_plot_search()`; `dr_caption()`: description of a chart in words; `dr_explore()`: web report on the data |
-| Write | `dr_protocol()`: record of the search, with counts and text for the methods section; `dr_codebook()`: data dictionary; `dr_cite()`: citations, as text or BibTeX; `dr_export()`: data in 18 formats, and reports with charts and texts |
+| Write | `dr_protocol()`: record of the search, with counts and text for the methods section; `dr_codebook()`: data dictionary; `dr_cite()`: citations, as text or BibTeX; `dr_export()`: data in 19 formats, and reports with charts and texts |
 | Share | `dr_replication()`: folder with data, code, dictionary, sources and licences, ready to deposit; `dr_dcat()`, `dr_write_dcat()`, `dr_validate_dcat()`: DCAT-AP metadata |
 
 Licences and formats are kept in tables that `dr_update_tables()` brings up to

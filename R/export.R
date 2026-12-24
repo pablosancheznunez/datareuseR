@@ -237,8 +237,68 @@
   }))
 }
 
+# Document of LibreOffice Writer and other free programs, with the same contents as .docx.
+.dr_odt <- function(file, tables, titles, note, lang, digits) {
+  p <- function(txt, style = "P") paste0("<text:p text:style-name=\"", style, "\">", .dr_xml(gsub("[\r\n]+", " ", txt)), "</text:p>", collapse = "")
+  pics <- which(vapply(tables, .dr_is_picture, NA))
+  # Wide tables go on a landscape page.
+  wide <- any(vapply(tables, function(d) is.data.frame(d) && ncol(d) > 7, NA))
+  text_cm <- if (wide) 25.7 else 17
+  body <- vapply(seq_along(tables), function(i) {
+    d <- tables[[i]]
+    if (i %in% pics) {
+      px <- .dr_png_size(d)
+      w <- min(17, 13 * px[1] / px[2])
+      k <- match(i, pics)
+      alt <- if (is.null(attr(d, "alt"))) titles[i] else attr(d, "alt")
+      return(paste0(if (nzchar(titles[i])) p(titles[i], "B"), "<text:p text:style-name=\"P\"><draw:frame draw:name=\"Figure ", k, "\" text:anchor-type=\"as-char\" svg:width=\"",
+        sprintf("%.2f", w), "cm\" svg:height=\"", sprintf("%.2f", w * px[2] / px[1]), "cm\"><draw:image xlink:href=\"Pictures/image", k,
+        ".png\" xlink:type=\"simple\" xlink:show=\"embed\" xlink:actuate=\"onLoad\"/>", if (nzchar(alt)) paste0("<svg:desc>", .dr_xml(alt), "</svg:desc>"), "</draw:frame></text:p>"))
+    }
+    if (is.character(d)) return(paste0(if (nzchar(titles[i])) paste0("<text:h text:style-name=\"H\" text:outline-level=\"1\">", .dr_xml(titles[i]), "</text:h>"), if (length(d)) p(d)))
+    m <- .dr_display(d, lang, digits)
+    num <- vapply(d, is.numeric, NA)
+    row <- function(v, head = FALSE) paste0("<table:table-row>", paste0("<table:table-cell table:style-name=\"", if (head) "CH" else "C", "\" office:value-type=\"string\"><text:p text:style-name=\"",
+      if (head) ifelse(num, "RB", "LB") else ifelse(num, "R", "L"), "\">", .dr_xml(gsub("[\r\n]+", " ", v)), "</text:p></table:table-cell>", collapse = ""), "</table:table-row>")
+    paste0(if (nzchar(titles[i])) p(titles[i], "B"), "<table:table table:name=\"Table", i, "\" table:style-name=\"T\"><table:table-column table:number-columns-repeated=\"", ncol(m), "\"/>",
+           "<table:table-header-rows>", row(colnames(m), TRUE), "</table:table-header-rows>", paste0(vapply(seq_len(nrow(m)), function(k) row(m[k, ]), ""), collapse = ""), "</table:table>",
+           if (nzchar(note)) p(note, "N"), p(""))
+  }, "")
+  ns <- paste0(" xmlns:", c("office", "table", "text", "style", "draw", "fo", "svg"), "=\"urn:oasis:names:tc:opendocument:xmlns:",
+               c("office", "table", "text", "style", "drawing", "xsl-fo-compatible", "svg-compatible"), ":1.0\"", collapse = "")
+  ns <- paste0(ns, " xmlns:xlink=\"http://www.w3.org/1999/xlink\"")
+  par <- function(name, size, more = "", bold = FALSE, italic = FALSE) paste0("<style:style style:name=\"", name, "\" style:family=\"paragraph\"><style:paragraph-properties fo:margin-top=\"0.07cm\" fo:margin-bottom=\"0.07cm\"", more,
+    "/><style:text-properties fo:font-size=\"", size, "pt\"", if (bold) " fo:font-weight=\"bold\"", if (italic) " fo:font-style=\"italic\"", "/></style:style>")
+  line <- "0.035cm solid #000000"
+  styles <- paste0(par("P", 11), par("B", 11, " fo:keep-with-next=\"always\"", TRUE), par("H", 14, " fo:keep-with-next=\"always\"", TRUE), par("N", 9, italic = TRUE), par("L", 10), par("R", 10, " fo:text-align=\"end\""),
+    par("LB", 10, bold = TRUE), par("RB", 10, " fo:text-align=\"end\"", TRUE),
+    "<style:style style:name=\"T\" style:family=\"table\"><style:table-properties style:width=\"", text_cm, "cm\" table:align=\"margins\" fo:border-bottom=\"", line, "\"/></style:style>",
+    "<style:style style:name=\"C\" style:family=\"table-cell\"><style:table-cell-properties fo:padding=\"0.1cm\"/></style:style>",
+    "<style:style style:name=\"CH\" style:family=\"table-cell\"><style:table-cell-properties fo:padding=\"0.1cm\" fo:border-top=\"", line, "\" fo:border-bottom=\"", line, "\"/></style:style>")
+  # The last row closes the table with a line.
+  styles <- paste0(styles, "<style:style style:name=\"CL\" style:family=\"table-cell\"><style:table-cell-properties fo:padding=\"0.1cm\" fo:border-bottom=\"", line, "\"/></style:style>")
+  body <- vapply(body, function(b) {
+    k <- max(gregexpr("<table:table-row>", b, fixed = TRUE)[[1]])
+    if (k < 0 || !grepl("table:style-name=\"C\"", b, fixed = TRUE)) b else paste0(substr(b, 1, k - 1), gsub("table:style-name=\"C\"", "table:style-name=\"CL\"", substring(b, k), fixed = TRUE))
+  }, "")
+  size <- if (wide) c("29.7", "21", "landscape") else c("21", "29.7", "portrait")
+  kind <- "application/vnd.oasis.opendocument.text"
+  entry <- function(path, type) paste0("<manifest:file-entry manifest:full-path=\"", path, "\" manifest:media-type=\"", type, "\"/>", collapse = "")
+  parts <- list(
+    mimetype = structure(charToRaw(kind), stored = TRUE),
+    "content.xml" = .dr_xml_raw("<office:document-content", ns, " office:version=\"1.2\"><office:automatic-styles>", styles, "</office:automatic-styles><office:body><office:text>",
+                                paste0(body, collapse = ""), "</office:text></office:body></office:document-content>"),
+    "styles.xml" = .dr_xml_raw("<office:document-styles", ns, " office:version=\"1.2\"><office:styles><style:default-style style:family=\"paragraph\"><style:text-properties fo:language=\"", lang, "\" fo:country=\"", if (lang == "es") "ES" else "GB",
+      "\"/></style:default-style></office:styles><office:automatic-styles><style:page-layout style:name=\"L\"><style:page-layout-properties fo:page-width=\"", size[1], "cm\" fo:page-height=\"", size[2],
+      "cm\" style:print-orientation=\"", size[3], "\" fo:margin=\"2cm\"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name=\"Standard\" style:page-layout-name=\"L\"/></office:master-styles></office:document-styles>"),
+    "META-INF/manifest.xml" = .dr_xml_raw("<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.2\">", entry("/", kind), entry(c("content.xml", "styles.xml"), "text/xml"),
+      if (length(pics)) entry(paste0("Pictures/image", seq_along(pics), ".png"), "image/png"), "</manifest:manifest>"))
+  for (i in seq_along(pics)) parts[[paste0("Pictures/image", i, ".png")]] <- readBin(tables[[pics[i]]], "raw", file.size(tables[[pics[i]]]))
+  .dr_zip(file, parts)
+}
+
 # Formats that dr_export() writes.
-.dr_export_to <- c("csv", "tsv", "txt", "xlsx", "ods", "json", "jsonl", "geojson", "xml", "sql", "sav", "dta", "xpt", "parquet", "rds", "docx", "html", "tex", "md")
+.dr_export_to <- c("csv", "tsv", "txt", "xlsx", "ods", "json", "jsonl", "geojson", "xml", "sql", "sav", "dta", "xpt", "parquet", "rds", "docx", "odt", "html", "tex", "md")
 
 .dr_tsv <- function(d) {
   v <- lapply(d, function(z) { z <- if (is.numeric(z)) format(z, digits = 15, trim = TRUE, scientific = FALSE) else as.character(z); z <- gsub("[\t\r\n]+", " ", z); z <- ifelse(grepl("\"", z, fixed = TRUE), paste0("\"", gsub("\"", "\"\"", z, fixed = TRUE), "\""), z); ifelse(is.na(z), "", z) })
@@ -330,7 +390,7 @@
 #'   `latitude`) and `.rds`;
 #' * for other statistics programs: `.sav` (SPSS), `.dta` (Stata) and `.xpt` (SAS),
 #'   with the package 'haven', and `.parquet` with 'nanoparquet';
-#' * to be read: `.docx`, `.html`, `.tex` and `.md`.
+#' * to be read: `.docx` (Word), `.odt` (LibreOffice Writer), `.html`, `.tex` and `.md`.
 #'
 #' In those to be read, numbers are rounded and written in the style of the
 #' language. The rest keep the values in full. For one chart, use the argument `file` of [dr_plot()].
@@ -364,9 +424,9 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
   if (ext == "ndjson") ext <- "jsonl"
   if (!ext %in% .dr_export_to) stop("`file` must end in ", paste0(".", .dr_export_to, collapse = ", "), ".", call. = FALSE)
   if (is.data.frame(x)) x <- list(x)
-  rich <- ext %in% c("docx", "html")
+  rich <- ext %in% c("docx", "odt", "html")
   if (!length(x) || !all(vapply(x, function(d) is.data.frame(d) || (rich && is.character(d)), logical(1)))) {
-    stop("`x` must be a data frame or a list of data frames; Word and HTML also take texts and .png files.", call. = FALSE)
+    stop("`x` must be a data frame or a list of data frames; .docx, .odt and .html also take texts and .png files.", call. = FALSE)
   }
   x <- lapply(x, function(d) {
     if (!is.data.frame(d)) return(d)
@@ -378,7 +438,7 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
   })
   nm <- if (is.null(names(x))) rep("", length(x)) else names(x)
   titles <- if (is.null(title)) nm else rep_len(title, length(x))
-  if (length(x) > 1 && !ext %in% c("docx", "xlsx", "ods", "tex", "html", "md", "json", "sql")) {
+  if (length(x) > 1 && !ext %in% c("docx", "odt", "xlsx", "ods", "tex", "html", "md", "json", "sql")) {
     stop("A .", ext, " file holds one table; use .xlsx for several.", call. = FALSE)
   }
   one <- x[[1]]
@@ -431,7 +491,7 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
     named <- nzchar(titles[1]) && (length(x) == 1 || !length(x[[1]]))
     return(.dr_page(file, if (named) titles[1] else if (lang == "es") "Tablas" else "Tables", lang, body, note))
   } else {
-    if (ext == "docx") .dr_docx(file, x, titles, note, lang, digits) else
+    if (ext == "docx") .dr_docx(file, x, titles, note, lang, digits) else if (ext == "odt") .dr_odt(file, x, titles, note, lang, digits) else
       .dr_xlsx(file, x, if (any(nzchar(nm))) nm else if (is.null(title)) "Data" else title)
     return(invisible(file))
   }

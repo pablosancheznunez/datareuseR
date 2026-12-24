@@ -16,7 +16,7 @@ Any dataset:
 
 Any tool:
 
-* `dr_export()` writes data in 18 formats: also TSV, ODS, JSON, JSON Lines,
+* `dr_export()` writes data in 19 formats: also TSV, ODS, ODT, JSON, JSON Lines,
   GeoJSON, XML, SQL, SPSS, Stata, SAS, Parquet, RDS and Markdown.
 * `dr_plot()` has six styles (`style`), `colours` and `font`, and also saves
   TIFF, JPEG, BMP and EPS.

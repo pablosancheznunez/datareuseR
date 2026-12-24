@@ -93,3 +93,7 @@ test_that("files have a name when the page only gives their address", {
   expect_equal(datareuseR:::.dr_file_name("https://a.org/b/c.xlsx?download=1"), "c.xlsx")
   expect_true(is.na(datareuseR:::.dr_file("https://a.org/ndownloader/files/55")$title))
 })
+
+test_that("texts of web pages are written in plain characters", {
+  expect_equal(datareuseR:::.dr_plain("<p>council&#x27;s &amp; town&#39;s&nbsp;caf&#233;</p>"), "council's & town's caf\u00e9")
+})

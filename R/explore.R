@@ -273,7 +273,8 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
     tried <- rbind(tried, data.frame(url = .dr_url_of(dist[i, ]), problem = why))
   }
   if (is.null(data)) {
-    stop("No file of the dataset could be read:\n", paste0("  ", tried$url, ": ", tried$problem, collapse = "\n"), call. = FALSE)
+    stop("No file of the dataset could be read:\n", paste0("  ", tried$url, ": ", tried$problem, collapse = "\n"),
+         if (any(grepl("docs.google.com", tried$url, fixed = TRUE))) "\nThe sheet must be shared with anyone who has the link.", call. = FALSE)
   }
   stem <- sub("\\.[^.]*$", "", basename(path))
   clean <- file.path(dir, paste0(stem, "_clean.csv"))

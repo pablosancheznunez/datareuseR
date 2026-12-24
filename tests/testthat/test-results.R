@@ -54,7 +54,7 @@ test_that("reports hold charts and texts", {
   expect_match(h, "<h1>My report</h1>", fixed = TRUE)
   expect_match(h, "data:image/png;base64", fixed = TRUE)
   expect_match(h, "<p>A &lt;comment&gt;</p>", fixed = TRUE)
-  expect_error(dr_export(x, out[3]), "Word and HTML")
+  expect_error(dr_export(x, out[3]), "also take texts")
 })
 
 test_that("charts are saved with a white or a transparent background", {

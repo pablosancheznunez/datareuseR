@@ -34,7 +34,7 @@ by the extension of the file:
 \code{latitude}) and \code{.rds};
 \item for other statistics programs: \code{.sav} (SPSS), \code{.dta} (Stata) and \code{.xpt} (SAS),
 with the package 'haven', and \code{.parquet} with 'nanoparquet';
-\item to be read: \code{.docx}, \code{.html}, \code{.tex} and \code{.md}.
+\item to be read: \code{.docx} (Word), \code{.odt} (LibreOffice Writer), \code{.html}, \code{.tex} and \code{.md}.
 }
 }
 \details{

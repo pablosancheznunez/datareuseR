@@ -133,3 +133,23 @@ test_that("several sources are searched together", {
   expect_error(f("x", source = "other"), "Unknown source")
   expect_error(f("x", source = "europa"), "down")
 })
+
+test_that("documents of LibreOffice Writer have tables, texts and pictures", {
+  png <- tempfile(fileext = ".png")
+  dr_plot(loans(), "library", "loans", file = png, dpi = 40)
+  f <- tempfile(fileext = ".odt")
+  dr_export(list(Report = character(0), Notes = "A < B & C", Figure = structure(png, alt = "Bars"), Table = data.frame(town = "Getafe", n = 1234.5)), f, note = "Source: test")
+  expect_equal(rawToChar(readBin(f, "raw", 77)[31:77]), "mimetypeapplication/vnd.oasis.opendocument.text")
+  d <- tempfile()
+  utils::unzip(f, exdir = d)
+  expect_true(all(c("content.xml", "styles.xml", "Pictures", "META-INF") %in% list.files(d)))
+  x <- paste(readLines(file.path(d, "content.xml"), warn = FALSE), collapse = "")
+  for (z in c("A &lt; B &amp; C", "<svg:desc>Bars</svg:desc>", "Getafe", "Source: test", "Pictures/image1.png")) expect_match(x, z, fixed = TRUE)
+  expect_error(dr_export(list("text"), tempfile(fileext = ".ods")), "data frame")
+})
+
+test_that("links to Google Sheets become files", {
+  id <- strrep("a", 44)
+  u <- paste0("https://docs.google.com/spreadsheets/d/", id, "/edit?usp=sharing#gid=12")
+  expect_equal(datareuseR:::.dr_direct(u), paste0("https://docs.google.com/spreadsheets/d/", id, "/export?format=csv&gid=12"))
+})

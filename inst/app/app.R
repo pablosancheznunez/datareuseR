@@ -667,6 +667,7 @@ server <- function(input, output, session) {
     "data.europa.eu could not be reached" = "data.europa.eu no responde o ha dado una respuesta no v\u00e1lida. Comprueba la conexi\u00f3n o prueba m\u00e1s tarde.")
   tr <- function(m) {
     # Files are read from a temporary copy: its path says nothing to the reader.
+    if (grepl("The sheet must be shared", m, fixed = TRUE)) return("No se ha podido abrir la hoja de Google. Tiene que estar compartida con \u00abCualquier persona con el enlace\u00bb.")
     m <- gsub(": [^ ]*[/\\\\][^ /\\\\]*[/\\\\][^\n]*$", ".", sub("^(No file of the dataset could be read):\n(.*?): .*$", "\\1: \\2", m), perl = TRUE)
     if (lang() != "es") return(m)
     for (k in names(errors_es)) if (startsWith(m, k)) m <- paste0(errors_es[[k]], if (grepl(":$", errors_es[[k]])) substring(m, nchar(k) + 1))
@@ -817,7 +818,7 @@ server <- function(input, output, session) {
   text_of <- function(it) { z <- input[[paste0("t_", it$id)]]; if (is.null(z)) it$text else z }
   keep_text <- function() st$items <- lapply(st$items, function(it) { it$text <- text_of(it); it })
   observeEvent(cur(), isolate(if (length(st$items)) keep_text()))
-  report_ui <- function() tagList(head_ui("report", save_b("report_docx", w("r_word")), save_b("report_html", w("r_html")), save_b("report_xlsx", w("r_xlsx"))), uiOutput("items"))
+  report_ui <- function() tagList(head_ui("report", save_b("report_docx", w("r_word")), save_b("report_odt", w("r_odt")), save_b("report_html", w("r_html")), save_b("report_xlsx", w("r_xlsx"))), uiOutput("items"))
   output$items <- renderUI({
     its <- st$items
     if (!length(its)) return(div(class = "note", w("r_empty")))
@@ -852,7 +853,7 @@ server <- function(input, output, session) {
     cat <- cols("category", "year", "date", "identifier")
     if (!length(cat)) return(tagList(head_ui("groups"), div(class = "note", w("no_cat"))))
     n <- cols("number")
-    tagList(head_ui("groups", save_b("groups_xlsx", "Excel"), save_b("groups_docx", "Word"), actionButton("add_groups", w("add"), class = "btn-key")),
+    tagList(head_ui("groups", save_b("groups_xlsx", "Excel"), save_b("groups_docx", "Word"), save_b("groups_odt", "ODT"), actionButton("add_groups", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("g1", w("by1"), cat, was("g1", cat))), div(class = "w2", sel("g2", w("by2"), c(setNames("", w("no")), cat), was("g2", c("", cat)))),
         div(class = "w2", sel("gv", w("value"), c(setNames("", w("count")), n), was("gv", c("", n), c(n, "")[1]))),
         conditionalPanel("input.gv", div(class = "w1", sel("gf", w("fun2"), pick(funs), was("gf", funs)))))), div(class = "pane", uiOutput("groups_t")), learn("groups"))
@@ -897,7 +898,7 @@ server <- function(input, output, session) {
     if (!length(time)) return(tagList(head_ui("trend"), div(class = "note", w("no_time"))))
     n <- cols("number")
     units <- c("auto", "year", "quarter", "month", "day")
-    tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), actionButton("add_trend", w("add"), class = "btn-key")),
+    tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), save_b("trend_odt", "ODT"), actionButton("add_trend", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("tx", w("date"), time, was("tx", time))), div(class = "w2", sel("tv", w("value"), c(setNames("", w("count")), n), was("tv", c("", n), c(n, "")[1]))),
         conditionalPanel("input.tv", div(class = "w1", sel("tf", w("fun2"), pick(funs), was("tf", funs)))), div(class = "w1", sel("tu", w("unit"), pick(units), was("tu", units))))),
       div(class = "pane", div(id = "stage", class = "chart"), uiOutput("trend_s")), learn("trend"), div(class = "pane", uiOutput("trend_t")))
@@ -922,7 +923,7 @@ server <- function(input, output, session) {
   observeEvent(input$add_trend, { req(trended()); a <- trend_args(); f <- sketch(a); if (!is.character(f)) add_chart(a, paste(dr_caption(f, lang = lang()), trend_text())) })
 
   # Associations
-  rel_ui <- function() tagList(if (is.null(related())) head_ui("rel") else head_ui("rel", save_b("rel_xlsx", "Excel"), save_b("rel_docx", "Word"), actionButton("add_rel", w("add"), class = "btn-key")), div(class = "pane", uiOutput("rel_t")), learn("rel"))
+  rel_ui <- function() tagList(if (is.null(related())) head_ui("rel") else head_ui("rel", save_b("rel_xlsx", "Excel"), save_b("rel_docx", "Word"), save_b("rel_odt", "ODT"), actionButton("add_rel", w("add"), class = "btn-key")), div(class = "pane", uiOutput("rel_t")), learn("rel"))
   related <- reactive({ r <- tryCatch(suppressWarnings(dr_relations(dat())), error = function(e) NULL); if (is.null(r) || !nrow(r)) NULL else as.data.frame(r) })
   rel_table <- reactive({ r <- req(related()); names(r) <- if (lang() == "es") c("columna", "con", "medida", "fuerza", "filas", "p", "p_ajustada") else names(r); r })
   output$rel_t <- renderUI({
@@ -943,8 +944,8 @@ server <- function(input, output, session) {
 
   # Downloads, citation and code
   data_to <- function() {
-    a <- list(c(ODS = "ods", "TSV" = "tsv", JSON = "json", "JSON Lines" = "jsonl", GeoJSON = "geojson", Parquet = "parquet", XML = "xml", SQL = "sql"), c("SPSS" = "sav", "Stata" = "dta", "SAS" = "xpt", "R" = "rds"),
-              c(Word = "docx", HTML = "html", LaTeX = "tex", Markdown = "md"))
+    a <- list(c("LibreOffice Calc (ODS)" = "ods", "TSV" = "tsv", JSON = "json", "JSON Lines" = "jsonl", GeoJSON = "geojson", Parquet = "parquet", XML = "xml", SQL = "sql"), c("SPSS" = "sav", "Stata" = "dta", "SAS" = "xpt", "R" = "rds"),
+              c(Word = "docx", "LibreOffice Writer" = "odt", HTML = "html", LaTeX = "tex", Markdown = "md"))
     names(a) <- c(w("g_work"), w("g_stat"), w("g_read"))
     lapply(a, as.list)
   }
@@ -1036,7 +1037,7 @@ server <- function(input, output, session) {
     dr_chart_export(p, f, if (k == "html") "vegalite" else k)
   })
   for (e in c("docx", "xlsx", "csv")) saver("dict", e, function(f) dr_codebook(dat(), file = f, lang = lang()), "dictionary")
-  for (e in c("docx", "xlsx")) {
+  for (e in c("docx", "odt", "xlsx")) {
     saver("groups", e, function(f) dr_export(as.data.frame(named_groups()), f, title = attr(grouped(), "label"), note = note(), lang = lang()))
     saver("trend", e, function(f) dr_export(trend_table(), f, title = w("trend"), note = note(), lang = lang()))
     saver("rel", e, function(f) dr_export(rel_table(), f, title = w("rel"), note = note(), lang = lang()), "associations")
@@ -1044,7 +1045,7 @@ server <- function(input, output, session) {
   for (e in c("png", "svg", "pdf")) saver("land", e, function(f) land_plot(f, background = if (identical(input$l_bg, "transparent")) "transparent" else "white"), "collection")
   for (e in c("xlsx", "csv")) saver("land", e, function(f) { l <- as.data.frame(picked()); class(l) <- "data.frame"; l$url <- page_of(l$id); dr_export(l, f) }, "datasets")
   saver("auto", "html", function(f) dr_explore(dat(), f, title = st$name, citation = cited(), lang = lang()), "automatic_report")
-  for (e in c("docx", "html")) saver("report", e, function(f) {
+  for (e in c("docx", "odt", "html")) saver("report", e, function(f) {
     x <- report_list()
     if (!is.null(v("r_title"))) x <- c(setNames(list(character(0)), v("r_title")), x)
     dr_export(x, f, lang = lang())

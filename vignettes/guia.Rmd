@@ -208,7 +208,7 @@ dr_chart_export(p, "grafico.csv", "flourish")      # también datawrapper, rawgr
 dr_chart_export(p, "grafico.html", "vegalite")     # página con los valores bajo el puntero
 ```
 
-Los datos se guardan en 18 formatos, según el nombre del archivo, y van y vuelven de
+Los datos se guardan en 19 formatos, según el nombre del archivo, y van y vuelven de
 OpenRefine con la lista de cambios, si está abierto en tu ordenador:
 
 ```{r, eval = FALSE}
