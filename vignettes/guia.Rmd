@@ -13,9 +13,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ::: {lang="es"}
 
-`datareuseR` acompaña todo el trabajo con datos abiertos: encontrarlos, saber
-si se pueden usar, prepararlos, analizarlos, citarlos y compartir el
-resultado. Esta guía sigue un caso completo.
+Con `datareuseR` puedes aprender con cualquier conjunto de datos: un archivo tuyo,
+un enlace, un DOI u otro identificador persistente, o un tema que quieras buscar.
+Acompaña todo el trabajo, desde abrirlos hasta analizarlos, citarlos y compartir
+el resultado. Esta guía sigue un caso completo.
 
 ## Sin escribir código
 
@@ -24,7 +25,8 @@ library(datareuseR)
 dr_app("es")
 ```
 
-Se abre una aplicación en el navegador. Al buscar un tema, cada conjunto de datos
+Se abre una aplicación en el navegador. Abre un archivo tuyo, pega el enlace o el
+DOI de un conjunto de datos, o escribe un tema. Al buscar un tema, cada conjunto de datos
 es una figura: la forma indica el formato y la pintura, la licencia. Arrastra
 sobre los años para elegir una zona, mira los caudales del publicador a la
 licencia, las palabras clave que van juntas o la comparación entre publicadores,
@@ -68,8 +70,9 @@ a <- dr_search("bibliotecas préstamos", country = "es", max = 100)
 b <- dr_search("bibliobuses", country = "es", max = 100)
 ```
 
-`dr_search()` consulta data.europa.eu, que reúne catálogos de toda Europa,
-también datos.gob.es. Aquí usamos una respuesta guardada, para que la guía
+`dr_search()` busca en Zenodo, en los repositorios que registran sus datos en DataCite
+y en data.europa.eu, que reúne los portales públicos de Europa y es la única fuente con
+filtros, como el de país. Con `source` eliges dónde. Aquí usamos una respuesta guardada, para que la guía
 funcione sin conexión:
 
 ```{r}
@@ -191,6 +194,27 @@ names(tabla) <- c("Municipio", "Filas", "Sin dato", "Préstamos")
 dr_export(tabla, file.path(dir, "tabla1.docx"), title = "Tabla 1. Préstamos por municipio",
           note = "Fuente: elaboración propia.", lang = "es")
 list.files(dir)
+```
+
+## Seguir en otras herramientas
+
+Los gráficos tienen seis estilos (`style`): clásico, para revistas en grises, mínimo,
+de alto contraste, oscuro para diapositivas y azul. Y pueden seguir en otros programas:
+
+```{r, eval = FALSE}
+p <- dr_plot(d, "year", "loans", style = "journal", lang = "es", file = "figura.tiff")
+dr_ggplot(p)                                       # para seguir con ggplot2
+dr_chart_export(p, "grafico.csv", "flourish")      # también datawrapper, rawgraphs y vegalite
+dr_chart_export(p, "grafico.html", "vegalite")     # página con los valores bajo el puntero
+```
+
+Los datos se guardan en 18 formatos, según el nombre del archivo, y van y vuelven de
+OpenRefine con la lista de cambios, si está abierto en tu ordenador:
+
+```{r, eval = FALSE}
+dr_export(d, "prestamos.sav")                      # o .ods, .dta, .json, .sql, .parquet...
+o <- dr_openrefine(d, "Préstamos")
+d2 <- dr_from_openrefine(o)
 ```
 
 ## 6. Citar

@@ -1,51 +1,25 @@
 <div class="hero">
 <div>
-<h1>Know what you can do with any open data, and learn to do it</h1>
-<p>Search a topic, or paste the link or DOI of any dataset. datareuseR shows what can be reused and takes you to the chart, the report and the citation, and every result teaches you to read it. It is an R package and an application, in English and Spanish.</p>
+<h1>Learn from any dataset</h1>
+<p>Open your own file, or paste the link or DOI of any other. Study it, combine it, draw it, describe it and cite it: every result explains how to read it and shows how it is done. An R package and an application, in English and Spanish.</p>
 <p class="acts"><a class="key" href="https://pablosancheznunez.com/datareuseR/app/">Open the application</a> <a href="articles/datareuseR.html">Use it in R</a> <a href="articles/guia.html" lang="es">Guía en español</a></p>
 </div>
-<img src="img/field.jpg" width="1280" height="760" alt="The application after searching for libraries: 470 datasets, one mark each by year, with the 180 of 2024 to 2026 chosen. 67% of them are ready to use.">
+<img src="img/chart.jpg" width="1280" height="760" alt="A table open in the application: each column is a stack of marks, and a line chart of loans by year">
 </div>
 
 ## Any dataset, from anywhere
 
-- **By topic:** the European portal, with the catalogues of its countries.
+- **From your computer:** CSV, Excel, ODS, JSON, GeoJSON, SPSS, Stata, SAS,
+  Parquet or ZIP.
 - **By link or persistent identifier:** a DOI, Handle, ARK, URN or PURL; a page
   of Zenodo, figshare, Dataverse or OSF; the portal of a city or a country; a file on
   GitHub or on any website.
-- **From your computer:** CSV, Excel, JSON, GeoJSON or ZIP.
+- **By topic:** in Zenodo, in the thousands of repositories that register their
+  data in DataCite, such as Dryad or figshare, and in the public portals of Europe.
 
 Whatever its origin, a dataset gets the same treatment: its licence, its
 review, its charts and its citation. If a page does not give its files to
 programs, download the file yourself and open it here.
-
-## Each mark is a dataset
-
-The shape is the format and the colour is the licence. Yellow means that the
-licence is open. Drag across the years to choose a zone and the panel counts
-what is in it.
-
-<div class="pair">
-<figure><img src="img/flows.jpg" width="1280" height="760" loading="lazy" alt="Flow diagram from publishers to themes, formats and licences"><figcaption><b>Flows.</b> From who publishes to the theme, the format and the licence.</figcaption></figure>
-<figure><img src="img/keywords.jpg" width="1280" height="760" loading="lazy" alt="Map of keywords in several languages, linked when they appear in the same datasets"><figcaption><b>Keywords.</b> Those that appear in the same datasets are linked.</figcaption></figure>
-</div>
-
-## From the topic to your own results
-
-<div class="pair">
-<figure><img src="img/chart.jpg" width="1280" height="760" loading="lazy" alt="A table open in the application: each column is a stack of marks, and a line chart of loans by year"><figcaption><b>Open a dataset or your own file.</b> Files on your computer are not sent anywhere.</figcaption></figure>
-<div>
-
-- **Prepare:** review the file, filter it and combine it with another.
-- **Analyse:** charts, groups, trends and associations, each with a written
-  description and a note on how to read it.
-- **Take it with you:** charts in PNG, SVG and PDF, on white or transparent;
-  tables for Word and Excel; a report with your comments.
-- **Show your work:** the citation of the data and a record of every change
-  made to them.
-
-</div>
-</div>
 
 ## Learn with your own data
 
@@ -64,6 +38,30 @@ further, follow a [complete example](articles/datareuseR.html) or the
 [exercises](https://pablosancheznunez.com/datareuseR/clase/), with data and
 solutions, in Spanish.
 
+## See a whole topic: each mark is a dataset
+
+The shape is the format and the colour is the licence. Yellow means that the
+licence is open. Drag across the years to choose a zone and the panel counts
+what is in it.
+
+<figure><img src="img/field.jpg" width="1280" height="760" loading="lazy" alt="The application after searching for libraries: 322 datasets, one mark each by year, with the 132 of 2024 to 2026 chosen. 33% of them are ready to use."></figure>
+
+<div class="pair">
+<figure><img src="img/flows.jpg" width="1280" height="760" loading="lazy" alt="Flow diagram from publishers to themes, formats and licences"><figcaption><b>Flows.</b> From who publishes to the theme, the format and the licence.</figcaption></figure>
+<figure><img src="img/keywords.jpg" width="1280" height="760" loading="lazy" alt="Map of keywords in several languages, linked when they appear in the same datasets"><figcaption><b>Keywords.</b> Those that appear in the same datasets are linked.</figcaption></figure>
+</div>
+
+## From the topic to your own results
+
+
+- **Prepare:** review the file, filter it and combine it with another.
+- **Analyse:** charts, groups, trends and associations, each with a written
+  description and a note on how to read it.
+- **Take it with you:** charts in PNG, SVG, PDF, TIFF and more, in six styles, on
+  white or transparent; tables in 18 formats; a report with your comments.
+- **Show your work:** the citation of the data and a record of every change
+  made to them.
+
 ## In R
 
 ```r
@@ -77,23 +75,27 @@ work, with code:
 ```r
 library(datareuseR)
 
-s <- dr_search("libraries", max = 500)
-l <- dr_landscape(s)                        # one row for each dataset
-dr_landscape_by(l, "publisher")             # who publishes, and how much can be used
-dr_plot_landscape(l[l$ready, ], "flows", file = "flows.png")
-
-r <- dr_reuse("10.5281/zenodo.23123025", "data")   # any dataset, by its DOI or link
-r$data
+r <- dr_reuse("10.5281/zenodo.23123025", "data")   # or a file of yours, or a link
 r$citation
+
+d <- dr_read(dr_example("loans_csv"))
+p <- dr_plot(d, "year", "loans", by = "municipality", style = "journal", file = "loans.tiff")
+dr_caption(p)                                      # the chart in words
+dr_ggplot(p)                                       # go on in ggplot2
+
+s <- dr_search("air quality", max = 200)           # a topic, in several sources
+dr_plot_landscape(dr_landscape(s), "flows", file = "flows.png")
 ```
 
-## What makes it different
+## Works with the tools you already use
 
-Other packages download data from one portal. [dataeuropa](https://CRAN.R-project.org/package=dataeuropa),
-for example, gives complete access to data.europa.eu, with its SPARQL service, and is a better choice for
-that. datareuseR is about what comes before and after the download: what can be reused of a
-whole topic, whether the licences of several datasets can be combined, what was
-changed in the data, and how to explain, cite and repeat the result.
+| To | You get |
+|---|---|
+| ggplot2 | The same chart as a `ggplot2` object, to add layers and scales: `dr_ggplot()` |
+| Flourish, Datawrapper, RAWGraphs | The data of the chart, in the shape that each one expects, to upload them: `dr_chart_export()` |
+| Vega-Lite | The whole chart, or a web page with the values under the pointer |
+| OpenRefine | Your data in a new project, and back with the list of changes: `dr_openrefine()` |
+| Excel, LibreOffice, SPSS, Stata, SAS, databases, Word, LaTeX | The clean data in their own format: `dr_export()` |
 
 ## Repeat and publish
 
@@ -102,5 +104,5 @@ changed in the data, and how to explain, cite and repeat the result.
 - Reading was [tested with 222 real files of 14 countries](https://github.com/pablosancheznunez/datareuseR/blob/main/validacion/README.md):
   of 10,837,939 values compared, 3 were different.
 
-What the portal says about a dataset is what its publisher declared, and advice
+What a source says about a dataset is what its publisher declared, and advice
 on licences is guidance, not legal advice.

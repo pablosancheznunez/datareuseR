@@ -234,6 +234,11 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   one$datasets <- x$datasets[1, ]
   one$distributions <- x$distributions[x$distributions$dataset_id %in% one$datasets$id, , drop = FALSE]
   dist <- one$distributions
+  # Catalogues of DOI do not list the files: they are looked for in the page.
+  if (!any(dist$format %in% .dr_readable) && length(one$datasets$doi) && !is.na(one$datasets$doi)) {
+    one <- tryCatch(dr_locate(one$datasets$doi, unique(c(lang, "en", "es"))), error = function(e) if (nrow(dist)) one else stop(e))
+    dist <- one$distributions
+  }
   if (!is.null(file)) {
     i <- if (is.numeric(file)) file else match(file, dist$title)
     if (length(i) != 1 || is.na(i) || !i %in% seq_len(nrow(dist))) {
@@ -241,10 +246,10 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
     }
     dist <- dist[i, , drop = FALSE]
   }
-  rank <- match(dist$format, c("CSV", "TSV", "XLSX", "XLS", "GEOJSON", "JSON", "ZIP", "TXT"))
+  rank <- match(dist$format, .dr_readable)
   dist <- utils::head(dist[order(rank), , drop = FALSE][!is.na(sort(rank, na.last = TRUE)), , drop = FALSE], 5)
   if (!nrow(dist)) {
-    stop("The dataset has no CSV, TSV, Excel, GeoJSON or JSON file. Formats: ", if (is.na(one$datasets$formats)) "not stated" else one$datasets$formats, ".", call. = FALSE)
+    stop("The dataset has no table that can be read (CSV, Excel, JSON and others, see dr_read()). Formats: ", if (is.na(one$datasets$formats)) "not stated" else one$datasets$formats, ".", call. = FALSE)
   }
   tried <- data.frame(url = character(), problem = character())
   data <- NULL

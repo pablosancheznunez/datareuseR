@@ -2,16 +2,16 @@
 % Please edit documentation in R/export.R
 \name{dr_export}
 \alias{dr_export}
-\title{Export tables to Word, Excel, LaTeX, CSV or HTML}
+\title{Export tables to many formats}
 \usage{
 dr_export(x, file, title = NULL, note = "", lang = c("en", "es"), digits = 3)
 }
 \arguments{
-\item{x}{A data frame, or a named list of them: several tables in Word,
-LaTeX and HTML, and several sheets in Excel. In Word and HTML the list
+\item{x}{A data frame, or a named list of them: several tables, or
+several sheets in Excel and ODS. Formats that hold one table refuse more. In Word and HTML the list
 can also have texts and paths of \code{.png} files.}
 
-\item{file}{Path ending in \code{.docx}, \code{.xlsx}, \code{.tex}, \code{.csv} or \code{.html}.}
+\item{file}{Path ending in one of the extensions above.}
 
 \item{title}{Title of the tables; by default, the names of the list.}
 
@@ -27,12 +27,19 @@ The path, invisibly.
 }
 \description{
 Saves any result of the package, or any data frame, in the format given
-by the extension of the file, without other packages or programs.
+by the extension of the file:
+\itemize{
+\item to go on working: \code{.csv}, \code{.tsv} (or \code{.txt}), \code{.xlsx}, \code{.ods}, \code{.json}, \code{.jsonl},
+\code{.xml}, \code{.sql} (a table for a database), \code{.geojson} (with columns \code{longitude} and
+\code{latitude}) and \code{.rds};
+\item for other statistics programs: \code{.sav} (SPSS), \code{.dta} (Stata) and \code{.xpt} (SAS),
+with the package 'haven', and \code{.parquet} with 'nanoparquet';
+\item to be read: \code{.docx}, \code{.html}, \code{.tex} and \code{.md}.
+}
 }
 \details{
-Word, LaTeX and HTML are meant to be read: numbers are rounded and
-written in the style of the language. Excel and CSV keep the values in
-full. For one chart, use the argument \code{file} of \code{\link[=dr_plot]{dr_plot()}}.
+In those to be read, numbers are rounded and written in the style of the
+language. The rest keep the values in full. For one chart, use the argument \code{file} of \code{\link[=dr_plot]{dr_plot()}}.
 
 To put a report together, Word and HTML also take, in the same list,
 texts and the paths of charts saved as \code{.png}.

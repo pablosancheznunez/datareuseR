@@ -38,7 +38,13 @@
     if (!chart || !(chart.type || chart.error)) return;
     var c = chart, L = c.lang, W = Math.max(box.clientWidth, 280), H = 420;
     if (c.error) { html("p", "soft", box, c.error); return; }
-    var groups = c.groups || [];
+    var groups = c.groups || [], k = c.look;
+    if (k) {
+      // The screen shows the style that will be saved.
+      k.pal.forEach(function (v, i) { box.style.setProperty("--c" + (i + 1), v); });
+      [["--text", k.ink], ["--soft", k.ink2], ["--line", k.grid], ["--panel", k.bg]].forEach(function (v) { box.style.setProperty(v[0], v[1]); });
+      box.style.background = k.bg; box.style.color = k.ink; box.style.padding = k.bg === "white" ? "" : "18px";
+    }
     html("h3", "", box, c.title || (c.type === "histogram" ? c.xlab : c.ylab + (c.type === "map" ? "" : ", " + c.xlab)));
     if (groups.length > 1) {
       var lg = html("div", "legend", box);
@@ -410,7 +416,7 @@
       var a = html("div", "acts", z);
       btn(a, "", C.w.use, function () { window.dr.set("use", d.id); });
       if (C.open) btn(a, "", C.w.also, function () { window.dr.set("add", d.id); });
-      var l = html("a", "lite", a, C.w.portal_page); l.href = "https://data.europa.eu/data/datasets/" + encodeURIComponent(d.id); l.target = "_blank"; l.rel = "noopener";
+      var l = html("a", "lite", a, C.w.portal_page); l.href = d.url; l.target = "_blank"; l.rel = "noopener";
       return;
     }
     var T = chosen(), n = T.length, any = Object.keys(G).length, ready = T.filter(function (d) { return d.ready; }).length;
@@ -521,7 +527,6 @@
   }
   var wait;
   function later() { clearTimeout(wait); wait = setTimeout(function () {
-    document.querySelectorAll("#country option").forEach(function (o) { if (o.value) o.textContent = land(o.value.toUpperCase()); });
     name_page();
     // The box with the name of the file only repeats what its button says.
     document.querySelectorAll(".input-group input[readonly]").forEach(function (o) { var b = o.parentNode.querySelector(".btn-file"); o.tabIndex = -1; o.setAttribute("aria-label", b ? b.textContent.trim() : ""); });

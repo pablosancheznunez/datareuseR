@@ -1,8 +1,8 @@
 ---
-title: "Reusing open data with datareuseR"
+title: "Learn from any dataset with datareuseR"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Reusing open data with datareuseR}
+  %\VignetteIndexEntry{Learn from any dataset with datareuseR}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,20 +11,34 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Reusing open data means finding datasets, judging whether they can be
-reused (licence, format, metadata), preparing the files, and describing
-new datasets so that others can reuse them. `datareuseR` supports each
-step.
+This guide follows a dataset from the moment it is opened until it is cited and
+shared. Each step can be learnt with your own data: open a file, paste the link
+or the DOI of a dataset, or look for a topic. `dr_app()` does the same without
+writing code.
 
 ```{r}
 library(datareuseR)
 ```
 
-## 1. Find
+## 1. Open or find a dataset
 
-`dr_search()` queries data.europa.eu, the official portal for European
-data, which harvests national catalogues. Datasets from the Spanish
-catalogue datos.gob.es are selected with `catalog = "datos-gob-es"`.
+Three ways to start:
+
+```{r, eval = FALSE}
+d <- dr_read("my_file.xlsx")                         # a file: CSV, Excel, ODS, JSON, SPSS, Stata...
+r <- dr_reuse("10.5281/zenodo.23123025", "datos")    # a link, or a DOI, Handle, ARK, URN or PURL
+s <- dr_search("air quality", max = 200)             # a topic
+```
+
+`dr_locate()` shows which files a dataset has before downloading any:
+
+```{r, eval = FALSE}
+dr_locate("10.5281/zenodo.23123025")$distributions
+r <- dr_reuse("10.5281/zenodo.23123025", "datos", file = "data.csv")
+```
+
+`dr_search()` asks Zenodo, DataCite (where thousands of repositories register their
+data) and data.europa.eu (the public portals of Europe). The last one has filters:
 
 ```{r, eval = FALSE}
 res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 200)
@@ -185,12 +199,26 @@ r <- dr_reuse(res, "datos")
 browseURL(r$files[["report"]])
 ```
 
-It also takes any other dataset by its address or persistent identifier (DOI,
-Handle, ARK, URN:NBN or PURL). `dr_locate()` shows first which files it has:
+### In other tools
+
+Charts have styles, and can go on in other programs:
 
 ```{r, eval = FALSE}
-dr_locate("10.5281/zenodo.23123025")$distributions
-r <- dr_reuse("10.5281/zenodo.23123025", "datos", file = "data.csv")
+p <- dr_plot(d, "year", "loans", by = "municipality", style = "journal", file = "loans.tiff")
+dr_ggplot(p) + ggplot2::labs(caption = "Invented data")
+dr_chart_export(p, "loans.csv", "flourish")     # also datawrapper, rawgraphs and vegalite
+dr_chart_export(p, "loans.html", "vegalite")    # a page with the values under the pointer
+```
+
+The data too: `dr_export()` chooses the format by the name of the file, and
+OpenRefine, if it is running, receives them and gives them back with the list of
+changes:
+
+```{r, eval = FALSE}
+dr_export(d, "loans.sav")
+o <- dr_openrefine(d, "Loans")
+d2 <- dr_from_openrefine(o)
+attr(d2, "dr_log")
 ```
 
 ## 5. Describe

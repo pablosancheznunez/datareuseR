@@ -1,25 +1,30 @@
 Package: datareuseR
 Type: Package
-Title: Find, Reuse and Learn from Open Data
+Title: Learn to Open, Combine, Analyse and Cite Any Dataset
 Version: 1.0.0
 Authors@R: 
     c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506")),
     person("The Red Hat Project Authors", role = "cph",
            comment = "Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS"))
-Description: Takes open data from the search to the citation, and explains each
-    step so that it also serves to learn. Finds datasets by topic in the
-    portal for European data <https://data.europa.eu>, or by web address or
-    persistent identifier in research repositories and open data portals.
-    Shows as a whole what can be reused of a topic, from publishers to
-    formats and licences, and tells whether data under several licences can
-    be combined. Reads and cleans CSV, spreadsheet and JSON files with a log
-    of every change, stacks and joins datasets, and explores them with
-    summaries, trends, associations and charts described in words. Writes
-    reports, citations, data dictionaries, records of searches for the
-    methods section and folders to repeat a study. Checks metadata against
-    the Data Catalogue Vocabulary Application Profile (DCAT-AP). Includes an
-    application, in English and Spanish, to do it without writing code.
+Description: Learn to work with any dataset, from opening it to citing it:
+    each step and each result comes with an explanation of how to read it
+    and how it is done. Opens files of your own, web addresses and
+    persistent identifiers (DOI, Handle, ARK, URN or PURL) in research
+    repositories and open data portals, and finds datasets by topic in
+    several sources. Reads and cleans delimited text, spreadsheet, JSON,
+    'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change.
+    Stacks and joins datasets, and tells whether their licences can be
+    combined. Explores them with summaries, trends, associations and charts
+    in several styles, described in words. Exports data and charts to many
+    formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish',
+    'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations,
+    data dictionaries, records of searches for the methods section and
+    folders to repeat a study. Describes data with the Data Catalogue
+    Vocabulary Application Profile (DCAT-AP). Includes an application, in
+    English and Spanish, to do it without writing code. Topics are searched
+    in 'DataCite' <https://datacite.org>, 'Zenodo' <https://zenodo.org> and
+    <https://data.europa.eu>.
 License: MIT + file LICENSE
 URL: https://pablosancheznunez.com/datareuseR/,
     https://github.com/pablosancheznunez/datareuseR
@@ -29,7 +34,8 @@ Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)
 Imports: graphics, grDevices, jsonlite, stats, tools, utils
-Suggests: knitr, readxl, rmarkdown, shiny, svglite, testthat (>= 3.0.0)
+Suggests: curl, ggplot2, haven, knitr, nanoparquet, readODS, readxl, rmarkdown,
+    shiny, svglite, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

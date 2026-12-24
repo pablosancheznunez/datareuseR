@@ -1,7 +1,7 @@
 {
-  "title": "datareuseR: Find, Assess, Analyse and Describe Open Data for Reuse",
+  "title": "datareuseR: Learn to Open, Combine, Analyse and Cite Any Dataset",
   "upload_type": "software",
-  "description": "R package to find, assess, prepare, combine, analyse, cite and share open data and public sector information. It searches data.europa.eu, checks licences and metadata quality, cleans files with a log of every change, draws and describes charts, and includes an application to do it all without writing code.",
+  "description": "Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, web addresses and persistent identifiers (DOI, Handle, ARK, URN or PURL) in research repositories and open data portals, and finds datasets by topic in several sources. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Stacks and joins datasets, and tells whether their licences can be combined. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries, records of searches for the methods section and folders to repeat a study. Describes data with the Data Catalogue Vocabulary Application Profile (DCAT-AP). Includes an application, in English and Spanish, to do it without writing code. Topics are searched in 'DataCite' https://datacite.org, 'Zenodo' https://zenodo.org and https://data.europa.eu.",
   "creators": [
     {
       "name": "Sánchez-Núñez, Pablo",

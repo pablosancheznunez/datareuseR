@@ -20,7 +20,10 @@ dr_plot(
   width = 8,
   height = 5,
   dpi = 300,
-  background = c("white", "transparent")
+  background = c("white", "transparent"),
+  style = c("classic", "journal", "minimal", "contrast", "dark", "field"),
+  colours = NULL,
+  font = NULL
 )
 }
 \arguments{
@@ -45,18 +48,29 @@ provenance of the file. Use \code{""} for none.}
 
 \item{lang}{\code{"en"} or \code{"es"}, for the fixed words and number format.}
 
-\item{file}{Optional \code{.png}, \code{.svg} or \code{.pdf} file; without it, the chart
-is drawn on the current device.}
+\item{file}{Optional file: \code{.svg}, \code{.pdf} or \code{.eps}, which can be enlarged and
+edited, or \code{.png}, \code{.jpg}, \code{.tiff} or \code{.bmp}. Without it, the chart is drawn on
+the current device.}
 
 \item{width, height}{Size of the file in inches.}
 
-\item{dpi}{Resolution of PNG files; journals usually ask for 300 or more.}
+\item{dpi}{Resolution of the images; journals usually ask for 300 or more.}
 
 \item{background}{Background of the file: \code{"white"}, or \code{"transparent"} to
 place the chart on a slide or poster of another light colour.}
+
+\item{style}{Look: \code{"classic"}; \code{"journal"}, in greys with different marks and
+lines, for printing in black and white; \code{"minimal"}, without grid;
+\code{"contrast"}, with the colours of Okabe and Ito; \code{"dark"}, for slides; or \code{"field"},
+in blue.}
+
+\item{colours}{Optional colours of the groups, instead of those of the style.}
+
+\item{font}{Optional family: \code{"sans"}, \code{"serif"}, \code{"mono"} or one installed.}
 }
 \value{
-The data drawn, invisibly, as a data frame.
+The data drawn, invisibly, as a data frame. \code{\link[=dr_ggplot]{dr_ggplot()}} and
+\code{\link[=dr_chart_export]{dr_chart_export()}} take it to other tools.
 }
 \description{
 Draws the chart that suits the columns given, with a title, readable
@@ -83,4 +97,5 @@ dr_plot(d, "year", "loans", fun = "sum")
 dr_plot(d, "library", "loans", fun = "sum")
 dr_plot(d, "year", "loans", by = "municipality", fun = "sum")
 dr_plot(d, "users", "loans")
+dr_plot(d, "year", "loans", by = "municipality", style = "journal")
 }

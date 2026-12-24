@@ -17,8 +17,9 @@ A data frame with one row per dataset: \code{id}, \code{title}, \code{publisher}
 or of publication when there is none), \code{format} (the easiest to use among
 those offered), \code{licence}, \code{ready} (\code{TRUE} when a file has both an open
 licence and a format that \code{\link[=dr_read]{dr_read()}} opens), \code{quality} (metadata score of
-data.europa.eu) and \code{keywords} (in the preferred language of
-the search, when there are any).
+data.europa.eu), \code{keywords} (in the preferred language of
+the search, when there are any) and \code{source}. In research repositories, the
+publisher is the repository.
 }
 \description{
 Turns the results of a search into one table to study a topic, a country
@@ -28,7 +29,7 @@ Rows can be filtered like those of any data frame before using
 \code{\link[=dr_landscape_by]{dr_landscape_by()}}, \code{\link[=dr_keywords]{dr_keywords()}} or \code{\link[=dr_plot_landscape]{dr_plot_landscape()}}.
 }
 \details{
-It describes what publishers declare in the portal, not the data
+It describes what publishers declare, not the data
 themselves. When a search has more results than were retrieved, these are
 the first ones by relevance, not a random sample.
 }

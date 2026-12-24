@@ -67,6 +67,10 @@
 #'
 #' ZIP files are opened, also when the portal gives them another extension.
 #'
+#' SPSS, Stata and SAS files need the package 'haven', ODS files need 'readODS'
+#' and Parquet files need 'nanoparquet'. Codes with labels are read as
+#' their labels.
+#'
 #' Excel files need the package 'readxl'. Titles and notes above the table are
 #' skipped: the table starts at the first row that is filled almost to its
 #' full width. Tables with headers in several rows need to be prepared by
@@ -122,12 +126,22 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
     data <- data[, !vapply(data, is.list, logical(1)), drop = FALSE]
     data <- data[, !grepl("^(type|geometry\\..*)$", names(data)) | format == "JSON", drop = FALSE]
     names(data) <- make.unique(.dr_simple_names(sub("^properties\\.", "", names(data))), sep = "_")
+  } else if (format == "JSONL") {
+    data <- tryCatch(jsonlite::fromJSON(paste0("[", paste(grep("[^[:space:]]", strsplit(paste(.dr_csv_text(path)$text, collapse = "\n"), "\r?\n")[[1]], value = TRUE), collapse = ","), "]"), flatten = TRUE),
+                     error = function(e) stop("The file is not valid JSON: ", conditionMessage(e), call. = FALSE))
+    if (!is.data.frame(data)) stop("No table of records was found in the JSON file.", call. = FALSE)
+    data <- data[, !vapply(data, is.list, NA), drop = FALSE]
+    names(data) <- make.unique(.dr_simple_names(names(data)), sep = "_")
+  } else if (format %in% c("ODS", "SPSS", "STATA", "SAS", "PARQUET")) {
+    x <- .dr_read_with(path, original, format, sheet)
+    data <- x$data
+    log <- x$log
   } else if (format %in% c("XLSX", "XLS")) {
     x <- .dr_read_excel(path, sheet, ...)
     data <- x$data
     log <- x$log
   } else {
-    stop("dr_read() does not read ", format, " files; it reads CSV, TSV, Excel, JSON and GeoJSON.", call. = FALSE)
+    stop("dr_read() does not read ", format, " files; it reads CSV, TSV, Excel, ODS, JSON, JSON Lines, GeoJSON, Parquet, SPSS, Stata and SAS.", call. = FALSE)
   }
   doubt <- log$column[log$step == "left_as_text" & grepl("two ways", log$detail, fixed = TRUE)]
   if (length(doubt)) {
@@ -150,10 +164,11 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   l <- tryCatch(suppressWarnings(utils::unzip(path, list = TRUE)), error = function(e) NULL)
   if (is.null(l) || !nrow(l)) stop("The ZIP or Excel file is damaged: ", path, call. = FALSE)
   if (any(grepl("^xl/", l$Name))) return(list(path = path, format = "XLSX"))
-  ext <- c("csv", "tsv", "xlsx", "xls", "geojson", "json", "txt")
+  if ("content.xml" %in% l$Name) return(list(path = path, format = "ODS"))
+  ext <- c("csv", "tsv", "xlsx", "xls", "geojson", "json", "ods", "sav", "dta", "sas7bdat", "parquet", "jsonl", "txt")
   l$rank <- match(tolower(sub("^.*\\.", "", l$Name)), ext)
   l <- l[!is.na(l$rank) & !grepl("(^|/)(__MACOSX/|\\.)", l$Name), ]
-  if (!nrow(l)) stop("The ZIP file has no CSV, TSV, Excel, JSON or GeoJSON file.", call. = FALSE)
+  if (!nrow(l)) stop("The ZIP file has no table that can be read.", call. = FALSE)
   l <- l[order(l$rank, -l$Length), ]
   i <- if (is.null(inside)) 1L else match(basename(inside), basename(l$Name))
   if (is.na(i)) stop("Not in the ZIP file. It has: ", paste(basename(l$Name), collapse = ", "), call. = FALSE)
@@ -164,8 +179,41 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   others <- basename(l$Name[-i])
   detail <- paste0("Read '", basename(l$Name[i]), "' from the ZIP file.", if (length(others))
     paste0(" Also inside: ", paste(utils::head(others, 10), collapse = ", "), if (length(others) > 10) ", ...", ". Choose with `inside`."))
-  list(path = out[1], format = toupper(ext[l$rank[i]]), tmp = tmp,
+  list(path = out[1], format = switch(ext[l$rank[i]], sav = "SPSS", dta = "STATA", sas7bdat = "SAS", toupper(ext[l$rank[i]])), tmp = tmp,
        log = data.frame(step = "zip", column = NA_character_, n = nrow(l), detail = detail, stringsAsFactors = FALSE))
+}
+
+# Formats that dr_read() opens, from the easiest to reuse to the hardest.
+.dr_readable <- c("CSV", "TSV", "XLSX", "XLS", "ODS", "GEOJSON", "JSON", "JSONL", "PARQUET", "SPSS", "STATA", "SAS", "ZIP", "TXT")
+
+.dr_read_with <- function(path, original, format, sheet) {
+  pkg <- switch(format, ODS = "readODS", PARQUET = "nanoparquet", "haven")
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop("Reading ", format, " files needs the package '", pkg, "': install.packages(\"", pkg, "\").", call. = FALSE)
+  }
+  ext <- tolower(sub("^.*[.]", "", basename(original)))
+  data <- tryCatch(suppressMessages(as.data.frame(switch(format,
+    ODS = readODS::read_ods(path, sheet = if (is.null(sheet)) 1 else sheet), PARQUET = nanoparquet::read_parquet(path), STATA = haven::read_dta(path),
+    SPSS = if (ext == "por") haven::read_por(path) else haven::read_sav(path), SAS = if (ext == "xpt") haven::read_xpt(path) else haven::read_sas(path)))),
+    error = function(e) stop("The ", format, " file could not be opened: ", conditionMessage(e), call. = FALSE))
+  # Codes with labels are read as their labels, and the question of each variable is kept.
+  what <- vapply(data, function(v) { l <- attr(v, "label", exact = TRUE); if (is.character(l) && length(l) == 1) l else NA_character_ }, "")
+  coded <- vapply(data, function(v) inherits(v, "haven_labelled"), NA)
+  data[] <- lapply(data, function(v) {
+    if (inherits(v, "haven_labelled")) {
+      l <- attr(v, "labels", exact = TRUE)
+      v <- unclass(v)
+      if (length(l) && all(stats::na.omit(unique(as.vector(v))) %in% l)) v <- names(l)[match(as.vector(v), l)]
+    }
+    if (inherits(v, "POSIXt")) return(as.character(v))
+    if (is.factor(v)) return(as.character(v))
+    if (inherits(v, "Date")) return(as.Date(as.vector(unclass(v)), origin = "1970-01-01"))
+    as.vector(v)
+  })
+  names(data) <- make.unique(.dr_simple_names(names(data)), sep = "_")
+  log <- if (any(coded)) data.frame(step = "labels", column = names(data)[coded], n = nrow(data), detail = "Codes replaced by their labels when all have one.", stringsAsFactors = FALSE)
+  if (any(!is.na(what))) attr(data, "dr_labels") <- stats::setNames(what, names(data))[!is.na(what)]
+  list(data = data, log = log)
 }
 
 .dr_read_excel <- function(path, sheet, decimal = "auto", na = eval(formals(dr_clean_csv)$na), simple_names = TRUE,

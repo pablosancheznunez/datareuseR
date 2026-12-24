@@ -165,8 +165,10 @@ dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "e
     lic <- if (!length(ids)) w[["none"]] else
       paste(ifelse(is.na(l$url), l$name, paste0(l$name, " (", l$url, ")")), collapse = "; ")
     url <- .dr_url_datasets(d)
+    # A dataset with DOI names its repository too.
+    at <- if (length(d$doi) && !is.na(d$doi) && !is.na(d$catalog)) paste0(d$catalog, ". ") else ""
     if (style == "text") {
-      return(paste0(pub, " (", year, "). ", title, " [", w[["data"]], "]. ", url, ". ", w[["lic"]], ": ", lic, ". ",
+      return(paste0(pub, " (", year, "). ", title, " [", w[["data"]], "]. ", at, url, ". ", w[["lic"]], ": ", lic, ". ",
                     w[["acc"]], " ", accessed, ".", if (changed) paste0(" ", w[["chg"]])))
     }
     b <- function(s) gsub("([&%$#_])", "\\\\\\1", gsub("[{}\\\\]", "", s))

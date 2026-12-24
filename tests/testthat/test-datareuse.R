@@ -468,7 +468,7 @@ test_that("the whole journey works offline, skipping unreadable files", {
   expect_true(all(file.exists(r$files)))
   expect_equal(dr_read(r$files[["clean"]])$loans, loans$loans)
   one$distributions$format <- "PDF"
-  expect_error(dr_reuse(one, dir), "no CSV")
+  expect_error(dr_reuse(one, dir), "no table")
 })
 
 test_that("simple names are readable", {
@@ -528,7 +528,7 @@ test_that("ZIP files are opened whatever their name says", {
   expect_error(dr_read(f, inside = "none.csv"), "Not in the ZIP")
   expect_error(dr_clean_csv(f), "dr_read")
   .dr_zip(f, list("photo.png" = as.raw(1:9)))
-  expect_error(dr_read(f), "no CSV")
+  expect_error(dr_read(f), "no table")
 })
 
 test_that("tables are exported and Excel files are read", {

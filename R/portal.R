@@ -181,49 +181,7 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
   declared[dr_licence_normalise(declared)$licence_id %in% licence]
 }
 
-#' Search datasets in data.europa.eu
-#'
-#' Queries the search API of the official portal for European data,
-#' which harvests national catalogues such as datos.gob.es (catalogue
-#' `"datos-gob-es"`). Results are returned as tidy tables with normalised
-#' formats and licences, the five-star level of each distribution, and the
-#' official metadata-quality score (MQA) computed by data.europa.eu.
-#'
-#' @param query Free-text query.
-#' @param catalog Optional catalogue identifier(s), e.g. `"datos-gob-es"`.
-#' @param format Optional format(s), e.g. `"CSV"`.
-#' @param publisher Optional publisher name(s), as shown by the portal.
-#' @param category Optional DCAT-AP theme code(s), see [dr_themes()].
-#' @param max Maximum number of datasets to retrieve.
-#' @param lang Preferred languages for multilingual fields.
-#' @param country Optional two-letter country code(s), e.g. `"es"`.
-#' @param licence Optional licence identifier(s) from [dr_licences()], e.g.
-#'   `"CC-BY-4.0"`. All the ways in which the licence is declared among the
-#'   results are searched, up to the 250 most frequent declarations.
-#' @param high_value `TRUE` for only the high-value datasets defined by the
-#'   European Union, `FALSE` for only the others, `NULL` for all.
-#' @param from,to Optional dates (`Date` or `"YYYY-MM-DD"`): datasets last
-#'   modified (or issued, when no modification is declared) between them.
-#' @return A list with:
-#'   * `datasets`: `id`, `title`, `description`, `catalog`, `publisher`,
-#'     `country`, `issued`, `modified`, `categories`, `keywords`,
-#'     `keywords_lang` (only those in the preferred language, when there are
-#'     any), `n_keywords`, `has_spatial`, `has_temporal`, `has_contact`,
-#'     `periodicity`, `is_hvd` (high-value dataset), `n_distributions`,
-#'     `mqa_score`, `formats`, `licences`, `max_stars` (five-star level,
-#'     `NA` when the openness of the licence is unknown) and
-#'     `max_format_stars` (level allowed by the formats alone);
-#'   * `distributions`: `dataset_id`, `distribution_id`, `title`,
-#'     `format_declared`, `media_type`, `licence_declared`, `access_url`,
-#'     `download_url`, `byte_size`, `format`, `licence_id`,
-#'     `open_licence`, `stars`, `format_stars`;
-#'   * `count`: total number of matches in the portal;
-#'   * `search`: text, filters and date of the search, for [dr_protocol()].
-#' @export
-#' @examplesIf interactive()
-#' res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 100)
-#' table(res$distributions$format, useNA = "ifany")
-dr_search <- function(query = "", catalog = NULL, format = NULL, publisher = NULL,
+.dr_search_europa <- function(query = "", catalog = NULL, format = NULL, publisher = NULL,
                       category = NULL, max = 100, lang = c("es", "en"), country = NULL,
                       licence = NULL, high_value = NULL, from = NULL, to = NULL) {
   facets <- list()

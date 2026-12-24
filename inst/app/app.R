@@ -7,9 +7,13 @@ source("words.R", local = TRUE, encoding = "UTF-8")
 
 countries <- c("es", "at", "be", "bg", "ch", "cy", "cz", "de", "dk", "ee", "fi", "fr", "gr", "hr", "hu", "ie", "it", "lt", "lu", "lv", "mt",
                "nl", "no", "pl", "pt", "ro", "se", "si", "sk")
+country_names <- list(en = c(es = "Spain", at = "Austria", be = "Belgium", bg = "Bulgaria", ch = "Switzerland", cy = "Cyprus", cz = "Czechia", de = "Germany", dk = "Denmark", ee = "Estonia", fi = "Finland", fr = "France", gr = "Greece", hr = "Croatia", hu = "Hungary", ie = "Ireland", it = "Italy", lt = "Lithuania", lu = "Luxembourg", lv = "Latvia", mt = "Malta", nl = "Netherlands", no = "Norway", pl = "Poland", pt = "Portugal", ro = "Romania", se = "Sweden", si = "Slovenia", sk = "Slovakia"),
+                      es = c(es = "Espa\u00f1a", at = "Austria", be = "B\u00e9lgica", bg = "Bulgaria", ch = "Suiza", cy = "Chipre", cz = "Chequia", de = "Alemania", dk = "Dinamarca", ee = "Estonia", fi = "Finlandia", fr = "Francia", gr = "Grecia", hr = "Croacia", hu = "Hungr\u00eda", ie = "Irlanda", it = "Italia", lt = "Lituania", lu = "Luxemburgo", lv = "Letonia", mt = "Malta", nl = "Pa\u00edses Bajos", no = "Noruega", pl = "Polonia", pt = "Portugal", ro = "Ruman\u00eda", se = "Suecia", si = "Eslovenia", sk = "Eslovaquia"))
+looks <- c("classic", "journal", "minimal", "contrast", "dark", "field")
 menu <- list(g_data = "find", g_prep = c("review", "table", "filter", "combine"), g_ana = c("chart", "groups", "trend", "rel"),
              g_out = c("saves", "report", "code"))
 # Datasets of a search shown in the field.
+opens <- c(".csv", ".tsv", ".txt", ".xlsx", ".xls", ".ods", ".json", ".jsonl", ".ndjson", ".geojson", ".parquet", ".sav", ".por", ".dta", ".sas7bdat", ".xpt", ".zip")
 most <- if (isTRUE(getOption("datareuseR.web"))) 300 else 500
 kinds <- c("auto", "line", "bar", "histogram", "scatter", "map")
 funs <- c("mean", "sum", "median", "min", "max")
@@ -197,16 +201,26 @@ server <- function(input, output, session) {
   meter <- function(z, max = 1) tags$span(class = "meter", tags$i(class = if (z < 0) "neg", style = sprintf("width:%.1f%%", 100 * min(1, abs(z) / max))))
 
   # Collection: search, and the datasets found as a field
+  places <- function() {
+    a <- list(list("", "repos", "europa"), as.list(countries))
+    names(a[[1]]) <- c(w("all_src"), w("repos"), w("portals"))
+    names(a[[2]]) <- country_names[[lang()]][countries]
+    names(a) <- c(w("g_src"), w("g_country"))
+    a
+  }
+  # Arguments of dr_search() for the place chosen.
+  ask <- function(place) switch(if (is.null(place)) "all" else place, all = list(max = c(europa = 200, zenodo = 50, datacite = 100)),
+                                repos = list(source = c("zenodo", "datacite"), max = 100), europa = list(source = "europa", max = most), list(country = place, max = most))
   find_ui <- function() {
     views <- c("field", "flows", "words", "by")
     home <- cur() == "home"
-    tagList(tags$h1(class = "sr", if (home) "datareuseR" else paste0(w("find"), ": ", st$query$q)), div(class = "coll", `data-home` = if (home) "yes",
-      div(class = "sea",
+    tagList(if (!home) tags$h1(class = "sr", paste0(w("find"), ": ", st$query$q)), div(class = "coll", `data-home` = if (home) "yes",
+      div(class = "sea", if (home) tags$h1(class = "claim", w("claim")),
         div(class = "ask", div(class = "fill", textInput("q", w("what"), isolate(input$q), placeholder = w("hint"))),
-            div(class = "w1", selectInput("country", w("country"), setNames(c("", countries), c(w("any"), toupper(countries))), isolate(input$country), selectize = FALSE)),
+            div(class = "w1", selectInput("country", w("where"), places(), isolate(input$country), selectize = FALSE)),
             actionButton("go", w("go"), class = "btn-key")),
         uiOutput("message"), uiOutput("found"),
-        div(class = "own", div(p(w("own_h")), fileInput("own", NULL, buttonLabel = w("own"), placeholder = w("none"), accept = c(".csv", ".tsv", ".txt", ".xlsx", ".xls", ".json", ".geojson", ".zip"))),
+        div(class = "own", div(p(w("own_h")), fileInput("own", NULL, buttonLabel = w("own"), placeholder = w("none"), accept = opens)),
             div(p(w("sample_h")), actionButton("sample", w("sample")))),
         if (home) div(class = "resume",
           if (!is.null(st$hits) || !is.null(st$data)) div(tags$span(w("resume")),
@@ -232,12 +246,14 @@ server <- function(input, output, session) {
     st$found <- NULL
     if (ns$.dr_is_link(input$q)) return(locate(trimws(input$q), "d"))
     withProgress(message = w("searching"), value = 0.5, {
-      r <- tryCatch(withCallingHandlers(dr_search(input$q, country = f(input$country), max = most, lang = unique(c(lang(), "en"))),
+      r <- tryCatch(withCallingHandlers(do.call(dr_search, c(list(input$q, lang = unique(c(lang(), "en"))), ask(f(input$country)))),
+                                        warning = function(m) { if (grepl("did not answer", conditionMessage(m))) st$message <- sprintf(w("silent"), sub(" did not.*$", "", conditionMessage(m))); invokeRestart("muffleWarning") },
                                         message = function(m) { st$message <- w("offline"); invokeRestart("muffleMessage") }),
                     error = function(e) { st$message <- if (grepl("could not be reached", conditionMessage(e))) w("offline") else tr(conditionMessage(e)); NULL })
     })
     if (is.null(r)) return()
     if (!nrow(r$datasets)) { if (is.null(st$message)) st$message <- w("nothing"); return() }
+    st$src <- paste(r$sources$source, collapse = ", ")
     st$query <- list(q = input$q, country = f(input$country), lang = unique(c(lang(), "en")), date = format(Sys.Date()), key = sample.int(1e9, 1))
     st$hits <- r
     go("find")
@@ -270,7 +286,8 @@ server <- function(input, output, session) {
     kw <- land_words(l)
     text <- gsub("<[^>]+>|[*#_]{2,}|\\s+", " ", ifelse(is.na(ds$description[i]), "", ds$description[i]))
     date <- substr(ifelse(is.na(ds$modified[i]), ds$issued[i], ds$modified[i]), 1, 10)
-    one <- lapply(seq_len(nrow(l)), function(j) list(id = l$id[j], title = if (is.na(l$title[j])) l$id[j] else l$title[j], text = if (nchar(text[j]) > 320) paste0(substr(text[j], 1, 320), "\u2026") else text[j],
+    page <- if (is.null(ds$url)) paste0("https://data.europa.eu/data/datasets/", vapply(l$id, utils::URLencode, "", reserved = TRUE)) else ds$url[i]
+    one <- lapply(seq_len(nrow(l)), function(j) list(id = l$id[j], url = page[[j]], title = if (is.na(l$title[j])) l$id[j] else l$title[j], text = if (nchar(text[j]) > 320) paste0(substr(text[j], 1, 320), "\u2026") else text[j],
       publisher = l$publisher[j], theme = l$theme[j], country = l$country[j], year = if (is.na(l$year[j])) NULL else l$year[j], date = if (is.na(date[j])) NULL else date[j],
       format = as.integer(l$format[j]), formats = if (is.na(ds$formats[i[j]])) NULL else ds$formats[i[j]], licence = as.integer(l$licence[j]), ready = l$ready[j],
       quality = if (is.na(l$quality[j])) NULL else l$quality[j], words = I(kw[[j]])))
@@ -294,10 +311,10 @@ server <- function(input, output, session) {
   land_type <- reactive(c(field = "field", flows = "flows", words = "keywords", by = "compare")[[view_l()]])
   land_by <- reactive(if (is.null(input$land_by)) "publisher" else input$land_by)
   land_plot <- function(f, dpi = 300, background = "white") dr_plot_landscape(picked(), land_type(), by = land_by(), source = land_cite(), lang = lang(), file = f, dpi = dpi, background = background)
-  land_cite <- function() sprintf(w("cite_l"), st$query$q, st$query$date)
+  land_cite <- function() sprintf(w("cite_l"), st$src, st$query$q, st$query$date)
   land_prep <- reactive({
     q <- st$query
-    c(paste0("s <- dr_search(", quoted(q$q), if (!is.null(q$country)) paste0(", country = ", quoted(q$country)), ", max = ", most, ", lang = c(", paste(quoted(q$lang), collapse = ", "), "))"),
+    c(paste0("s <- dr_search(", quoted(q$q), paste0(", ", vapply(names(ask(q$country)), function(k) { z <- ask(q$country)[[k]]; paste0(k, " = ", if (is.numeric(z)) { if (is.null(names(z))) z else paste0("c(", paste(names(z), "=", z, collapse = ", "), ")") } else if (length(z) > 1) paste0("c(", paste(quoted(z), collapse = ", "), ")") else quoted(z)) }, ""), collapse = ""), ", lang = c(", paste(quoted(q$lang), collapse = ", "), "))"),
       paste0("l <- dr_landscape(s, ", quoted(lang()), ")"), vapply(names(conds()), function(k) land_code(k, conds()[[k]]), "", USE.NAMES = FALSE))
   })
   land_line <- function() paste0("p <- dr_plot_landscape(l, ", quoted(land_type()), if (land_type() == "compare") paste0(", by = ", quoted(land_by())), ")")
@@ -344,17 +361,27 @@ server <- function(input, output, session) {
     }
     x
   }
+  page_of <- function(id) { u <- st$hits$datasets$url[match(id, st$hits$datasets$id)]; if (is.null(u)) paste0("https://data.europa.eu/data/datasets/", id) else u }
+  # Datasets of repositories are opened like any other address.
+  elsewhere <- function(id) { s <- st$hits$datasets$source[match(id, st$hits$datasets$id)]; length(s) && !is.na(s) && s != "data.europa.eu" }
   title_of <- function(id) { t <- st$hits$datasets$title[match(id, st$hits$datasets$id)]; if (is.na(t)) id else t }
   # Any dataset, by its address or persistent identifier
   locate <- function(link, slot) {
-    st$found <- st$message <- st$error2 <- NULL
-    tell <- function(z) if (slot == "d") st$message <- z else st$error2 <- z
+    st$found <- st$message <- st$error2 <- st$error <- st$link <- NULL
+    tell <- function(z) {
+      if (slot == "s") return(st$error2 <- z)
+      if (cur() == "home") return(st$message <- z)
+      # From the collection, next to the way to get the file by hand.
+      st$error <- z
+      st$link <- if (grepl("^https?:", link)) link else ns$.dr_identifier(link)$url
+      session$sendCustomMessage("top", list(page = cur()))
+    }
     r <- withProgress(message = w("locating"), value = 0.5, tryCatch(dr_locate(link, unique(c(lang(), "en"))), error = function(e) conditionMessage(e)))
     if (is.character(r)) return(tell(tr(r)))
-    i <- which(r$distributions$format %in% c("CSV", "TSV", "XLSX", "XLS", "GEOJSON", "JSON", "ZIP", "TXT"))
+    i <- which(r$distributions$format %in% ns$.dr_readable)
     if (!length(i)) return(tell(sprintf(w("no_table"), r$datasets$title, if (is.na(r$datasets$formats)) w("unstated") else r$datasets$formats)))
     st$found <- list(source = r, link = link, slot = slot, files = i)
-    if (length(i) == 1) take(i)
+    if (length(i) == 1) take(i) else session$sendCustomMessage("top", list(page = cur()))
   }
   take <- function(i) {
     f <- req(st$found)
@@ -387,13 +414,14 @@ server <- function(input, output, session) {
     d <- f$source$distributions[f$files, ]
     div(class = "found", role = "status", h2(f$source$datasets$title), p(sprintf(w("choose_f"), length(f$files))),
         tags$ul(lapply(seq_len(min(nrow(d), 60)), function(j) tags$li(tags$button(type = "button", onclick = send("take", f$files[j]),
-          if (is.na(d$title[j])) basename(sub("[?#].*$", "", d$download_url[j])) else d$title[j], tags$small(d$format[j]))))))
+          if (is.na(d$title[j])) ns$.dr_file_name(d$download_url[j]) else d$title[j], tags$small(d$format[j]))))))
   }
   output$found <- renderUI(found_ui("d"))
   output$found2 <- renderUI(found_ui("s"))
   observeEvent(input$link2_go, if (is.null(v("link2"))) st$error2 <- w("need_l") else if (!ns$.dr_is_link(input$link2)) st$error2 <- w("bad_l") else locate(trimws(input$link2), "s"))
   observeEvent(input$use, {
     id <- input$use
+    if (elsewhere(id)) return(locate(id, "d"))
     x <- portal(id, "d")
     if (is.null(x)) return()
     st$own <- FALSE
@@ -429,6 +457,7 @@ server <- function(input, output, session) {
   }
   observeEvent(input$add, {
     req(st$data)
+    if (elsewhere(input$add)) { go("combine"); return(locate(input$add, "s")) }
     keep <- st$doubt
     x <- portal(input$add, "s")
     st$doubt <- keep
@@ -624,13 +653,15 @@ server <- function(input, output, session) {
     "The file is not valid JSON" = "El archivo JSON est\u00e1 mal formado o incompleto.",
     "No table of records was found in the JSON file" = "No hay ninguna tabla en el archivo JSON.",
     "The ZIP or Excel file is damaged" = "El archivo ZIP o Excel est\u00e1 da\u00f1ado.", "The ZIP file could not be opened" = "No se ha podido abrir el archivo ZIP.",
-    "The ZIP file has no CSV" = "El archivo ZIP no contiene ning\u00fan CSV, TSV, Excel, JSON o GeoJSON.",
     "The file inside the ZIP is too large" = "El archivo que contiene el ZIP es demasiado grande. Descompr\u00edmelo antes.",
     "The Excel file has no data" = "El archivo Excel no tiene datos.", "The Excel sheet has a header" = "La hoja de Excel tiene cabecera, pero no filas.",
     "The Excel file could not be opened" = "No se ha podido abrir el archivo Excel.", "This is not an Excel file" = "No es un archivo Excel, aunque su nombre lo diga.",
     "Reading Excel files needs" = "Para leer archivos Excel hace falta el paquete readxl: install.packages(\"readxl\").",
     "No file of the dataset could be read:" = "Ning\u00fan archivo del conjunto de datos se ha podido descargar y leer:",
-    "The dataset has no CSV" = "El conjunto de datos no tiene ning\u00fan archivo CSV, TSV, Excel, GeoJSON o JSON.",
+    "OpenRefine does not answer" = "OpenRefine no responde. \u00c1brelo en este ordenador y vuelve a intentarlo.", "OpenRefine has no project" = "Ese proyecto ya no est\u00e1 en OpenRefine.",
+    "OpenRefine did not create" = "OpenRefine no ha creado el proyecto. Guarda los datos en CSV y \u00e1brelos all\u00ed.",
+    "GeoJSON needs numeric" = "GeoJSON necesita columnas num\u00e9ricas llamadas longitude y latitude.", "The coordinates are not degrees" = "Las coordenadas no son grados de longitud y latitud.",
+    "The dataset has no table" = "El conjunto de datos no tiene ninguna tabla que se pueda leer.", "The ZIP file has no table" = "El archivo ZIP no contiene ninguna tabla que se pueda leer.",
     "The key is repeated in `y`" = "Esa columna repite valores en el segundo conjunto, y no se sabe con cu\u00e1l unir. Elige otra.",
     "The files have no column in common" = "Los dos conjuntos no tienen ninguna columna en com\u00fan.",
     "data.europa.eu could not be reached" = "data.europa.eu no responde o ha dado una respuesta no v\u00e1lida. Comprueba la conexi\u00f3n o prueba m\u00e1s tarde.")
@@ -640,6 +671,7 @@ server <- function(input, output, session) {
     if (lang() != "es") return(m)
     for (k in names(errors_es)) if (startsWith(m, k)) m <- paste0(errors_es[[k]], if (grepl(":$", errors_es[[k]])) substring(m, nchar(k) + 1))
     m <- sub("^Column '(.*)' is not numeric[.]$", "La columna \u00ab\\1\u00bb no tiene n\u00fameros.", m)
+    m <- sub("^(Writing|Reading) [.]?([A-Za-z0-9]+) files needs the package '([^']+)'.*$", "Para los archivos \\2 hace falta el paquete \\3: install.packages(\"\\3\").", m)
     m <- sub("^Column '(.*)' has no dates or years[.]$", "La columna \u00ab\\1\u00bb no tiene fechas ni a\u00f1os.", m)
     m <- sub("^There is nothing to draw[.]$", "No hay valores que dibujar.", m)
     m <- sub("^`y` must be a numeric column[.]$", "El eje vertical necesita una columna con n\u00fameros.", m)
@@ -669,15 +701,31 @@ server <- function(input, output, session) {
         sel("type", w("type"), pick(kinds), was("type", kinds)), sel("x", w("x"), all, x),
         sel("y", w("y"), c(setNames("", w("count")), n), if (is.null(y)) "" else y),
         conditionalPanel("input.y", sel("fun", w("fun"), pick(funs), was("fun", funs))),
-        sel("by", w("by"), c(setNames("", w("no")), cat), was("by", c("", cat))),
+        sel("by", w("by"), c(setNames("", w("no")), cat), was("by", c("", cat))), sel("look", w("look"), pick(looks), was("look", looks)),
         numericInput("top", w("top"), if (is.null(input$top)) 12 else input$top, 2, 60), textInput("title", w("title"), input$title)),
         div(div(class = "pane", div(id = "stage", class = "chart"), uiOutput("sampled"),
                 div(class = "bar", style = "margin-top:14px;align-items:center", radioButtons("bg", w("bg"), pick(c("white", "transparent")), was("bg", c("white", "transparent")), inline = TRUE),
                     p(class = "soft", style = "margin:0", w("white_h")))),
+            div(class = "pane", h3(w("take")), p(class = "soft", w("take_h")),
+                div(class = "bar", div(class = "w2", sel("chart_to", w("save_as"), chart_to(), was("chart_to", unlist(chart_to())))), save_b("chart_any", w("save"))), uiOutput("take_note")),
             learn("chart"),
             div(class = "pane", h3(w("desc")), p(class = "soft", w("desc_h")), textAreaInput("caption", sr(w("desc")), "", rows = 4)),
             div(class = "pane", h3(w("values")), uiOutput("chart_table")))))
   }
+  chart_to <- function() {
+    a <- list(as.list(setNames(c("tiff", "jpg", "eps", "bmp"), c("TIFF", "JPG", "EPS", "BMP"))),
+              as.list(setNames(c("flourish", "datawrapper", "rawgraphs", "vegalite", "html", "ggplot2"), c("Flourish", "Datawrapper", "RAWGraphs", "Vega-Lite", w("inter"), "ggplot2 (R)"))))
+    names(a) <- c(w("g_img"), w("g_tool"))
+    a
+  }
+  output$take_note <- renderUI({
+    k <- input$chart_to
+    req(k)
+    u <- c(flourish = "https://app.flourish.studio/", datawrapper = "https://app.datawrapper.de/create/chart", rawgraphs = "https://app.rawgraphs.io/", vegalite = "https://vega.github.io/editor/")
+    n <- w(paste0("to_", k))
+    if (is.na(n)) return(NULL)
+    p(class = "soft", n, if (k %in% names(u)) tagList(" ", tags$a(href = u[[k]], target = "_blank", rel = "noopener", sprintf(w("open_t"), names(which(unlist(chart_to()[[2]]) == k))))))
+  })
   observeEvent(input$idea, {
     a <- st$ideas[[input$idea]]
     updateSelectInput(session, "x", selected = a$x)
@@ -692,7 +740,7 @@ server <- function(input, output, session) {
     y <- v("y")
     by <- v("by")
     req(is.null(y) || y %in% names(d), is.null(by) || by %in% names(d))
-    a <- list(x = input$x, y = y, by = by, type = input$type, fun = if (is.null(y)) "count" else input$fun, title = v("title"),
+    a <- list(x = input$x, y = y, by = by, style = if (is.null(v("look")) || input$look == "classic") NULL else input$look, type = input$type, fun = if (is.null(y)) "count" else input$fun, title = v("title"),
               top = if (is.null(v("top"))) NULL else max(2, min(60, round(input$top))))
     a[!vapply(a, is.null, NA)]
   })
@@ -710,6 +758,7 @@ server <- function(input, output, session) {
     m <- attr(p, "dr_chart")
     base <- list(type = m$type, lang = lang(), xlab = m$x, ylab = if (is.null(m$y)) w("count") else paste0(m$y, if (!m$plain && !m$type %in% c("scatter", "map")) paste0(" (", tolower(w(m$fun)), ")")),
                  title = if (is.null(a$title)) NULL else a$title, rowslab = w("rows"), nodata = w("nodata"), alt = dr_caption(p, lang = lang()))
+    base$look <- m$look[c("pal", "ink", "ink2", "grid", "bg")]
     I0 <- function(z) I(unname(z))
     # Too many points would freeze the screen; saved images have them all.
     if (m$type %in% c("scatter", "map") && nrow(p) > 4000) p <- p[round(seq(1, nrow(p), length.out = 4000)), ]
@@ -893,10 +942,37 @@ server <- function(input, output, session) {
   observeEvent(input$add_rel, add_item(w("rel"), utils::head(rel_table(), 20), w("rel_h"), "dr_relations(d)"))
 
   # Downloads, citation and code
+  data_to <- function() {
+    a <- list(c(ODS = "ods", "TSV" = "tsv", JSON = "json", "JSON Lines" = "jsonl", GeoJSON = "geojson", Parquet = "parquet", XML = "xml", SQL = "sql"), c("SPSS" = "sav", "Stata" = "dta", "SAS" = "xpt", "R" = "rds"),
+              c(Word = "docx", HTML = "html", LaTeX = "tex", Markdown = "md"))
+    names(a) <- c(w("g_work"), w("g_stat"), w("g_read"))
+    lapply(a, as.list)
+  }
+  observeEvent(input$refine, {
+    p <- tryCatch(dr_openrefine(dat(), st$name, open = TRUE), error = function(e) { showNotification(tr(conditionMessage(e)), type = "error", duration = NULL, id = "wrong"); NULL })
+    if (!is.null(p)) st$refine <- p
+  })
+  observeEvent(input$refined, {
+    d <- load(dr_from_openrefine(st$refine))
+    if (is.null(d)) return(session$sendCustomMessage("top", list(page = cur())))
+    st$before <- list(data = st$data, name = st$name, extra = st$extra, first = st$first, second_name = st$second_name, filters = st$filters, note = NULL)
+    st$extra$lines <- c(st$extra$lines, vapply(st$filters, filter_code, ""), "p <- dr_openrefine(d)", "# ...", "d <- dr_from_openrefine(p)")
+    log <- attr(if (is.null(st$first)) st$data else st$first, "dr_log")
+    attr(d, "dr_log") <- rbind(log, attr(d, "dr_log"))
+    st$data <- st$first <- d
+    st$filters <- list()
+    st$refine <- NULL
+    changed()
+    go("review")
+  })
   saves_ui <- function() {
     row <- function(title, id, ext, note = NULL) tagList(div(tags$b(w(title)), if (!is.null(note)) div(class = "soft", w(note))), div(class = "acts", lapply(ext, function(e)
       save_b(paste0(id, "_", e), c(csv = "CSV", xlsx = "Excel", docx = "Word", html = "HTML")[[e]]))))
-    tagList(head_ui("saves"), div(class = "pane saves", row("s_data", "data", c("csv", "xlsx")), row("s_dict", "dict", c("docx", "xlsx", "csv")), row("s_rep", "auto", "html", "s_rep_h")))
+    tagList(head_ui("saves"), div(class = "pane saves", row("s_data", "data", c("csv", "xlsx")),
+      div(tags$b(w("s_more")), div(class = "soft", w("s_more_h"))), div(class = "acts", div(class = "w2", sel("data_to", sr(w("save_as")), data_to(), was("data_to", unlist(data_to())))), save_b("data_any", w("save"))),
+      div(tags$b("OpenRefine"), div(class = "soft", w(if (isTRUE(getOption("datareuseR.web"))) "refine_web" else "refine_h"))), div(class = "acts",
+        if (!isTRUE(getOption("datareuseR.web"))) tagList(actionButton("refine", w("refine")), if (!is.null(st$refine)) actionButton("refined", w("refined"), class = "btn-key")) else
+          tags$a(class = "btn", href = "https://openrefine.org/download", target = "_blank", rel = "noopener", w("refine_get"))), row("s_dict", "dict", c("docx", "xlsx", "csv")), row("s_rep", "auto", "html", "s_rep_h")))
   }
   code <- reactive({
     req(!is.null(st$data) || !is.null(st$hits))
@@ -933,7 +1009,7 @@ server <- function(input, output, session) {
       f <- tempfile(fileext = paste0(".", if (ext == "") id else ext))
       on.exit(unlink(f))
       tryCatch(get(f), error = function(e) {
-        showNotification(tr(conditionMessage(e)), type = "error", duration = NULL)
+        showNotification(tr(conditionMessage(e)), type = "error", duration = NULL, id = "wrong")
         stop(e)
       })
       file.copy(f, file)
@@ -943,6 +1019,22 @@ server <- function(input, output, session) {
   note <- function() if (is.null(cited())) "" else cited()
   for (e in c("png", "svg", "pdf")) saver(e, "", function(f) quiet(args(), f, background = if (identical(input$bg, "transparent")) "transparent" else "white"), "chart")
   for (e in c("csv", "xlsx")) saver("data", e, function(f) dr_export(dat(), f))
+  # The format of these is chosen in a list.
+  any_of <- function(id, name, get) output[[id]] <- downloadHandler(name, function(file) {
+    f <- file.path(tempfile("out"), name())
+    dir.create(dirname(f))
+    on.exit(unlink(dirname(f), recursive = TRUE))
+    tryCatch(get(f), error = function(e) { showNotification(tr(conditionMessage(e)), type = "error", duration = NULL, id = "wrong"); stop(e) })
+    file.copy(f, file)
+  })
+  any_of("data_any", function() paste0("data.", input$data_to), function(f) dr_export(dat(), f, title = st$name, note = note(), lang = lang()))
+  any_of("chart_any", function() switch(input$chart_to, vegalite = "chart.json", html = "chart.html", ggplot2 = "chart.R", flourish = , datawrapper = , rawgraphs = paste0("chart_", input$chart_to, ".csv"), paste0("chart.", input$chart_to)), function(f) {
+    k <- input$chart_to
+    if (k %in% c("tiff", "jpg", "eps", "bmp")) return(quiet(args(), f, background = if (identical(input$bg, "transparent")) "transparent" else "white"))
+    if (k == "ggplot2") return(writeLines(enc2utf8(c("library(datareuseR)", "library(ggplot2)", "", prep(), paste0("p <- ", plot_code(args())), "", "# A ggplot2 object: add layers, scales and themes to it.", "g <- dr_ggplot(p)", "g + theme(legend.position = \"bottom\")", "ggsave(\"chart.png\", width = 8, height = 5, dpi = 300)")), f, useBytes = TRUE))
+    p <- quiet(args(), tempfile(fileext = ".png"), 40)
+    dr_chart_export(p, f, if (k == "html") "vegalite" else k)
+  })
   for (e in c("docx", "xlsx", "csv")) saver("dict", e, function(f) dr_codebook(dat(), file = f, lang = lang()), "dictionary")
   for (e in c("docx", "xlsx")) {
     saver("groups", e, function(f) dr_export(as.data.frame(named_groups()), f, title = attr(grouped(), "label"), note = note(), lang = lang()))
@@ -950,7 +1042,7 @@ server <- function(input, output, session) {
     saver("rel", e, function(f) dr_export(rel_table(), f, title = w("rel"), note = note(), lang = lang()), "associations")
   }
   for (e in c("png", "svg", "pdf")) saver("land", e, function(f) land_plot(f, background = if (identical(input$l_bg, "transparent")) "transparent" else "white"), "collection")
-  for (e in c("xlsx", "csv")) saver("land", e, function(f) { l <- as.data.frame(picked()); class(l) <- "data.frame"; l$url <- paste0("https://data.europa.eu/data/datasets/", l$id); dr_export(l, f) }, "datasets")
+  for (e in c("xlsx", "csv")) saver("land", e, function(f) { l <- as.data.frame(picked()); class(l) <- "data.frame"; l$url <- page_of(l$id); dr_export(l, f) }, "datasets")
   saver("auto", "html", function(f) dr_explore(dat(), f, title = st$name, citation = cited(), lang = lang()), "automatic_report")
   for (e in c("docx", "html")) saver("report", e, function(f) {
     x <- report_list()

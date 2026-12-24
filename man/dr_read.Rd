@@ -39,6 +39,10 @@ text with a warning, unless another value of the file settles the doubt or
 
 ZIP files are opened, also when the portal gives them another extension.
 
+SPSS, Stata and SAS files need the package 'haven', ODS files need 'readODS'
+and Parquet files need 'nanoparquet'. Codes with labels are read as
+their labels.
+
 Excel files need the package 'readxl'. Titles and notes above the table are
 skipped: the table starts at the first row that is filled almost to its
 full width. Tables with headers in several rows need to be prepared by

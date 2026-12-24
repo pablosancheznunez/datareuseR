@@ -3,13 +3,27 @@
 First stable version: names of functions, arguments and columns will not
 change without notice.
 
-Any dataset, and not only those of the European portal:
+Any dataset:
 
 * `dr_locate()` finds a dataset by its address or persistent identifier (DOI,
   Handle, ARK, URN:NBN or PURL) in Zenodo, figshare, Dataverse, OSF, portals
   with CKAN, Opendatasoft or Socrata, and pages that describe or link their
   files. `dr_reuse()` accepts the same addresses, and `file` chooses which file.
-* The application opens them from its search box, also to combine them.
+* `dr_search()` looks for a topic in Zenodo and DataCite too, and not only in
+  data.europa.eu. `source` chooses where.
+* `dr_read()` also reads ODS, JSON Lines, SPSS, Stata, SAS and Parquet files.
+* The application opens all of them from its search box, also to combine them.
+
+Any tool:
+
+* `dr_export()` writes data in 18 formats: also TSV, ODS, JSON, JSON Lines,
+  GeoJSON, XML, SQL, SPSS, Stata, SAS, Parquet, RDS and Markdown.
+* `dr_plot()` has six styles (`style`), `colours` and `font`, and also saves
+  TIFF, JPEG, BMP and EPS.
+* `dr_ggplot()` turns a chart into a 'ggplot2' object, and `dr_chart_export()`
+  prepares it for Flourish, Datawrapper, RAWGraphs and Vega-Lite.
+* `dr_openrefine()` sends data to OpenRefine and `dr_from_openrefine()` brings
+  them back with the list of changes.
 
 Use without code:
 

@@ -11,14 +11,15 @@
   pos <- 0
   for (i in seq_along(parts)) {
     con <- gzfile(tmp, "wb")
-    writeBin(parts[[i]], con)
+    writeBin(as.vector(parts[[i]]), con)
     close(con)
     gz <- readBin(tmp, "raw", file.size(tmp))
     n <- length(gz)
-    data <- gz[11:(n - 8)]
+    stored <- isTRUE(attr(parts[[i]], "stored"))
+    data <- if (stored) as.raw(parts[[i]]) else gz[11:(n - 8)]
     name <- charToRaw(enc2utf8(names(parts)[i]))
     # Version 2.0, UTF-8 names, deflate, fixed date (1980-01-01).
-    meta <- c(int(20, 2), int(2048, 2), int(8, 2), int(0, 2), int(33, 2), gz[(n - 7):(n - 4)], int(length(data), 4),
+    meta <- c(int(20, 2), int(2048, 2), int(if (stored) 0 else 8, 2), int(0, 2), int(33, 2), gz[(n - 7):(n - 4)], int(length(data), 4),
               int(length(parts[[i]]), 4), int(length(name), 2), int(0, 2))
     body[[i]] <- c(int(0x04034b50, 4), meta, name, data)
     central[[i]] <- c(int(0x02014b50, 4), int(20, 2), meta, int(0, 2), int(0, 2), int(0, 2), int(0, 4), int(pos, 4), name)
@@ -236,22 +237,111 @@
   }))
 }
 
-#' Export tables to Word, Excel, LaTeX, CSV or HTML
+# Formats that dr_export() writes.
+.dr_export_to <- c("csv", "tsv", "txt", "xlsx", "ods", "json", "jsonl", "geojson", "xml", "sql", "sav", "dta", "xpt", "parquet", "rds", "docx", "html", "tex", "md")
+
+.dr_tsv <- function(d) {
+  v <- lapply(d, function(z) { z <- if (is.numeric(z)) format(z, digits = 15, trim = TRUE, scientific = FALSE) else as.character(z); z <- gsub("[\t\r\n]+", " ", z); z <- ifelse(grepl("\"", z, fixed = TRUE), paste0("\"", gsub("\"", "\"\"", z, fixed = TRUE), "\""), z); ifelse(is.na(z), "", z) })
+  for (j in which(vapply(d, is.numeric, NA))) v[[j]] <- ifelse(is.na(d[[j]]), "", vapply(d[[j]], function(z) format(z, digits = 15, trim = TRUE), ""))
+  c(paste(gsub("[\t\r\n]+", " ", names(d)), collapse = "\t"), if (nrow(d)) do.call(paste, c(unname(v), sep = "\t")))
+}
+
+.dr_geojson <- function(d) {
+  n <- tolower(names(d))
+  lon <- which(n %in% c("longitude", "longitud", "lon", "lng", "long"))[1]
+  lat <- which(n %in% c("latitude", "latitud", "lat"))[1]
+  if (is.na(lon) || is.na(lat) || !is.numeric(d[[lon]]) || !is.numeric(d[[lat]])) {
+    stop("GeoJSON needs numeric columns called longitude and latitude.", call. = FALSE)
+  }
+  if (any(abs(d[[lon]]) > 180 | abs(d[[lat]]) > 90, na.rm = TRUE)) stop("The coordinates are not degrees of longitude and latitude.", call. = FALSE)
+  p <- d[-c(lon, lat)]
+  f <- lapply(seq_len(nrow(d)), function(i) list(type = "Feature", geometry = if (is.na(d[[lon]][i]) || is.na(d[[lat]][i])) NULL else
+    list(type = "Point", coordinates = c(d[[lon]][i], d[[lat]][i])), properties = if (length(p)) lapply(p, function(v) if (inherits(v, "Date")) as.character(v[i]) else v[i]) else NULL))
+  as.character(jsonlite::toJSON(list(type = "FeatureCollection", features = f), auto_unbox = TRUE, na = "null", null = "null", digits = NA))
+}
+
+.dr_table_xml <- function(d) {
+  tag <- gsub("[^A-Za-z0-9_.-]", "_", names(d))
+  tag <- make.unique(ifelse(grepl("^[A-Za-z_]", tag), tag, paste0("_", tag)), sep = "_")
+  cells <- lapply(seq_along(d), function(j) ifelse(is.na(d[[j]]), "", paste0("<", tag[j], ">", .dr_xml(if (is.numeric(d[[j]])) format(d[[j]], digits = 15, trim = TRUE) else as.character(d[[j]])), "</", tag[j], ">")))
+  c("<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<data>", if (nrow(d)) paste0("<row>", do.call(paste0, cells), "</row>"), "</data>")
+}
+
+# Standard SQL: a table and its rows, for SQLite, PostgreSQL, MySQL and others.
+.dr_sql <- function(d, name) {
+  q <- function(v) paste0("\"", gsub("\"", "\"\"", v, fixed = TRUE), "\"")
+  type <- vapply(d, function(v) if (inherits(v, "Date")) "DATE" else if (is.logical(v)) "BOOLEAN" else if (is.integer(v)) "INTEGER" else if (is.numeric(v)) "DOUBLE PRECISION" else "TEXT", "")
+  name <- q(.dr_simple_names(name))
+  cells <- lapply(d, function(v) ifelse(is.na(v), "NULL", if (is.logical(v)) ifelse(v, "TRUE", "FALSE") else if (is.numeric(v)) format(v, digits = 15, trim = TRUE) else
+    paste0("'", gsub("'", "''", as.character(v), fixed = TRUE), "'")))
+  c(paste0("CREATE TABLE ", name, " (", paste(q(names(d)), type, collapse = ", "), ");"),
+    if (nrow(d)) paste0("INSERT INTO ", name, " VALUES (", do.call(paste, c(unname(cells), sep = ", ")), ");"))
+}
+
+.dr_ods <- function(file, tables, sheets) {
+  sheets <- make.unique(ifelse(nzchar(trimws(sheets)), substr(gsub("[][*?:/\\\\']", " ", sheets), 1, 31), "Sheet"), sep = " ")
+  txt <- function(v) paste0("<table:table-cell office:value-type=\"string\"><text:p>", .dr_xml(gsub("[\r\n]+", " ", v)), "</text:p></table:table-cell>")
+  body <- vapply(seq_along(tables), function(i) {
+    d <- tables[[i]]
+    cells <- lapply(d, function(v) {
+      none <- if (is.numeric(v)) !is.finite(v) else is.na(v)
+      n <- if (is.numeric(v)) vapply(v, function(z) format(z, digits = 15, trim = TRUE), "") else as.character(v)
+      out <- if (inherits(v, "Date")) paste0("<table:table-cell table:style-name=\"d\" office:value-type=\"date\" office:date-value=\"", n, "\"><text:p>", n, "</text:p></table:table-cell>") else
+        if (is.logical(v)) paste0("<table:table-cell office:value-type=\"boolean\" office:boolean-value=\"", tolower(n), "\"><text:p>", n, "</text:p></table:table-cell>") else
+          if (is.numeric(v)) paste0("<table:table-cell office:value-type=\"float\" office:value=\"", n, "\"><text:p>", n, "</text:p></table:table-cell>") else txt(n)
+      ifelse(none, "<table:table-cell/>", out)
+    })
+    paste0("<table:table table:name=\"", .dr_xml(sheets[i]), "\"><table:table-column table:number-columns-repeated=\"", ncol(d), "\"/><table:table-row>", paste0(txt(names(d)), collapse = ""),
+           "</table:table-row>", if (nrow(d)) paste0("<table:table-row>", do.call(paste0, unname(cells)), "</table:table-row>", collapse = ""), "</table:table>")
+  }, "")
+  ns <- "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\" xmlns:number=\"urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0\""
+  kind <- "application/vnd.oasis.opendocument.spreadsheet"
+  .dr_zip(file, list(
+    mimetype = structure(charToRaw(kind), stored = TRUE),
+    "content.xml" = .dr_xml_raw("<office:document-content ", ns, " office:version=\"1.2\"><office:automatic-styles><number:date-style style:name=\"n\"><number:year number:style=\"long\"/><number:text>-</number:text><number:month number:style=\"long\"/><number:text>-</number:text><number:day number:style=\"long\"/></number:date-style><style:style style:name=\"d\" style:family=\"table-cell\" style:data-style-name=\"n\"/></office:automatic-styles><office:body><office:spreadsheet>",
+                                paste0(body, collapse = ""), "</office:spreadsheet></office:body></office:document-content>"),
+    "META-INF/manifest.xml" = .dr_xml_raw("<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\" manifest:version=\"1.2\"><manifest:file-entry manifest:full-path=\"/\" manifest:media-type=\"", kind, "\"/><manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"/></manifest:manifest>")))
+}
+
+.dr_export_with <- function(d, file, ext) {
+  attr(d, "dr_log") <- attr(d, "dr_source") <- NULL
+  if (ext == "rds") return(saveRDS(d, file))
+  pkg <- if (ext == "parquet") "nanoparquet" else "haven"
+  if (!requireNamespace(pkg, quietly = TRUE)) stop("Writing .", ext, " files needs the package '", pkg, "': install.packages(\"", pkg, "\").", call. = FALSE)
+  if (ext == "parquet") return(nanoparquet::write_parquet(d, file))
+  # These programs take short names, without spaces or accents.
+  full <- names(d)
+  names(d) <- make.unique(substr(gsub("[^A-Za-z0-9_]", "_", .dr_simple_names(full)), 1, if (ext == "xpt") 8 else 30), sep = "_")
+  if (ext == "xpt" && any(nchar(names(d)) > 8)) names(d) <- paste0("v", seq_along(d))
+  names(d) <- ifelse(grepl("^[A-Za-z]", names(d)), names(d), paste0("v", names(d)))
+  for (j in seq_along(d)) {
+    if (is.logical(d[[j]])) d[[j]] <- as.integer(d[[j]])
+    attr(d[[j]], "label") <- substr(full[j], 1, if (ext == "xpt") 40 else 80)
+  }
+  switch(ext, sav = haven::write_sav(d, file), dta = haven::write_dta(d, file), xpt = haven::write_xpt(d, file))
+}
+
+#' Export tables to many formats
 #'
 #' Saves any result of the package, or any data frame, in the format given
-#' by the extension of the file, without other packages or programs.
+#' by the extension of the file:
+#' * to go on working: `.csv`, `.tsv` (or `.txt`), `.xlsx`, `.ods`, `.json`, `.jsonl`,
+#'   `.xml`, `.sql` (a table for a database), `.geojson` (with columns `longitude` and
+#'   `latitude`) and `.rds`;
+#' * for other statistics programs: `.sav` (SPSS), `.dta` (Stata) and `.xpt` (SAS),
+#'   with the package 'haven', and `.parquet` with 'nanoparquet';
+#' * to be read: `.docx`, `.html`, `.tex` and `.md`.
 #'
-#' Word, LaTeX and HTML are meant to be read: numbers are rounded and
-#' written in the style of the language. Excel and CSV keep the values in
-#' full. For one chart, use the argument `file` of [dr_plot()].
+#' In those to be read, numbers are rounded and written in the style of the
+#' language. The rest keep the values in full. For one chart, use the argument `file` of [dr_plot()].
 #'
 #' To put a report together, Word and HTML also take, in the same list,
 #' texts and the paths of charts saved as `.png`.
 #'
-#' @param x A data frame, or a named list of them: several tables in Word,
-#'   LaTeX and HTML, and several sheets in Excel. In Word and HTML the list
+#' @param x A data frame, or a named list of them: several tables, or
+#'   several sheets in Excel and ODS. Formats that hold one table refuse more. In Word and HTML the list
 #'   can also have texts and paths of `.png` files.
-#' @param file Path ending in `.docx`, `.xlsx`, `.tex`, `.csv` or `.html`.
+#' @param file Path ending in one of the extensions above.
 #' @param title Title of the tables; by default, the names of the list.
 #' @param note Note under each table, e.g. the source.
 #' @param lang `"en"` or `"es"`, for the format of numbers.
@@ -271,9 +361,8 @@
 dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), digits = 3) {
   lang <- match.arg(lang)
   ext <- tolower(sub("^.*\\.", "", basename(file)))
-  if (!ext %in% c("docx", "xlsx", "tex", "csv", "html")) {
-    stop("`file` must end in .docx, .xlsx, .tex, .csv or .html.", call. = FALSE)
-  }
+  if (ext == "ndjson") ext <- "jsonl"
+  if (!ext %in% .dr_export_to) stop("`file` must end in ", paste0(".", .dr_export_to, collapse = ", "), ".", call. = FALSE)
   if (is.data.frame(x)) x <- list(x)
   rich <- ext %in% c("docx", "html")
   if (!length(x) || !all(vapply(x, function(d) is.data.frame(d) || (rich && is.character(d)), logical(1)))) {
@@ -289,9 +378,39 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
   })
   nm <- if (is.null(names(x))) rep("", length(x)) else names(x)
   titles <- if (is.null(title)) nm else rep_len(title, length(x))
+  if (length(x) > 1 && !ext %in% c("docx", "xlsx", "ods", "tex", "html", "md", "json", "sql")) {
+    stop("A .", ext, " file holds one table; use .xlsx for several.", call. = FALSE)
+  }
+  one <- x[[1]]
   if (ext == "csv") {
-    if (length(x) > 1) stop("A CSV file holds one table; use .xlsx for several.", call. = FALSE)
-    out <- .dr_csv_lines(x[[1]])
+    out <- .dr_csv_lines(one)
+  } else if (ext %in% c("rds", "sav", "dta", "xpt", "parquet")) {
+    .dr_export_with(one, file, ext)
+    return(invisible(file))
+  } else if (ext == "ods") {
+    .dr_ods(file, x, if (any(nzchar(nm))) nm else "Data")
+    return(invisible(file))
+  } else if (ext %in% c("tsv", "txt")) {
+    out <- .dr_tsv(one)
+  } else if (ext == "json") {
+    j <- function(d) jsonlite::toJSON(d, dataframe = "rows", na = "null", digits = NA, auto_unbox = TRUE, pretty = TRUE)
+    out <- as.character(j(if (length(x) == 1) one else if (any(nzchar(nm))) stats::setNames(x, ifelse(nzchar(nm), nm, paste0("table_", seq_along(x)))) else x))
+  } else if (ext == "jsonl") {
+    out <- if (nrow(one)) vapply(seq_len(nrow(one)), function(i) gsub("^\\[|\\]$", "", as.character(jsonlite::toJSON(one[i, , drop = FALSE], na = "null", digits = NA))), "") else character(0)
+  } else if (ext == "geojson") {
+    out <- .dr_geojson(one)
+  } else if (ext == "xml") {
+    out <- .dr_table_xml(one)
+  } else if (ext == "sql") {
+    out <- unlist(lapply(seq_along(x), function(i) .dr_sql(x[[i]], if (nzchar(nm[i])) nm[i] else if (length(x) == 1) sub("[.][^.]*$", "", basename(file)) else paste0("table_", i))))
+  } else if (ext == "md") {
+    out <- unlist(lapply(seq_along(x), function(i) {
+      m <- .dr_display(x[[i]], lang, digits)
+      cell <- function(v) gsub("|", "\\|", gsub("[\r\n]+", " ", v), fixed = TRUE)
+      c(if (nzchar(titles[i])) c(paste("##", titles[i]), ""), paste0("| ", paste(cell(colnames(m)), collapse = " | "), " |"),
+        paste0("|", paste(ifelse(vapply(x[[i]], is.numeric, NA), "---:", "---"), collapse = "|"), "|"),
+        if (nrow(m)) paste0("| ", apply(m, 1, function(v) paste(cell(v), collapse = " | ")), " |"), if (nzchar(note)) c("", note), "")
+    }))
   } else if (ext == "tex") {
     out <- .dr_latex(x, titles, note, lang, digits)
   } else if (ext == "html") {

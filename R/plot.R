@@ -4,6 +4,36 @@
 .dr_ink2 <- "#666666"
 .dr_grid <- "#e6e6e6"
 
+# Styles of the charts. A style is chosen for one chart and then forgotten.
+.dr_styles <- list(
+  classic = list(pal = .dr_pal, ink = .dr_ink, ink2 = .dr_ink2, grid = .dr_grid, bg = "white", family = ""),
+  # Greys, with other marks and lines, for journals printed in black and white.
+  journal = list(pal = c("#111111", "#757575", "#a8a8a8", "#444444", "#8c8c8c", "#5c5c5c", "#c0c0c0", "#2b2b2b"), ink = "#000000", ink2 = "#333333", grid = "#ffffff00",
+                 bg = "white", family = "serif", lty = c(1, 2, 3, 4, 5, 6, 1, 2), pch = c(21, 24, 22, 23, 25, 21, 24, 22)),
+  minimal = list(pal = .dr_pal, ink = .dr_ink, ink2 = "#6f6f6f", grid = "#ffffff00", bg = "white", family = ""),
+  # Okabe and Ito.
+  contrast = list(pal = c("#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#000000", "#8a7f00"), ink = "#000000", ink2 = "#333333", grid = "#cccccc", bg = "white", family = ""),
+  dark = list(pal = c("#6fb1ff", "#ff9a66", "#3fd9b0", "#ffd04d", "#ff9fca", "#8ede7a", "#b7a4ff", "#ff8a8a"), ink = "#ffffff", ink2 = "#c9cbd6", grid = "#3b3e4d", bg = "#14161f", family = ""),
+  field = list(pal = c("#1c27c4", "#8f97ff", "#e08a00", "#0b8a6a", "#c2185b", "#5b6b00", "#7a4bd1", "#11165e"), ink = "#11165e", ink2 = "#4a4f8f", grid = "#e3e5ff", bg = "white", family = "")
+)
+.dr_s <- function(k) {
+  s <- .dr_state$style
+  if (is.null(s)) s <- .dr_styles$classic
+  s[[k]]
+}
+.dr_style <- function(style, colours = NULL, font = NULL) {
+  s <- .dr_styles[[match.arg(style, names(.dr_styles))]]
+  if (!is.null(colours)) {
+    ok <- tryCatch({ grDevices::col2rgb(colours); TRUE }, error = function(e) FALSE)
+    if (!ok || !length(colours)) stop("`colours` must be names of colours or codes such as \"#1c27c4\".", call. = FALSE)
+    s$pal <- rep_len(colours, 8)
+  }
+  if (!is.null(font)) s$family <- font
+  s
+}
+# Marks and lines that change with the group, in the styles without colour.
+.dr_mark <- function(i, k) { v <- .dr_s(k); if (is.null(v)) c(lty = 1, pch = 21)[[k]] else v[i] }
+
 .dr_num <- function(v, lang = "en", digits = 3) {
   big <- if (lang == "es") "." else ","
   vapply(v, function(z) {
@@ -57,11 +87,20 @@
 # Open a device according to the extension of `file`.
 .dr_open <- function(file, width, height, dpi, background = "white") {
   ext <- tolower(sub("^.*\\.", "", basename(file)))
-  if (!ext %in% c("png", "svg", "pdf")) stop("`file` must end in .png, .svg or .pdf.", call. = FALSE)
-  if (ext == "png") {
+  ext <- switch(ext, jpg = "jpeg", tif = "tiff", ext)
+  if (!ext %in% c("png", "jpeg", "tiff", "bmp", "svg", "pdf", "eps")) {
+    stop("`file` must end in .png, .jpg, .tiff, .bmp, .svg, .pdf or .eps.", call. = FALSE)
+  }
+  if (ext %in% c("jpeg", "bmp") && background == "transparent") background <- "white"
+  if (ext %in% c("png", "jpeg", "tiff", "bmp")) {
     args <- list(filename = file, width = width, height = height, units = "in", res = dpi, pointsize = 12, bg = background)
     if (.dr_cairo()) args$type <- "cairo"
-    do.call(grDevices::png, args)
+    if (ext == "jpeg") args$quality <- 92
+    if (ext == "tiff") args$compression <- "lzw"
+    do.call(getExportedValue("grDevices", ext), args)
+  } else if (ext == "eps") {
+    if (.dr_cairo()) grDevices::cairo_ps(file, width, height, bg = background, onefile = FALSE) else
+      grDevices::postscript(file, width = width, height = height, horizontal = FALSE, onefile = FALSE, paper = "special", encoding = "ISOLatin1.enc", bg = background)
   } else if (ext == "svg") {
     if (.dr_cairo()) grDevices::svg(file, width, height, bg = background) else
       if (requireNamespace("svglite", quietly = TRUE)) svglite::svglite(file, width, height, bg = background) else
@@ -71,14 +110,19 @@
 }
 
 # Run a drawing function on a file or on the current device.
-.dr_draw <- function(f, file, width = 8, height = 5, dpi = 300, background = "white") {
+.dr_draw <- function(f, file, width = 8, height = 5, dpi = 300, background = "white", style = NULL) {
+  before <- .dr_state$style
+  .dr_state$style <- style
+  on.exit(.dr_state$style <- before)
   if (!is.null(file)) {
-    .dr_open(file, width, height, dpi, background)
-    on.exit(grDevices::dev.off())
+    .dr_open(file, width, height, dpi, if (background == "white") .dr_s("bg") else background)
+    on.exit(grDevices::dev.off(), add = TRUE)
   } else {
     old <- graphics::par(no.readonly = TRUE)
-    on.exit(graphics::par(old))
+    on.exit(graphics::par(old), add = TRUE)
+    if (.dr_s("bg") != "white") graphics::par(bg = .dr_s("bg"))
   }
+  if (nzchar(.dr_s("family"))) graphics::par(family = .dr_s("family"))
   f()
 }
 
@@ -93,20 +137,20 @@
     fit <- (graphics::par("fin")[1] - 0.24) / graphics::strwidth(txt, "inches", cex = cex, font = font)
     graphics::mtext(txt, side = side, line = line, at = left, adj = 0, cex = cex * min(1, fit), font = font, col = col)
   }
-  put(title, 3, 2.1 + up, 1.2, 2, .dr_ink)
-  put(sub, 3, 0.8 + up, 0.9, 1, .dr_ink2)
-  put(source, 1, graphics::par("mar")[1] - 1.3, 0.75, 1, .dr_ink2)
+  put(title, 3, 2.1 + up, 1.2, 2, .dr_s("ink"))
+  put(sub, 3, 0.8 + up, 0.9, 1, .dr_s("ink2"))
+  put(source, 1, graphics::par("mar")[1] - 1.3, 0.75, 1, .dr_s("ink2"))
 }
 
 .dr_axis <- function(side, lang, limits) {
   at <- pretty(limits, 5)
   at <- at[at >= limits[1] & at <= limits[2]]
-  if (side == 2) graphics::abline(h = at, col = .dr_grid, lwd = 1) else graphics::abline(v = at, col = .dr_grid, lwd = 1)
-  graphics::axis(side, at = at, labels = .dr_ticks(at, lang), tick = FALSE, las = 1, col.axis = .dr_ink2, cex.axis = 0.85,
+  if (side == 2) graphics::abline(h = at, col = .dr_s("grid"), lwd = 1) else graphics::abline(v = at, col = .dr_s("grid"), lwd = 1)
+  graphics::axis(side, at = at, labels = .dr_ticks(at, lang), tick = FALSE, las = 1, col.axis = .dr_s("ink2"), cex.axis = 0.85,
                  line = -0.5)
 }
 
-.dr_bars <- function(labels, values, title, sub, source, lang, suffix = "", col = .dr_pal[1]) {
+.dr_bars <- function(labels, values, title, sub, source, lang, suffix = "", col = .dr_s("pal")[1]) {
   labels <- .dr_short(labels)
   graphics::par(mar = c(3, 1, 4, 1), xpd = FALSE)
   graphics::plot.new()
@@ -120,17 +164,18 @@
   graphics::plot.window(xlim = lim, ylim = c(max(n, 4) + 0.5, 0.5), xaxs = "i", yaxs = "i")
   graphics::rect(pmin(0, values), seq_len(n) - 0.33, pmax(0, values), seq_len(n) + 0.33, col = col, border = NA)
   graphics::abline(v = 0, col = "#bdbdbd")
-  graphics::axis(2, at = seq_len(n), labels = labels, tick = FALSE, las = 1, col.axis = .dr_ink, cex.axis = 0.9, line = -0.6)
+  graphics::axis(2, at = seq_len(n), labels = labels, tick = FALSE, las = 1, col.axis = .dr_s("ink"), cex.axis = 0.9, line = -0.6)
   graphics::text(pmax(0, values), seq_len(n), paste0(.dr_num(values, lang), suffix), pos = 4, offset = 0.3, cex = 0.85,
-                 col = .dr_ink, xpd = NA)
+                 col = .dr_s("ink"), xpd = NA)
   .dr_titles(title, sub, source)
 }
 
 .dr_legend <- function(names) {
   if (length(names) < 2) return(invisible())
   u <- graphics::par("usr")
-  graphics::legend(u[1], u[4], legend = .dr_short(names, 22), pch = 15, pt.cex = 1.3, col = .dr_pal[seq_along(names)],
-                   text.col = .dr_ink, bty = "n", horiz = FALSE, ncol = min(4, length(names)), cex = 0.85, yjust = 0,
+  graphics::legend(u[1], u[4], legend = .dr_short(names, 22), pch = if (is.null(.dr_s("pch"))) 15 else .dr_s("pch")[seq_along(names)], pt.cex = 1.3,
+                   col = .dr_s("pal")[seq_along(names)], pt.bg = .dr_s("pal")[seq_along(names)],
+                   text.col = .dr_s("ink"), bty = "n", horiz = FALSE, ncol = min(4, length(names)), cex = 0.85, yjust = 0,
                    x.intersp = 0.7, xpd = NA)
 }
 
@@ -186,13 +231,21 @@
 #' @param title,source Texts; by default, made from the columns and from the
 #'   provenance of the file. Use `""` for none.
 #' @param lang `"en"` or `"es"`, for the fixed words and number format.
-#' @param file Optional `.png`, `.svg` or `.pdf` file; without it, the chart
-#'   is drawn on the current device.
+#' @param file Optional file: `.svg`, `.pdf` or `.eps`, which can be enlarged and
+#'   edited, or `.png`, `.jpg`, `.tiff` or `.bmp`. Without it, the chart is drawn on
+#'   the current device.
 #' @param width,height Size of the file in inches.
-#' @param dpi Resolution of PNG files; journals usually ask for 300 or more.
+#' @param dpi Resolution of the images; journals usually ask for 300 or more.
 #' @param background Background of the file: `"white"`, or `"transparent"` to
 #'   place the chart on a slide or poster of another light colour.
-#' @return The data drawn, invisibly, as a data frame.
+#' @param style Look: `"classic"`; `"journal"`, in greys with different marks and
+#'   lines, for printing in black and white; `"minimal"`, without grid;
+#'   `"contrast"`, with the colours of Okabe and Ito; `"dark"`, for slides; or `"field"`,
+#'   in blue.
+#' @param colours Optional colours of the groups, instead of those of the style.
+#' @param font Optional family: `"sans"`, `"serif"`, `"mono"` or one installed.
+#' @return The data drawn, invisibly, as a data frame. [dr_ggplot()] and
+#'   [dr_chart_export()] take it to other tools.
 #' @export
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))
@@ -200,11 +253,15 @@
 #' dr_plot(d, "library", "loans", fun = "sum")
 #' dr_plot(d, "year", "loans", by = "municipality", fun = "sum")
 #' dr_plot(d, "users", "loans")
+#' dr_plot(d, "year", "loans", by = "municipality", style = "journal")
 dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar", "histogram", "scatter", "map"),
                     fun = c("mean", "sum", "median", "min", "max", "count"), unit = "auto", top = 12, title = NULL,
                     source = NULL, lang = c("en", "es"), file = NULL, width = 8, height = 5, dpi = 300,
-                    background = c("white", "transparent")) {
+                    background = c("white", "transparent"), style = c("classic", "journal", "minimal", "contrast", "dark", "field"),
+                    colours = NULL, font = NULL) {
   background <- match.arg(background)
+  look <- .dr_style(match.arg(style), colours, font)
+  style <- match.arg(style)
   type <- match.arg(type)
   fun <- match.arg(fun)
   lang <- match.arg(lang)
@@ -227,7 +284,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   what <- if (is.null(y)) w[["rows"]] else paste0(y, " (", w[[fun]], ")")
   # Details for dr_caption().
   done <- function(a, ...) {
-    attr(a, "dr_chart") <- list(type = type, x = x, y = y, by = by, fun = fun, plain = FALSE, lang = lang, ...)
+    attr(a, "dr_chart") <- list(type = type, x = x, y = y, by = by, fun = fun, plain = FALSE, lang = lang, title = title, source = source, look = look, ...)
     invisible(a)
   }
   if (type == "bar") {
@@ -243,7 +300,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     lab[is.na(lab) | lab == ""] <- w[["missing"]]
     if (is.null(title)) title <- paste(what, w[["by"]], x)
     sub <- if (nrow(a) < total) sprintf("%s %d / %d", w[["first"]], nrow(a), total) else ""
-    .dr_draw(function() .dr_bars(lab, a$value, title, sub, source, lang), file, width, height, dpi, background)
+    .dr_draw(function() .dr_bars(lab, a$value, title, sub, source, lang), file, width, height, dpi, background, look)
     out <- done(a, total = total)
     attr(out, "dr_chart")$plain <- identical(what, y)
     return(invisible(out))
@@ -271,21 +328,21 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
       .dr_axis(2, lang, lim)
       u <- unique(a[order(a$start), c("start", "period")])
       i <- rev(seq(nrow(u), 1, by = -max(1, ceiling(nrow(u) / (graphics::par("pin")[1] / 0.6)))))
-      graphics::axis(1, at = u$start[i], labels = u$period[i], tick = FALSE, col.axis = .dr_ink2, cex.axis = 0.85, line = -0.6)
+      graphics::axis(1, at = u$start[i], labels = u$period[i], tick = FALSE, col.axis = .dr_s("ink2"), cex.axis = 0.85, line = -0.6)
       graphics::abline(h = lim[1], col = "#bdbdbd")
       for (l in levels(g)) {
         k <- a$group == l
-        c <- .dr_pal[match(l, levels(g))]
-        graphics::lines(a$start[k], a$value[k], col = c, lwd = 2.5, lend = 1)
-        if (sum(k) <= 24) graphics::points(a$start[k], a$value[k], pch = 21, bg = c, col = if (background == "white") "white" else NA, cex = 1.3)
+        c <- .dr_s("pal")[match(l, levels(g))]
+        graphics::lines(a$start[k], a$value[k], col = c, lwd = 2.5, lend = 1, lty = .dr_mark(match(l, levels(g)), "lty"))
+        if (sum(k) <= 24) graphics::points(a$start[k], a$value[k], pch = .dr_mark(match(l, levels(g)), "pch"), bg = c, col = if (background == "white") look$bg else NA, cex = 1.3)
       }
       if (is.null(by)) {
         z <- utils::tail(which(!is.na(a$value)), 1)
         graphics::text(a$start[z], a$value[z], .dr_num(a$value[z], lang),
-                       pos = if (z > 1 && isTRUE(a$value[z] < a$value[z - 1])) 1 else 3, cex = 0.85, col = .dr_ink, xpd = NA)
+                       pos = if (z > 1 && isTRUE(a$value[z] < a$value[z - 1])) 1 else 3, cex = 0.85, col = .dr_s("ink"), xpd = NA)
       } else .dr_legend(levels(g))
       .dr_titles(title, "", source, !is.null(by))
-    }, file, width, height, dpi, background)
+    }, file, width, height, dpi, background, look)
     if (is.null(by)) a$group <- NULL
     return(done(a))
   }
@@ -301,11 +358,11 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
       graphics::plot.new()
       graphics::plot.window(range(h$breaks), lim, yaxs = "i")
       .dr_axis(2, lang, lim)
-      graphics::rect(utils::head(h$breaks, -1), 0, h$breaks[-1], h$counts, col = .dr_pal[1], border = "white", lwd = 1.5)
+      graphics::rect(utils::head(h$breaks, -1), 0, h$breaks[-1], h$counts, col = .dr_s("pal")[1], border = look$bg, lwd = 1.5)
       at <- pretty(h$breaks, 6)
-      graphics::axis(1, at = at, labels = .dr_ticks(at, lang), tick = FALSE, col.axis = .dr_ink2, cex.axis = 0.85, line = -0.6)
+      graphics::axis(1, at = at, labels = .dr_ticks(at, lang), tick = FALSE, col.axis = .dr_s("ink2"), cex.axis = 0.85, line = -0.6)
       .dr_titles(title, w[["freq"]], source)
-    }, file, width, height, dpi, background)
+    }, file, width, height, dpi, background, look)
     return(done(data.frame(from = utils::head(h$breaks, -1), to = h$breaks[-1], rows = h$counts),
                 n = length(v), range = range(v), median = stats::median(v)))
   }
@@ -324,14 +381,14 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     u <- graphics::par("usr")
     .dr_axis(2, lang, u[3:4])
     .dr_axis(1, lang, u[1:2])
-    col <- .dr_pal[match(a$group, levels(g))]
+    col <- .dr_s("pal")[match(a$group, levels(g))]
     big <- nrow(a) > 500
-    graphics::points(a$x, a$y, pch = if (big) 16 else 21, bg = col, col = if (big) grDevices::adjustcolor(col, 0.4) else if (background == "white") "white" else NA,
+    graphics::points(a$x, a$y, pch = if (big) 16 else .dr_mark(match(a$group, levels(g)), "pch"), bg = col, col = if (big) grDevices::adjustcolor(col, 0.4) else if (background == "white") look$bg else NA,
                      cex = if (big) 0.7 else 1.3)
-    if (type != "map") graphics::mtext(x, 1, line = 1.7, cex = 0.9, col = .dr_ink2)
+    if (type != "map") graphics::mtext(x, 1, line = 1.7, cex = 0.9, col = .dr_s("ink2"))
     if (!is.null(by)) .dr_legend(levels(g))
     .dr_titles(title, if (type != "map") y else "", source, !is.null(by))
-  }, file, width, height, dpi, background)
+  }, file, width, height, dpi, background, look)
   names(a)[1:2] <- c(x, y)
   if (is.null(by)) a$group <- NULL
   done(a)
@@ -397,7 +454,7 @@ dr_plot_search <- function(x, what = c("formats", "licences", "stars", "publishe
   sub <- paste(nrow(ds), if (es) "conjuntos de datos" else "datasets")
   if (what == "formats") sub <- paste0(sub, if (es) "; uno puede tener varios formatos" else "; one can have several formats")
   if (nrow(a) < total) sub <- paste0(sub, sprintf(" (%s %d / %d)", .dr_words(lang)[["first"]], nrow(a), total))
-  src <- paste0(.dr_words(lang)[["source"]], ": data.europa.eu")
+  src <- paste0(.dr_words(lang)[["source"]], ": ", if (is.null(x$search$source)) "data.europa.eu" else x$search$source)
   if (is.null(title)) title <- heads[[what]]
   .dr_draw(function() .dr_bars(a$label, a$value, title, sub, src, lang, if (what == "check") " %" else ""), file, width, height, dpi, background)
   invisible(a)

@@ -33,12 +33,13 @@ provenance of the file. Use \code{""} for none.}
 
 \item{lang}{\code{"en"} or \code{"es"}, for the fixed words and number format.}
 
-\item{file}{Optional \code{.png}, \code{.svg} or \code{.pdf} file; without it, the chart
-is drawn on the current device.}
+\item{file}{Optional file: \code{.svg}, \code{.pdf} or \code{.eps}, which can be enlarged and
+edited, or \code{.png}, \code{.jpg}, \code{.tiff} or \code{.bmp}. Without it, the chart is drawn on
+the current device.}
 
 \item{width, height}{Size of the file in inches.}
 
-\item{dpi}{Resolution of PNG files; journals usually ask for 300 or more.}
+\item{dpi}{Resolution of the images; journals usually ask for 300 or more.}
 
 \item{background}{Background of the file: \code{"white"}, or \code{"transparent"} to
 place the chart on a slide or poster of another light colour.}

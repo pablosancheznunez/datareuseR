@@ -65,8 +65,15 @@
   k$url
 }
 
+# Name of a file from its address. Some repositories end theirs in "content".
+.dr_file_name <- function(url) {
+  u <- sub("[?#].*$", "", url)
+  utils::URLdecode(basename(sub("(/[^/]+[.][A-Za-z0-9]+)/(content|download)/?$", "\\1", u)))
+}
+
 .dr_file <- function(url, name = NULL, format = NULL, media_type = NULL, size = NULL, licence = NULL) {
   name <- .dr_plain(name)
+  if (is.na(name) && !is.na(.dr_chr(url)) && grepl("[.][A-Za-z0-9]+$", .dr_file_name(url))) name <- .dr_file_name(url)
   f <- dr_format_normalise(NA, media_type = NA, url = if (is.na(name)) NA else name)
   if (is.na(f)) f <- .dr_chr(format)
   list(title = name, access_url = .dr_chr(url), download_url = .dr_chr(url), format = if (is.na(f)) NULL else f, media_type = .dr_chr(media_type),
@@ -89,17 +96,27 @@
   if (any(ok)) x[ok][1] else x[1]
 }
 
+.dr_zenodo <- function(r) {
+  m <- r$metadata
+  list(title = m$title, publisher = .dr_authors(m$creators), date = m$publication_date, doi = r$doi, description = m$description,
+       licence = .dr_which_licence(if (is.list(m$license)) m$license$id else m$license), keywords = m$keywords, place = "Zenodo",
+       files = lapply(r$files, function(f) .dr_file(f$links$self, f$key, size = f$size)))
+}
+
+# A description in the form that dr_parse_search() reads.
+.dr_item <- function(one, id, title) {
+  list(id = id, title = title, description = .dr_plain(one$description), catalog = list(id = one$place), publisher = list(name = .dr_chr(one$publisher)),
+       modified = if (!is.na(.dr_chr(one$date))) .dr_chr(one$date), keywords = lapply(unlist(one$keywords), function(z) list(label = z)),
+       distributions = Map(function(f, i) { f$id <- paste0(id, "_", i); if (is.null(f$license)) f$license <- one$licence; f }, unname(one$files), seq_along(one$files)))
+}
+
 # Each platform turns an address into the same description, or NULL.
 .dr_platforms <- list(
   Zenodo = function(u) {
     id <- .dr_part(u, "^https?://(?:www\\.|sandbox\\.)?zenodo\\.org/records?/([0-9]+)")
     if (is.null(id)) return(NULL)
     r <- .dr_try_json(paste0(.dr_root(u), "/api/records/", id))
-    if (is.null(r$metadata)) return(NULL)
-    m <- r$metadata
-    list(title = m$title, publisher = .dr_authors(m$creators), date = m$publication_date, doi = r$doi, description = m$description,
-         licence = .dr_which_licence(if (is.list(m$license)) m$license$id else m$license), keywords = m$keywords,
-         files = lapply(r$files, function(f) .dr_file(f$links$self, f$key, size = f$size)))
+    if (!is.null(r$metadata)) .dr_zenodo(r)
   },
   figshare = function(u) {
     id <- .dr_part(u, "^https?://[^/]*figshare\\.com/articles/(?:[^?#]*/)?([0-9]{5,})(?:/[0-9]+)?/?(?:[?#].*)?$")
@@ -225,7 +242,7 @@
   h <- regmatches(html, gregexpr("(?i)href\\s*=\\s*[\"'][^\"']+[\"']", html, perl = TRUE))[[1]]
   h <- gsub("(?i)^href\\s*=\\s*[\"']|[\"']$", "", h, perl = TRUE)
   h <- unique(h[grepl("\\.(csv|tsv|xlsx?|json|geojson|zip)([?#].*)?$", h, ignore.case = TRUE) & !grepl("manifest|webmanifest", h)])
-  lapply(utils::head(h, 50), function(z) .dr_file(.dr_absolute(base, z), utils::URLdecode(basename(sub("[?#].*$", "", z)))))
+  lapply(utils::head(h, 50), function(z) .dr_file(.dr_absolute(base, z), .dr_file_name(z)))
 }
 
 # Pages that show a file: the address of the file itself.
@@ -293,7 +310,7 @@ dr_locate <- function(x, lang = c("es", "en")) {
     on.exit(unlink(tmp))
     # A file with a known name needs no reading now.
     if (direct || known) {
-      one <- list(files = list(.dr_file(u, if (direct && !known) NULL else utils::URLdecode(basename(sub("[?#].*$", "", u))), format = if (direct && !known) "CSV")))
+      one <- list(files = list(.dr_file(u, if (direct && !known) NULL else .dr_file_name(u), format = if (direct && !known) "CSV")))
     } else {
       why <- .dr_fetch(u, tmp)
       if (!is.na(why)) stop("Could not open ", u, ": ", why, call. = FALSE)
@@ -320,13 +337,10 @@ dr_locate <- function(x, lang = c("es", "en")) {
     stop("No data file was found at ", u, ". Download it from that page and open it with dr_read().", call. = FALSE)
   }
   title <- .dr_plain(one$title)
-  if (is.na(title)) title <- if (is.na(.dr_chr(one$files[[1]]$title))) basename(sub("[?#].*$", "", u)) else sub("\\.[A-Za-z0-9]+$", "", one$files[[1]]$title)
+  if (is.na(title)) title <- if (is.na(.dr_chr(one$files[[1]]$title))) .dr_file_name(u) else sub("\\.[A-Za-z0-9]+$", "", one$files[[1]]$title)
   page <- if (k$type %in% c("Handle", "ARK", "URN")) paste0(c(Handle = "https://hdl.handle.net/", ARK = "https://n2t.net/", URN = "https://nbn-resolving.org/")[[k$type]], k$id) else k$url
   id <- if (is.na(k$id)) sub("/$", "", sub("^https?://", "", sub("#.*$", "", k$url))) else k$id
-  js <- list(id = id, title = title, description = .dr_plain(one$description), catalog = list(id = one$place), publisher = list(name = .dr_chr(one$publisher)),
-             modified = if (!is.na(.dr_chr(one$date))) .dr_chr(one$date), keywords = lapply(unlist(one$keywords), function(z) list(label = z)),
-             distributions = Map(function(f, i) { f$id <- paste0(id, "_", i); if (is.null(f$license)) f$license <- one$licence; f }, unname(one$files), seq_along(one$files)))
-  out <- dr_parse_search(list(result = list(results = list(js))), lang)
+  out <- dr_parse_search(list(result = list(results = list(.dr_item(one, id, title)))), lang)
   out$datasets$url <- page
   doi <- .dr_chr(one$doi)
   out$datasets$doi <- if (is.na(doi) || !nzchar(doi)) NA_character_ else doi

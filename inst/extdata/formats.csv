@@ -32,3 +32,7 @@
 "ZIP","ZIP archive",,,FALSE,,"application/zip","zip"
 "WMS_SRVC","Web Map Service",,TRUE,FALSE,,,
 "WFS_SRVC","Web Feature Service",TRUE,TRUE,TRUE,3,,
+"JSONL","JSON Lines",TRUE,TRUE,TRUE,3,"application/jsonl;application/x-ndjson","jsonl;ndjson"
+"SPSS","SPSS",TRUE,FALSE,TRUE,2,"application/x-spss-sav","sav;zsav;por"
+"STATA","Stata",TRUE,FALSE,TRUE,2,"application/x-stata-dta","dta"
+"SAS","SAS",TRUE,FALSE,TRUE,2,"application/x-sas-data","sas7bdat;xpt"

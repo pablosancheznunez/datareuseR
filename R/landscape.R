@@ -27,7 +27,7 @@
 #' Rows can be filtered like those of any data frame before using
 #' [dr_landscape_by()], [dr_keywords()] or [dr_plot_landscape()].
 #'
-#' It describes what publishers declare in the portal, not the data
+#' It describes what publishers declare, not the data
 #' themselves. When a search has more results than were retrieved, these are
 #' the first ones by relevance, not a random sample.
 #'
@@ -38,8 +38,9 @@
 #'   or of publication when there is none), `format` (the easiest to use among
 #'   those offered), `licence`, `ready` (`TRUE` when a file has both an open
 #'   licence and a format that [dr_read()] opens), `quality` (metadata score of
-#'   data.europa.eu) and `keywords` (in the preferred language of
-#'   the search, when there are any).
+#'   data.europa.eu), `keywords` (in the preferred language of
+#'   the search, when there are any) and `source`. In research repositories, the
+#'   publisher is the repository.
 #' @export
 #' @examples
 #' l <- dr_landscape(dr_parse_search(dr_example("search_bibliotecas")))
@@ -70,9 +71,12 @@ dr_landscape <- function(x, lang = c("en", "es")) {
   theme <- th[[paste0("label_", lang)]][match(code, th$theme)]
   blank <- function(v) ifelse(is.na(v) | !nzchar(v), w$none, v)
   kw <- if (is.null(ds$keywords_lang)) ds$keywords else ds$keywords_lang
-  out <- data.frame(id = ds$id, title = ds$title, publisher = blank(ds$publisher), country = blank(toupper(ds$country)), theme = blank(theme), year = year,
+  # In research repositories, who publishes is the repository, not each author.
+  who <- if (is.null(ds$doi)) ds$publisher else ifelse(is.na(ds$doi) | is.na(ds$catalog), ds$publisher, ds$catalog)
+  out <- data.frame(id = ds$id, title = ds$title, publisher = blank(who), country = blank(toupper(ds$country)), theme = blank(theme), year = year,
                     format = factor(w$format[best(rank, 6)], w$format), licence = factor(w$licence[best(lic, 3)], w$licence),
-                    ready = ds$id %in% dist$dataset_id[can], quality = ds$mqa_score, keywords = kw, stringsAsFactors = FALSE)
+                    ready = ds$id %in% dist$dataset_id[can], quality = ds$mqa_score, keywords = kw,
+                    source = if (is.null(ds$source)) "data.europa.eu" else ds$source, stringsAsFactors = FALSE)
   out <- out[!duplicated(out$id), ]
   rownames(out) <- NULL
   class(out) <- c("dr_landscape", "data.frame")
@@ -279,7 +283,7 @@ dr_plot_landscape <- function(x, type = c("field", "flows", "keywords", "compare
   lang <- match.arg(lang, c("en", "es"))
   if (lang != .dr_land_lang(x)) stop("`lang` must be that of dr_landscape().", call. = FALSE)
   w <- .dr_land_words(lang)
-  src <- paste0(.dr_words(lang)[["source"]], ": ", if (is.null(source)) "data.europa.eu" else source)
+  src <- paste0(.dr_words(lang)[["source"]], ": ", if (is.null(source)) (if (is.null(x$source)) "data.europa.eu" else paste(unique(x$source), collapse = ", ")) else source)
   sub <- paste(.dr_num(nrow(x), lang), w$sets)
   done <- function(d, ...) {
     attr(d, "dr_chart") <- list(type = paste0("land_", type), lang = lang, n = nrow(x), ready = sum(x$ready), ...)

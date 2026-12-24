@@ -95,10 +95,11 @@ dr_protocol <- function(x, include = NULL, reason = NULL, lang = c("en", "es")) 
     paste0(q, fil, ", ", when, hits)
   }, character(1))
   ver <- s$package_version[1]
+  where <- paste(unique(unlist(strsplit(s$source, ", ", fixed = TRUE))), collapse = ", ")
   a <- if (es) {
-    sprintf("Los conjuntos de datos se buscaron en data.europa.eu con el paquete de R datareuseR (versi\u00f3n %s): %s.", ver, paste(one, collapse = "; "))
+    sprintf("Los conjuntos de datos se buscaron en %s con el paquete de R datareuseR (versi\u00f3n %s): %s.", where, ver, paste(one, collapse = "; "))
   } else {
-    sprintf("Datasets were searched in data.europa.eu with the R package datareuseR (version %s): %s.", ver, paste(one, collapse = "; "))
+    sprintf("Datasets were searched in %s with the R package datareuseR (version %s): %s.", where, ver, paste(one, collapse = "; "))
   }
   b <- sprintf(if (es) "De los %d resultados se descartaron %d repetidos y se revisaron %d." else
     "Of the %d results, %d duplicates were removed and %d were screened.", n[["retrieved"]], n[["repeated"]], n[["screened"]])

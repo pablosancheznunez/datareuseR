@@ -4,15 +4,16 @@
 \name{datareuseR-package}
 \alias{datareuseR}
 \alias{datareuseR-package}
-\title{datareuseR: Find, Reuse and Learn from Open Data}
+\title{datareuseR: Learn to Open, Combine, Analyse and Cite Any Dataset}
 \description{
-Takes open data from the search to the citation, and explains each step so that it also serves to learn. Finds datasets by topic in the portal for European data \url{https://data.europa.eu}, or by web address or persistent identifier in research repositories and open data portals. Shows as a whole what can be reused of a topic, from publishers to formats and licences, and tells whether data under several licences can be combined. Reads and cleans CSV, spreadsheet and JSON files with a log of every change, stacks and joins datasets, and explores them with summaries, trends, associations and charts described in words. Writes reports, citations, data dictionaries, records of searches for the methods section and folders to repeat a study. Checks metadata against the Data Catalogue Vocabulary Application Profile (DCAT-AP). Includes an application, in English and Spanish, to do it without writing code.
+Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, web addresses and persistent identifiers (DOI, Handle, ARK, URN or PURL) in research repositories and open data portals, and finds datasets by topic in several sources. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Stacks and joins datasets, and tells whether their licences can be combined. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries, records of searches for the methods section and folders to repeat a study. Describes data with the Data Catalogue Vocabulary Application Profile (DCAT-AP). Includes an application, in English and Spanish, to do it without writing code. Topics are searched in 'DataCite' \url{https://datacite.org}, 'Zenodo' \url{https://zenodo.org} and \url{https://data.europa.eu}.
 }
 \details{
+Tools to open any dataset, learn from it, and share what was found:
+
 \itemize{
-\item \strong{Find} - \code{\link[=dr_search]{dr_search()}}, \code{\link[=dr_dataset]{dr_dataset()}} and \code{\link[=dr_download]{dr_download()}} query
-data.europa.eu, which harvests national catalogues such as datos.gob.es;
-\code{\link[=dr_parse_search]{dr_parse_search()}} parses saved responses offline.
+\item \strong{Open} - \code{\link[=dr_read]{dr_read()}} for files, \code{\link[=dr_locate]{dr_locate()}} for web addresses and
+persistent identifiers, \code{\link[=dr_search]{dr_search()}} for topics, and \code{\link[=dr_download]{dr_download()}}.
 \item \strong{Assess} - \code{\link[=dr_licence_normalise]{dr_licence_normalise()}}, \code{\link[=dr_format_normalise]{dr_format_normalise()}},
 \code{\link[=dr_stars]{dr_stars()}}, \code{\link[=dr_metadata_check]{dr_metadata_check()}} and \code{\link[=dr_profile]{dr_profile()}}.
 \item \strong{Map a topic} - \code{\link[=dr_landscape]{dr_landscape()}}, \code{\link[=dr_landscape_by]{dr_landscape_by()}}, \code{\link[=dr_keywords]{dr_keywords()}}
@@ -22,7 +23,10 @@ in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data chang
 \item \strong{Analyse} - \code{\link[=dr_read]{dr_read()}}, \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}},
 \code{\link[=dr_trend]{dr_trend()}}, \code{\link[=dr_relations]{dr_relations()}} and \code{\link[=dr_compare]{dr_compare()}}.
 \item \strong{Combine} - \code{\link[=dr_stack]{dr_stack()}} and \code{\link[=dr_join]{dr_join()}}.
-\item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and \code{\link[=dr_explore]{dr_explore()}}.
+\item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and
+\code{\link[=dr_explore]{dr_explore()}}.
+\item \strong{Take it elsewhere} - \code{\link[=dr_export]{dr_export()}}, \code{\link[=dr_ggplot]{dr_ggplot()}},
+\code{\link[=dr_chart_export]{dr_chart_export()}} and \code{\link[=dr_openrefine]{dr_openrefine()}}.
 \item \strong{Research} - \code{\link[=dr_protocol]{dr_protocol()}}, \code{\link[=dr_codebook]{dr_codebook()}}, \code{\link[=dr_source]{dr_source()}},
 \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_export]{dr_export()}} and \code{\link[=dr_replication]{dr_replication()}}.
 \item \strong{Describe} - \code{\link[=dr_dcat]{dr_dcat()}} and \code{\link[=dr_write_dcat]{dr_write_dcat()}} produce DCAT-AP

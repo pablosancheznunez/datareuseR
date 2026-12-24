@@ -85,3 +85,11 @@ test_that("any page is searched for its description and its files", {
   expect_equal(s$distributions$format, "CSV")
   expect_error(dr_reuse(s, tempfile(), file = 5), "position or the title")
 })
+
+test_that("files have a name when the page only gives their address", {
+  f <- datareuseR:::.dr_file("https://zenodo.org/api/records/1/files/my%20data.csv/content")
+  expect_equal(f$title, "my data.csv")
+  expect_equal(f$format, "CSV")
+  expect_equal(datareuseR:::.dr_file_name("https://a.org/b/c.xlsx?download=1"), "c.xlsx")
+  expect_true(is.na(datareuseR:::.dr_file("https://a.org/ndownloader/files/55")$title))
+})
