@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it.
 type: software
-title: "datareuseR: Find, Assess, Analyse and Describe Open Data for Reuse"
+title: "datareuseR: Learn from Any Dataset: Open, Connect, Analyse and Cite It"
 version: 1.0.0
 license: MIT
 url: https://pablosancheznunez.com/datareuseR/

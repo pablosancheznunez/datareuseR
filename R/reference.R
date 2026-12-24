@@ -58,7 +58,8 @@ dr_formats <- function() .dr_read("formats.csv")
 #' dr_example()
 #' head(dr_read(dr_example("towns_csv")))
 dr_example <- function(name = NULL) {
-  files <- c(loans_csv = "example_loans.csv", towns_csv = "example_towns.csv", staff_csv = "example_staff.csv", good_csv = "example_good.csv", bad_csv = "example_bad.csv")
+  files <- c(loans_csv = "example_loans.csv", towns_csv = "example_towns.csv", staff_csv = "example_staff.csv",
+             good_csv = "example_good.csv", bad_csv = "example_bad.csv")
   if (is.null(name)) return(names(files))
   if (!name %in% names(files)) stop("Unknown example. Available: ",
                                     paste(names(files), collapse = ", "), call. = FALSE)

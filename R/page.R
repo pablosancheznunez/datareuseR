@@ -1,7 +1,8 @@
 .dr_esc <- function(x) {
   x <- as.character(x)
   x[is.na(x)] <- ""
-  for (p in list(c("&", "&amp;"), c("<", "&lt;"), c(">", "&gt;"), c("\"", "&quot;"))) x <- gsub(p[1], p[2], x, fixed = TRUE)
+  for (p in list(c("&", "&amp;"), c("<", "&lt;"), c(">", "&gt;"), c("\"", "&quot;"))) x <- gsub(p[1], p[2], x,
+    fixed = TRUE)
   x
 }
 

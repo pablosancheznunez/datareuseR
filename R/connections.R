@@ -51,7 +51,8 @@ dr_connections <- function(x, ..., min_strength = 0.1, min_shared = 0.5) {
   for (a in names(d)) {
     r <- suppressWarnings(dr_relations(d[[a]]))
     r <- r[!is.na(r$strength) & abs(r$strength) >= min_strength & r$p_adjusted < 0.05, ]
-    if (nrow(r)) out[[length(out) + 1]] <- data.frame(data_x = a, x = r$x, data_y = a, y = r$y, kind = "together", measure = r$measure, strength = r$strength, n = r$n, key = FALSE)
+    if (nrow(r)) out[[length(out) + 1]] <- data.frame(data_x = a, x = r$x, data_y = a, y = r$y, kind = "together",
+                                                      measure = r$measure, strength = r$strength, n = r$n, key = FALSE)
   }
   joins <- list()
   if (length(d) > 1) for (k in utils::combn(length(d), 2, simplify = FALSE)) {
@@ -59,12 +60,14 @@ dr_connections <- function(x, ..., min_strength = 0.1, min_shared = 0.5) {
     b <- names(d)[k[2]]
     r <- .dr_shared(d[[a]], d[[b]], types[[a]], types[[b]], min_shared)
     if (!nrow(r)) next
-    out[[length(out) + 1]] <- data.frame(data_x = a, x = r$x, data_y = b, y = r$y, kind = "values", measure = "shared values", strength = r$strength, n = r$n, key = r$key)
+    out[[length(out) + 1]] <- data.frame(data_x = a, x = r$x, data_y = b, y = r$y, kind = "values",
+                                         measure = "shared values", strength = r$strength, n = r$n, key = r$key)
     j <- .dr_join_keys(d[[a]], d[[b]], r)
     if (length(j)) joins[[length(joins) + 1]] <- list(x = a, y = b, by = j)
   }
   out <- if (length(out)) do.call(rbind, out) else
-    data.frame(data_x = character(), x = character(), data_y = character(), y = character(), kind = character(), measure = character(), strength = numeric(), n = integer(), key = logical())
+    data.frame(data_x = character(), x = character(), data_y = character(), y = character(), kind = character(),
+               measure = character(), strength = numeric(), n = integer(), key = logical())
   out <- out[order(out$kind != "values", -abs(out$strength), -out$n), ]
   rownames(out) <- NULL
   structure(out, joins = joins, columns = lapply(d, names), class = c("dr_connections", "data.frame"))
@@ -72,7 +75,8 @@ dr_connections <- function(x, ..., min_strength = 0.1, min_shared = 0.5) {
 
 # Pairs of columns of two datasets with values in common.
 .dr_shared <- function(x, y, tx, ty, min_shared) {
-  family <- function(t) ifelse(t %in% c("category", "text", "identifier"), "name", ifelse(t %in% c("year", "date"), t, NA))
+  family <- function(t) ifelse(t %in% c("category", "text", "identifier"), "name",
+                               ifelse(t %in% c("year", "date"), t, NA))
   fx <- family(tx)
   fy <- family(ty)
   none <- data.frame(x = character(), y = character(), strength = numeric(), n = integer(), key = logical())
@@ -86,7 +90,8 @@ dr_connections <- function(x, ..., min_strength = 0.1, min_shared = 0.5) {
     n <- sum(ua %in% ub)
     # One value in common can be chance.
     if (n < 2 || n / min(length(ua), length(ub)) < min_shared) next
-    rows[[length(rows) + 1]] <- data.frame(x = names(x)[i], y = names(y)[j], strength = n / min(length(ua), length(ub)), n = n,
+    rows[[length(rows) + 1]] <- data.frame(x = names(x)[i], y = names(y)[j],
+                                           strength = n / min(length(ua), length(ub)), n = n,
                                            key = !anyDuplicated(a[!is.na(a)]) || !anyDuplicated(b[!is.na(b)]))
   }
   if (length(rows)) do.call(rbind, rows) else none
@@ -109,7 +114,8 @@ dr_connections <- function(x, ..., min_strength = 0.1, min_shared = 0.5) {
 #' @export
 print.dr_connections <- function(x, ...) {
   # Some rows or columns of the result are no longer connections.
-  if (!all(c("data_x", "x", "data_y", "y", "kind", "strength", "n") %in% names(x))) return(print(as.data.frame(unclass(x), stringsAsFactors = FALSE)))
+  if (!all(c("data_x", "x", "data_y", "y", "kind", "strength", "n") %in%
+           names(x))) return(print(as.data.frame(unclass(x), stringsAsFactors = FALSE)))
   many <- length(attr(x, "columns")) > 1
   v <- x[x$kind == "values", ]
   g <- x[x$kind == "together", ]
@@ -117,19 +123,24 @@ print.dr_connections <- function(x, ...) {
   if (nrow(v)) {
     cat("Columns with the same values in different datasets:\n")
     v <- utils::head(v, 10)
-    cat(sprintf("  %s$%s - %s$%s: %d values in common (%d%%)", v$data_x, v$x, v$data_y, v$y, v$n, floor(100 * v$strength)), sep = "\n")
+    cat(sprintf("  %s$%s - %s$%s: %d values in common (%d%%)", v$data_x, v$x, v$data_y, v$y, v$n,
+                floor(100 * v$strength)), sep = "\n")
   }
   if (length(attr(x, "columns")) > 2 && length(attr(x, "joins"))) {
-    cat("To combine them: dr_combine(", paste(vapply(names(attr(x, "columns")), function(k) if (make.names(k) == k) k else paste0("`", k, "`"), ""), collapse = ", "), ")\n", sep = "")
+    cat("To combine them: dr_combine(", paste(vapply(names(attr(x, "columns")),
+                                                     function(k) if (make.names(k) == k) k else paste0("`", k, "`"),
+                                                     ""), collapse = ", "), ")\n", sep = "")
   } else for (j in attr(x, "joins")) {
     q <- function(k) if (make.names(k) == k) k else paste0("`", k, "`")
-    cat("To join them: dr_join(", q(j$x), ", ", q(j$y), ", by = c(", paste(paste0(vapply(names(j$by), q, ""), " = \"", j$by, "\""), collapse = ", "), "))\n", sep = "")
+    cat("To join them: dr_join(", q(j$x), ", ", q(j$y), ", by = c(",
+        paste(paste0(vapply(names(j$by), q, ""), " = \"", j$by, "\""), collapse = ", "), "))\n", sep = "")
   }
   if (nrow(g)) {
     cat("Columns that vary together:\n")
     s <- utils::head(g, 10)
     lab <- function(d, k) if (many) paste0(d, "$", k) else k
-    cat(sprintf("  %s - %s: %s %.2f, %d rows", lab(s$data_x, s$x), lab(s$data_y, s$y), s$measure, s$strength, s$n), sep = "\n")
+    cat(sprintf("  %s - %s: %s %.2f, %d rows", lab(s$data_x, s$x), lab(s$data_y, s$y), s$measure, s$strength, s$n),
+        sep = "\n")
     if (nrow(g) > 10) cat("  ... and", nrow(g) - 10, "more\n")
     cat("Varying together does not show that one causes the other.\n")
   }
@@ -144,7 +155,8 @@ print.dr_connections <- function(x, ...) {
   used <- function(a) unique(c(x$x[x$data_x == a], x$y[x$data_y == a]))
   nodes <- do.call(rbind, lapply(seq_along(cols), function(i) {
     # Connected columns first in the choice, but in the order of the data.
-    k <- utils::head(c(intersect(cols[[i]], used(names(cols)[i])), setdiff(cols[[i]], used(names(cols)[i]))), max_columns)
+    k <- utils::head(c(intersect(cols[[i]], used(names(cols)[i])), setdiff(cols[[i]], used(names(cols)[i]))),
+                     max_columns)
     k <- cols[[i]][cols[[i]] %in% k]
     data.frame(data = names(cols)[i], column = k, set = i, row = seq_along(k), of = length(k), stringsAsFactors = FALSE)
   }))
@@ -190,7 +202,8 @@ print.dr_connections <- function(x, ...) {
 #' f <- tempfile(fileext = ".png")
 #' p <- dr_plot_connections(k, file = f)
 #' dr_caption(p)
-dr_plot_connections <- function(x, title = NULL, source = "", lang = c("en", "es"), file = NULL, width = 8, height = NULL, dpi = 300,
+dr_plot_connections <- function(x, title = NULL, source = "", lang = c("en", "es"), file = NULL, width = 8,
+                                height = NULL, dpi = 300,
                                 background = c("white", "transparent"), style = "classic") {
   lang <- match.arg(lang)
   background <- match.arg(background)
@@ -232,20 +245,30 @@ dr_plot_connections <- function(x, title = NULL, source = "", lang = c("en", "es
       cy <- c(a$py, a$py, b$py, b$py)
       w <- cbind((1 - t)^3, 3 * t * (1 - t)^2, 3 * t^2 * (1 - t), t^3)
       col <- .dr_s("pal")[match(l$kind, kinds)]
-      graphics::lines(w %*% cx, w %*% cy, lwd = 1 + 7 * abs(l$strength), col = grDevices::adjustcolor(col, 0.55), lty = if (l$kind == "together" && l$strength < 0) 2 else 1, lend = 1)
+      graphics::lines(w %*% cx, w %*% cy, lwd = 1 + 7 * abs(l$strength), col = grDevices::adjustcolor(col, 0.55),
+                      lty = if (l$kind == "together" && l$strength < 0) 2 else 1, lend = 1)
     }
     for (i in rev(seq_len(nrow(L$links)))) curve(L$links[i, ])
     if (n > 2) {
       # What passes behind a name must not cross it out.
-      if (background != "transparent") graphics::rect(N$px - box / 2 - 0.004, N$py - 0.3 / L$high, N$px + box / 2 + 0.004, N$py + 0.3 / L$high, col = .dr_s("bg"), border = NA)
+      if (background != "transparent") graphics::rect(N$px - box / 2 - 0.004, N$py - 0.3 / L$high,
+                                                      N$px + box / 2 + 0.004, N$py + 0.3 / L$high, col = .dr_s("bg"),
+                                                      border = NA)
       graphics::text(N$px, N$py, lab, cex = 0.85, font = ifelse(N$linked, 2, 1), col = .dr_s("ink"))
     } else {
-      graphics::points(N$px, N$py, pch = 21, cex = 1.3, bg = ifelse(N$linked, .dr_s("ink"), .dr_s("bg")), col = .dr_s("ink"))
-    for (i in seq_len(nrow(N))) graphics::text(N$px[i] + side[i] * off, N$py[i], lab[i], adj = c(if (side[i] < 0) 1 else 0, 0.5), cex = 0.85, col = .dr_s("ink"))
+      graphics::points(N$px, N$py, pch = 21, cex = 1.3, bg = ifelse(N$linked, .dr_s("ink"), .dr_s("bg")),
+                       col = .dr_s("ink"))
+    for (i in seq_len(nrow(N))) graphics::text(N$px[i] + side[i] * off, N$py[i], lab[i],
+                                               adj = c(if (side[i] < 0) 1 else 0, 0.5), cex = 0.85, col = .dr_s("ink"))
     }
-    if (n > 1) for (k in seq_len(n)) graphics::text(N$px[N$set == k][1], -0.7 / L$high, .dr_short(L$sets[k], max(10, round(70 / n))), font = 2, cex = 0.95, col = .dr_s("ink"))
-    say <- c(values = if (es) "mismos valores" else "same values", together = if (es) "var\u00edan juntas" else "vary together")[kinds]
-    dash <- if (any(L$links$kind == "together" & L$links$strength < 0)) if (es) "A trazos: cuando una sube, la otra baja" else "Dashed: when one goes up, the other goes down" else ""
+    if (n > 1) for (k in seq_len(n)) graphics::text(N$px[N$set == k][1], -0.7 / L$high,
+                                                    .dr_short(L$sets[k], max(10, round(70 / n))), font = 2, cex = 0.95,
+                                                    col = .dr_s("ink"))
+    say <- c(values = if (es) "mismos valores" else "same values",
+             together = if (es) "var\u00edan juntas" else "vary together")[kinds]
+    dash <- if (any(L$links$kind == "together" &
+                    L$links$strength < 0)) if (es) "A trazos: cuando una sube, la otra baja" else
+                      "Dashed: when one goes up, the other goes down" else ""
     .dr_titles(title, dash, source, legend = length(kinds) > 1)
     .dr_legend(unname(say))
   }
@@ -263,12 +286,22 @@ dr_plot_connections <- function(x, title = NULL, source = "", lang = c("en", "es
   sets <- names(attr(x, "columns"))
   j <- attr(x, "joins")
   out <- c(
-    if (length(sets) > 1) tx("Diagram of the connections between the columns of %s.", "Diagrama de las conexiones entre las columnas de %s.", paste(sets, collapse = tx(" and ", " y "))) else
-      tx("Diagram of the connections between %d columns.", "Diagrama de las conexiones entre %d columnas.", length(attr(x, "columns")[[1]])),
-    if (nrow(v)) tx("%d pairs share values; the first is %s with %s (%d in common).", "%d parejas comparten valores; la primera es %s con %s (%d en com\u00fan).", nrow(v), nm(v$x[1]), nm(v$y[1]), v$n[1]),
-    if (length(j)) tx("They can be joined by %s.", "Se pueden unir por %s.", paste(vapply(names(j[[1]]$by), nm, ""), collapse = tx(" and ", " y "))),
-    if (nrow(g)) paste(tx("%d pairs vary together; the strongest is %s with %s (%s, %s).", "%d parejas var\u00edan juntas; la m\u00e1s fuerte es %s con %s (%s, %s).", nrow(g), nm(g$x[1]), nm(g$y[1]),
-                          if (es) switch(g$measure[1], "epsilon squared" = "\u00e9psilon cuadrado", "Cramer's V" = "V de Cramer", g$measure[1]) else g$measure[1], .dr_num(round(g$strength[1], 2), lang)),
+    if (length(sets) > 1) tx("Diagram of the connections between the columns of %s.",
+                             "Diagrama de las conexiones entre las columnas de %s.",
+                             paste(sets, collapse = tx(" and ", " y "))) else
+      tx("Diagram of the connections between %d columns.", "Diagrama de las conexiones entre %d columnas.",
+         length(attr(x, "columns")[[1]])),
+    if (nrow(v)) tx("%d pairs share values; the first is %s with %s (%d in common).",
+                    "%d parejas comparten valores; la primera es %s con %s (%d en com\u00fan).", nrow(v), nm(v$x[1]),
+                    nm(v$y[1]), v$n[1]),
+    if (length(j)) tx("They can be joined by %s.", "Se pueden unir por %s.",
+                      paste(vapply(names(j[[1]]$by), nm, ""), collapse = tx(" and ", " y "))),
+    if (nrow(g)) paste(tx("%d pairs vary together; the strongest is %s with %s (%s, %s).",
+                          "%d parejas var\u00edan juntas; la m\u00e1s fuerte es %s con %s (%s, %s).", nrow(g),
+                          nm(g$x[1]), nm(g$y[1]),
+                          if (es) switch(g$measure[1], "epsilon squared" = "\u00e9psilon cuadrado",
+                                         "Cramer's V" = "V de Cramer", g$measure[1]) else g$measure[1],
+                                         .dr_num(round(g$strength[1], 2), lang)),
                        tx("This does not show that one causes the other.", "Esto no demuestra que una cause la otra.")))
   paste(out, collapse = " ")
 }

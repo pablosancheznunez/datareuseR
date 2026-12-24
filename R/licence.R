@@ -84,7 +84,8 @@ dr_licence_compatible <- function(x) {
     if (any(k$non_commercial)) paste("No commercial use without permission:",
                                      paste(unique(k$licence_id[k$non_commercial]), collapse = ", ")))
   structure(list(compatible = compatible, result_licence = result, obligations = as.character(obligations),
-                 reasons = c(no, maybe), licences = data.frame(declared = x, licence_id = id, stringsAsFactors = FALSE)),
+                 reasons = c(no, maybe), licences = data.frame(declared = x, licence_id = id,
+                   stringsAsFactors = FALSE)),
             class = c("dr_compatibility", "list"))
 }
 

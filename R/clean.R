@@ -160,7 +160,8 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     start <- which(utils::head(n, 60) >= 0.8 * typical)[1]
     if (!is.na(start) && start < nrow(tab)) {
       above <- unlist(lapply(seq_len(start - 1), function(i) paste(tab[i, tab[i, ] != ""], collapse = " ")))
-      note("rows_above", n = start - 1, detail = paste("Skipped above the table:", substr(paste(above, collapse = " | "), 1, 300)))
+      note("rows_above", n = start - 1, detail = paste("Skipped above the table:",
+                                                       substr(paste(above, collapse = " | "), 1, 300)))
       tab <- tab[-seq_len(start - 1), , drop = FALSE]
     }
   }
@@ -186,16 +187,28 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
                                            detail = detail, stringsAsFactors = FALSE)
   }
   typed <- rep_len(typed, ncol(tab))
-  # Names
   old <- unlist(tab[1, ], use.names = FALSE)
   tab <- tab[-1, , drop = FALSE]
   new <- if (simple_names) .dr_simple_names(old) else old
   empty_name <- !nzchar(new)
   new[empty_name] <- paste0("column_", which(empty_name))
-  new <- make.unique(new, sep = "_")
-  names(tab) <- new
+  names(tab) <- make.unique(new, sep = "_")
+  tab <- .dr_clean_rows(tab, drop_totals, blank_lines, note)
+  s <- .dr_clean_columns(tab, old, typed, note)
+  for (j in which(!s$typed)) {
+    v <- .dr_clean_figures(s$tab[[j]], names(s$tab)[j], na, note)
+    s$tab[[j]] <- v$x
+    s$typed[j] <- v$typed
+  }
+  tab <- .dr_clean_numbers(s$tab, s$typed, decimal, na, note)
+  rownames(tab) <- NULL
+  log <- if (length(log)) do.call(rbind, log) else
+    data.frame(step = character(), column = character(), n = integer(), detail = character())
+  list(data = tab, log = log)
+}
 
-  # Rows
+# Empty rows, notes under the table and a last row of totals.
+.dr_clean_rows <- function(tab, drop_totals, blank_lines, note) {
   blank <- if (nrow(tab)) rowSums(as.matrix(tab) != "") == 0 else logical(0)
   n_blank <- sum(blank) + blank_lines
   if (n_blank) note("empty_rows", n = n_blank, detail = "Removed.")
@@ -207,11 +220,12 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     last <- max(which(n > 1), 0)
     tail <- if (last > 0) seq_len(nrow(tab))[-seq_len(last)] else integer(0)
     cell <- vapply(tail, function(i) paste(unlist(tab[i, ]), collapse = ""), character(1))
-    is_note <- grepl("^(fuente|fonte|source|quelle|bron|kilde|kalla|lahde|zdroj|zrodlo|nota|note|\\(|\\*|\\.+$)", .dr_fold(cell)) | nchar(cell) > 60
+    words <- "fuente|fonte|source|quelle|bron|kilde|kalla|lahde|zdroj|zrodlo|nota|note"
+    is_note <- grepl(paste0("^(", words, "|\\(|\\*|\\.+$)"), .dr_fold(cell)) | nchar(cell) > 60
     if (any(is_note)) {
       out <- tail[which(is_note)[1]:length(tail)]
-      note("rows_below", n = length(out), detail = paste("Removed under the table:",
-           substr(paste(cell[match(out, tail)], collapse = " | "), 1, 300)))
+      removed <- substr(paste(cell[match(out, tail)], collapse = " | "), 1, 300)
+      note("rows_below", n = length(out), detail = paste("Removed under the table:", removed))
       tab <- tab[-out, , drop = FALSE]
     }
   }
@@ -219,11 +233,16 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     note("total_row", n = 1L, detail = paste("Removed:", paste(unlist(tab[nrow(tab), ]), collapse = " | ")))
     tab <- tab[-nrow(tab), , drop = FALSE]
   }
+  tab
+}
 
-  # Columns
+# Empty columns, and a note for each name that changed.
+.dr_clean_columns <- function(tab, old, typed, note) {
   blank <- vapply(tab, function(v) all(v == ""), logical(1))
   if (nrow(tab) && any(blank)) {
-    for (j in which(blank)) note("empty_column", new[j], 1L, sprintf("Removed (original name: '%s').", old[j]))
+    for (j in which(blank)) {
+      note("empty_column", names(tab)[j], 1L, sprintf("Removed (original name: '%s').", old[j]))
+    }
     old <- old[!blank]
     tab <- tab[, !blank, drop = FALSE]
     typed <- typed[!blank]
@@ -232,40 +251,45 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     note("column_name", names(tab)[j], 1L, sprintf("Original name: '%s'.%s", old[j],
          if (nzchar(old[j])) "" else " The cells may come from misplaced separators; check them."))
   }
+  list(tab = tab, typed = typed)
+}
 
-  # Spaces between thousands, and one unit repeated in all the values.
-  for (j in which(!typed)) {
-    v <- tab[[j]]
-    ok <- v != "" & !tolower(v) %in% tolower(na)
-    if (!any(ok) || !any(grepl("^-?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) next
-    x <- v[ok]
-    unit <- c("%", "\u20ac")
-    unit <- unit[vapply(unit, function(u) all(endsWith(x, u)), logical(1))]
-    if (length(unit)) x <- trimws(substr(x, 1, nchar(x) - 1), whitespace = "[ \u00a0\u202f]")
-    gap <- grepl("^-?[0-9]{1,3}([ \u00a0\u202f][0-9]{3})+([.,][0-9]+)?$", x)
-    digits <- nchar(gsub("[^0-9]", "", x))
-    # Telephone numbers have the same shape, but always the same length.
-    phone <- grepl("tel|phone|fax|movil|mobil", names(tab)[j]) || (all(gap) && length(x) > 1 && all(digits == digits[1]) && digits[1] >= 9)
-    if (any(gap) && !phone) x[gap] <- gsub("[ \u00a0\u202f]", "", x[gap]) else gap[] <- FALSE
-    if (!length(unit) && !any(gap)) next
-    if (!all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) next
-    if (length(unit)) note("unit", names(tab)[j], length(x), sprintf("'%s' removed from the values.", unit))
-    if (any(gap)) {
-      note("number_format", names(tab)[j], sum(gap), sprintf("Spaces between thousands removed, e.g. '%s'.", v[ok][gap][1]))
-      # With spaces for thousands, the other mark is the decimal one.
-      if (!any(grepl(".", x, fixed = TRUE)) && !any(grepl(",[0-9]*,", x))) x <- sub(",", ".", x, fixed = TRUE)
-      if (!any(grepl(",", x, fixed = TRUE)) && !anyNA(suppressWarnings(as.numeric(x)))) typed[j] <- TRUE
-    }
-    tab[[j]][ok] <- x
-    if (typed[j]) tab[[j]][!ok] <- ""
+# Spaces between thousands, and one unit repeated in all the values.
+.dr_clean_figures <- function(v, name, na, note) {
+  as_is <- list(x = v, typed = FALSE)
+  ok <- v != "" & !tolower(v) %in% tolower(na)
+  if (!any(ok) || !any(grepl("^-?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) return(as_is)
+  x <- v[ok]
+  unit <- c("%", "\u20ac")
+  unit <- unit[vapply(unit, function(u) all(endsWith(x, u)), logical(1))]
+  if (length(unit)) x <- trimws(substr(x, 1, nchar(x) - 1), whitespace = "[ \u00a0\u202f]")
+  gap <- grepl("^-?[0-9]{1,3}([ \u00a0\u202f][0-9]{3})+([.,][0-9]+)?$", x)
+  digits <- nchar(gsub("[^0-9]", "", x))
+  # Telephone numbers have the same shape, but always the same length.
+  phone <- grepl("tel|phone|fax|movil|mobil", name) ||
+    (all(gap) && length(x) > 1 && all(digits == digits[1]) && digits[1] >= 9)
+  if (any(gap) && !phone) x[gap] <- gsub("[ \u00a0\u202f]", "", x[gap]) else gap[] <- FALSE
+  if (!length(unit) && !any(gap)) return(as_is)
+  if (!all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) return(as_is)
+  if (length(unit)) note("unit", name, length(x), sprintf("'%s' removed from the values.", unit))
+  typed <- FALSE
+  if (any(gap)) {
+    note("number_format", name, sum(gap), sprintf("Spaces between thousands removed, e.g. '%s'.", v[ok][gap][1]))
+    # With spaces for thousands, the other mark is the decimal one.
+    if (!any(grepl(".", x, fixed = TRUE)) && !any(grepl(",[0-9]*,", x))) x <- sub(",", ".", x, fixed = TRUE)
+    typed <- !any(grepl(",", x, fixed = TRUE)) && !anyNA(suppressWarnings(as.numeric(x)))
   }
+  v[ok] <- x
+  if (typed) v[!ok] <- ""
+  list(x = v, typed = typed)
+}
 
-  # Numbers. First gather the evidence of each column, then convert.
-  codes <- tolower(na)
+# Numbers. First gather the evidence of each column, then convert.
+.dr_clean_numbers <- function(tab, typed, decimal, na, note) {
   num <- lapply(seq_along(tab), function(j) {
     if (typed[j]) return(NULL)
     v <- tab[[j]]
-    miss <- v == "" | tolower(v) %in% codes
+    miss <- v == "" | tolower(v) %in% tolower(na)
     x <- v[!miss]
     if (!length(x) || !all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) return(NULL)
     list(miss = miss, mark = .dr_decimal_mark(x),
@@ -278,59 +302,62 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     if (typed[j]) {
       x <- suppressWarnings(as.numeric(v))
       if (!anyNA(x[v != ""])) tab[[j]] <- x else tab[[j]][v == ""] <- NA
-      next
+    } else {
+      tab[[j]] <- .dr_clean_number(v, num[[j]], names(tab)[j], decimal, file_mark, note)
     }
-    nm <- names(tab)[j]
-    n <- num[[j]]
-    if (is.null(n)) {
-      some <- v[v != ""]
-      is_num <- grepl("^-?[0-9]+([.,][0-9]+)*$", some)
-      if (length(some) && mean(is_num) >= 0.5) {
-        note("left_as_text", nm, sum(!is_num), paste("Mixes numbers with:",
-             paste(utils::head(unique(some[!is_num]), 5), collapse = ", ")))
-      }
-      tab[[j]][v == ""] <- NA
-      next
-    }
-    if (n$code) {
-      note("left_as_text", nm, sum(!n$miss), "Leading zeros or very long numbers: probably codes.")
-      tab[[j]][v == ""] <- NA
-      next
-    }
-    mark <- if (n$mark == "ambiguous") file_mark else n$mark
-    if (decimal != "auto" && n$mark != "either") {
-      ok <- all(grepl(if (decimal == ",") .dr_eu else .dr_en, v[!n$miss]))
-      mark <- if (ok) decimal else "mixed"
-    }
-    if (is.na(mark) || mark == "mixed") {
-      ex <- v[!n$miss & grepl("[.,]", v)][1]
-      note("left_as_text", nm, sum(!n$miss), if (is.na(mark))
-        sprintf("Values such as '%s' can be read in two ways; set `decimal`.", ex) else
-          sprintf("Values do not share one number format (e.g. '%s').", ex))
-      tab[[j]][v == ""] <- NA
-      next
-    }
-    coded <- n$miss & v != ""
-    if (any(coded)) note("missing_codes", nm, sum(coded), paste("Read as NA:", paste(unique(v[coded]), collapse = ", ")))
-    out <- rep(NA_real_, length(v))
-    out[!n$miss] <- .dr_to_number(v[!n$miss], if (mark == "either") "." else mark)
-    changed <- !n$miss & grepl(if (mark == ",") "[.,]" else ",", v)
-    if (any(changed)) {
-      i <- which(changed)[1]
-      note("number_format", nm, sum(changed), sprintf("E.g. '%s' read as %s.", v[i],
-                                                      format(out[i], digits = 15, scientific = FALSE)))
-    }
-    tab[[j]] <- out
   }
-  rownames(tab) <- NULL
-  log <- if (length(log)) do.call(rbind, log) else
-    data.frame(step = character(), column = character(), n = integer(), detail = character())
-  list(data = tab, log = log)
+  tab
+}
+
+# One column: numbers if they can be read in one way, or the text as it was.
+.dr_clean_number <- function(v, n, name, decimal, file_mark, note) {
+  text <- v
+  text[v == ""] <- NA
+  if (is.null(n)) {
+    some <- v[v != ""]
+    is_num <- grepl("^-?[0-9]+([.,][0-9]+)*$", some)
+    if (length(some) && mean(is_num) >= 0.5) {
+      odd <- paste(utils::head(unique(some[!is_num]), 5), collapse = ", ")
+      note("left_as_text", name, sum(!is_num), paste("Mixes numbers with:", odd))
+    }
+    return(text)
+  }
+  if (n$code) {
+    note("left_as_text", name, sum(!n$miss), "Leading zeros or very long numbers: probably codes.")
+    return(text)
+  }
+  mark <- if (n$mark == "ambiguous") file_mark else n$mark
+  if (decimal != "auto" && n$mark != "either") {
+    ok <- all(grepl(if (decimal == ",") .dr_eu else .dr_en, v[!n$miss]))
+    mark <- if (ok) decimal else "mixed"
+  }
+  if (is.na(mark) || mark == "mixed") {
+    ex <- v[!n$miss & grepl("[.,]", v)][1]
+    note("left_as_text", name, sum(!n$miss), if (is.na(mark)) {
+      sprintf("Values such as '%s' can be read in two ways; set `decimal`.", ex)
+    } else sprintf("Values do not share one number format (e.g. '%s').", ex))
+    return(text)
+  }
+  coded <- n$miss & v != ""
+  if (any(coded)) {
+    note("missing_codes", name, sum(coded), paste("Read as NA:", paste(unique(v[coded]), collapse = ", ")))
+  }
+  out <- rep(NA_real_, length(v))
+  out[!n$miss] <- .dr_to_number(v[!n$miss], if (mark == "either") "." else mark)
+  changed <- !n$miss & grepl(if (mark == ",") "[.,]" else ",", v)
+  if (any(changed)) {
+    i <- which(changed)[1]
+    note("number_format", name, sum(changed),
+         sprintf("E.g. '%s' read as %s.", v[i], format(out[i], digits = 15, scientific = FALSE)))
+  }
+  out
 }
 
 .dr_is_total <- function(x) {
-  .dr_fold(trimws(x)) %in% c("total", "totals", "totales", "total general", "grand total", "suma", "sum", "summe", "gesamt",
-    "insgesamt", "totale", "totaal", "totalt", "ensemble", "ogolem", "razem", "celkem", "spolu", "yhteensa", "i alt", "osszesen",
+  .dr_fold(trimws(x)) %in% c("total", "totals", "totales", "total general", "grand total", "suma", "sum", "summe",
+                             "gesamt",
+    "insgesamt", "totale", "totaal", "totalt", "ensemble", "ogolem", "razem", "celkem", "spolu", "yhteensa", "i alt",
+    "osszesen",
     "\u03c3\u03cd\u03bd\u03bf\u03bb\u03bf", "\u03c3\u03c5\u03bd\u03bf\u03bb\u03bf")
 }
 

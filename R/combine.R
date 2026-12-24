@@ -29,13 +29,15 @@ dr_compare <- function(old, new, key = NULL) {
   st <- list(added = setdiff(names(new), names(old)), removed = setdiff(names(old), names(new)), type_changed = retyped)
   columns <- data.frame(column = unlist(st, use.names = FALSE), status = rep(names(st), lengths(st)),
                         stringsAsFactors = FALSE)
-  txt <- function(v) ifelse(is.na(v), NA, if (is.numeric(v)) trimws(formatC(v, digits = 15, format = "g")) else as.character(v))
+  txt <- function(v) ifelse(is.na(v), NA, if (is.numeric(v)) trimws(formatC(v, digits = 15, format = "g")) else
+                            as.character(v))
   id <- function(d, cols) do.call(paste, c(lapply(cols, function(c) txt(d[[c]])), sep = "\r"))
   changed <- NULL
   if (is.null(key)) {
     o <- id(old, common); n <- id(new, common)
     # Repeated rows are counted, not only looked up.
-    o <- paste(o, stats::ave(seq_along(o), o, FUN = seq_along)); n <- paste(n, stats::ave(seq_along(n), n, FUN = seq_along))
+    o <- paste(o, stats::ave(seq_along(o), o, FUN = seq_along)); n <- paste(n,
+      stats::ave(seq_along(n), n, FUN = seq_along))
   } else {
     o <- id(old, key); n <- id(new, key)
     if (anyDuplicated(o) || anyDuplicated(n)) {
@@ -52,7 +54,8 @@ dr_compare <- function(old, new, key = NULL) {
     })
     changed <- do.call(rbind, parts)
     if (is.null(changed)) {
-      changed <- cbind(old[0, key, drop = FALSE], data.frame(column = character(), old = character(), new = character()))
+      changed <- cbind(old[0, key, drop = FALSE], data.frame(column = character(), old = character(),
+        new = character()))
     }
     rownames(changed) <- NULL
   }
@@ -62,7 +65,8 @@ dr_compare <- function(old, new, key = NULL) {
 
 #' @export
 print.dr_comparison <- function(x, ...) {
-  cat(sprintf("Rows: %d before, %d now; %d added, %d removed.\n", x$n[["old"]], x$n[["new"]], nrow(x$added), nrow(x$removed)))
+  cat(sprintf("Rows: %d before, %d now; %d added, %d removed.\n", x$n[["old"]], x$n[["new"]], nrow(x$added),
+              nrow(x$removed)))
   if (!is.null(x$changed)) {
     cat(sprintf("Values changed: %d.\n", nrow(x$changed)))
     if (nrow(x$changed)) print(utils::head(x$changed, 10), row.names = FALSE)
@@ -106,7 +110,8 @@ dr_join <- function(x, y, by, suffix = "_y") {
   .dr_need(x, bx)
   .dr_need(y, by)
   key <- function(d, cols, other, ocols) {
-    k <- lapply(seq_along(cols), function(i) .dr_key(d[[cols[i]]], is.numeric(d[[cols[i]]]) != is.numeric(other[[ocols[i]]])))
+    k <- lapply(seq_along(cols), function(i) .dr_key(d[[cols[i]]],
+                                                     is.numeric(d[[cols[i]]]) != is.numeric(other[[ocols[i]]])))
     miss <- Reduce(`|`, lapply(k, is.na))
     k <- do.call(paste, c(k, sep = "\r"))
     k[miss] <- NA
@@ -175,7 +180,8 @@ dr_stack <- function(x, source = "source", ...) {
     x <- lapply(x, dr_read, ...)
     names(x) <- n
   }
-  if (length(x) < 2 || !all(vapply(x, is.data.frame, logical(1)))) stop("Give at least two data frames or files.", call. = FALSE)
+  if (length(x) < 2 || !all(vapply(x, is.data.frame, logical(1)))) stop("Give at least two data frames or files.",
+    call. = FALSE)
   if (is.null(names(x))) names(x) <- rep("", length(x))
   names(x)[!nzchar(names(x))] <- seq_along(x)[!nzchar(names(x))]
   names(x) <- make.unique(names(x))
@@ -188,7 +194,8 @@ dr_stack <- function(x, source = "source", ...) {
   }, character(1))
   name <- make.unique(unname(name), sep = "_")
   if (length(Reduce(intersect, keys)) == 0) stop("The files have no column in common.", call. = FALSE)
-  kind <- function(v) if (inherits(v, "Date")) "date" else if (is.numeric(v)) "number" else if (is.logical(v)) "logical" else "text"
+  kind <- function(v) if (inherits(v, "Date")) "date" else if (is.numeric(v)) "number" else
+    if (is.logical(v)) "logical" else "text"
   info <- vector("list", length(all))
   cols <- lapply(seq_along(all), function(j) {
     v <- Map(function(d, k) {
@@ -200,7 +207,8 @@ dr_stack <- function(x, source = "source", ...) {
     full <- here & vapply(v, function(z) any(!is.na(z)), logical(1))
     t <- unique(vapply(v[full], kind, character(1)))
     text <- length(t) > 1
-    info[[j]] <<- data.frame(column = name[j], files = sum(here), missing_from = paste(names(x)[!here], collapse = "; "),
+    info[[j]] <<- data.frame(column = name[j], files = sum(here),
+                             missing_from = paste(names(x)[!here], collapse = "; "),
                              as_text = text, stringsAsFactors = FALSE)
     t <- if (length(t) == 1) t else "text"
     blank <- switch(t, date = as.Date(NA), number = NA_real_, logical = NA, NA_character_)
@@ -213,14 +221,17 @@ dr_stack <- function(x, source = "source", ...) {
   names(data) <- name
   rep <- sum(duplicated(data))
   if (!is.null(source)) {
-    if (source %in% name) stop("There is already a column called '", source, "'; choose another name in `source`.", call. = FALSE)
-    data <- cbind(stats::setNames(data.frame(rep_len(names(x), length(x))[rep.int(seq_along(x), vapply(x, nrow, integer(1)))],
+    if (source %in% name) stop("There is already a column called '", source, "'; choose another name in `source`.",
+                               call. = FALSE)
+    data <- cbind(stats::setNames(data.frame(rep_len(names(x),
+                                                     length(x))[rep.int(seq_along(x), vapply(x, nrow, integer(1)))],
                                              stringsAsFactors = FALSE), source), data)
   }
   rownames(data) <- NULL
   info <- do.call(rbind, info)
   if (any(info$as_text)) {
-    warning("Read as text, because the files have different types: ", paste(info$column[info$as_text], collapse = ", "), call. = FALSE)
+    warning("Read as text, because the files have different types: ",
+            paste(info$column[info$as_text], collapse = ", "), call. = FALSE)
   }
   structure(list(data = data, columns = info, repeated = rep), class = c("dr_stack", "list"))
 }
@@ -230,7 +241,8 @@ print.dr_stack <- function(x, ...) {
   n <- max(x$columns$files)
   cat(sprintf("Stacked: %d rows, %d columns.\n", nrow(x$data), ncol(x$data)))
   part <- x$columns[nzchar(x$columns$missing_from), ]
-  if (nrow(part)) cat("Not in all files: ", paste0(part$column, " (missing from ", part$missing_from, ")", collapse = "; "), "\n", sep = "")
+  if (nrow(part)) cat("Not in all files: ", paste0(part$column, " (missing from ", part$missing_from, ")",
+                                                   collapse = "; "), "\n", sep = "")
   if (x$repeated) cat("Repeated rows, kept: ", x$repeated, "\n", sep = "")
   invisible(x)
 }
@@ -241,13 +253,16 @@ print.dr_stack <- function(x, ...) {
     d <- c(list(x), more)
     given <- if (is.null(names(more))) rep("", length(more)) else names(more)
     given <- c("", given)
-    auto <- vapply(seq_along(d), function(i) if (is.symbol(said[[i]])) as.character(said[[i]]) else paste0("data", i), character(1))
+    auto <- vapply(seq_along(d), function(i) if (is.symbol(said[[i]])) as.character(said[[i]]) else paste0("data", i),
+                   character(1))
     names(d) <- ifelse(nzchar(given), given, auto)
   } else {
     d <- x
     if (is.list(d) && is.null(names(d))) names(d) <- paste0("data", seq_along(d))
   }
-  if (!is.list(d) || !length(d) || !all(vapply(d, is.data.frame, NA))) stop("`x` must be a data frame or a list of data frames.", call. = FALSE)
+  if (!is.list(d) || !length(d) || !all(vapply(d, is.data.frame, NA))) {
+    stop("`x` must be a data frame or a list of data frames.", call. = FALSE)
+  }
   names(d) <- make.unique(names(d))
   lapply(d, .dr_prepare)
 }
@@ -291,15 +306,19 @@ dr_combine <- function(x, ..., by = NULL) {
   if (length(by) && (!is.list(by) || is.null(names(by)) || !all(names(by) %in% rest))) {
     stop("`by` must be a list with names of the datasets that are added: ", paste(rest, collapse = ", "), call. = FALSE)
   }
-  like <- function(a, b) length(intersect(.dr_simple_names(names(a)), .dr_simple_names(names(b)))) >= 0.8 * max(length(a), length(b))
-  rows <- rest[vapply(rest, function(k) if (is.null(by[[k]])) like(d[[1]], d[[k]]) else identical(unname(by[[k]]), "rows") && !"rows" %in% names(d[[k]]), NA)]
+  like <- function(a, b) length(intersect(.dr_simple_names(names(a)),
+                                          .dr_simple_names(names(b)))) >= 0.8 * max(length(a), length(b))
+  rows <- rest[vapply(rest, function(k) if (is.null(by[[k]])) like(d[[1]], d[[k]]) else
+                      identical(unname(by[[k]]), "rows") && !"rows" %in% names(d[[k]]), NA)]
   parts <- steps <- used <- list()
   add <- function(k, how, keys = NA_character_, matched = NA_integer_, unmatched = NA_integer_, repeated = FALSE) {
-    steps[[k]] <<- data.frame(dataset = k, how = how, by = keys, matched = matched, unmatched = unmatched, repeated = repeated, stringsAsFactors = FALSE)
+    steps[[k]] <<- data.frame(dataset = k, how = how, by = keys, matched = matched, unmatched = unmatched,
+                              repeated = repeated, stringsAsFactors = FALSE)
   }
   data <- d[[1]]
   if (length(rows)) {
-    z <- dr_stack(d[c(first, rows)], source = if (any(vapply(d[c(first, rows)], function(k) "source" %in% .dr_simple_names(names(k)), NA))) NULL else "source")
+    z <- dr_stack(d[c(first, rows)], source = if (any(vapply(d[c(first, rows)],
+      function(k) "source" %in% .dr_simple_names(names(k)), NA))) NULL else "source")
     data <- z$data
     parts$rows <- z
     for (k in rows) { add(k, "rows", matched = nrow(d[[k]])); used[[k]] <- "rows" }
@@ -317,7 +336,8 @@ dr_combine <- function(x, ..., by = NULL) {
       if (!all(bx %in% names(data)) && length(wait) > 1) next
       z <- tryCatch(dr_join(data, y, keys, suffix = paste0("_", .dr_simple_names(sub("[.][A-Za-z0-9]+$", "", k)))),
                     error = function(e) stop(k, ": ", conditionMessage(e), call. = FALSE))
-      add(k, "columns", paste(ifelse(bx == keys, bx, paste(bx, "=", keys)), collapse = ", "), z$matched, z$unmatched_x, anyDuplicated(data[bx]) > 0)
+      add(k, "columns", paste(ifelse(bx == keys, bx, paste(bx, "=", keys)), collapse = ", "), z$matched, z$unmatched_x,
+          anyDuplicated(data[bx]) > 0)
       data <- z$data
       parts[[k]] <- z
       used[[k]] <- stats::setNames(unname(keys), bx)
@@ -326,11 +346,13 @@ dr_combine <- function(x, ..., by = NULL) {
     if (!length(wait) || length(wait) == before) break
   }
   for (k in wait) {
-    if (!is.null(by[[k]])) stop(k, ": Not a column: ", paste(setdiff(if (is.null(names(by[[k]]))) by[[k]] else names(by[[k]]), names(data)), collapse = ", "), call. = FALSE)
+    if (!is.null(by[[k]])) stop(k, ": Not a column: ", paste(setdiff(if (is.null(names(by[[k]]))) by[[k]] else
+      names(by[[k]]), names(data)), collapse = ", "), call. = FALSE)
     add(k, "left out")
   }
   if (length(wait)) {
-    warning("Left out, because nothing in common identifies their rows: ", paste(wait, collapse = ", "), ". Say the columns in `by`, or summarise them first with dr_aggregate().", call. = FALSE)
+    warning("Left out, because nothing in common identifies their rows: ", paste(wait, collapse = ", "),
+            ". Say the columns in `by`, or summarise them first with dr_aggregate().", call. = FALSE)
   }
   steps <- do.call(rbind, unname(steps))
   structure(list(data = data, steps = steps, by = used, parts = parts), class = c("dr_combine", "list"))
@@ -341,7 +363,9 @@ print.dr_combine <- function(x, ...) {
   cat(sprintf("Combined: %d rows, %d columns.\n", nrow(x$data), ncol(x$data)))
   s <- x$steps
   cat(paste0("  ", s$dataset, ": ", ifelse(s$how == "rows", paste(s$matched, "rows added"),
-    ifelse(s$how == "columns", paste0("columns added by ", s$by, "; ", s$matched, " of ", s$matched + s$unmatched, " rows matched"), "left out"))), sep = "\n")
-  if (any(s$repeated)) cat("Amounts of ", paste(s$dataset[s$repeated], collapse = ", "), " are repeated in several rows: do not add them up.\n", sep = "")
+    ifelse(s$how == "columns", paste0("columns added by ", s$by, "; ", s$matched, " of ", s$matched + s$unmatched,
+                                      " rows matched"), "left out"))), sep = "\n")
+  if (any(s$repeated)) cat("Amounts of ", paste(s$dataset[s$repeated], collapse = ", "),
+                           " are repeated in several rows: do not add them up.\n", sep = "")
   invisible(x)
 }

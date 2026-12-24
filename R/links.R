@@ -64,11 +64,16 @@ dr_verify <- function(dir, remote = FALSE) {
   p
 }
 
+.dr_agent <- function() paste0("datareuseR/", utils::packageVersion("datareuseR"))
+
 # Download a file. Returns NA on success or the reason of the failure, and
 # leaves no partial file behind.
 .dr_fetch <- function(url, dest) {
   why <- NA_character_
   if (grepl("^https?://", url, ignore.case = TRUE)) url <- utils::URLencode(url)
+  # Servers are told which program asks; options(HTTPUserAgent = ) changes the rest.
+  old <- options(HTTPUserAgent = paste(c(getOption("HTTPUserAgent"), .dr_agent()), collapse = " "))
+  on.exit(options(old))
   tryCatch({
     st <- withCallingHandlers(utils::download.file(url, dest, mode = "wb", quiet = TRUE),
                               warning = function(w) { why <<- conditionMessage(w); invokeRestart("muffleWarning") })

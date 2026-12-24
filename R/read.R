@@ -127,7 +127,9 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
     data <- data[, !grepl("^(type|geometry\\..*)$", names(data)) | format == "JSON", drop = FALSE]
     names(data) <- make.unique(.dr_simple_names(sub("^properties\\.", "", names(data))), sep = "_")
   } else if (format == "JSONL") {
-    data <- tryCatch(jsonlite::fromJSON(paste0("[", paste(grep("[^[:space:]]", strsplit(paste(.dr_csv_text(path)$text, collapse = "\n"), "\r?\n")[[1]], value = TRUE), collapse = ","), "]"), flatten = TRUE),
+    data <- tryCatch(jsonlite::fromJSON(paste0("[", paste(grep("[^[:space:]]",
+      strsplit(paste(.dr_csv_text(path)$text, collapse = "\n"), "\r?\n")[[1]], value = TRUE), collapse = ","), "]"),
+      flatten = TRUE),
                      error = function(e) stop("The file is not valid JSON: ", conditionMessage(e), call. = FALSE))
     if (!is.data.frame(data)) stop("No table of records was found in the JSON file.", call. = FALSE)
     data <- data[, !vapply(data, is.list, NA), drop = FALSE]
@@ -141,18 +143,22 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
     data <- x$data
     log <- x$log
   } else {
-    stop("dr_read() does not read ", format, " files; it reads CSV, TSV, Excel, ODS, JSON, JSON Lines, GeoJSON, Parquet, SPSS, Stata and SAS.", call. = FALSE)
+    stop("dr_read() does not read ", format,
+         " files; it reads CSV, TSV, Excel, ODS, JSON, JSON Lines, GeoJSON, Parquet, SPSS, Stata and SAS.",
+         call. = FALSE)
   }
   doubt <- log$column[log$step == "left_as_text" & grepl("two ways", log$detail, fixed = TRUE)]
   if (length(doubt)) {
     warning("Read as text, because values such as '1.234' can be 1234 or 1.234: ",
-            paste(utils::head(doubt, 10), collapse = ", "), if (length(doubt) > 10) paste(" and", length(doubt) - 10, "more"),
+            paste(utils::head(doubt, 10), collapse = ", "), if (length(doubt) > 10) paste(" and", length(doubt) - 10,
+              "more"),
             ". Say which with decimal = \",\" or decimal = \".\".", call. = FALSE)
   }
   data <- .dr_prepare(data)
   p <- .dr_read_provenance(dirname(original))
   p <- p[p$file %in% basename(original), ]
-  if (length(p) && nrow(p)) attr(data, "dr_source") <- as.list(p[1, c("dataset_id", "url", "licence_id", "downloaded_at")])
+  if (length(p) && nrow(p)) attr(data, "dr_source") <- as.list(p[1,
+    c("dataset_id", "url", "licence_id", "downloaded_at")])
   attr(data, "dr_log") <- rbind(zip$log, log)
   data
 }
@@ -178,13 +184,16 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   if (!length(out)) stop("The ZIP file could not be opened: ", path, call. = FALSE)
   others <- basename(l$Name[-i])
   detail <- paste0("Read '", basename(l$Name[i]), "' from the ZIP file.", if (length(others))
-    paste0(" Also inside: ", paste(utils::head(others, 10), collapse = ", "), if (length(others) > 10) ", ...", ". Choose with `inside`."))
-  list(path = out[1], format = switch(ext[l$rank[i]], sav = "SPSS", dta = "STATA", sas7bdat = "SAS", toupper(ext[l$rank[i]])), tmp = tmp,
+    paste0(" Also inside: ", paste(utils::head(others, 10), collapse = ", "), if (length(others) > 10) ", ...",
+           ". Choose with `inside`."))
+  list(path = out[1], format = switch(ext[l$rank[i]], sav = "SPSS", dta = "STATA", sas7bdat = "SAS",
+                                      toupper(ext[l$rank[i]])), tmp = tmp,
        log = data.frame(step = "zip", column = NA_character_, n = nrow(l), detail = detail, stringsAsFactors = FALSE))
 }
 
 # Formats that dr_read() opens, from the easiest to reuse to the hardest.
-.dr_readable <- c("CSV", "TSV", "XLSX", "XLS", "ODS", "GEOJSON", "JSON", "JSONL", "PARQUET", "SPSS", "STATA", "SAS", "ZIP", "TXT")
+.dr_readable <- c("CSV", "TSV", "XLSX", "XLS", "ODS", "GEOJSON", "JSON", "JSONL", "PARQUET", "SPSS", "STATA", "SAS",
+                  "ZIP", "TXT")
 
 .dr_read_with <- function(path, original, format, sheet) {
   pkg <- switch(format, ODS = "readODS", PARQUET = "nanoparquet", "haven")
@@ -193,11 +202,14 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   }
   ext <- tolower(sub("^.*[.]", "", basename(original)))
   data <- tryCatch(suppressMessages(as.data.frame(switch(format,
-    ODS = readODS::read_ods(path, sheet = if (is.null(sheet)) 1 else sheet), PARQUET = nanoparquet::read_parquet(path), STATA = haven::read_dta(path),
-    SPSS = if (ext == "por") haven::read_por(path) else haven::read_sav(path), SAS = if (ext == "xpt") haven::read_xpt(path) else haven::read_sas(path)))),
+    ODS = readODS::read_ods(path, sheet = if (is.null(sheet)) 1 else sheet), PARQUET = nanoparquet::read_parquet(path),
+    STATA = haven::read_dta(path),
+    SPSS = if (ext == "por") haven::read_por(path) else haven::read_sav(path),
+    SAS = if (ext == "xpt") haven::read_xpt(path) else haven::read_sas(path)))),
     error = function(e) stop("The ", format, " file could not be opened: ", conditionMessage(e), call. = FALSE))
   # Codes with labels are read as their labels, and the question of each variable is kept.
-  what <- vapply(data, function(v) { l <- attr(v, "label", exact = TRUE); if (is.character(l) && length(l) == 1) l else NA_character_ }, "")
+  what <- vapply(data, function(v) { l <- attr(v, "label", exact = TRUE); if (is.character(l) && length(l) == 1) l else
+    NA_character_ }, "")
   coded <- vapply(data, function(v) inherits(v, "haven_labelled"), NA)
   data[] <- lapply(data, function(v) {
     if (inherits(v, "haven_labelled")) {
@@ -211,7 +223,9 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
     as.vector(v)
   })
   names(data) <- make.unique(.dr_simple_names(names(data)), sep = "_")
-  log <- if (any(coded)) data.frame(step = "labels", column = names(data)[coded], n = nrow(data), detail = "Codes replaced by their labels when all have one.", stringsAsFactors = FALSE)
+  log <- if (any(coded)) data.frame(step = "labels", column = names(data)[coded], n = nrow(data),
+                                    detail = "Codes replaced by their labels when all have one.",
+                                    stringsAsFactors = FALSE)
   if (any(!is.na(what))) attr(data, "dr_labels") <- stats::setNames(what, names(data))[!is.na(what)]
   list(data = data, log = log)
 }
@@ -225,12 +239,15 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   sheets <- tryCatch(readxl::excel_sheets(path), error = function(e) {
     head <- readBin(path, "raw", 200)
     if (!length(head)) stop("The file is empty: ", path, call. = FALSE)
-    if (!identical(head[1:2], as.raw(c(0x50, 0x4B))) && !identical(head[1:2], as.raw(c(0xD0, 0xCF))) && !any(head == as.raw(0))) {
-      stop("This is not an Excel file. It starts with: ", substr(iconv(rawToChar(head), "UTF-8", "UTF-8", sub = "?"), 1, 120), call. = FALSE)
+    if (!identical(head[1:2], as.raw(c(0x50, 0x4B))) && !identical(head[1:2], as.raw(c(0xD0, 0xCF))) &&
+        !any(head == as.raw(0))) {
+      stop("This is not an Excel file. It starts with: ", substr(iconv(rawToChar(head), "UTF-8", "UTF-8", sub = "?"),
+        1, 120), call. = FALSE)
     }
     stop("The Excel file could not be opened: ", conditionMessage(e), call. = FALSE)
   })
-  get <- function(s, ...) suppressWarnings(suppressMessages(readxl::read_excel(path, sheet = s, col_names = FALSE, .name_repair = "minimal", ...)))
+  get <- function(s, ...) suppressWarnings(suppressMessages(readxl::read_excel(path, sheet = s, col_names = FALSE,
+    .name_repair = "minimal", ...)))
   full <- function(d) if (nrow(d)) rowSums(!is.na(as.matrix(d))) else integer(0)
   raw <- NULL
   pick <- if (is.null(sheet)) sheets else sheet
@@ -252,11 +269,15 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   start <- which(n >= max(1, 0.8 * stats::median(n[n > 1 | max(n) == 1])))[1]
   log <- list()
   note <- function(step, detail, column = NA_character_, n = NA_integer_) {
-    log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n), detail = detail, stringsAsFactors = FALSE)
+    log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n), detail = detail,
+                                           stringsAsFactors = FALSE)
   }
-  if (length(sheets) > 1) note("sheet", sprintf("Read '%s'; the file has %d sheets.", if (is.numeric(s)) sheets[s] else s, length(sheets)))
+  if (length(sheets) > 1) note("sheet", sprintf("Read '%s'; the file has %d sheets.",
+                                                if (is.numeric(s)) sheets[s] else s, length(sheets)))
   above <- raw[seq_len(start - 1), ]
-  if (start > 1) note("rows_above", paste("Skipped above the table:", paste(utils::head(stats::na.omit(unlist(as.data.frame(t(above)))), 5), collapse = " | ")))
+  if (start > 1) note("rows_above", paste("Skipped above the table:",
+                                          paste(utils::head(stats::na.omit(unlist(as.data.frame(t(above)))), 5),
+                                                collapse = " | ")))
   head <- vapply(raw[start, ], as.character, character(1))
   head[is.na(head)] <- ""
   if (start == nrow(raw)) stop("The Excel sheet has a header but no rows.", call. = FALSE)
@@ -266,7 +287,8 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   same <- ncol(body) == length(head)
   if (!same) body <- raw[-seq_len(start), ]
   as_text <- function(v) {
-    v <- if (inherits(v, "POSIXt")) format(v, "%Y-%m-%d") else if (is.numeric(v)) formatC(v, digits = 15, format = "g", width = 1) else
+    v <- if (inherits(v, "POSIXt")) format(v, "%Y-%m-%d") else
+      if (is.numeric(v)) formatC(v, digits = 15, format = "g", width = 1) else
       trimws(as.character(v))
     v[is.na(v) | v == "NA"] <- ""
     v

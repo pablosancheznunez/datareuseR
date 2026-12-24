@@ -1,6 +1,7 @@
 # datareuseR
 
 [![CI](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml)
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
 **Learn what any dataset can tell you, and what it connects to.** Open your own file, or
@@ -109,9 +110,27 @@ in Spanish, from choosing the data to a complete study. Their
 
 ## What it does not do
 
-It has no statistical models or hypothesis testing beyond simple associations
-and trends: the data it returns are ordinary data frames, ready for the
-packages you already use. Licence advice is guidance, not legal advice.
+It has no statistical models: beyond the common tests of `dr_test()`, trends and
+associations, the data it returns are ordinary data frames, ready for the packages
+you already use. Licence advice is guidance, not legal advice.
+
+## Other packages
+
+Many packages do one of these steps, and often go further in it. datareuseR joins the
+steps, so that the source, the licence and the log of changes go with the data from
+the first file to the last citation, and explains each result. Use the others when
+you need only one part, or more of it:
+
+| For | Consider | What is different here |
+|---|---|---|
+| Reading many formats | [rio](https://cran.r-project.org/package=rio), [readr](https://cran.r-project.org/package=readr) | Decimal commas, notes, totals and units are recognised, and every change is in a log |
+| Cleaning tables | [janitor](https://cran.r-project.org/package=janitor), [refinr](https://cran.r-project.org/package=refinr) | Values that can be read in two ways are left as they are and reported |
+| Getting data from repositories | [dataverse](https://cran.r-project.org/package=dataverse), [zen4R](https://cran.r-project.org/package=zen4R) | Any persistent identifier, not one platform; it does not search or upload |
+| Joining tables | [fuzzyjoin](https://cran.r-project.org/package=fuzzyjoin), [powerjoin](https://cran.r-project.org/package=powerjoin) | Finds which columns connect several datasets, and compares their licences |
+| Summaries and reports | [skimr](https://cran.r-project.org/package=skimr), [DataExplorer](https://cran.r-project.org/package=DataExplorer), [dataReporter](https://cran.r-project.org/package=dataReporter) | Charts described in words, with what they do not prove, in English and Spanish |
+| Tests and their wording | [report](https://cran.r-project.org/package=report), [statsExpressions](https://cran.r-project.org/package=statsExpressions) | Chooses the test and warns when the rows are not independent |
+| Describing and packing data | [codebook](https://cran.r-project.org/package=codebook), [frictionless](https://cran.r-project.org/package=frictionless) | A folder with data, code, dictionary, sources and licences |
+| Working without code | [radiant](https://cran.r-project.org/package=radiant), [Rcmdr](https://cran.r-project.org/package=Rcmdr), [esquisse](https://cran.r-project.org/package=esquisse) | Works in the browser without installing R, and explains its code line by line |
 
 ## Citation and help
 
@@ -119,4 +138,6 @@ packages you already use. Licence advice is guidance, not legal advice.
 of the data. Questions and errors go to the
 [issues](https://github.com/pablosancheznunez/datareuseR/issues), in English or
 Spanish. What changed in each version is in the
-[news](https://pablosancheznunez.com/datareuseR/news/).
+[news](https://pablosancheznunez.com/datareuseR/news/). To take part, read
+[how to contribute](https://github.com/pablosancheznunez/datareuseR/blob/main/.github/CONTRIBUTING.md) and the
+[code of conduct](https://github.com/pablosancheznunez/datareuseR/blob/main/.github/CODE_OF_CONDUCT.md).

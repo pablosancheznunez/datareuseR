@@ -1,14 +1,17 @@
 .dr_explore_words <- function(lang) {
   en <- c(title = "Data report", rows = "Rows", cols = "Columns", complete = "Cells with data", dup = "Repeated rows",
-          care = "Before you use these data", pers = "%s: possible personal data (%s). Check whether you may publish it.",
+          care = "Before you use these data",
+          pers = "%s: possible personal data (%s). Check whether you may publish it.",
           cons = "%s has always the same value.", miss = "%s lacks %s of its values.",
           outl = "%s has %d values far from the rest. They may be errors or real cases.",
           dupn = "%d rows are exact copies of others.", text = "%s was read as text. %s",
           none = "Nothing stands out.", col = "Columns", charts = "Charts", rel = "What goes together",
           relnote = "Exploratory: an association does not prove a cause. Rows that repeat the same place or person make p-values too small.",
-          h = "Column|Kind|With data|Missing|Different values|Summary", rh = "Column|Column|Measure|Strength|Rows|Adjusted p",
+          h = "Column|Kind|With data|Missing|Different values|Summary",
+          rh = "Column|Column|Measure|Strength|Rows|Adjusted p",
           changes = "Changes made when reading the file", ch = "Step|Column|Affected|Detail",
-          number = "number", year = "year", date = "date", category = "category", text_ = "text", identifier = "identifier",
+          number = "number", year = "year", date = "date", category = "category", text_ = "text",
+          identifier = "identifier",
           coordinate = "coordinate", empty = "empty", from = "from %s to %s", num = "median %s; from %s to %s",
           made = "Made with the R package datareuseR on", cite = "How to cite",
           mixed = "Column %s names different measures, which cannot be added or averaged together. Each one has its own chart.",
@@ -70,7 +73,8 @@
   st <- c(encoding = "codificaci\u00f3n", byte_order_mark = "marca de orden de bytes", separator = "separador",
           empty_rows = "filas vac\u00edas", total_row = "fila de totales", empty_column = "columna vac\u00eda",
           column_name = "nombre de columna", missing_codes = "c\u00f3digos de dato ausente",
-          number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla", rows_below = "filas bajo la tabla", zip = "archivo ZIP",
+          number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla",
+          rows_below = "filas bajo la tabla", zip = "archivo ZIP",
           sheet = "hoja", left_as_text = "se deja como texto")
   tr <- c("Converted from Windows-1252 to UTF-8." = "Convertido de Windows-1252 a UTF-8.",
           "Converted from UTF-16 to UTF-8." = "Convertido de UTF-16 a UTF-8.",
@@ -82,11 +86,15 @@
           "the file has" = "el archivo tiene", " sheets." = " hojas.",
           "Removed (original name:" = "Quitada (nombre original:", "Removed:" = "Quitada:", "Removed." = "Quitado.",
           "read as separator." = "le\u00eddo como separador.", "Original name:" = "Nombre original:",
-          "The cells may come from misplaced separators; check them." = "Las celdas pueden venir de separadores mal puestos; rev\u00edsalas.",
-          "Read as NA:" = "Le\u00eddo como dato ausente:", "Read '" = "Le\u00eddo '", "E.g. " = "P. ej. ", " read as " = " le\u00eddo como ",
+          "The cells may come from misplaced separators; check them." =
+            "Las celdas pueden venir de separadores mal puestos; rev\u00edsalas.",
+          "Read as NA:" = "Le\u00eddo como dato ausente:", "Read '" = "Le\u00eddo '", "E.g. " = "P. ej. ",
+          " read as " = " le\u00eddo como ",
           "Mixes numbers with:" = "Mezcla n\u00fameros con:",
-          "Leading zeros or very long numbers: probably codes." = "Ceros a la izquierda o n\u00fameros muy largos: probablemente c\u00f3digos.",
-          "Values such as" = "Valores como", "can be read in two ways; set `decimal`." = "pueden leerse de dos formas; indica `decimal`.",
+          "Leading zeros or very long numbers: probably codes." =
+            "Ceros a la izquierda o n\u00fameros muy largos: probablemente c\u00f3digos.",
+          "Values such as" = "Valores como", "can be read in two ways; set `decimal`." =
+            "pueden leerse de dos formas; indica `decimal`.",
           "Values do not share one number format (e.g." = "Los valores no comparten un formato de n\u00famero (p. ej.")
   log$step <- ifelse(log$step %in% names(st), st[log$step], log$step)
   for (i in seq_along(tr)) log$detail <- gsub(names(tr)[i], tr[[i]], log$detail, fixed = TRUE)
@@ -159,7 +167,8 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
   source <- if (is.null(src)) "" else sub("^[^:]+: ", "", .dr_source_text(data, NULL, .dr_words(lang)))
   if (charts > 0) for (a in .dr_pick_charts(data[safe], d$type[safe], charts, lang)) {
     tmp <- tempfile(fileext = ".png")
-    ok <- tryCatch({ suppressWarnings(do.call(dr_plot, c(a, list(source = source, lang = lang, file = tmp, dpi = 144)))); TRUE },
+    ok <- tryCatch({ suppressWarnings(do.call(dr_plot, c(a, list(source = source, lang = lang, file = tmp,
+      dpi = 144)))); TRUE },
                    error = function(e) FALSE)
     if (ok && file.exists(tmp)) {
       raw <- readBin(tmp, "raw", file.size(tmp))
@@ -234,7 +243,8 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   local <- function(p) is.character(p) && length(p) == 1 && !is.na(p) && file.exists(p) && !dir.exists(p)
   one <- NULL
   if (local(x)) {
-    if (!is.null(file)) stop("`file` is only for datasets with several files or without files to download.", call. = FALSE)
+    if (!is.null(file)) stop("`file` is only for datasets with several files or without files to download.",
+                             call. = FALSE)
     file <- x
   } else {
     if (is.character(x)) x <- dr_locate(x[1])
@@ -249,13 +259,16 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
     dir.create(dir, recursive = TRUE, showWarnings = FALSE)
     data <- dr_read(file, ...)
     if (!nrow(data)) stop("The file has no rows.", call. = FALSE)
-    ids <- if (is.null(one) || is.na(one$datasets$licences)) character(0) else strsplit(one$datasets$licences, "; ", fixed = TRUE)[[1]]
+    ids <- if (is.null(one) || is.na(one$datasets$licences)) character(0) else
+      strsplit(one$datasets$licences, "; ", fixed = TRUE)[[1]]
     return(.dr_reused(data, file, dir, one, ids, lang))
   }
   if (!is.null(file)) {
     i <- if (is.numeric(file)) file else match(file, dist$title)
     if (length(i) != 1 || is.na(i) || !i %in% seq_len(nrow(dist))) {
-      stop("`file` must be the path of a file, or the position or title of one of the dataset: ", paste(utils::head(ifelse(is.na(dist$title), .dr_url_of(dist), dist$title), 10), collapse = ", "), call. = FALSE)
+      stop("`file` must be the path of a file, or the position or title of one of the dataset: ",
+           paste(utils::head(ifelse(is.na(dist$title), .dr_url_of(dist), dist$title), 10), collapse = ", "),
+           call. = FALSE)
     }
     dist <- dist[i, , drop = FALSE]
   }
@@ -263,7 +276,8 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   rank <- match(dist$format, .dr_readable)
   dist <- utils::head(dist[order(rank), , drop = FALSE][!is.na(sort(rank, na.last = TRUE)), , drop = FALSE], 5)
   if (!nrow(dist)) {
-    stop("The dataset has no table that can be read (CSV, Excel, JSON and others, see dr_read()). Formats: ", if (is.na(one$datasets$formats)) "not stated" else one$datasets$formats, ".", call. = FALSE)
+    stop("The dataset has no table that can be read (CSV, Excel, JSON and others, see dr_read()). Formats: ",
+         if (is.na(one$datasets$formats)) "not stated" else one$datasets$formats, ".", call. = FALSE)
   }
   tried <- data.frame(url = character(), problem = character())
   data <- NULL
@@ -289,13 +303,15 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   if (is.null(data)) {
     stop("No file of the dataset could be read:\n", paste0("  ", tried$url, ": ", tried$problem, collapse = "\n"),
          "\nDownload it from ", .dr_url_datasets(one$datasets), " and give its path in `file`.",
-         if (any(grepl("docs.google.com", tried$url, fixed = TRUE))) "\nThe sheet must be shared with anyone who has the link.", call. = FALSE)
+         if (any(grepl("docs.google.com", tried$url, fixed = TRUE)))
+           "\nThe sheet must be shared with anyone who has the link.", call. = FALSE)
   }
   .dr_reused(data, path, dir, one, dist$licence_id[i], lang, tried, dist$format[i])
 }
 
 # Clean copy, web page, licence and citation of data already read.
-.dr_reused <- function(data, path, dir, one, licence, lang, tried = data.frame(url = character(), problem = character()), format = NULL) {
+.dr_reused <- function(data, path, dir, one, licence, lang,
+                       tried = data.frame(url = character(), problem = character()), format = NULL) {
   stem <- sub("\\.[^.]*$", "", basename(path))
   clean <- file.path(dir, paste0(stem, "_clean.csv"))
   report <- file.path(dir, paste0(stem, "_report.html"))
@@ -307,20 +323,24 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   l <- dr_licences()
   l <- l[l$licence_id %in% licence, ]
   structure(list(data = data, title = title, licence = if (nrow(l) == 1) l, citation = cite, source = one,
-                 files = c(original = path, clean = clean, report = report), tried = tried, format = format), class = c("dr_reuse", "list"))
+                 files = c(original = path, clean = clean, report = report), tried = tried, format = format),
+                 class = c("dr_reuse", "list"))
 }
 
 .dr_is_html <- function(path) {
   s <- readBin(path, "raw", 1024)
   s <- s[s != as.raw(0)]
-  grepl("^[^[:graph:]]*(<!doctype html|<html|<(base|head|meta|script|!--)[^{]*<(!doctype html|html|head))", rawToChar(s), ignore.case = TRUE, useBytes = TRUE)
+  grepl("^[^[:graph:]]*(<!doctype html|<html|<(base|head|meta|script|!--)[^{]*<(!doctype html|html|head))",
+        rawToChar(s), ignore.case = TRUE, useBytes = TRUE)
 }
 
 #' @export
 print.dr_reuse <- function(x, ...) {
   cat(x$title, "\n", sprintf("%d rows, %d columns\n", nrow(x$data), ncol(x$data)), sep = "")
-  if (is.null(x$source)) cat("Your own file: cite its source with dr_source()\n") else cat("Licence: ", if (is.null(x$licence)) "not recognised; ask the publisher before reusing" else
-    paste0(x$licence$name, if (is.na(x$licence$open)) " (read its terms)" else if (!x$licence$open) " (not open)"), "\n", sep = "")
+  if (is.null(x$source)) cat("Your own file: cite its source with dr_source()\n") else
+    cat("Licence: ", if (is.null(x$licence)) "not recognised; ask the publisher before reusing" else
+    paste0(x$licence$name, if (is.na(x$licence$open)) " (read its terms)" else if (!x$licence$open) " (not open)"),
+    "\n", sep = "")
   cat(paste0(names(x$files), ": ", x$files), sep = "\n")
   if (nrow(x$tried)) cat(nrow(x$tried), "other file(s) could not be read; see $tried\n")
   if (length(x$citation)) cat("Cite as: ", x$citation, "\n", sep = "")

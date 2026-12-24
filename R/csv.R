@@ -80,7 +80,8 @@ dr_check_csv <- function(path, max_lines = 10000L) {
     nl <- num_like(v)
     if (mean(nl) >= 0.5) {
       if (.dr_has_thousands(v[nl], sep)) thousands <- thousands + 1L
-      if (any(grepl(",[0-9]+$", v[nl]) & !grepl("^-?[0-9]{1,3}(,[0-9]{3})+$", v[nl]))) decimal_comma <- decimal_comma + 1L
+      if (any(grepl(",[0-9]+$", v[nl]) & !grepl("^-?[0-9]{1,3}(,[0-9]{3})+$", v[nl]))) decimal_comma <- decimal_comma +
+        1L
       codes <- c(codes, unique(v[!nl]))
     }
   }

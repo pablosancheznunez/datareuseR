@@ -40,7 +40,8 @@ dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c
   pick <- function(v) if (is.null(v)) rep(NA_character_, nrow(d)) else unname(as.character(v[d$column]))
   w <- .dr_explore_words(lang)
   out <- data.frame(variable = d$column, meaning = pick(labels), unit = pick(units),
-                    kind = unname(w[ifelse(d$type == "text", "text_", d$type)]), values = values, n = d$n, missing = d$missing,
+                    kind = unname(w[ifelse(d$type == "text", "text_", d$type)]), values = values, n = d$n,
+                    missing = d$missing,
                     stringsAsFactors = FALSE)
   if (is.null(file)) return(out)
   if (lang == "es") names(out) <- c("variable", "significado", "unidad", "tipo", "valores", "con_dato", "sin_dato")
@@ -75,8 +76,10 @@ dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, da
     if (!grepl("^10\\.[0-9]{4,}/[^[:space:]]+$", doi)) stop("This is not a DOI: ", doi, call. = FALSE)
   }
   if (is.null(id)) id <- .dr_simple_names(substr(paste(publisher, title), 1, 80))
-  one <- list(description = description, publisher = publisher, date = if (!is.null(date)) as.character(date), licence = licence, doi = doi,
-              files = list(list(access_url = if (is.null(file_url)) url else file_url, download_url = file_url, format = format)))
+  one <- list(description = description, publisher = publisher, date = if (!is.null(date)) as.character(date),
+              licence = licence, doi = doi,
+              files = list(list(access_url = if (is.null(file_url)) url else file_url, download_url = file_url,
+                                format = format)))
   .dr_tables(one, id, title, url)
 }
 
@@ -119,43 +122,27 @@ dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, da
 dr_replication <- function(dir, data, title, authors, sources = NULL, originals = NULL, code = NULL, labels = NULL,
                            units = NULL, licence = NULL, description = NULL, zip = FALSE, lang = c("en", "es")) {
   lang <- match.arg(lang)
-  es <- lang == "es"
   if (dir.exists(dir) && length(list.files(dir))) stop("The folder is not empty: ", dir, call. = FALSE)
   if (is.data.frame(data)) data <- list(data = data)
   if (is.null(names(data)) || any(!nzchar(names(data)))) stop("Give names to the list of data.", call. = FALSE)
-  if (!is.null(licence) && !licence %in% dr_licences()$licence_id) stop("Unknown licence. See dr_licences().", call. = FALSE)
-  if (length(code) && !all(file.exists(code))) stop("Not found: ", paste(code[!file.exists(code)], collapse = ", "), call. = FALSE)
+  l <- dr_licences()
+  if (!is.null(licence) && !licence %in% l$licence_id) stop("Unknown licence. See dr_licences().", call. = FALSE)
+  if (length(code) && !all(file.exists(code))) {
+    stop("Not found: ", paste(code[!file.exists(code)], collapse = ", "), call. = FALSE)
+  }
   if (!is.null(sources) && (is.data.frame(sources$datasets) || inherits(sources, "dr_reuse"))) sources <- list(sources)
   sources <- lapply(sources, function(s) if (inherits(s, "dr_reuse")) s$source else s)
-  notes <- character(0)
-  say <- function(en, sp) notes <<- c(notes, if (es) sp else en)
   # Everything is checked before writing.
-  for (n in names(data)) {
-    p <- grep("personal data", dr_describe(data[[n]])$note, value = FALSE)
-    if (length(p)) say(paste0("Possible personal data in ", n, ": ", paste(names(data[[n]])[p], collapse = ", "), "."),
-                       paste0("Posibles datos personales en ", n, ": ", paste(names(data[[n]])[p], collapse = ", "), "."))
-  }
-  ids <- unique(unlist(lapply(sources, function(s) {
-    l <- s$distributions$licence_id
-    if (!length(l)) NA else unique(l)
-  })))
-  if (length(sources)) {
-    # The licence of the result is checked together with those of the sources.
-    comp <- dr_licence_compatible(ids)
-    if (!isTRUE(comp$compatible)) {
-      say(paste("Check the licences of the sources:", paste(comp$reasons, collapse = "; ")),
-          paste("Revisa las licencias de las fuentes:", paste(comp$reasons, collapse = "; ")))
-    } else if (!is.null(licence) && !licence %in% comp$result_licence && !(length(ids) == 1 && licence %in% ids)) {
-      say(paste0("The licences of the sources suggest ", paste(comp$result_licence, collapse = " or "), ", not ", licence, "."),
-          paste0("Las licencias de las fuentes piden ", paste(comp$result_licence, collapse = " o "), ", no ", licence, "."))
-    }
-  }
-  if (is.null(licence)) say("Your data have no licence: without it, others cannot reuse them.",
-                            "Tus datos no tienen licencia: sin ella, nadie puede reutilizarlos.")
+  notes <- .dr_replication_notes(data, sources, licence, lang == "es")
   sub <- function(...) {
     p <- file.path(dir, ...)
     dir.create(dirname(p), recursive = TRUE, showWarnings = FALSE)
     p
+  }
+  put <- function(txt, path) {
+    con <- base::file(path, open = "wb")
+    on.exit(close(con))
+    writeLines(enc2utf8(txt), con, useBytes = TRUE)
   }
   safe <- make.unique(gsub("[^A-Za-z0-9_-]+", "_", .dr_fold(names(data))), sep = "_")
   for (i in seq_along(data)) {
@@ -172,37 +159,12 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
   if (length(code)) file.copy(code, dirname(sub("code", "x")))
   cites <- unlist(lapply(sources, dr_cite, lang = lang, changed = TRUE))
   bib <- unlist(lapply(sources, dr_cite, lang = lang, style = "bibtex", changed = TRUE))
-  put <- function(txt, path) {
-    con <- base::file(path, open = "wb")
-    on.exit(close(con))
-    writeLines(enc2utf8(txt), con, useBytes = TRUE)
-  }
   if (length(bib)) put(bib, sub("sources.bib"))
   put(utils::capture.output(print(utils::sessionInfo())), sub("session.txt"))
-  l <- dr_licences()
-  lic <- if (is.null(licence)) NULL else l[l$licence_id == licence, ]
-  h <- function(en, sp) paste("##", if (es) sp else en)
-  readme <- c(paste("#", title), "", paste(authors, collapse = ", "), "", if (!is.null(description)) c(description, ""),
-    h("Content", "Contenido"), "",
-    paste0("- `data/", safe, ".csv`: ", if (es) "datos del estudio; el diccionario est\u00e1 en" else "data of the study; dictionary in", " `", safe, "_dictionary.csv`"),
-    if (!is.null(originals)) if (es) "- `original/`: archivos originales, con su procedencia, fecha y huella en `provenance.csv`" else
-      "- `original/`: original files, with address, date and hash in `provenance.csv`",
-    if (length(code)) paste0("- `code/`: ", paste(basename(code), collapse = ", ")),
-    if (length(bib)) if (es) "- `sources.bib`: referencias de las fuentes" else "- `sources.bib`: references of the sources",
-    if (es) "- `session.txt`: versiones de R y de los paquetes" else "- `session.txt`: versions of R and packages", "",
-    if (length(cites)) c(h("Sources", "Fuentes"), "", paste("-", unname(cites)), ""),
-    h("Licence", "Licencia"), "", if (is.null(lic)) (if (es) "Pendiente de indicar." else "To be stated.") else
-      paste0(lic$name, if (!is.na(lic$url)) paste0(" (", lic$url, ")"), "."), "",
-    if (es) "Los archivos originales conservan la licencia de su publicador." else "Original files keep the licence of their publisher.", "",
-    paste0(if (es) "Preparado con datareuseR " else "Prepared with datareuseR ", utils::packageVersion("datareuseR"), ", ", format(Sys.Date()), "."))
-  put(readme, sub("README.md"))
-  meta <- list("@context" = "https://schema.org/", "@type" = "Dataset", name = title,
-               description = if (is.null(description)) title else description,
-               creator = lapply(authors, function(a) list("@type" = "Person", name = a)), dateCreated = format(Sys.Date()),
-               license = if (!is.null(lic) && !is.na(lic$url)) lic$url,
-               isBasedOn = unname(unlist(lapply(sources, function(s) .dr_url_datasets(s$datasets)))))
-  meta <- meta[!vapply(meta, is.null, logical(1))]
-  put(jsonlite::toJSON(meta, auto_unbox = TRUE, pretty = TRUE), sub("metadata.jsonld"))
+  lic <- if (!is.null(licence)) l[l$licence_id == licence, ]
+  put(.dr_replication_readme(title, authors, description, safe, !is.null(originals), code, cites, lic, lang == "es"),
+      sub("README.md"))
+  put(.dr_replication_meta(title, authors, description, lic, sources), sub("metadata.jsonld"))
   files <- list.files(dir, recursive = TRUE)
   if (zip) {
     parts <- lapply(file.path(dir, files), function(f) readBin(f, "raw", file.size(f)))
@@ -211,4 +173,70 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
   }
   if (length(notes)) warning("Before publishing the folder:\n", paste0("- ", notes, collapse = "\n"), call. = FALSE)
   invisible(file.path(dir, files))
+}
+
+# What to look at before sharing: personal data and licences.
+.dr_replication_notes <- function(data, sources, licence, es) {
+  notes <- character(0)
+  say <- function(en, sp) notes <<- c(notes, if (es) sp else en)
+  for (n in names(data)) {
+    p <- grep("personal data", dr_describe(data[[n]])$note, value = FALSE)
+    found <- paste0(n, ": ", paste(names(data[[n]])[p], collapse = ", "), ".")
+    if (length(p)) say(paste("Possible personal data in", found), paste("Posibles datos personales en", found))
+  }
+  if (length(sources)) {
+    ids <- unique(unlist(lapply(sources, function(s) {
+      l <- s$distributions$licence_id
+      if (!length(l)) NA else unique(l)
+    })))
+    # The licence of the result is checked together with those of the sources.
+    comp <- dr_licence_compatible(ids)
+    if (!isTRUE(comp$compatible)) {
+      why <- paste(comp$reasons, collapse = "; ")
+      say(paste("Check the licences of the sources:", why), paste("Revisa las licencias de las fuentes:", why))
+    } else if (!is.null(licence) && !licence %in% comp$result_licence && !(length(ids) == 1 && licence %in% ids)) {
+      say(paste0("The licences of the sources suggest ", paste(comp$result_licence, collapse = " or "), ", not ",
+                 licence, "."),
+          paste0("Las licencias de las fuentes piden ", paste(comp$result_licence, collapse = " o "), ", no ", licence,
+                 "."))
+    }
+  }
+  if (is.null(licence)) {
+    say("Your data have no licence: without it, others cannot reuse them.",
+        "Tus datos no tienen licencia: sin ella, nadie puede reutilizarlos.")
+  }
+  notes
+}
+
+.dr_replication_readme <- function(title, authors, description, tables, originals, code, cites, lic, es) {
+  B <- function(en, sp) if (es) sp else en
+  c(paste("#", title), "", paste(authors, collapse = ", "), "", if (!is.null(description)) c(description, ""),
+    B("## Content", "## Contenido"), "",
+    paste0("- `data/", tables, ".csv`: ", B("data of the study; dictionary in",
+                                            "datos del estudio; el diccionario est\u00e1 en"),
+           " `", tables, "_dictionary.csv`"),
+    if (originals) B("- `original/`: original files, with address, date and hash in `provenance.csv`",
+                     "- `original/`: archivos originales, con su procedencia, fecha y huella en `provenance.csv`"),
+    if (length(code)) paste0("- `code/`: ", paste(basename(code), collapse = ", ")),
+    if (length(cites)) B("- `sources.bib`: references of the sources", "- `sources.bib`: referencias de las fuentes"),
+    B("- `session.txt`: versions of R and packages", "- `session.txt`: versiones de R y de los paquetes"), "",
+    if (length(cites)) c(B("## Sources", "## Fuentes"), "", paste("-", unname(cites)), ""),
+    B("## Licence", "## Licencia"), "",
+    if (is.null(lic)) B("To be stated.", "Pendiente de indicar.") else
+      paste0(lic$name, if (!is.na(lic$url)) paste0(" (", lic$url, ")"), "."), "",
+    B("Original files keep the licence of their publisher.",
+      "Los archivos originales conservan la licencia de su publicador."), "",
+    paste0(B("Prepared with datareuseR ", "Preparado con datareuseR "), utils::packageVersion("datareuseR"), ", ",
+           format(Sys.Date()), "."))
+}
+
+# Metadata that repositories and search engines read (schema.org).
+.dr_replication_meta <- function(title, authors, description, lic, sources) {
+  meta <- list(
+    "@context" = "https://schema.org/", "@type" = "Dataset", name = title,
+    description = if (is.null(description)) title else description,
+    creator = lapply(authors, function(a) list("@type" = "Person", name = a)), dateCreated = format(Sys.Date()),
+    license = if (!is.null(lic) && !is.na(lic$url)) lic$url,
+    isBasedOn = unname(unlist(lapply(sources, function(s) .dr_url_datasets(s$datasets)))))
+  jsonlite::toJSON(meta[!vapply(meta, is.null, NA)], auto_unbox = TRUE, pretty = TRUE)
 }
