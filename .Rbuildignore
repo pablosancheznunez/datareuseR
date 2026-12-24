@@ -8,3 +8,6 @@
 ^cran-comments\.md$
 ^correo-cran\.txt$
 ^tools$
+^clase$
+^validacion$
+^\.zenodo\.json$

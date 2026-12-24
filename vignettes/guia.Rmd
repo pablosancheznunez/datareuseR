@@ -22,10 +22,14 @@ library(datareuseR)
 dr_app("es")
 ```
 
-Se abre una aplicación en el navegador con cuatro pasos: buscar, revisar,
-gráficos y guardar. Al final muestra el código de R que repite lo que has
-hecho, útil para aprender y para que tu trabajo sea reproducible. Los archivos
-no salen de tu ordenador.
+Se abre una aplicación en el navegador. La pista de arriba muestra el recorrido
+de tus datos (origen, limpieza, combinación, filtros e informe) y cuántas filas
+quedan en cada paso. Cada gráfico o tabla se puede añadir a un informe, que se
+guarda para Word con tus comentarios. En «Cita y código» está el código de R que
+repite lo que has hecho, útil para aprender y para que tu trabajo sea
+reproducible. Los archivos no salen de tu ordenador.
+
+Para probarla sin instalar nada hay una [versión web](https://pablosancheznunez.com/datareuseR/).
 
 El resto de la guía hace lo mismo con código.
 
@@ -120,6 +124,35 @@ Elige bien el resumen: los préstamos se suman, los porcentajes no.
 
 `dr_relations(d)` busca asociaciones entre columnas. Sirve para explorar: con
 muchas parejas, alguna sale por azar, y una asociación no es una causa.
+
+`dr_caption()` describe un gráfico con palabras, para el pie de figura o como
+texto alternativo. Dice qué muestran los datos; el porqué lo pones tú.
+
+```{r, fig.show = "hide"}
+p <- dr_plot(d, "year", "loans", fun = "sum", lang = "es")
+dr_caption(p, labels = c(loans = "préstamos"))
+```
+
+### Combinar conjuntos de datos
+
+Hay dos maneras. `dr_stack()` pone juntas las filas de archivos con las mismas
+columnas, por ejemplo uno por año:
+
+```{r}
+s <- dr_stack(list("2024" = d[d$year == 2024, ], "2025" = d[d$year == 2025, ]))
+s
+```
+
+`dr_join()` añade columnas de otro conjunto, aunque la clave esté escrita de otra
+forma (mayúsculas, tildes):
+
+```{r}
+poblacion <- data.frame(municipio = c("GETAFE", "Leganes"), habitantes = c(185000, 192000))
+dr_join(d, poblacion, c(municipality = "municipio"))
+```
+
+Antes de publicar el resultado, comprueba con `dr_licence_compatible()` que las
+licencias se pueden combinar.
 
 ## 5. Llevarlo a un texto
 

@@ -59,15 +59,42 @@
   m
 }
 
+# Reports can also have pictures and paragraphs.
+.dr_is_picture <- function(x) is.character(x) && length(x) == 1 && !is.na(x) && grepl("[.]png$", x, ignore.case = TRUE) && file.exists(x)
+
+.dr_png_size <- function(file) {
+  b <- as.integer(readBin(file, "raw", 24))
+  if (length(b) < 24 || !identical(b[2:4], c(80L, 78L, 71L))) stop("It is not a PNG image: ", basename(file), call. = FALSE)
+  c(sum(b[17:20] * 256^(3:0)), sum(b[21:24] * 256^(3:0)))
+}
+
 .dr_docx <- function(file, tables, titles, note, lang, digits) {
+  office <- "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  pic <- "http://schemas.openxmlformats.org/drawingml/2006/picture"
   p <- function(txt, bold = FALSE, italic = FALSE, size = 22, keep = FALSE) {
     paste0("<w:p><w:pPr>", if (keep) "<w:keepNext/>", "<w:spacing w:before=\"40\" w:after=\"40\"/></w:pPr><w:r><w:rPr>",
            if (bold) "<w:b/>", if (italic) "<w:i/>", "<w:sz w:val=\"", size, "\"/></w:rPr><w:t xml:space=\"preserve\">",
            .dr_xml(txt), "</w:t></w:r></w:p>")
   }
   line <- function(side) paste0("<w:", side, " w:val=\"single\" w:sz=\"8\" w:space=\"0\" w:color=\"000000\"/>")
+  pics <- which(vapply(tables, .dr_is_picture, logical(1)))
   body <- vapply(seq_along(tables), function(i) {
     d <- tables[[i]]
+    if (i %in% pics) {
+      # Full width of the text, at the proportions of the image; 9525 EMU per pixel.
+      px <- .dr_png_size(d)
+      cx <- 6100000
+      cy <- round(cx * px[2] / px[1])
+      k <- match(i, pics)
+      size <- paste0("cx=\"", format(cx, scientific = FALSE), "\" cy=\"", format(cy, scientific = FALSE), "\"")
+      return(paste0(if (nzchar(titles[i])) p(titles[i], bold = TRUE, keep = TRUE),
+        "<w:p><w:r><w:drawing><wp:inline><wp:extent ", size, "/><wp:docPr id=\"", k, "\" name=\"Figure ", k, "\" descr=\"",
+        .dr_xml(if (is.null(attr(d, "alt"))) titles[i] else attr(d, "alt")), "\"/><a:graphic><a:graphicData uri=\"", pic, "\"><pic:pic><pic:nvPicPr><pic:cNvPr id=\"", k,
+        "\" name=\"image", k, ".png\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rId", k,
+        "\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext ", size,
+        "/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"))
+    }
+    if (is.character(d)) return(paste0(if (nzchar(titles[i])) p(titles[i], bold = TRUE, size = 28, keep = TRUE), paste0(vapply(d, p, ""), collapse = ""), p("")))
     m <- .dr_display(d, lang, digits)
     num <- vapply(d, is.numeric, logical(1))
     cell <- function(txt, j, head) {
@@ -87,12 +114,13 @@
            if (nzchar(note)) p(note, italic = TRUE, size = 18), p(""))
   }, character(1))
   # Wide tables go on a landscape page.
-  wide <- max(vapply(tables, ncol, integer(1))) > 7
+  wide <- any(vapply(tables, function(d) is.data.frame(d) && ncol(d) > 7, logical(1)))
   size <- if (wide) "<w:pgSz w:w=\"16838\" w:h=\"11906\" w:orient=\"landscape\"/>" else "<w:pgSz w:w=\"11906\" w:h=\"16838\"/>"
-  .dr_zip(file, list(
+  parts <- list(
     "[Content_Types].xml" = .dr_xml_raw(
       "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ",
-      "ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ",
+      "ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>",
+      if (length(pics)) "<Default Extension=\"png\" ContentType=\"image/png\"/>", "<Default Extension=\"xml\" ",
       "ContentType=\"application/xml\"/><Override PartName=\"/word/document.xml\" ",
       "ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>"),
     "_rels/.rels" = .dr_xml_raw(
@@ -100,10 +128,20 @@
       "Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" ",
       "Target=\"word/document.xml\"/></Relationships>"),
     "word/document.xml" = .dr_xml_raw(
-      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>",
+      "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"", office,
+      "\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" ",
+      "xmlns:pic=\"", pic, "\"><w:body>",
       paste0(body, collapse = ""), "<w:sectPr>", size,
       "<w:pgMar w:top=\"1134\" w:right=\"1134\" w:bottom=\"1134\" w:left=\"1134\" w:header=\"708\" w:footer=\"708\" w:gutter=\"0\"/>",
-      "</w:sectPr></w:body></w:document>")))
+      "</w:sectPr></w:body></w:document>"))
+  if (length(pics)) {
+    k <- seq_along(pics)
+    parts[["word/_rels/document.xml.rels"]] <- .dr_xml_raw(
+      "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">",
+      paste0("<Relationship Id=\"rId", k, "\" Type=\"", office, "/image\" Target=\"media/image", k, ".png\"/>", collapse = ""), "</Relationships>")
+    for (i in k) parts[[paste0("word/media/image", i, ".png")]] <- readBin(tables[[pics[i]]], "raw", file.size(tables[[pics[i]]]))
+  }
+  .dr_zip(file, parts)
 }
 
 .dr_col_letters <- function(n) {
@@ -205,10 +243,14 @@
 #'
 #' Word, LaTeX and HTML are meant to be read: numbers are rounded and
 #' written in the style of the language. Excel and CSV keep the values in
-#' full. For charts, use the argument `file` of [dr_plot()].
+#' full. For one chart, use the argument `file` of [dr_plot()].
+#'
+#' To put a report together, Word and HTML also take, in the same list,
+#' texts and the paths of charts saved as `.png`.
 #'
 #' @param x A data frame, or a named list of them: several tables in Word,
-#'   LaTeX and HTML, and several sheets in Excel.
+#'   LaTeX and HTML, and several sheets in Excel. In Word and HTML the list
+#'   can also have texts and paths of `.png` files.
 #' @param file Path ending in `.docx`, `.xlsx`, `.tex`, `.csv` or `.html`.
 #' @param title Title of the tables; by default, the names of the list.
 #' @param note Note under each table, e.g. the source.
@@ -223,6 +265,9 @@
 #' f <- tempfile(fileext = ".docx")
 #' dr_export(tab, f, title = "Table 1. Loans by municipality")
 #' dr_export(list(Data = d, Columns = dr_describe(d)), sub("docx", "xlsx", f))
+#' png <- tempfile(fileext = ".png")
+#' p <- dr_plot(d, "year", "loans", fun = "sum", file = png)
+#' dr_export(list("Figure 1" = png, dr_caption(p), "Table 1" = tab), f)
 dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), digits = 3) {
   lang <- match.arg(lang)
   ext <- tolower(sub("^.*\\.", "", basename(file)))
@@ -230,10 +275,12 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
     stop("`file` must end in .docx, .xlsx, .tex, .csv or .html.", call. = FALSE)
   }
   if (is.data.frame(x)) x <- list(x)
-  if (!length(x) || !all(vapply(x, is.data.frame, logical(1)))) {
-    stop("`x` must be a data frame or a list of data frames.", call. = FALSE)
+  rich <- ext %in% c("docx", "html")
+  if (!length(x) || !all(vapply(x, function(d) is.data.frame(d) || (rich && is.character(d)), logical(1)))) {
+    stop("`x` must be a data frame or a list of data frames; Word and HTML also take texts and .png files.", call. = FALSE)
   }
   x <- lapply(x, function(d) {
+    if (!is.data.frame(d)) return(d)
     if (!ncol(d)) stop("A table has no columns.", call. = FALSE)
     d <- as.data.frame(d, stringsAsFactors = FALSE)
     d[] <- lapply(d, function(v) if (is.factor(v) || is.list(v)) vapply(v, function(z) paste(z, collapse = "; "), character(1)) else
@@ -249,10 +296,21 @@ dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), di
     out <- .dr_latex(x, titles, note, lang, digits)
   } else if (ext == "html") {
     body <- unlist(lapply(seq_along(x), function(i) {
+      h <- if (nzchar(titles[i]) && length(x) > 1) paste0("<h2>", .dr_esc(titles[i]), "</h2>")
+      if (.dr_is_picture(x[[i]])) {
+        .dr_png_size(x[[i]])
+        alt <- if (is.null(attr(x[[i]], "alt"))) titles[i] else attr(x[[i]], "alt")
+        raw <- readBin(x[[i]], "raw", file.size(x[[i]]))
+        return(c(h, paste0("<img alt=\"", .dr_esc(alt), "\" src=\"data:image/png;base64,", gsub("\n", "", jsonlite::base64_enc(raw)), "\">")))
+      }
+      if (!length(x[[i]])) return(if (i > 1) h)
+      if (is.character(x[[i]])) return(c(h, paste0("<p>", .dr_esc(x[[i]]), "</p>")))
       m <- .dr_display(x[[i]], lang, digits)
-      c(if (nzchar(titles[i]) && length(x) > 1) paste0("<h2>", .dr_esc(titles[i]), "</h2>"), .dr_table(colnames(m), m))
+      c(h, .dr_table(colnames(m), m))
     }))
-    return(.dr_page(file, if (length(x) == 1 && nzchar(titles[1])) titles[1] else if (lang == "es") "Tablas" else "Tables", lang, body, note))
+    # A name without contents at the beginning is the title of the report.
+    named <- nzchar(titles[1]) && (length(x) == 1 || !length(x[[1]]))
+    return(.dr_page(file, if (named) titles[1] else if (lang == "es") "Tablas" else "Tables", lang, body, note))
   } else {
     if (ext == "docx") .dr_docx(file, x, titles, note, lang, digits) else
       .dr_xlsx(file, x, if (any(nzchar(nm))) nm else if (is.null(title)) "Data" else title)

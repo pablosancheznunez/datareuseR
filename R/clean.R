@@ -42,11 +42,18 @@
                           grepl(s, line, fixed = TRUE), numeric(1)))]
 }
 
-# Lower case without accents.
+# Lower case without accents, for the languages with Latin letters.
 .dr_fold <- function(x) {
-  from <- paste0("\u00e1\u00e0\u00e2\u00e3\u00e4\u00e5\u00e9\u00e8\u00ea\u00eb\u00ed\u00ec\u00ee\u00ef",
-                 "\u00f3\u00f2\u00f4\u00f5\u00f6\u00fa\u00f9\u00fb\u00fc\u00f1\u00e7\u00fd")
-  chartr(from, "aaaaaaeeeeiiiiooooouuuuncy", tolower(x))
+  x <- tolower(enc2utf8(as.character(x)))
+  x <- gsub("\u00df", "ss", gsub("\u00e6", "ae", gsub("\u0153", "oe", x, fixed = TRUE), fixed = TRUE), fixed = TRUE)
+  from <- paste0("\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5\u00e7\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef",
+                 "\u00f0\u00f1\u00f2\u00f3\u00f4\u00f5\u00f6\u00f8\u00f9\u00fa\u00fb\u00fc\u00fd\u00ff\u0101",
+                 "\u0103\u0105\u0107\u0109\u010b\u010d\u010f\u0111\u0113\u0115\u0117\u0119\u011b\u011d\u011f",
+                 "\u0121\u0123\u0125\u0127\u0129\u012b\u012d\u012f\u0131\u0135\u0137\u013a\u013c\u013e\u0142",
+                 "\u0144\u0146\u0148\u014d\u014f\u0151\u0155\u0157\u0159\u015b\u015d\u015f\u0161\u0163\u0165",
+                 "\u0169\u016b\u016d\u016f\u0171\u0173\u0175\u0177\u017a\u017c\u017e\u0219\u021b\u00ba\u00aa")
+  chartr(from, paste0("aaaaaaceeeeiiiidnoooooouuuuyyaaaccccddeeeeegggghhiiiiijkllll",
+                      "nnnooorrrssssttuuuuuuwyzzzstoa"), x)
 }
 
 .dr_simple_names <- function(x) {
@@ -54,7 +61,7 @@
   x <- gsub("(?<=[A-Za-z][a-z])(?=[A-Z][a-z])", "_", x, perl = TRUE)
   x <- gsub("\\ba\u00f1o", "anio", tolower(x), perl = TRUE)
   x <- .dr_fold(x)
-  x <- gsub("^_+|_+$", "", gsub("[^a-z0-9]+", "_", x))
+  x <- gsub("^_+|_+$", "", gsub("[^\\p{L}\\p{N}]+", "_", x, perl = TRUE))
   ifelse(grepl("^[0-9]", x), paste0("x", x), x)
 }
 
@@ -198,7 +205,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     last <- max(which(n > 1), 0)
     tail <- if (last > 0) seq_len(nrow(tab))[-seq_len(last)] else integer(0)
     cell <- vapply(tail, function(i) paste(unlist(tab[i, ]), collapse = ""), character(1))
-    is_note <- grepl("^(fuente|source|quelle|nota|note|\\(|\\*|\\.+$)", cell, ignore.case = TRUE) | nchar(cell) > 60
+    is_note <- grepl("^(fuente|fonte|source|quelle|bron|kilde|kalla|lahde|zdroj|zrodlo|nota|note|\\(|\\*|\\.+$)", .dr_fold(cell)) | nchar(cell) > 60
     if (any(is_note)) {
       out <- tail[which(is_note)[1]:length(tail)]
       note("rows_below", n = length(out), detail = paste("Removed under the table:",
@@ -319,7 +326,11 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   list(data = tab, log = log)
 }
 
-.dr_is_total <- function(x) grepl("^(total|totales|total general|suma|sum)$", tolower(trimws(x)))
+.dr_is_total <- function(x) {
+  .dr_fold(trimws(x)) %in% c("total", "totals", "totales", "total general", "grand total", "suma", "sum", "summe", "gesamt",
+    "insgesamt", "totale", "totaal", "totalt", "ensemble", "ogolem", "razem", "celkem", "spolu", "yhteensa", "i alt", "osszesen",
+    "\u03c3\u03cd\u03bd\u03bf\u03bb\u03bf", "\u03c3\u03c5\u03bd\u03bf\u03bb\u03bf")
+}
 
 .dr_csv_lines <- function(d) {
   q <- function(v) {

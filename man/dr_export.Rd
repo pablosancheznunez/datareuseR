@@ -8,7 +8,8 @@ dr_export(x, file, title = NULL, note = "", lang = c("en", "es"), digits = 3)
 }
 \arguments{
 \item{x}{A data frame, or a named list of them: several tables in Word,
-LaTeX and HTML, and several sheets in Excel.}
+LaTeX and HTML, and several sheets in Excel. In Word and HTML the list
+can also have texts and paths of \code{.png} files.}
 
 \item{file}{Path ending in \code{.docx}, \code{.xlsx}, \code{.tex}, \code{.csv} or \code{.html}.}
 
@@ -31,7 +32,10 @@ by the extension of the file, without other packages or programs.
 \details{
 Word, LaTeX and HTML are meant to be read: numbers are rounded and
 written in the style of the language. Excel and CSV keep the values in
-full. For charts, use the argument \code{file} of \code{\link[=dr_plot]{dr_plot()}}.
+full. For one chart, use the argument \code{file} of \code{\link[=dr_plot]{dr_plot()}}.
+
+To put a report together, Word and HTML also take, in the same list,
+texts and the paths of charts saved as \code{.png}.
 }
 \examples{
 d <- dr_read(dr_example("loans_csv"))
@@ -39,4 +43,7 @@ tab <- dr_aggregate(d, "municipality", "loans", "sum")
 f <- tempfile(fileext = ".docx")
 dr_export(tab, f, title = "Table 1. Loans by municipality")
 dr_export(list(Data = d, Columns = dr_describe(d)), sub("docx", "xlsx", f))
+png <- tempfile(fileext = ".png")
+p <- dr_plot(d, "year", "loans", fun = "sum", file = png)
+dr_export(list("Figure 1" = png, dr_caption(p), "Table 1" = tab), f)
 }

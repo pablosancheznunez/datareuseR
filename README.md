@@ -11,9 +11,16 @@ library(datareuseR)
 dr_app()              # dr_app("es") in Spanish
 ```
 
-Search for data or open your own file, review it, draw charts, and save clean
-data, tables for Word or Excel, charts at 300 dpi, a report, the citation, and
-the R code that repeats it all. It runs on your computer.
+![The application, with a chart of three museums](.github/app.jpg)
+
+Search for data or open your own file, combine it with another, filter it,
+draw charts, summarise by groups, measure trends and associations, and gather
+the results in a report for Word. It also saves the clean data, the citation
+and the R code that repeats it all. It runs on your computer.
+
+To try it without installing anything, open the [web version](https://pablosancheznunez.com/datareuseR/).
+Many portals do not allow downloads from a web page: there, download the file
+yourself and open it. The installed version has no such limit.
 
 ## Installation
 
@@ -38,13 +45,24 @@ browseURL(r$files[["report"]])
 | Find | `dr_search()`, `dr_dataset()`, `dr_download()`: datasets from data.europa.eu, including national catalogues such as datos.gob.es; filters by country, licence, date and high-value datasets; `dr_source()`: data from anywhere else; `dr_check_links()` and `dr_verify()`: broken links, and data that changed after the download |
 | Assess | `dr_licence_normalise()`, `dr_format_normalise()`, `dr_stars()` (five-star open data), `dr_metadata_check()` (DCAT-AP checklist by FAIR dimension, with the official MQA score), `dr_profile()` (publishers and infomediaries), `dr_licence_compatible()` (can these data be combined?), `dr_report()` (HTML report) |
 | Prepare | `dr_read()`: CSV, Excel, JSON, GeoJSON and ZIP files; `dr_check_csv()` and `dr_clean_csv()`: find and fix problems, with a log of every change |
-| Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_compare()`: what changed between two versions; `dr_join()`: join data whose keys are written differently |
-| Visualise | `dr_plot()`, `dr_plot_search()`: charts with their source; `dr_explore()`: web report on the data |
-| Write | `dr_protocol()`: record of the search, with counts and text for the methods section; `dr_codebook()`: data dictionary; `dr_cite()`: citations, as text or BibTeX; `dr_export()`: tables for Word, Excel and LaTeX |
+| Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_compare()`: what changed between two versions; `dr_stack()`: put together files with the same columns; `dr_join()`: join data whose keys are written differently |
+| Visualise | `dr_plot()`, `dr_plot_search()`: charts with their source; `dr_caption()`: description of a chart in words; `dr_explore()`: web report on the data |
+| Write | `dr_protocol()`: record of the search, with counts and text for the methods section; `dr_codebook()`: data dictionary; `dr_cite()`: citations, as text or BibTeX; `dr_export()`: tables for Word, Excel and LaTeX, and reports with charts and texts |
 | Share | `dr_replication()`: folder with data, code, dictionary, sources and licences, ready to deposit; `dr_dcat()`, `dr_write_dcat()`, `dr_validate_dcat()`: DCAT-AP metadata |
 
 Licences and formats are kept in tables that `dr_update_tables()` brings up to
 date without installing a new version.
+
+## Does it read files correctly?
+
+It was tested with 222 real files of 14 countries. In the 212 with data,
+10,837,939 values were compared with an independent reading: 3 were different.
+See the [method, results and limits](validacion/README.md).
+
+## For class
+
+[Exercises in Spanish](clase), with data, solutions and rubric; they can also
+be [opened on the web](https://pablosancheznunez.com/datareuseR/clase/).
 
 ## What it does not do
 

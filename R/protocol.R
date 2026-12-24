@@ -86,7 +86,7 @@ dr_protocol <- function(x, include = NULL, reason = NULL, lang = c("en", "es")) 
 .dr_protocol_text <- function(s, n, ex, lang) {
   es <- lang == "es"
   one <- vapply(seq_len(nrow(s)), function(i) {
-    q <- if (nzchar(s$query[i])) paste0("\"", s$query[i], "\"") else if (es) "(sin texto)" else "(no text)"
+    q <- if (s$query[i] == "(not recorded)") (if (es) "b\u00fasqueda no registrada" else "search not recorded") else if (nzchar(s$query[i])) paste0("\"", s$query[i], "\"") else if (es) "(sin texto)" else "(no text)"
     fil <- if (nzchar(s$filters[i])) paste0(if (es) ", con los filtros " else ", with the filters ", s$filters[i]) else ""
     when <- if (is.na(s$date[i])) if (es) "en fecha no registrada" else "on an unrecorded date" else
       paste(if (es) "el" else "on", substr(s$date[i], 1, 10))

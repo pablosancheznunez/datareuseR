@@ -149,3 +149,94 @@ print.dr_join <- function(x, ...) {
   show("Not used from y:", x$unmatched_y_keys)
   invisible(x)
 }
+
+#' Put several files with the same structure together
+#'
+#' Publishers often split a dataset in one file per year or per region. This
+#' function puts their rows together. Columns are matched by name, ignoring
+#' case, accents and signs, and a new column says where each row comes from.
+#'
+#' To add columns from another dataset, use [dr_join()]. Before publishing the
+#' result, check the licences with [dr_licence_compatible()].
+#'
+#' @param x A list of data frames, preferably with names, or the paths of the
+#'   files, which are read with [dr_read()].
+#' @param source Name of the column that identifies the origin of each row,
+#'   with the names of the list or of the files. `NULL` to omit it.
+#' @param ... Arguments for [dr_read()] when `x` has paths.
+#' @return A list with class `dr_stack`: `data`, `columns` (each column, in how
+#'   many files it is, from which ones it is missing, and whether it had to be
+#'   turned into text) and `repeated` (rows equal in everything but the
+#'   origin; they are kept).
+#' @export
+#' @examples
+#' d <- dr_read(dr_example("loans_csv"))
+#' s <- dr_stack(list("2024" = d[d$year == 2024, ], "2025" = d[d$year == 2025, ]))
+#' s
+#' head(s$data)
+dr_stack <- function(x, source = "source", ...) {
+  if (is.data.frame(x)) stop("`x` must be a list of data frames or several paths.", call. = FALSE)
+  if (is.character(x)) {
+    n <- basename(x)
+    x <- lapply(x, dr_read, ...)
+    names(x) <- n
+  }
+  if (length(x) < 2 || !all(vapply(x, is.data.frame, logical(1)))) stop("Give at least two data frames or files.", call. = FALSE)
+  if (is.null(names(x))) names(x) <- rep("", length(x))
+  names(x)[!nzchar(names(x))] <- seq_along(x)[!nzchar(names(x))]
+  names(x) <- make.unique(names(x))
+  x <- lapply(x, .dr_prepare)
+  keys <- lapply(x, function(d) make.unique(.dr_simple_names(names(d)), sep = "_"))
+  all <- unique(unlist(keys))
+  name <- vapply(all, function(k) {
+    i <- which(vapply(keys, function(v) k %in% v, logical(1)))[1]
+    names(x[[i]])[match(k, keys[[i]])]
+  }, character(1))
+  name <- make.unique(unname(name), sep = "_")
+  if (length(Reduce(intersect, keys)) == 0) stop("The files have no column in common.", call. = FALSE)
+  kind <- function(v) if (inherits(v, "Date")) "date" else if (is.numeric(v)) "number" else if (is.logical(v)) "logical" else "text"
+  info <- vector("list", length(all))
+  cols <- lapply(seq_along(all), function(j) {
+    v <- Map(function(d, k) {
+      i <- match(all[j], k)
+      if (is.na(i)) NULL else d[[i]]
+    }, x, keys)
+    here <- !vapply(v, is.null, logical(1))
+    # Empty columns do not decide the type.
+    full <- here & vapply(v, function(z) any(!is.na(z)), logical(1))
+    t <- unique(vapply(v[full], kind, character(1)))
+    text <- length(t) > 1
+    info[[j]] <<- data.frame(column = name[j], files = sum(here), missing_from = paste(names(x)[!here], collapse = "; "),
+                             as_text = text, stringsAsFactors = FALSE)
+    t <- if (length(t) == 1) t else "text"
+    blank <- switch(t, date = as.Date(NA), number = NA_real_, logical = NA, NA_character_)
+    do.call(c, unname(Map(function(z, d) {
+      if (is.null(z) || !any(!is.na(z))) rep(blank, nrow(d)) else if (t == "text") as.character(z) else z
+    }, v, x)))
+  })
+  names(cols) <- name
+  data <- as.data.frame(cols, stringsAsFactors = FALSE, optional = TRUE)
+  names(data) <- name
+  rep <- sum(duplicated(data))
+  if (!is.null(source)) {
+    if (source %in% name) stop("There is already a column called '", source, "'; choose another name in `source`.", call. = FALSE)
+    data <- cbind(stats::setNames(data.frame(rep_len(names(x), length(x))[rep.int(seq_along(x), vapply(x, nrow, integer(1)))],
+                                             stringsAsFactors = FALSE), source), data)
+  }
+  rownames(data) <- NULL
+  info <- do.call(rbind, info)
+  if (any(info$as_text)) {
+    warning("Read as text, because the files have different types: ", paste(info$column[info$as_text], collapse = ", "), call. = FALSE)
+  }
+  structure(list(data = data, columns = info, repeated = rep), class = c("dr_stack", "list"))
+}
+
+#' @export
+print.dr_stack <- function(x, ...) {
+  n <- max(x$columns$files)
+  cat(sprintf("Stacked: %d rows, %d columns.\n", nrow(x$data), ncol(x$data)))
+  part <- x$columns[nzchar(x$columns$missing_from), ]
+  if (nrow(part)) cat("Not in all files: ", paste0(part$column, " (missing from ", part$missing_from, ")", collapse = "; "), "\n", sep = "")
+  if (x$repeated) cat("Repeated rows, kept: ", x$repeated, "\n", sep = "")
+  invisible(x)
+}

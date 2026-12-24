@@ -5,8 +5,18 @@ change without notice.
 
 Use without code:
 
-* `dr_app()` opens an application, in English and Spanish, to search, review,
-  draw charts and save the results.
+* `dr_app()` opens an application, in English and Spanish, to search, combine,
+  filter, analyse and report. Charts show their values under the pointer,
+  results are gathered in a report for Word or the web, and the application
+  writes the R code that repeats everything. It is also on the web, without
+  installing anything.
+
+Combining datasets and describing charts:
+
+* `dr_stack()` puts together files with the same structure, such as one per
+  year, and says which columns are missing from which file.
+* `dr_caption()` describes a chart in words, for the figure caption or as
+  alternative text, with the figures of the data.
 
 For research:
 
@@ -18,11 +28,12 @@ For research:
   can be downloaded, analysed and cited like the others.
 * `dr_replication()` prepares a folder with everything needed to repeat a
   study, ready to deposit.
-* `dr_export()` saves tables for Word, Excel, LaTeX, CSV and HTML.
+* `dr_export()` saves tables for Word, Excel, LaTeX, CSV and HTML. In Word and
+  HTML it also takes charts and texts, to put a report together.
 * `dr_plot()` and `dr_plot_search()` gain `dpi`, 300 by default.
 * New vignette in Spanish, "Guía de datareuseR".
 
-Reading files, after testing 222 real files of 17 countries:
+Reading files, after testing 222 real files of 14 countries:
 
 * `dr_read()` reads Excel files (with 'readxl') and ZIP files, also when the
   portal gives them another extension.

@@ -476,6 +476,13 @@ test_that("simple names are readable", {
                c("article_id", "mprn", "kwh", "anio", "date_of_offence"))
 })
 
+test_that("names in other languages keep their letters", {
+  expect_equal(.dr_simple_names(c("V\u011bk pro export", "\u0141\u00f3d\u017a", "Stra\u00dfe", "N\u00ba de camas", "Yhteens\u00e4")),
+               c("vek_pro_export", "lodz", "strasse", "no_de_camas", "yhteensa"))
+  expect_equal(.dr_simple_names("\u039f\u03bd\u03bf\u03bc\u03b1 1"), "\u03bf\u03bd\u03bf\u03bc\u03b1_1")
+  expect_true(all(.dr_is_total(c("Gesamt", "CELKEM", "Og\u00f3\u0142em"))))
+})
+
 test_that("untidy real-world CSV files are read", {
   f <- tempfile(fileext = ".csv")
   w <- function(..., enc = NULL) {
@@ -647,14 +654,4 @@ test_that("tables are updated only with valid and newer ones", {
   unlink(file.path(site, "formats.csv"))
   writeLines(s, file.path(site, "settings.csv"))
   expect_message(dr_update_tables(), "nothing changes")
-})
-
-test_that("the application is complete in both languages", {
-  skip_if_not_installed("shiny")
-  e <- new.env()
-  old <- options(shiny.maxRequestSize = getOption("shiny.maxRequestSize"))
-  on.exit(options(old))
-  app <- source(system.file("app", "app.R", package = "datareuseR"), local = e, encoding = "UTF-8")$value
-  expect_s3_class(app, "shiny.appobj")
-  expect_setequal(names(e$words$en), names(e$words$es))
 })

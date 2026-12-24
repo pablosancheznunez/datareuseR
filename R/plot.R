@@ -196,6 +196,11 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     stop("`by` works with lines, scatter plots and maps.", call. = FALSE)
   }
   what <- if (is.null(y)) w[["rows"]] else paste0(y, " (", w[[fun]], ")")
+  # Details for dr_caption().
+  done <- function(a, ...) {
+    attr(a, "dr_chart") <- list(type = type, x = x, y = y, by = by, fun = fun, plain = FALSE, lang = lang, ...)
+    invisible(a)
+  }
   if (type == "bar") {
     a <- dr_aggregate(data, x, y, fun)
     a <- a[!is.na(a$value), , drop = FALSE]
@@ -210,7 +215,9 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     if (is.null(title)) title <- paste(what, w[["by"]], x)
     sub <- if (nrow(a) < total) sprintf("%s %d / %d", w[["first"]], nrow(a), total) else ""
     .dr_draw(function() .dr_bars(lab, a$value, title, sub, source, lang), file, width, height, dpi)
-    return(invisible(a))
+    out <- done(a, total = total)
+    attr(out, "dr_chart")$plain <- identical(what, y)
+    return(invisible(out))
   }
   if (type == "line") {
     g <- if (is.null(by)) factor(rep("", nrow(data))) else .dr_fold_levels(data[[by]], 8, w)
@@ -251,7 +258,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
       .dr_titles(title, "", source, !is.null(by))
     }, file, width, height, dpi)
     if (is.null(by)) a$group <- NULL
-    return(invisible(a))
+    return(done(a))
   }
   if (type == "histogram") {
     v <- data[[x]][!is.na(data[[x]])]
@@ -270,7 +277,8 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
       graphics::axis(1, at = at, labels = .dr_ticks(at, lang), tick = FALSE, col.axis = .dr_ink2, cex.axis = 0.85, line = -0.6)
       .dr_titles(title, w[["freq"]], source)
     }, file, width, height, dpi)
-    return(invisible(data.frame(from = utils::head(h$breaks, -1), to = h$breaks[-1], rows = h$counts)))
+    return(done(data.frame(from = utils::head(h$breaks, -1), to = h$breaks[-1], rows = h$counts),
+                n = length(v), range = range(v), median = stats::median(v)))
   }
   ok <- !is.na(data[[x]]) & !is.na(data[[y]])
   if (!any(ok)) stop("There is nothing to draw.", call. = FALSE)
@@ -297,7 +305,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   }, file, width, height, dpi)
   names(a)[1:2] <- c(x, y)
   if (is.null(by)) a$group <- NULL
-  invisible(a)
+  done(a)
 }
 
 #' Plot the results of a search

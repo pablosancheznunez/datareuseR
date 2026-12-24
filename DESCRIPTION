@@ -3,8 +3,10 @@ Type: Package
 Title: Find, Assess, Analyse and Describe Open Data for Reuse
 Version: 1.0.0
 Authors@R: 
-    person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
-           comment = c(ORCID = "0000-0001-7845-9506"))
+    c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0001-7845-9506")),
+    person("The Saira Project Authors", role = "cph",
+           comment = "Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS"))
 Description: Supports the reuse of open data and public sector information.
     Searches the official portal for European data
     <https://data.europa.eu>, which harvests national catalogues such as
@@ -21,12 +23,14 @@ Description: Supports the reuse of open data and public sector information.
     headers, numeric formats, total rows), with a log of every change.
     Explores the data with descriptions, summaries by group, trends,
     associations, charts and web reports, compares two versions of a dataset
-    and joins datasets whose keys are written differently. Supports research
+    stacks files with the same structure and joins datasets whose keys are
+    written differently. Supports research
     with records of searches, data dictionaries, tables for word processors
     and folders to share a study. Describes and validates datasets with
     DCAT-AP metadata in the linked-data format JSON-LD. Includes an
     application to use it without writing code.
 License: MIT + file LICENSE
+Copyright: inst/COPYRIGHTS
 Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)

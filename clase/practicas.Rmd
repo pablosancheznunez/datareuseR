@@ -1,0 +1,223 @@
+---
+title: "Prácticas con datos abiertos"
+subtitle: "`r if (params$soluciones) 'Con soluciones, para el profesorado' else 'Para el alumnado'`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 1
+    theme: readable
+params:
+  soluciones: false
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = params$soluciones, eval = params$soluciones,
+                      include = params$soluciones, fig.width = 7, fig.height = 4.2)
+library(datareuseR)
+s <- params$soluciones
+```
+
+Cinco prácticas para aprender a encontrar, limpiar, analizar, citar y
+compartir datos abiertos. No necesitan conexión a internet, salvo los apartados
+*Para ampliar*. Los datos son inventados, menos los de la práctica 1, que son
+una respuesta real de data.europa.eu.
+
+**Antes de empezar:**
+
+```{r, include = TRUE, echo = TRUE, eval = FALSE}
+install.packages(c("remotes", "shiny", "readxl"))
+remotes::install_github("pablosancheznunez/datareuseR")
+library(datareuseR)
+```
+
+Descarga la carpeta `datos` y ponla en tu carpeta de trabajo. Las prácticas 2
+y 3 también se pueden hacer sin código, con `dr_app("es")`.
+
+# 1. Encontrar datos y justificar la elección
+
+*45 minutos. Aprenderás a leer una búsqueda, a distinguir licencias y a
+explicar en un trabajo por qué elegiste unos datos.*
+
+```{r, include = TRUE, echo = TRUE, eval = TRUE}
+res <- dr_parse_search(dr_example("search_bibliotecas"))
+```
+
+1. ¿Cuántos conjuntos de datos hay? ¿Qué publicadores tienen más?
+2. ¿Qué licencias aparecen? ¿Cuántas distribuciones no tienen una reconocible?
+3. Necesitas archivos CSV o Excel. ¿Cuántos conjuntos te sirven?
+4. Escribe el párrafo de metodología con `dr_protocol()`.
+5. ¿Puedes mezclar datos CC-BY-SA-4.0 con datos ODbL-1.0 y publicar el
+   resultado? ¿Y CC-BY-4.0 con CC0-1.0?
+
+```{r}
+# 1
+nrow(res$datasets)
+head(sort(table(res$datasets$publisher), decreasing = TRUE), 5)
+# 2
+table(res$distributions$licence_id, useNA = "ifany")
+# 3
+sirve <- grepl("CSV|XLS", res$datasets$formats)
+sum(sirve)
+# 4
+dr_protocol(res, include = sirve, reason = "sin CSV ni Excel", lang = "es")
+# 5
+dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))$compatible
+dr_licence_compatible(c("CC-BY-4.0", "CC0-1.0"))$compatible
+```
+
+```{asis, echo = s}
+**Para comentar.** `legal-notice` significa que hay un aviso legal y alguien
+tiene que leerlo: no es ni abierta ni cerrada hasta entonces. En la 5, las dos
+primeras licencias obligan cada una a publicar el resultado con ella misma, y no
+se pueden cumplir a la vez.
+```
+
+*Para ampliar:* repite la búsqueda en directo con `dr_search()` sobre un tema
+tuyo.
+
+# 2. Limpiar un archivo descuidado
+
+*45 minutos. Aprenderás a detectar problemas habituales y a dejar constancia de
+los cambios.*
+
+1. Abre `datos/visitas_museos.csv` con un editor de texto. Anota todos los
+   problemas que veas.
+2. Compara tu lista con `dr_check_csv()`. ¿Qué viste tú que no vio la función, y
+   al revés?
+3. Léelo con `dr_read()`. ¿Cuántas filas quedan? ¿Qué se ha quitado?
+4. ¿Cómo sabe el programa que `12.450` son doce mil y no doce?
+5. ¿Qué pasaría si el archivo no tuviera la columna de porcentajes?
+
+```{r}
+# 2
+chk <- dr_check_csv("datos/visitas_museos.csv")
+chk[!chk$pass, c("check", "detail")]
+# 3
+d <- dr_read("datos/visitas_museos.csv")
+d
+attr(d, "dr_log")[, c("step", "column", "detail")]
+```
+
+```{asis, echo = s}
+**Para comentar.** Problemas: título y unidad encima de la tabla, separador `;`,
+codificación antigua, punto de millar y coma decimal, `n.d.`, fila de total y
+fuente al pie. En la 4, los porcentajes usan coma decimal (`18,5`), y eso prueba
+que el punto separa millares. En la 5 no habría prueba: el programa dejaría la
+columna como texto, avisaría, y habría que decidir con `decimal = ","`.
+```
+
+# 3. Analizar y dibujar
+
+*60 minutos. Aprenderás a describir datos, elegir un resumen y hacer un gráfico
+que no engañe.*
+
+```{r, include = TRUE, echo = TRUE, eval = TRUE}
+d <- dr_read(dr_example("loans_csv"))
+```
+
+1. ¿Qué tipo tiene cada columna? ¿Falta algún dato?
+2. ¿Qué municipio presta más? ¿Y si comparas la media por biblioteca?
+3. Dibuja los préstamos totales por año. ¿Qué pasó en 2020?
+4. Dibuja los préstamos por biblioteca y guarda el gráfico a 300 ppp.
+5. `dr_relations(d)` dice que préstamos y superficie están muy asociados.
+   ¿Significa que ampliar una biblioteca aumenta los préstamos?
+
+```{r}
+# 1
+dr_describe(d)[, c("column", "type", "missing")]
+# 2
+dr_aggregate(d, "municipality", "loans", "sum")
+dr_aggregate(d, "municipality", "loans", "mean")
+# 3
+dr_plot(d, "year", "loans", fun = "sum", lang = "es")
+# 4
+dr_plot(d, "year", "loans", by = "library", fun = "sum", lang = "es", file = tempfile(fileext = ".png"))
+# 5
+head(dr_relations(d), 3)
+```
+
+```{asis, echo = s}
+**Para comentar.** En la 2, sumar favorece a los municipios con más bibliotecas;
+la media responde a otra pregunta. En la 3 hay una caída en 2020: el gráfico
+muestra cuándo, no por qué. En la 5, no: las bibliotecas grandes suelen estar
+donde hay más gente, y además cada biblioteca aparece diez veces, así que los
+datos no son independientes y los valores p son demasiado optimistas.
+```
+
+# 4. Unir fuentes y vigilar cambios
+
+*45 minutos. Aprenderás a cruzar datos de distintos publicadores y a saber qué
+cambió en una nueva versión.*
+
+1. Une las visitas a museos con `datos/poblacion.csv`. ¿Qué ha hecho la función
+   con «GETAFE» y «Leganes»?
+2. Calcula las visitas por habitante de cada municipio en 2025.
+3. ¿Qué cambió entre `visitas_v1.csv` y `visitas_v2.csv`?
+4. ¿Por qué conviene guardar el archivo original y la fecha de descarga?
+
+```{r}
+# 1
+v <- dr_read("datos/visitas_museos.csv")
+p <- dr_read("datos/poblacion.csv")
+j <- dr_join(v, p, by = "municipio")
+j
+# 2
+j25 <- subset(j$data, anio == 2025)
+m <- aggregate(visitas ~ municipio + habitantes, j25, sum)
+m$por_habitante <- round(m$visitas / m$habitantes, 3)
+m
+# 3
+dr_compare(dr_read("datos/visitas_v1.csv"), dr_read("datos/visitas_v2.csv"), key = c("museo", "anio"))
+```
+
+```{asis, echo = s}
+**Para comentar.** La unión no tiene en cuenta mayúsculas ni tildes, y avisa de lo
+que no casa (Pinto no tiene museos). En la 3 hay un museo menos, otro nuevo y una
+cifra corregida (3208 a 3280): sin la copia original, el cambio pasaría
+desapercibido y el análisis no se podría repetir.
+```
+
+# 5. Citar y compartir
+
+*45 minutos. Aprenderás a dejar un trabajo que otra persona pueda comprobar.*
+
+1. Describe con `dr_source()` una fuente que no esté en el portal y cítala en
+   texto y en BibTeX.
+2. Escribe el diccionario de los datos de préstamos, con el significado y la
+   unidad de tres variables.
+3. Prepara la carpeta del estudio con `dr_replication()`.
+4. Intercambia tu carpeta con otra persona. ¿Entiendes sus datos sin preguntarle
+   nada? ¿Qué falta?
+
+```{r}
+# 1
+f <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://example.org/prestamos",
+               licence = "CC-BY-4.0", date = 2025)
+cat(dr_cite(f, lang = "es"))
+cat(dr_cite(f, style = "bibtex", lang = "es"))
+# 2
+d <- dr_read(dr_example("loans_csv"))
+sig <- c(loans = "Préstamos en el año", users = "Usuarios activos", area_m2 = "Superficie")
+uni <- c(loans = "préstamos", users = "personas", area_m2 = "metros cuadrados")
+dr_codebook(d, sig, uni)
+# 3
+dir <- file.path(tempdir(), "estudio")
+dr_replication(dir, d, "Préstamos y superficie", "A. Alumna", sources = f, labels = sig, units = uni,
+               licence = "CC-BY-4.0", lang = "es")
+list.files(dir, recursive = TRUE)
+```
+
+```{asis, echo = s}
+**Para comentar.** En la 4 suelen faltar: qué cuenta exactamente cada variable, qué
+periodo cubre y qué se excluyó. Es el mejor argumento para escribir el diccionario
+mientras se trabaja, y no al final.
+```
+
+# Evaluación orientativa
+
+| Criterio | Insuficiente | Correcto | Excelente |
+|---|---|---|---|
+| Elección de los datos | Sin explicar | Fuente y licencia | Además, búsqueda y motivos de exclusión |
+| Limpieza | Cambios sin contar | Cambios descritos | Además, dudas resueltas con pruebas |
+| Análisis | Resumen inadecuado | Resumen y gráfico correctos | Además, límites de las conclusiones |
+| Reproducibilidad | Solo el resultado | Datos y código | Carpeta que otra persona repite sin ayuda |

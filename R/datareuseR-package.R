@@ -10,8 +10,10 @@
 #' * **Prepare** - [dr_check_csv()] and [dr_clean_csv()] find and fix problems
 #'   in CSV files; [dr_verify()] tells whether the data changed.
 #' * **Analyse** - [dr_read()], [dr_describe()], [dr_aggregate()],
-#'   [dr_trend()], [dr_relations()], [dr_compare()] and [dr_join()].
-#' * **Visualise** - [dr_plot()], [dr_plot_search()] and [dr_explore()].
+#'   [dr_trend()], [dr_relations()] and [dr_compare()].
+#' * **Combine** - [dr_stack()] and [dr_join()].
+#' * **Visualise** - [dr_plot()], [dr_caption()], [dr_plot_search()] and
+#'   [dr_explore()].
 #' * **Research** - [dr_protocol()], [dr_codebook()], [dr_source()],
 #'   [dr_cite()], [dr_export()] and [dr_replication()].
 #' * **Describe** - [dr_dcat()] and [dr_write_dcat()] produce DCAT-AP

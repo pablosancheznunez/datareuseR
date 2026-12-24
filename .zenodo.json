@@ -1,0 +1,21 @@
+{
+  "title": "datareuseR: Find, Assess, Analyse and Describe Open Data for Reuse",
+  "upload_type": "software",
+  "description": "R package to find, assess, prepare, combine, analyse, cite and share open data and public sector information. It searches data.europa.eu, checks licences and metadata quality, cleans files with a log of every change, draws and describes charts, and includes an application to do it all without writing code.",
+  "creators": [
+    {
+      "name": "Sánchez-Núñez, Pablo",
+      "orcid": "0000-0001-7845-9506"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "open data",
+    "data reuse",
+    "public sector information",
+    "DCAT-AP",
+    "FAIR",
+    "reproducible research",
+    "R"
+  ]
+}

@@ -224,13 +224,13 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   }
   typed <- vapply(body, is.numeric, logical(1))
   txt <- lapply(body, as_text)
-  # Columns of numbers or dates with some code such as "n.d." come as text:
-  # they are read again cell by cell, to know which cells are numbers.
+  # Columns of numbers or dates with some text come as text, and their dates
+  # as serial numbers: they are read again cell by cell.
   codes <- tolower(na)
   mixed <- which(same & !typed & vapply(txt, function(t) {
     t <- t[t != ""]
     num <- grepl("^-?[0-9.]+(E[-+]?[0-9]+)?$", t)
-    any(num) && !all(num) && all(num | tolower(t) %in% codes)
+    any(num) && !all(num)
   }, logical(1)))
   if (length(mixed)) {
     cells <- get(s, range = from, col_types = ifelse(seq_along(body) %in% mixed, "list", "skip"))

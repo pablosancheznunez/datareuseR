@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+type: software
+title: "datareuseR: Find, Assess, Analyse and Describe Open Data for Reuse"
+version: 1.0.0
+license: MIT
+repository-code: https://github.com/pablosancheznunez/datareuseR
+authors:
+  - family-names: Sánchez-Núñez
+    given-names: Pablo
+    orcid: https://orcid.org/0000-0001-7845-9506

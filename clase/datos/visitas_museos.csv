@@ -1,0 +1,14 @@
+Visitas a museos de la provincia (datos inventados)
+Unidad: visitas anuales
+
+Museo;Municipio;Año;Visitas;% extranjeros
+Museo de la Ciencia;Getafe;2024;12.450;18,5
+Casa del Agua;Leganés;2024;3.208;7,2
+Museo del Juguete;Parla;2024;n.d.;12,0
+Centro de Arte;Getafe;2024;21.733;31,4
+Museo de la Ciencia;Getafe;2025;13.102;19,1
+Casa del Agua;Leganés;2025;2.980;6,8
+Museo del Juguete;Parla;2025;5.415;11,3
+Centro de Arte;Getafe;2025;24.061;33,0
+Total;;;82.949;
+Fuente: elaboración propia para prácticas;;;;

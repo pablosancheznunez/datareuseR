@@ -18,8 +18,9 @@ data.europa.eu, which harvests national catalogues such as datos.gob.es;
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
 in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data changed.
 \item \strong{Analyse} - \code{\link[=dr_read]{dr_read()}}, \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}},
-\code{\link[=dr_trend]{dr_trend()}}, \code{\link[=dr_relations]{dr_relations()}}, \code{\link[=dr_compare]{dr_compare()}} and \code{\link[=dr_join]{dr_join()}}.
-\item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and \code{\link[=dr_explore]{dr_explore()}}.
+\code{\link[=dr_trend]{dr_trend()}}, \code{\link[=dr_relations]{dr_relations()}} and \code{\link[=dr_compare]{dr_compare()}}.
+\item \strong{Combine} - \code{\link[=dr_stack]{dr_stack()}} and \code{\link[=dr_join]{dr_join()}}.
+\item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and \code{\link[=dr_explore]{dr_explore()}}.
 \item \strong{Research} - \code{\link[=dr_protocol]{dr_protocol()}}, \code{\link[=dr_codebook]{dr_codebook()}}, \code{\link[=dr_source]{dr_source()}},
 \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_export]{dr_export()}} and \code{\link[=dr_replication]{dr_replication()}}.
 \item \strong{Describe} - \code{\link[=dr_dcat]{dr_dcat()}} and \code{\link[=dr_write_dcat]{dr_write_dcat()}} produce DCAT-AP
