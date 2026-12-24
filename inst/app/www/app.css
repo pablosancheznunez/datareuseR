@@ -59,6 +59,7 @@ textarea.form-control{height:auto}
 .btn,.btn-default{border-radius:3px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;padding:6px 14px;box-shadow:none;text-shadow:none}
 .btn:hover,.btn:focus,.btn-default:hover,.btn-default:focus,.btn-default:active{background:var(--raise);color:var(--text);border-color:var(--soft)}
 .btn-key,.btn-key:hover,.btn-key:focus,.btn-key:active{background:var(--key);border-color:var(--key);color:var(--on-key);font-weight:600}
+.btn[aria-busy]{opacity:.6;cursor:progress}
 .btn-key:hover{filter:brightness(1.1)}
 .input-group .btn-file{font-size:1rem;height:38px;border-radius:3px 0 0 3px}
 .progress{background:var(--raise);box-shadow:none;border-radius:2px}.progress-bar{background:var(--key);color:var(--on-key);box-shadow:none}

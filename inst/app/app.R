@@ -33,12 +33,13 @@ filter_code <- function(f) {
 
 ui <- function(request) {
   bootstrapPage(title = "datareuseR", tags$head(tags$link(rel = "stylesheet", href = "app.css"), tags$script(src = "app.js"),
+                                                if (isTRUE(getOption("datareuseR.web"))) tags$meta(name = "dr-web", content = "yes"),
                                                 tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")),
     div(class = "app",
       div(class = "rail", div(class = "brand", "datareuseR"), uiOutput("nav"),
           div(class = "foot", selectInput("lang", NULL, c(English = "en", "Espa\u00f1ol" = "es"), getOption("datareuseR.app_lang", "en"), selectize = FALSE),
               uiOutput("theme"))),
-      tags$main(class = "main", uiOutput("trace"), uiOutput("error"), uiOutput("page"))))
+      tags$main(class = "main", uiOutput("trace"), uiOutput("error"), uiOutput("no_file"), uiOutput("page"))))
 }
 
 server <- function(input, output, session) {
@@ -103,6 +104,7 @@ server <- function(input, output, session) {
   learn <- function(k) tags$details(class = "pane learn", tags$summary(w("learn")), tags$ul(lapply(split_w(paste0("l_", k)), tags$li)))
   output$error <- renderUI(if (!is.null(st$error)) div(class = "note bad", role = "alert", tags$b(w("failed")), " ", st$error,
     if (!is.null(st$link)) p(tags$a(href = st$link, target = "_blank", rel = "noopener", w("page")))))
+  output$no_file <- renderUI({ lang(); div(id = "no_file", class = "note bad", role = "alert", hidden = NA, w("no_file")) })
   output$page <- renderUI({
     k <- cur()
     lang()
@@ -470,6 +472,8 @@ server <- function(input, output, session) {
   })
   quiet <- function(a, file, dpi = 300, background = "white") suppressWarnings(do.call(dr_plot, c(list(dat()), a, list(source = if (is.null(cited())) "" else cited(), lang = lang(), file = file, dpi = dpi, background = background))))
   sketch <- function(a) {
+    # Outside tryCatch(), so that controls not ready yet are not taken as an error.
+    force(a)
     f <- tempfile(fileext = ".png")
     on.exit(unlink(f))
     tryCatch(quiet(a, f, 40), error = function(e) tr(conditionMessage(e)))

@@ -69,7 +69,7 @@
     var box = document.getElementById("stage");
     if (!box) return;
     box.textContent = "";
-    if (!chart) return;
+    if (!chart || !(chart.type || chart.error)) return;
     var c = chart, L = c.lang, W = Math.max(box.clientWidth, 280), H = 420;
     if (c.error) { html("p", "soft", box, c.error); return; }
     var groups = c.groups || [];
@@ -215,6 +215,32 @@
       navigator.clipboard.writeText(t).then(function () { b.textContent = b.dataset.done; setTimeout(function () { b.textContent = old; }, 1600); });
     }
   };
+  // On the web version R runs inside the page, and the browser looks for the
+  // files of the download links on the site, where they do not exist. The
+  // page asks R for the file and saves it.
+  function save(ev) {
+    var a = ev.target.closest && ev.target.closest("a.shiny-download-link");
+    if (!a || !document.querySelector("meta[name=dr-web]")) return;
+    ev.preventDefault();
+    if (!a.getAttribute("href") || a.getAttribute("aria-busy")) return;
+    var warn = document.getElementById("no_file");
+    warn.hidden = true;
+    a.setAttribute("aria-busy", "true");
+    fetch(a.href).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      var m = /filename="?([^";]+)/.exec(r.headers.get("content-disposition") || "");
+      return r.blob().then(function (b) {
+        var u = URL.createObjectURL(b), k = document.createElement("a");
+        k.href = u;
+        k.download = m ? m[1] : a.id.replace(/_([a-z]+)$/, ".$1");
+        document.body.appendChild(k);
+        k.click();
+        k.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      });
+    }).catch(function () { warn.hidden = false; window.scrollTo(0, 0); }).then(function () { a.removeAttribute("aria-busy"); });
+  }
+  document.addEventListener("click", save, true);
   var wait;
   function later() { clearTimeout(wait); wait = setTimeout(function () {
     trace(); draw();
