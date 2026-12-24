@@ -18,7 +18,7 @@ The JSON-LD text (invisibly when written to a file).
 Write DCAT-AP metadata as JSON-LD
 }
 \examples{
-m <- dr_dcat("Datos de ejemplo", "Un conjunto de datos de ejemplo.", licence = "CC0-1.0")
+m <- dr_dcat("Datos de ejemplo", "Un conjunto de datos de ejemplo.")
 f <- tempfile(fileext = ".jsonld")
 dr_write_dcat(m, f)
 jsonlite::read_json(f)[["@graph"]][[1]][["dct:title"]]

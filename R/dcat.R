@@ -8,7 +8,8 @@
 #'
 #' @param title,description Title and description (mandatory in DCAT-AP).
 #' @param publisher Name of the publishing organisation.
-#' @param licence Licence URL, or an identifier from [dr_licences()].
+#' @param licence Licence URL, or an identifier from [dr_licences()]. It is
+#'   written in each distribution, as DCAT-AP requires.
 #' @param keywords Character vector of keywords.
 #' @param theme DCAT-AP theme code(s), see [dr_themes()].
 #' @param distributions A data frame with `access_url` (mandatory) and,
@@ -45,6 +46,13 @@ dr_dcat <- function(title, description, publisher = NULL, licence = NULL, keywor
     lic <- dr_licences()
     lic_url <- if (licence %in% lic$licence_id) lic$url[lic$licence_id == licence] else licence
     if (is.na(lic_url)) stop("Give the URL of the legal notice as `licence`.", call. = FALSE)
+    if (!grepl("^https?://", lic_url)) {
+      stop("`licence` must be a URL or an identifier from dr_licences(), not '", licence, "'.", call. = FALSE)
+    }
+    if (is.null(distributions) || !nrow(distributions)) {
+      warning("`licence` is not written: DCAT-AP states it in each distribution, and there are none.",
+              call. = FALSE)
+    }
   }
   if (!is.null(theme)) {
     bad <- setdiff(theme, dr_themes()$theme)
@@ -97,7 +105,7 @@ dr_dcat <- function(title, description, publisher = NULL, licence = NULL, keywor
 #' @return The JSON-LD text (invisibly when written to a file).
 #' @export
 #' @examples
-#' m <- dr_dcat("Datos de ejemplo", "Un conjunto de datos de ejemplo.", licence = "CC0-1.0")
+#' m <- dr_dcat("Datos de ejemplo", "Un conjunto de datos de ejemplo.")
 #' f <- tempfile(fileext = ".jsonld")
 #' dr_write_dcat(m, f)
 #' jsonlite::read_json(f)[["@graph"]][[1]][["dct:title"]]

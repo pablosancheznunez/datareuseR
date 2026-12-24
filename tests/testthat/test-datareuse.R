@@ -91,3 +91,225 @@ test_that("reference tables are complete", {
   expect_true(any(grepl("é", dr_themes()$label_es)) || any(grepl("í", dr_themes()$label_es)))
   expect_error(dr_example("nope"), "Unknown")
 })
+
+test_that("thousands separators are told apart from decimals", {
+  failed <- function(...) {
+    f <- tempfile(fileext = ".csv")
+    on.exit(unlink(f))
+    writeLines(c(...), f)
+    r <- dr_check_csv(f)
+    r$check[!r$pass]
+  }
+  expect_false("no_thousands_separators" %in% failed("id,rate", "a,0.123", "b,1.456"))
+  expect_false("no_thousands_separators" %in% failed("id;rate", "a;0.123", "b;1.456"))
+  expect_true("no_thousands_separators" %in% failed("id,n", "a,\"1,234\"", "b,\"12,345\""))
+  expect_true("no_thousands_separators" %in% failed("id;n", "a;1.234", "b;950"))
+  expect_true("no_thousands_separators" %in% failed("id,n", "a,1.234.567", "b,2"))
+})
+
+test_that("empty and UTF-16 files are explained", {
+  f <- tempfile()
+  on.exit(unlink(f))
+  file.create(f)
+  expect_error(dr_check_csv(f), "empty")
+  writeLines(c("", ""), f)
+  expect_error(dr_check_csv(f), "no content")
+  writeBin(as.raw(c(0xff, 0xfe, 0x61, 0x00, 0x0a, 0x00)), f)
+  expect_error(dr_check_csv(f), "UTF-16")
+})
+
+test_that("licences are validated and never lost silently", {
+  d <- data.frame(access_url = "https://x.es/d.csv")
+  expect_error(dr_dcat("x", "y", licence = "nonsense", distributions = d), "dr_licences")
+  expect_warning(dr_dcat("x", "y", licence = "CC-BY-4.0"), "not written")
+})
+
+test_that("empty results and failed downloads are handled", {
+  e <- dr_parse_search(list(result = list(count = 0, results = list())))
+  expect_error(dr_profile(e), "no datasets")
+  dir <- tempfile()
+  on.exit(unlink(dir, recursive = TRUE))
+  d <- data.frame(access_url = paste0("file:///", tempfile(), ".csv"), download_url = NA, format = "CSV")
+  expect_warning(p <- dr_download(d, dir), "Could not download")
+  expect_true(is.na(p))
+  expect_equal(length(list.files(dir)), 0)
+})
+
+csv_file <- function(...) {
+  f <- tempfile(fileext = ".csv")
+  writeLines(enc2utf8(c(...)), f, useBytes = TRUE)
+  f
+}
+
+test_that("responses of other portals with incomplete metadata are parsed", {
+  eu <- dr_parse_search(dr_example("search_europe"))
+  expect_setequal(eu$datasets$country, c("fr", "de", "it", "se"))
+  expect_true(any(is.na(eu$datasets$publisher)))
+  expect_true(any(eu$datasets$n_distributions == 0))
+  expect_equal(sum(eu$datasets$n_distributions), nrow(eu$distributions))
+  expect_equal(nrow(dr_metadata_check(eu)), nrow(eu$datasets))
+  expect_equal(sum(dr_profile(eu, by = "country")$n_datasets), nrow(eu$datasets))
+  expect_equal(length(dr_cite(eu)), nrow(eu$datasets))
+  e <- dr_parse_search(list(result = list(count = 0, results = list())))
+  expect_equal(names(e$datasets), names(eu$datasets))
+  expect_equal(names(e$distributions), names(eu$distributions))
+  bare <- dr_parse_search(list(result = list(results = list(list(id = "a")))))
+  expect_equal(names(bare$distributions), names(eu$distributions))
+  expect_equal(nrow(bare$datasets), 1)
+})
+
+test_that("licences of other countries and versions are recognised", {
+  l <- dr_licence_normalise(c(
+    "http://dcat-ap.de/def/licenses/dl-by-de/2.0", "http://dcat-ap.de/def/licenses/dl-zero-de/2.0",
+    "http://dcat-ap.de/def/licenses/cc-by/4.0", "http://dcat-ap.ch/vocabulary/licenses/terms_by",
+    "http://dcat-ap.ch/vocabulary/licenses/terms_by_ask", "NLOD_2_0", "IODL_2_0",
+    "https://creativecommons.org/licenses/by-sa/3.0/es/", "http://dcat-ap.de/def/licenses/cc-by-nc-de/3.0"))
+  expect_equal(l$licence_id, c("DL-DE-BY-2.0", "DL-DE-ZERO-2.0", "CC-BY-4.0", "OGD-CH-BY", "OGD-CH-BY-ASK",
+                               "NLOD-2.0", "IODL-2.0", "CC-BY-SA-3.0", "CC-BY-NC"))
+  id <- dr_licences()$licence_id
+  expect_equal(dr_licence_normalise(id)$licence_id, id)
+})
+
+test_that("a bad CSV is cleaned and every change logged", {
+  out <- tempfile(fileext = ".csv")
+  x <- dr_clean_csv(dr_example("bad_csv"), file = out)
+  expect_equal(names(x$data), c("biblioteca", "municipio", "prestamos", "prestamos_1", "column_6"))
+  expect_equal(x$data$prestamos, c(15230, 8920.5, NA))
+  expect_equal(x$data$prestamos_1, c(15230, 8920, 2110))
+  expect_true(all(c("encoding", "separator", "empty_rows", "total_row", "empty_column", "column_name",
+                    "missing_codes", "number_format") %in% x$log$step))
+  expect_true(all(dr_check_csv(out)$pass))
+  again <- dr_clean_csv(out)
+  expect_equal(again$data, x$data)
+  expect_equal(nrow(again$log), 0)
+  expect_equal(nrow(dr_clean_csv(dr_example("good_csv"))$log), 0)
+  expect_error(dr_clean_csv(out, file = out), "never overwritten")
+})
+
+test_that("ambiguous values are not converted", {
+  f <- csv_file("id;v", "a;1.456", "b;2.123")
+  expect_equal(dr_clean_csv(f)$data$v, c("1.456", "2.123"))
+  expect_equal(dr_clean_csv(f, decimal = ",")$data$v, c(1456, 2123))
+  expect_equal(dr_clean_csv(f, decimal = ".")$data$v, c(1.456, 2.123))
+  x <- dr_clean_csv(csv_file("cp;lat;mix;long", "08001;40,4168;1,5;12345678901234567",
+                             "28001;40,412345678901234;x;12345678901234568"))
+  expect_equal(x$data$cp, c("08001", "28001"))
+  expect_equal(x$data$lat, c(40.4168, 40.412345678901234))
+  expect_equal(x$data$mix, c("1,5", "x"))
+  expect_equal(x$data$long[1], "12345678901234567")
+  expect_equal(dr_clean_csv(csv_file("a,b", "\"x, \"\"y\"\"\",\"1,234.5\""))$data$b, 1234.5)
+})
+
+test_that("licence compatibility follows the conditions", {
+  combine <- function(...) dr_licence_compatible(c(...))$compatible
+  expect_true(combine("CC-BY-4.0", "CC0-1.0"))
+  expect_true(combine("CC-BY-SA-3.0", "CC-BY-SA-4.0"))
+  expect_true(combine("CC-BY-NC-SA-4.0", "CC-BY-NC-4.0"))
+  expect_false(combine("CC-BY-SA-4.0", "ODbL-1.0"))
+  expect_false(combine("CC-BY-SA-4.0", "CC-BY-NC-4.0"))
+  expect_false(combine("CC-BY-SA-4.0", "CC-BY-NC-SA-4.0"))
+  expect_false(combine("CC-BY-ND-4.0"))
+  expect_false(combine("CC-BY-ND-4.0", NA))
+  expect_true(is.na(combine("CC-BY-4.0", NA)))
+  expect_true(is.na(combine("CC-BY-4.0", "https://x.es/avisolegal")))
+  expect_true(is.na(combine("CC-BY-4.0", "ODbL-1.0")))
+  expect_equal(dr_licence_compatible(c("CC0-1.0", "CC-BY-SA-4.0"))$result_licence, "CC-BY-SA-4.0")
+  expect_equal(length(dr_licence_compatible("CC0-1.0")$obligations), 0)
+  expect_error(dr_licence_compatible(character(0)), "at least one")
+  expect_output(print(dr_licence_compatible("CC-BY-4.0")), "not legal advice")
+})
+
+test_that("citations carry what licences require", {
+  id <- res$datasets$id[1]
+  en <- dr_cite(res, id, accessed = "2026-11-24")
+  expect_match(en, "Accessed 2026-11-24")
+  expect_match(en, "creativecommons.org/licenses/by/4.0")
+  expect_match(en, "data.europa.eu/data/datasets/")
+  expect_match(dr_cite(res, id, lang = "es", changed = TRUE), "Datos modificados")
+  expect_match(dr_cite(res, id, style = "bibtex"), "^@misc\\{")
+  expect_error(dr_cite(res, "nope"), "Not in")
+})
+
+test_that("link results are told apart", {
+  f <- datareuseR:::.dr_link_result
+  expect_equal(f(200L, "text/csv", "CSV"), "ok")
+  expect_equal(f(200L, "text/html", "CSV"), "web_page")
+  expect_equal(f(200L, "text/html", "HTML"), "ok")
+  expect_equal(f(404L, NA, "CSV"), "broken")
+  expect_equal(f(403L, NA, "CSV"), "uncertain")
+  expect_equal(f(NA, NA, "CSV"), "unreachable")
+  d <- data.frame(dataset_id = "a", distribution_id = "b", access_url = NA, download_url = NA, format = "CSV")
+  expect_equal(dr_check_links(d)$result, "no_url")
+  expect_equal(nrow(dr_check_links(d[0, ])), 0)
+})
+
+test_that("downloads are recorded and changes detected", {
+  dir <- tempfile()
+  src <- c(tempfile(), tempfile())
+  on.exit(unlink(c(dir, src), recursive = TRUE))
+  for (s in src) dir.create(s)
+  f <- file.path(src, "datos.csv")
+  writeLines("a", f[1])
+  writeLines("b", f[2])
+  url <- paste0("file:///", sub("^/", "", normalizePath(f, "/")))
+  d <- data.frame(access_url = url, download_url = NA, format = "CSV")
+  p <- dr_download(d, dir)
+  expect_equal(basename(p), c("datos.csv", "datos_2.csv"))
+  expect_equal(readLines(p[2]), "b")
+  expect_equal(dr_download(d, dir), p)
+  v <- dr_verify(dir, remote = TRUE)
+  expect_equal(v$local, rep("unchanged", 2))
+  expect_equal(v$publisher, rep("unchanged", 2))
+  writeLines("changed", p[1])
+  writeLines("new", f[2])
+  v <- dr_verify(dir, remote = TRUE)
+  expect_equal(v$local, c("modified", "unchanged"))
+  expect_equal(v$publisher, c("unchanged", "changed"))
+  dr_download(d, dir, overwrite = TRUE)
+  expect_equal(dr_verify(dir)$local, rep("unchanged", 2))
+  expect_equal(readLines(p[2]), "new")
+  unlink(p[1])
+  expect_equal(dr_verify(dir)$local[1], "missing")
+  expect_error(dr_verify(src[1]), "provenance.csv")
+})
+
+test_that("DCAT-AP metadata of others is validated", {
+  m <- dr_dcat("x", "y", licence = "CC-BY-4.0", theme = "EDUC",
+               distributions = data.frame(access_url = "https://x.es/d.csv"))
+  v <- dr_validate_dcat(m)
+  expect_true(attr(v, "valid"))
+  expect_equal(v$status[v$property == "dct:publisher"], "missing")
+  other <- paste0("{\"@context\":{\"d\":\"http://www.w3.org/ns/dcat#\",\"dcterms\":\"http://purl.org/dc/terms/\",",
+                  "\"title\":\"http://purl.org/dc/terms/title\"},\"@type\":\"d:Dataset\",\"title\":{\"@value\":\"T\"},",
+                  "\"d:theme\":\"education\",\"d:distribution\":{\"d:accessURL\":\"not a url\"}}")
+  v <- dr_validate_dcat(other)
+  st <- function(p) v$status[v$property == p][1]
+  expect_false(attr(v, "valid"))
+  expect_equal(st("dct:title"), "ok")
+  expect_equal(st("dct:description"), "missing")
+  expect_equal(st("dcat:theme"), "wrong")
+  expect_equal(st("dcat:accessURL"), "wrong")
+  expect_error(dr_validate_dcat("{\"a\": 1}"), "No dcat:Dataset")
+  expect_error(dr_validate_dcat(csv_file("@prefix dcat: <x> .")), "not valid JSON-LD")
+  expect_error(dr_validate_dcat("nope.jsonld"), "not found")
+})
+
+test_that("the HTML report is complete and escaped", {
+  x <- dr_parse_search(dr_example("search_europe"))
+  x$datasets$title[1] <- "<script>alert(1)</script>"
+  f <- tempfile(fileext = ".html")
+  on.exit(unlink(f))
+  for (l in c("en", "es")) {
+    dr_report(x, f, lang = l)
+    h <- paste(readLines(f, encoding = "UTF-8"), collapse = "\n")
+    expect_false(grepl("<script", h, fixed = TRUE))
+    expect_equal(lengths(regmatches(h, gregexpr("<a href", h, fixed = TRUE))), nrow(x$datasets))
+    expect_false(grepl(">NA<", h, fixed = TRUE))
+  }
+  expect_error(dr_report(list(datasets = x$datasets[0, ]), f), "no datasets")
+})
+
+test_that("wrong search filters are rejected before searching", {
+  expect_error(dr_search("x", licence = "nope"), "Unknown licence")
+  expect_error(dr_search("x", from = "yesterday"))
+})

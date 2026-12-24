@@ -30,3 +30,5 @@
 "JPEG","JPEG",FALSE,TRUE,FALSE,1,"image/jpeg","jpg;jpeg"
 "PNG","PNG",FALSE,TRUE,FALSE,1,"image/png","png"
 "ZIP","ZIP archive",,,FALSE,,"application/zip","zip"
+"WMS_SRVC","Web Map Service",,TRUE,FALSE,,,
+"WFS_SRVC","Web Feature Service",TRUE,TRUE,TRUE,3,,

@@ -1,5 +1,13 @@
 .dr_api <- "https://data.europa.eu/api/hub/search"
 
+# GET a JSON resource of the portal, with an informative error.
+.dr_get <- function(url) {
+  tryCatch(suppressWarnings(jsonlite::fromJSON(url, simplifyVector = FALSE)), error = function(e) {
+    stop("data.europa.eu could not be reached or gave no valid answer. Check the connection ",
+         "and the query, or try later.\n  ", conditionMessage(e), call. = FALSE)
+  })
+}
+
 # Pick a value from a language map, in order of preference.
 .dr_lang <- function(x, lang = c("es", "en")) {
   if (is.null(x)) return(NA_character_)
@@ -70,8 +78,8 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
   for (it in items) {
     id <- .dr_chr(it$id)
     dl <- lapply(it$distributions, .dr_parse_distribution, dataset_id = id, lang = lang)
-    dd <- if (length(dl)) do.call(rbind, dl) else .dr_empty_distributions()
-    dist[[length(dist) + 1L]] <- dd
+    dd <- do.call(rbind, dl)
+    if (length(dl)) dist[[length(dist) + 1L]] <- dd
     kw <- vapply(it$keywords, function(k) .dr_chr(k$label), character(1))
     cats <- vapply(it$categories, function(k) .dr_chr(k$id), character(1))
     ds[[length(ds) + 1L]] <- data.frame(
@@ -91,14 +99,15 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
       has_contact = length(it$contact_point) > 0,
       periodicity = .dr_chr(it$accrual_periodicity$label),
       is_hvd = isTRUE(it$is_hvd),
-      n_distributions = nrow(dd),
+      n_distributions = length(dl),
       mqa_score = if (!is.null(it$quality_meas$scoring)) as.numeric(it$quality_meas$scoring)
                   else NA_real_,
       stringsAsFactors = FALSE)
   }
   datasets <- do.call(rbind, ds)
   distributions <- do.call(rbind, dist)
-  distributions <- .dr_enrich_distributions(distributions)
+  distributions <- if (is.null(distributions)) .dr_empty_distributions() else
+    .dr_enrich_distributions(distributions)
   agg <- function(f) vapply(datasets$id, function(i) f(distributions[distributions$dataset_id == i, ]),
                             character(1))
   datasets$formats <- agg(function(d) .dr_join(d$format))
@@ -119,15 +128,22 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
   data.frame(dataset_id = character(), distribution_id = character(), title = character(),
              format_declared = character(), media_type = character(),
              licence_declared = character(), access_url = character(),
-             download_url = character(), byte_size = numeric(), stringsAsFactors = FALSE)
+             download_url = character(), byte_size = numeric(), format = character(),
+             licence_id = character(), open_licence = logical(), stars = numeric(),
+             format_stars = numeric(), stringsAsFactors = FALSE)
 }
 
 .dr_empty_datasets <- function() {
-  data.frame(id = character(), title = character(), stringsAsFactors = FALSE)
+  data.frame(id = character(), title = character(), description = character(), catalog = character(),
+             publisher = character(), country = character(), issued = character(), modified = character(),
+             categories = character(), keywords = character(), n_keywords = integer(),
+             has_spatial = logical(), has_temporal = logical(), has_contact = logical(),
+             periodicity = character(), is_hvd = logical(), n_distributions = integer(),
+             mqa_score = numeric(), formats = character(), licences = character(),
+             max_stars = numeric(), max_format_stars = numeric(), stringsAsFactors = FALSE)
 }
 
 .dr_enrich_distributions <- function(d) {
-  if (!nrow(d)) return(d)
   d$format <- dr_format_normalise(d$format_declared, d$media_type,
                                   ifelse(is.na(d$download_url), d$access_url, d$download_url))
   lic <- dr_licence_normalise(d$licence_declared)
@@ -136,6 +152,27 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
   d$stars <- dr_stars(d$format, d$open_licence)
   d$format_stars <- dr_stars(d$format, TRUE)
   d
+}
+
+# One page of results of the search API.
+.dr_query <- function(query, facets, dates, limit, page = 0L) {
+  q <- c(list(q = query, filter = "dataset", limit = limit, page = page), dates)
+  if (length(facets)) q$facets <- as.character(jsonlite::toJSON(facets))
+  .dr_get(paste0(.dr_api, "/search?", paste0(names(q), "=",
+    vapply(q, function(v) utils::URLencode(as.character(v), reserved = TRUE), character(1)), collapse = "&")))
+}
+
+# The declarations, among the results of a search, that mean these licences.
+.dr_licence_facets <- function(licence, query, facets, dates) {
+  bad <- setdiff(licence, dr_licences()$licence_id)
+  if (length(bad)) {
+    stop("Unknown licence(s): ", paste(bad, collapse = ", "), ". See dr_licences().", call. = FALSE)
+  }
+  f <- .dr_query(query, facets, dates, 1L)$result$facets
+  f <- f[vapply(f, function(z) identical(z$id, "license"), logical(1))]
+  if (!length(f)) return(character(0))
+  declared <- vapply(f[[1]]$items, function(z) .dr_chr(z$id), character(1))
+  declared[dr_licence_normalise(declared)$licence_id %in% licence]
 }
 
 #' Search datasets in data.europa.eu
@@ -153,6 +190,14 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
 #' @param category Optional DCAT-AP theme code(s), see [dr_themes()].
 #' @param max Maximum number of datasets to retrieve.
 #' @param lang Preferred languages for multilingual fields.
+#' @param country Optional two-letter country code(s), e.g. `"es"`.
+#' @param licence Optional licence identifier(s) from [dr_licences()], e.g.
+#'   `"CC-BY-4.0"`. All the ways in which the licence is declared among the
+#'   results are searched, up to the 250 most frequent declarations.
+#' @param high_value `TRUE` for only the high-value datasets defined by the
+#'   European Union, `FALSE` for only the others, `NULL` for all.
+#' @param from,to Optional dates (`Date` or `"YYYY-MM-DD"`): datasets last
+#'   modified (or issued, when no modification is declared) between them.
 #' @return A list with:
 #'   * `datasets`: `id`, `title`, `description`, `catalog`, `publisher`,
 #'     `country`, `issued`, `modified`, `categories`, `keywords`,
@@ -171,21 +216,28 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
 #' res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 100)
 #' table(res$distributions$format, useNA = "ifany")
 dr_search <- function(query = "", catalog = NULL, format = NULL, publisher = NULL,
-                      category = NULL, max = 100, lang = c("es", "en")) {
+                      category = NULL, max = 100, lang = c("es", "en"), country = NULL,
+                      licence = NULL, high_value = NULL, from = NULL, to = NULL) {
   facets <- list()
   if (!is.null(catalog)) facets$catalog <- as.character(catalog)
   if (!is.null(format)) facets$format <- as.character(format)
   if (!is.null(publisher)) facets$publisher <- as.character(publisher)
   if (!is.null(category)) facets$categories <- as.character(category)
+  if (!is.null(country)) facets$country <- tolower(as.character(country))
+  if (!is.null(high_value)) facets$is_hvd <- if (isTRUE(high_value)) "true" else "false"
+  dates <- list()
+  if (!is.null(from)) dates$minDate <- paste0(format(as.Date(from)), "T00:00:00Z")
+  if (!is.null(to)) dates$maxDate <- paste0(format(as.Date(to)), "T23:59:59Z")
+  if (!is.null(licence)) {
+    facets$license <- .dr_licence_facets(licence, query, facets, dates)
+    if (!length(facets$license)) {
+      return(list(datasets = .dr_empty_datasets(), distributions = .dr_empty_distributions(), count = 0))
+    }
+  }
   page_size <- min(max, 100)
   pages <- list(); page <- 0L; got <- 0L; count <- NA
   repeat {
-    q <- list(q = query, filter = "dataset", limit = page_size, page = page)
-    if (length(facets)) q$facets <- as.character(jsonlite::toJSON(facets))
-    url <- paste0(.dr_api, "/search?", paste0(names(q), "=",
-                  vapply(q, function(v) utils::URLencode(as.character(v), reserved = TRUE),
-                         character(1)), collapse = "&"))
-    json <- jsonlite::fromJSON(url, simplifyVector = FALSE)
+    json <- .dr_query(query, facets, dates, page_size, page)
     count <- json$result$count
     n <- length(json$result$results)
     if (!n) break
@@ -215,44 +267,5 @@ dr_search <- function(query = "", catalog = NULL, format = NULL, publisher = NUL
 #' dr_dataset(res$datasets$id[1])$distributions
 dr_dataset <- function(id, lang = c("es", "en")) {
   url <- paste0(.dr_api, "/datasets/", utils::URLencode(id, reserved = TRUE))
-  dr_parse_search(jsonlite::fromJSON(url, simplifyVector = FALSE), lang)
-}
-
-#' Download distributions
-#'
-#' Downloads the files of selected distributions (using `download_url`,
-#' or `access_url` when no download URL is declared) into a directory.
-#' Access URLs sometimes point to web pages rather than files; check the
-#' result before reusing it.
-#'
-#' @param distributions Rows of the `distributions` table of [dr_search()].
-#' @param dir Destination directory.
-#' @param overwrite Re-download existing files?
-#' @return The local paths, invisibly (`NA` for failed downloads, with a
-#'   warning).
-#' @export
-#' @examplesIf interactive()
-#' res <- dr_search("bibliotecas", catalog = "datos-gob-es", format = "CSV", max = 3)
-#' paths <- dr_download(res$distributions[res$distributions$format == "CSV", ], tempdir())
-dr_download <- function(distributions, dir, overwrite = FALSE) {
-  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  url <- ifelse(is.na(distributions$download_url), distributions$access_url,
-                distributions$download_url)
-  base <- basename(sub("[?#].*$", "", url))
-  base[!nzchar(base) | is.na(base)] <- "file"
-  ext <- tolower(distributions$format)
-  needs_ext <- !grepl("\\.[A-Za-z0-9]{2,5}$", base) & !is.na(ext)
-  base[needs_ext] <- paste0(base[needs_ext], ".", ext[needs_ext])
-  dest <- file.path(dir, paste0(make.unique(substr(gsub("[^A-Za-z0-9._-]", "_", base), 1, 80))))
-  for (i in seq_along(url)) {
-    if (is.na(url[i])) { dest[i] <- NA; next }
-    if (file.exists(dest[i]) && !overwrite) next
-    ok <- tryCatch({
-      utils::download.file(url[i], dest[i], mode = "wb", quiet = TRUE); TRUE
-    }, error = function(e) {
-      warning("Could not download ", url[i], ": ", conditionMessage(e), call. = FALSE); FALSE
-    })
-    if (!ok) dest[i] <- NA
-  }
-  invisible(dest)
+  dr_parse_search(.dr_get(url), lang)
 }

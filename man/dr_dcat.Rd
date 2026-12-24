@@ -26,7 +26,8 @@ dr_dcat(
 
 \item{publisher}{Name of the publishing organisation.}
 
-\item{licence}{Licence URL, or an identifier from \code{\link[=dr_licences]{dr_licences()}}.}
+\item{licence}{Licence URL, or an identifier from \code{\link[=dr_licences]{dr_licences()}}. It is
+written in each distribution, as DCAT-AP requires.}
 
 \item{keywords}{Character vector of keywords.}
 

@@ -58,6 +58,9 @@ dr_themes <- function() .dr_read("themes.csv")
 #' * `"search_bibliotecas"`: a real response of the data.europa.eu search
 #'   API (datasets about libraries from the datos.gob.es catalogue,
 #'   retrieved on 2026-11-24, trimmed to Spanish and English);
+#' * `"search_europe"`: twenty datasets about libraries from the French,
+#'   German, Italian and Swedish portals, retrieved from the same API on
+#'   2026-12-24, trimmed and without contact data;
 #' * `"good_csv"` and `"bad_csv"`: two small CSV files, one well formed and
 #'   one with typical reuse problems.
 #'
@@ -68,6 +71,7 @@ dr_themes <- function() .dr_read("themes.csv")
 #' dr_example()
 dr_example <- function(name = NULL) {
   files <- c(search_bibliotecas = "example_search_bibliotecas.json",
+             search_europe = "example_search_europe.json",
              good_csv = "example_good.csv", bad_csv = "example_bad.csv")
   if (is.null(name)) return(names(files))
   if (!name %in% names(files)) stop("Unknown example. Available: ",

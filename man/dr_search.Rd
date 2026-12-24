@@ -11,7 +11,12 @@ dr_search(
   publisher = NULL,
   category = NULL,
   max = 100,
-  lang = c("es", "en")
+  lang = c("es", "en"),
+  country = NULL,
+  licence = NULL,
+  high_value = NULL,
+  from = NULL,
+  to = NULL
 )
 }
 \arguments{
@@ -28,6 +33,18 @@ dr_search(
 \item{max}{Maximum number of datasets to retrieve.}
 
 \item{lang}{Preferred languages for multilingual fields.}
+
+\item{country}{Optional two-letter country code(s), e.g. \code{"es"}.}
+
+\item{licence}{Optional licence identifier(s) from \code{\link[=dr_licences]{dr_licences()}}, e.g.
+\code{"CC-BY-4.0"}. All the ways in which the licence is declared among the
+results are searched, up to the 250 most frequent declarations.}
+
+\item{high_value}{\code{TRUE} for only the high-value datasets defined by the
+European Union, \code{FALSE} for only the others, \code{NULL} for all.}
+
+\item{from, to}{Optional dates (\code{Date} or \code{"YYYY-MM-DD"}): datasets last
+modified (or issued, when no modification is declared) between them.}
 }
 \value{
 A list with:
@@ -54,7 +71,7 @@ formats and licences, the five-star level of each distribution, and the
 official metadata-quality score (MQA) computed by data.europa.eu.
 }
 \examples{
-\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 100)
 table(res$distributions$format, useNA = "ifany")
 \dontshow{\}) # examplesIf}

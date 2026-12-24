@@ -22,7 +22,7 @@ open data published as CSV: character encoding, field separator, header
 row, duplicated or empty column names, inconsistent number of fields,
 empty rows and columns, numbers formatted with thousands separators or
 decimal commas, non-numeric codes in numeric columns (e.g. \code{"n.d."}),
-total rows, and line endings.
+total rows, and line endings. \code{\link[=dr_clean_csv]{dr_clean_csv()}} fixes most of them.
 }
 \examples{
 dr_check_csv(dr_example("good_csv"))

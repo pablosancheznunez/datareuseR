@@ -18,6 +18,9 @@ Files shipped for teaching and testing:
 \item \code{"search_bibliotecas"}: a real response of the data.europa.eu search
 API (datasets about libraries from the datos.gob.es catalogue,
 retrieved on 2026-11-24, trimmed to Spanish and English);
+\item \code{"search_europe"}: twenty datasets about libraries from the French,
+German, Italian and Swedish portals, retrieved from the same API on
+2026-12-24, trimmed and without contact data;
 \item \code{"good_csv"} and \code{"bad_csv"}: two small CSV files, one well formed and
 one with typical reuse problems.
 }

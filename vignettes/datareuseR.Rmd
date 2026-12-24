@@ -30,6 +30,10 @@ catalogue datos.gob.es are selected with `catalog = "datos-gob-es"`.
 res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 200)
 csv <- dr_search("bibliotecas", catalog = "datos-gob-es", format = "CSV")
 one <- dr_dataset(res$datasets$id[1])
+
+# Filters: country, licence, date and high-value datasets
+dr_search("library", country = c("fr", "it"), licence = "CC-BY-4.0", from = "2026-01-01")
+dr_search(country = "es", high_value = TRUE)
 ```
 
 For reproducibility, saved responses can be parsed offline. The package
@@ -64,6 +68,15 @@ established automatically.
 dr_licences()[, c("licence_id", "open", "attribution", "share_alike", "non_commercial")]
 ```
 
+To merge datasets with different licences and publish the result, check
+first whether their conditions can be met together. The answer is guidance,
+not legal advice:
+
+```{r}
+dr_licence_compatible(c("CC-BY-4.0", "etalab-2.0", "CC0-1.0"))
+dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))
+```
+
 ### Formats and the five-star scheme
 
 Many distributions do not declare a format; `dr_format_normalise()` infers
@@ -96,6 +109,14 @@ head(prof[, c("publisher", "n_datasets", "share_open_structured",
               "median_mqa", "top_formats", "median_days_since_update")])
 ```
 
+### Reports
+
+`dr_report()` puts all this in a web page for readers who do not use R:
+
+```{r, eval = FALSE}
+dr_report(res, "report.html", links = dr_check_links(res$distributions))
+```
+
 ## 3. Prepare
 
 Downloaded files often need cleaning before reuse. `dr_check_csv()` lists
@@ -106,10 +127,23 @@ chk_csv <- dr_check_csv(dr_example("bad_csv"))
 chk_csv[!chk_csv$pass, c("check", "severity", "detail")]
 ```
 
+`dr_clean_csv()` fixes them and logs every change. When a value can be read
+in two ways, it is left as text and reported:
+
+```{r}
+clean <- dr_clean_csv(dr_example("bad_csv"))
+clean$data
+clean$log[, c("step", "column", "n")]
+```
+
+`dr_download()` keeps a record of where each file came from, when, and its
+hash. `dr_verify()` uses it to find out whether the data have changed:
+
 ```{r, eval = FALSE}
-files <- dr_download(csv$distributions[csv$distributions$format == "CSV", ][1:5, ],
+files <- dr_download(csv$distributions[csv$distributions$format %in% "CSV", ][1:5, ],
                      dir = "datos")
-lapply(files, dr_check_csv)
+lapply(files[!is.na(files)], dr_check_csv)
+dr_verify("datos", remote = TRUE)
 ```
 
 ## 4. Describe
@@ -129,4 +163,19 @@ m <- dr_dcat(
                              format = "CSV"),
   issued = "2026-01-15", language = "SPA", frequency = "ANNUAL")
 cat(substr(dr_write_dcat(m), 1, 600))
+```
+
+`dr_validate_dcat()` lists what is missing in a description, also in those
+written by others:
+
+```{r}
+v <- dr_validate_dcat(m)
+attr(v, "valid")
+v[v$status != "ok", c("class", "property", "level", "status")]
+```
+
+Finally, credit the data you used:
+
+```{r}
+cat(dr_cite(res, res$datasets$id[1], accessed = "2026-11-24", changed = TRUE))
 ```

@@ -6,7 +6,7 @@
 \alias{datareuseR-package}
 \title{datareuseR: reuse of open data and documents}
 \description{
-Tools to find, assess, prepare and describe open data for reuse:
+Supports the reuse of open data and public sector information. Searches the official portal for European data \url{https://data.europa.eu}, which harvests national catalogues such as the Spanish \url{https://datos.gob.es}, and returns tidy tables of datasets and distributions with normalised licences and formats, the five-star open data level of each distribution and the official metadata quality score. Provides a transparent checklist of the metadata elements of the Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the FAIR dimensions (findable, accessible, interoperable, reusable), profiles of catalogues by publisher, reports in HTML, guidance on whether data under several licences can be combined, citations, and checks of links and of changes in downloaded files. Checks and cleans common problems in CSV files (encoding, separators, headers, numeric formats, total rows), with a log of every change, and describes and validates datasets with DCAT-AP metadata in the linked-data format JSON-LD.
 }
 \details{
 \itemize{

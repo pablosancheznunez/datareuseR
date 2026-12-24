@@ -50,6 +50,7 @@ dr_format_normalise <- function(format, media_type = NULL, url = NULL) {
   f <- toupper(sub(".*/", "", as.character(format)))
   f <- gsub("[^A-Z0-9_]", "_", f)
   f[f %in% c("RDF", "RDF_XML_")] <- "RDF_XML"
+  f[f == "WMS"] <- "WMS_SRVC"; f[f == "WFS"] <- "WFS_SRVC"; f[f == "WEB_PAGE"] <- "HTML"
   f[f == "TTL"] <- "TURTLE"; f[f == "JSONLD"] <- "JSON_LD"
   out <- ifelse(f %in% ft$format, f, NA_character_)
   mt_map <- do.call(rbind, lapply(seq_len(nrow(ft)), function(i) {
@@ -170,6 +171,7 @@ dr_metadata_check <- function(x) {
 #' head(dr_profile(res, ref_date = as.Date("2026-11-24")))
 dr_profile <- function(x, by = "publisher", ref_date = Sys.Date()) {
   ds <- x$datasets; dist <- x$distributions
+  if (!nrow(ds)) stop("There are no datasets to profile.", call. = FALSE)
   if (!by %in% names(ds)) stop("`by` must be a column of x$datasets.", call. = FALSE)
   chk <- dr_metadata_check(x)
   g <- ifelse(is.na(ds[[by]]), "(not stated)", ds[[by]])

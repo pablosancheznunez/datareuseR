@@ -18,7 +18,7 @@ A list with \code{datasets} (one row) and \code{distributions}.
 Retrieve one dataset from data.europa.eu
 }
 \examples{
-\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 1)
 dr_dataset(res$datasets$id[1])$distributions
 \dontshow{\}) # examplesIf}
