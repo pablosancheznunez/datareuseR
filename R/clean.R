@@ -11,6 +11,10 @@
     txt <- iconv(list(raw[-(1:2)]), if (raw[1] == as.raw(0xFF)) "UTF-16LE" else "UTF-16BE", "UTF-8")
     if (!is.na(txt)) return(list(text = txt, utf8 = FALSE, bom = TRUE, from = "UTF-16"))
   }
+  if (length(raw) > 1 && (identical(raw[1:2], as.raw(c(0x1F, 0x8B))) || grepl("[.](rds|rda|rdata)$", path, TRUE))) {
+    stop("This is a compressed or R file. Decompress it, or open it with readRDS() or load() if you trust its origin.",
+         call. = FALSE)
+  }
   if (any(raw == as.raw(0L))) {
     stop("The file contains null bytes: it is not a text file. Save it as UTF-8 CSV and check it again.", call. = FALSE)
   }
@@ -30,18 +34,43 @@
   list(text = txt, utf8 = utf8, bom = bom, from = if (utf8) "UTF-8" else "Windows-1252")
 }
 
-# `line` may be several: when the first has no separator, it is a title and
-# the typical line decides.
+# `line` may be several. The first one decides, unless it is a title: then,
+# the separator that appears as many times in most lines. The comma goes
+# last, because it can also be a decimal mark.
 .dr_csv_sep <- function(line) {
   seps <- c(",", ";", "\t", "|")
-  if (length(line) > 1 && !grepl("[,;\t|]", line[1])) {
-    n <- vapply(seps, function(s) stats::median(lengths(strsplit(line, s, fixed = TRUE))), numeric(1))
-    return(seps[which.max(n)])
-  }
-  line <- line[1]
   line <- gsub("\"[^\"]*\"", "", line)
-  seps[which.max(vapply(seps, function(s) lengths(gregexpr(s, line, fixed = TRUE)) *
-                          grepl(s, line, fixed = TRUE), numeric(1)))]
+  n <- vapply(seps, function(s) nchar(line) - nchar(gsub(s, "", line, fixed = TRUE)), numeric(length(line)))
+  n <- matrix(n, ncol = length(seps))
+  first <- which.max(n[1, ])
+  if (nrow(n) < 3 || (n[2, first] > 0 && mean(n[-1, first] == n[1, first]) >= 0.5)) return(seps[first])
+  steady <- apply(n[-1, , drop = FALSE], 2, function(v) max(0, table(v[v > 0])) / length(v))
+  # With a separator in the first line, more proof is needed to call it a title.
+  if (any(steady[-1] >= if (n[1, first] > 0) 0.8 else 0.5)) return(seps[-1][which.max(steady[-1])])
+  if (n[1, first] > 0) return(seps[first])
+  seps[which.max(apply(n, 2, stats::median))]
+}
+
+# Tables of two columns: a line without separator is a title above, or a note
+# below. `alone` marks those lines. Returns the rows to remove at each side.
+.dr_two_columns <- function(tab, alone) {
+  none <- list(above = integer(0), below = integer(0))
+  if (ncol(tab) != 2 || nrow(tab) < 3 || mean(alone) > 0.5) return(none)
+  number <- "^-?[0-9][0-9., ]*( ?[%\u20ac$])?$"
+  body <- which(!alone)
+  # Without names that differ from the values, the first line may be the header.
+  if (alone[1] && !grepl(number, tab[body[1], 2]) && mean(grepl(number, tab[body[-1], 2])) > 0.5) {
+    none$above <- seq_len(body[1] - 1)
+  }
+  tail <- seq_len(nrow(tab))[-seq_len(max(body))]
+  is_note <- .dr_is_note(tab[tail, 1])
+  if (any(is_note)) none$below <- tail[which(is_note)[1]:length(tail)]
+  none
+}
+
+.dr_is_note <- function(cell) {
+  words <- "fuente|fonte|source|quelle|bron|kilde|kalla|lahde|zdroj|zrodlo|nota|note"
+  grepl(paste0("^(", words, "|\\(|\\*|\\.+$)"), .dr_fold(cell)) | nchar(cell) > 60
 }
 
 # Lower case without accents, for the languages with Latin letters.
@@ -150,6 +179,17 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
                            col.names = paste0("V", seq_len(width)), encoding = "UTF-8")
   tab[] <- lapply(tab, function(v) { v <- enc2utf8(trimws(v)); v[is.na(v)] <- ""; v })
 
+  nf <- nf[!is.na(nf)]
+  extra <- .dr_two_columns(tab, if (length(nf) == nrow(tab)) nf == 1 else rep(FALSE, nrow(tab)))
+  told <- function(i) substr(paste(tab[i, 1], collapse = " | "), 1, 300)
+  if (length(extra$above)) {
+    note("rows_above", n = length(extra$above), detail = paste("Skipped above the table:", told(extra$above)))
+  }
+  if (length(extra$below)) {
+    note("rows_below", n = length(extra$below), detail = paste("Removed under the table:", told(extra$below)))
+  }
+  if (length(unlist(extra))) tab <- tab[-unlist(extra), , drop = FALSE]
+
   # Titles and notes above the table: rows much narrower than the others.
   n <- rowSums(as.matrix(tab) != "")
   typical <- stats::median(n[n > 0])
@@ -227,8 +267,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     last <- max(which(n > 1), 0)
     tail <- if (last > 0) seq_len(nrow(tab))[-seq_len(last)] else integer(0)
     cell <- vapply(tail, function(i) paste(unlist(tab[i, ]), collapse = ""), character(1))
-    words <- "fuente|fonte|source|quelle|bron|kilde|kalla|lahde|zdroj|zrodlo|nota|note"
-    is_note <- grepl(paste0("^(", words, "|\\(|\\*|\\.+$)"), .dr_fold(cell)) | nchar(cell) > 60
+    is_note <- .dr_is_note(cell)
     if (any(is_note)) {
       out <- tail[which(is_note)[1]:length(tail)]
       removed <- substr(paste(cell[match(out, tail)], collapse = " | "), 1, 300)

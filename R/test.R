@@ -61,6 +61,8 @@
 #' limits of Cohen: 0.2, 0.5 and 0.8 for the difference of means; 0.1, 0.3 and
 #' 0.5 for correlations and similar measures; 0.01, 0.06 and 0.14 for eta and epsilon
 #' squared. They are a guide: whether a difference matters depends on the subject.
+#' Cohen's dz, that of the paired t-test, divides by the standard deviation of the
+#' differences, not by that of the values. It is often larger than d: do not compare them.
 #'
 #' It compares one column with another one. To take more columns into account
 #' at once, a regression model is needed, such as those of [stats::lm()].
@@ -426,7 +428,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   d <- a - b
   if (use == "means") {
     t <- stats::t.test(a, b, paired = TRUE)
-    e <- .dr_effect(say, "Cohen's d", mean(d) / stats::sd(d), c(0.2, 0.5, 0.8), "difference", t$conf.int)
+    e <- .dr_effect(say, "Cohen's dz", mean(d) / stats::sd(d), c(0.2, 0.5, 0.8), "difference", t$conf.int)
     return(list(key = "paired", t = t, effect = e))
   }
   d <- d[d != 0]
@@ -753,7 +755,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
 .dr_text_size <- function(r, say) {
   B <- say$B
   e <- r$res$effect
-  measure <- if (say$es) sub("^Cohen's (.)$", "\\1 de Cohen", e$measure) else e$measure
+  measure <- if (say$es) sub("^Cohen's (.+)$", "\\1 de Cohen", e$measure) else e$measure
   size <- sprintf(B("The effect in these data is %s (%s = %s).", "El efecto en estos datos es %s (%s = %s)."), e$size,
                   measure, say$F2(e$value))
   if (is.na(e$low)) return(size)
@@ -791,7 +793,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
                    friedman = , chi = "\u03c7\u00b2", "")
   short <- c("eta squared" = "\u03b7\u00b2", "eta cuadrado" = "\u03b7\u00b2", "epsilon squared" = "\u03b5\u00b2",
              "\u00e9psilon cuadrado" = "\u03b5\u00b2",
-             "Cohen's d" = "d", "Cohen's g" = "g", "Cramer's V" = "V", "V de Cramer" = "V", "Kendall's W" = "W",
+             "Cohen's d" = "d", "Cohen's dz" = "dz", "Cohen's g" = "g", "Cramer's V" = "V", "V de Cramer" = "V", "Kendall's W" = "W",
              "W de Kendall" = "W", "rho" = "\u03c1")
   sign <- if (e$measure %in% names(short)) short[[e$measure]] else if (e$measure == say$biserial) "r" else e$measure
   one <- function(z) if (abs(z - round(z)) < 1e-6) format(round(z), scientific = FALSE) else say$F2(z)

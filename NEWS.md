@@ -17,6 +17,8 @@ Any dataset:
   give its path in `file`: the citation is kept.
 * `dr_read()` also reads Excel, ODS, ZIP, JSON Lines, SPSS, Stata, SAS and
   Parquet files.
+* Titles above a table and notes below it are also recognised in tables of two
+  columns, and when the file mixes separators with decimal commas.
 
 Connecting data:
 

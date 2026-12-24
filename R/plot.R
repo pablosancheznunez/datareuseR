@@ -360,14 +360,18 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   list(data = a, title = title)
 }
 
-.dr_draw_lines <- function(a, groups, title, s) {
-  one <- is.null(s$by)
-  graphics::par(mar = c(4, 4.6, if (one) 4 else 5.6, 2))
-  lim <- range(a$value, na.rm = TRUE)
-  # Zero is the honest baseline unless the data are far from it.
+# Zero is the honest baseline unless the data are far from it.
+.dr_line_limits <- function(lim) {
   lim <- if (lim[1] >= 0 && lim[1] < 0.6 * lim[2]) c(0, lim[2]) else
     lim + c(-0.08, 0.08) * max(diff(lim), abs(lim[1]) * 0.05)
   lim[2] <- lim[2] + 0.05 * diff(lim)
+  lim
+}
+
+.dr_draw_lines <- function(a, groups, title, s) {
+  one <- is.null(s$by)
+  graphics::par(mar = c(4, 4.6, if (one) 4 else 5.6, 2))
+  lim <- .dr_line_limits(range(a$value, na.rm = TRUE))
   graphics::plot.new()
   graphics::plot.window(range(a$start), lim, yaxs = "i")
   .dr_axis(2, s$lang, lim)

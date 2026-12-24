@@ -74,6 +74,8 @@ The size of the effect is called small, medium or large with the usual
 limits of Cohen: 0.2, 0.5 and 0.8 for the difference of means; 0.1, 0.3 and
 0.5 for correlations and similar measures; 0.01, 0.06 and 0.14 for eta and epsilon
 squared. They are a guide: whether a difference matters depends on the subject.
+Cohen's dz, that of the paired t-test, divides by the standard deviation of the
+differences, not by that of the values. It is often larger than d: do not compare them.
 
 It compares one column with another one. To take more columns into account
 at once, a regression model is needed, such as those of \code{\link[stats:lm]{stats::lm()}}.
