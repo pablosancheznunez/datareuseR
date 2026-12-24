@@ -17,28 +17,32 @@ template:
       alt: "datareuseR: the datasets of a topic drawn as a field of marks"
 
 home:
-  title: "datareuseR: find, assess, analyse and cite open data"
+  title: "datareuseR: find, reuse and learn from open data"
   description: >
-    R package and application, in English and Spanish, to search European open
-    data, see what can be reused, combine and analyse it, and cite it.
+    R package and application, in English and Spanish, to open any
+    dataset by topic, link or DOI, see what can be reused, analyse it, cite it,
+    and learn how it is done.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
 
 navbar:
   structure:
-    left: [app, intro, guide, reference, class, news]
+    left: [app, learn, reference, news]
     right: [search, github]
   components:
     app:
       text: Application
       href: https://pablosancheznunez.com/datareuseR/app/
-    guide:
-      text: Guía en español
-      href: articles/guia.html
-    class:
-      text: Exercises
-      href: https://pablosancheznunez.com/datareuseR/clase/
+    learn:
+      text: Learn
+      menu:
+        - text: A complete example
+          href: articles/datareuseR.html
+        - text: Guía en español
+          href: articles/guia.html
+        - text: Exercises with solutions (Spanish)
+          href: https://pablosancheznunez.com/datareuseR/clase/
 
 articles:
   - title: Guides
@@ -50,7 +54,7 @@ reference:
     contents: [dr_app, dr_reuse]
   - title: Find
     desc: Datasets from data.europa.eu, and data from anywhere else.
-    contents: [dr_search, dr_dataset, dr_download, dr_source, dr_check_links, dr_verify, dr_parse_search]
+    contents: [dr_search, dr_locate, dr_dataset, dr_download, dr_source, dr_check_links, dr_verify, dr_parse_search]
   - title: Map a topic
     desc: The results of a search as a whole.
     contents: [dr_landscape, dr_landscape_by, dr_keywords, dr_plot_landscape, dr_profile, dr_plot_search]

@@ -3,6 +3,14 @@
 First stable version: names of functions, arguments and columns will not
 change without notice.
 
+Any dataset, and not only those of the European portal:
+
+* `dr_locate()` finds a dataset by its address or persistent identifier (DOI,
+  Handle, ARK, URN:NBN or PURL) in Zenodo, figshare, Dataverse, OSF, portals
+  with CKAN, Opendatasoft or Socrata, and pages that describe or link their
+  files. `dr_reuse()` accepts the same addresses, and `file` chooses which file.
+* The application opens them from its search box, also to combine them.
+
 Use without code:
 
 * `dr_app()` opens an application, in English and Spanish, to study a topic as a

@@ -185,6 +185,14 @@ r <- dr_reuse(res, "datos")
 browseURL(r$files[["report"]])
 ```
 
+It also takes any other dataset by its address or persistent identifier (DOI,
+Handle, ARK, URN:NBN or PURL). `dr_locate()` shows first which files it has:
+
+```{r, eval = FALSE}
+dr_locate("10.5281/zenodo.23123025")$distributions
+r <- dr_reuse("10.5281/zenodo.23123025", "datos", file = "data.csv")
+```
+
 ## 5. Describe
 
 When publishing a new or derived dataset, describe it with DCAT-AP metadata

@@ -102,6 +102,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
     format <- zip$format
     on.exit(unlink(zip$tmp, recursive = TRUE))
   }
+  if (.dr_is_html(path)) stop("This is a web page, not a data file. The address may have expired or ask for an account.", call. = FALSE)
   log <- NULL
   if (format %in% c("CSV", "TSV", "TXT")) {
     x <- dr_clean_csv(path, ...)

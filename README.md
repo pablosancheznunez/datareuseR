@@ -3,10 +3,10 @@
 [![CI](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
-**See all the open data on a topic, know what you can reuse, and take it to the
-table, the chart, the report and the citation.** An R package and an
-application, in English and Spanish, for doing research with open data and for
-learning how it is done.
+**Know what you can do with any open data, and learn to do it.** Search a topic,
+or paste the link or DOI of any dataset, and take it to the chart, the report and
+the citation. An R package and an application, in English and Spanish, for doing research with open data
+and for learning how it is done.
 
 **[Open the application](https://pablosancheznunez.com/datareuseR/app/)** (nothing to install) |
 [Documentation](https://pablosancheznunez.com/datareuseR/) |
@@ -27,12 +27,17 @@ it, draw charts, summarise by groups and measure trends and associations. Charts
 are saved in PNG, SVG and PDF, on white or transparent, and tables for Word and
 Excel. The application also writes the report and the citation of the data.
 
-Every result shows its reasoning: next to it you can unfold how to interpret it,
-with what it does not prove, and the R code that makes it, explained line by line.
+**Any dataset.** Besides the European portal, it opens persistent identifiers (DOI, Handle,
+ARK, URN, PURL), pages of Zenodo, figshare, Dataverse or OSF, portals that use CKAN,
+Opendatasoft or Socrata, and files on GitHub or any website.
 
-> **En español:** busca un tema, mira todos sus conjuntos de datos abiertos,
+**Learn while you work.** Next to every result you can unfold how to read it,
+with what it does not prove, and how it is done in R, explained line by line.
+There are also [exercises with solutions](https://pablosancheznunez.com/datareuseR/clase/), in Spanish.
+
+> **En español:** busca un tema, o pega el enlace o el DOI de cualquier dataset, mira todos sus conjuntos de datos abiertos,
 > averigua cuáles puedes reutilizar y llévatelos a la tabla, el gráfico, el informe
-> y la cita. Cada resultado explica cómo leerlo y enseña su código. Abre la [aplicación](https://pablosancheznunez.com/datareuseR/app/) o
+> y la cita. Aprende con tus propios datos: cada resultado explica cómo leerlo y enseña su código. Abre la [aplicación](https://pablosancheznunez.com/datareuseR/app/) o
 > lee la [guía](https://pablosancheznunez.com/datareuseR/articles/guia.html).
 
 ## Installation

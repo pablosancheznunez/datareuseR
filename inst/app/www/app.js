@@ -348,7 +348,7 @@
         if (p.h > 10 || mine) el("text", { x: p.x + bw + 7, y: p.y + p.h / 2 + 5, "font-size": 14, "font-weight": mine ? 800 : 500 }, g,
           short(name(k, val), Math.max(12, Math.floor((k === "licence" ? 150 : gap - 60) / 7.6))) + "  " + p.n);
         var t = g.querySelector("text"), q = t && t.getBBox();
-        if (t) g.insertBefore(el("rect", { x: q.x - 4, y: q.y - 1, width: q.width + 8, height: q.height + 2, fill: "#1c27c4", "fill-opacity": 0.86 }), t);
+        if (t) g.insertBefore(el("rect", { x: q.x - 4, y: q.y - 3, width: q.width + 8, height: q.height + 6, fill: "#1c27c4", "fill-opacity": 0.86 }), t);
         if (!fixed) press(g, function () { flip(k, val); });
       });
     });
@@ -382,10 +382,12 @@
     var A = chosen(), rows = T.map(function (q) {
       var s = A.filter(function (d) { return String(by === "year" && d.year === null ? C.w.undated : d[by]) === q[0]; });
       return { k: q[0], n: s.length, r: s.filter(function (d) { return d.ready; }).length };
-    }).filter(function (q) { return q.n; }), max = Math.max.apply(null, rows.map(function (q) { return q.n; }).concat(1)), body = html("tbody", "", html("table", "", wrap));
+    }).filter(function (q) { return q.n; }), max = Math.max.apply(null, rows.map(function (q) { return q.n; }).concat(1)), table = html("table", "", wrap), body = html("tbody", "", table);
+    table.setAttribute("aria-label", C.w.v_by);
     if (by !== "year" && by !== "format" && by !== "licence") rows.sort(function (a, b) { return b.n - a.n; });
     rows.slice(0, 40).forEach(function (q) {
-      var tr = html("tr", "", body), val = by === "format" || by === "licence" ? +q.k : q.k, b = html("button", "", html("td", "", tr), name(by, val)), c = html("td", "", tr), i = html("div", "b", c);
+      var tr = html("tr", "", body), val = by === "format" || by === "licence" ? +q.k : q.k, th = html("th", "", tr), b = html("button", "", th, name(by, val)), c = html("td", "", tr), i = html("div", "b", c);
+      th.scope = "row";
       b.type = "button";
       b.addEventListener("click", function () { if (by === "year") { var u = q.k === C.w.undated; put("years", G.years ? null : u ? [null, null, true] : [+q.k, +q.k, false]); } else flip(by, val); });
       i.style.width = 100 * q.n / max + "%"; html("i", "", i).style.width = q.n ? 100 * q.r / q.n + "%" : 0;
@@ -424,9 +426,9 @@
     var r = btn(z, "r", "", function () { flip("ready", true); });
     r.setAttribute("aria-pressed", !!G.ready); html("span", "", r, C.w.c_ready); html("b", "", r, pct(ready, n));
     [[C.w.c_open, pct(T.filter(function (d) { return d.licence === 1; }).length, n)], [C.w.c_pubs, num(tally(T, function (d) { return d.publisher; }).length)]].forEach(function (q) { var e = html("div", "r", z); html("span", "", e, q[0]); html("b", "", e, q[1]); });
-    html("h3", "", z, C.w.c_top);
+    html("h2", "sub", z, C.w.c_top);
     tally(T, function (d) { return d.publisher; }).slice(0, 5).forEach(function (q) { var e = btn(z, "r", "", function () { flip("publisher", q[0]); }); html("span", "", e, q[0]); html("b", "", e, q[1]); });
-    html("h3", "", z, C.w.c_list);
+    html("h2", "sub", z, C.w.c_list);
     T.slice().sort(function (a, b) { return b.ready - a.ready; }).slice(0, 40).forEach(function (d) {
       var e = btn(z, "r", "", function () { open(d); sea(); z.scrollTop = 0; }), s = html("span", "", e, short(d.title, 100));
       html("small", "", s, d.publisher + (d.year ? ", " + d.year : ""));
@@ -512,9 +514,17 @@
     }).catch(function () { warn.hidden = false; window.scrollTo(0, 0); }).then(function () { a.removeAttribute("aria-busy"); });
   }
   document.addEventListener("click", save, true);
+  function name_page() {
+    var now = document.querySelector(".nav-b[aria-current]");
+    document.title = (now ? (now.firstChild.nodeValue || now.textContent) + " - " : "") + "datareuseR";
+    document.documentElement.lang = document.getElementById("lang").value;
+  }
   var wait;
   function later() { clearTimeout(wait); wait = setTimeout(function () {
     document.querySelectorAll("#country option").forEach(function (o) { if (o.value) o.textContent = land(o.value.toUpperCase()); });
+    name_page();
+    // The box with the name of the file only repeats what its button says.
+    document.querySelectorAll(".input-group input[readonly]").forEach(function (o) { var b = o.parentNode.querySelector(".btn-file"); o.tabIndex = -1; o.setAttribute("aria-label", b ? b.textContent.trim() : ""); });
     // Draw again only what is missing or has changed of size.
     var box = document.getElementById("sea");
     if (box && (!box.firstChild || drawn !== box.clientWidth)) sea();
@@ -532,7 +542,12 @@
       sea();
     });
     window.Shiny.addCustomMessageHandler("words", function (m) { words = m; if (view === "words") sea(); });
-    window.Shiny.addCustomMessageHandler("top", function (m) { page = m.page; visit(); window.scrollTo(0, 0); });
+    window.Shiny.addCustomMessageHandler("top", function (m) {
+      var moved = page !== m.page, main = document.getElementById("main");
+      page = m.page; visit(); window.scrollTo(0, 0);
+      // Those who use the keyboard or a screen reader go on from the new page.
+      if (moved) { main.focus({ preventScroll: true }); setTimeout(name_page, 400); }
+    });
     $(document).on("keydown", "#q", function (e) { if (e.key === "Enter") { $(this).trigger("change"); setTimeout(function () { $("#go").trigger("click"); }, 50); } });
     $(document).on("shiny:value shiny:visualchange shown.bs.tab", later);
     $(window).on("resize", later);

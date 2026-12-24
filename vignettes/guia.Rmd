@@ -11,6 +11,8 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
+::: {lang="es"}
+
 `datareuseR` acompaña todo el trabajo con datos abiertos: encontrarlos, saber
 si se pueden usar, prepararlos, analizarlos, citarlos y compartir el
 resultado. Esta guía sigue un caso completo.
@@ -198,8 +200,16 @@ cat(dr_cite(res, res$datasets$id[1], lang = "es", accessed = "2026-11-24"))
 ```
 
 Con `style = "bibtex"` sirve para Zotero, Mendeley o LaTeX. Los datos que no
-están en el portal, como los de un instituto de estadística o un repositorio,
-se describen con `dr_source()` y se tratan igual:
+están en el portal europeo se abren con su enlace o su identificador persistente
+(DOI, Handle, ARK, URN o PURL), y se tratan igual:
+
+```{r, eval = FALSE}
+r <- dr_reuse("10.5281/zenodo.23123025", dir, lang = "es")   # todo en un paso
+dr_locate("10.5281/zenodo.23123025")$distributions           # qué archivos tiene
+```
+
+Si su página no dice quién los publica o con qué licencia, complétalo con
+`dr_source()`:
 
 ```{r}
 fuente <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://example.org/prestamos",
@@ -233,3 +243,5 @@ unlink(dir, recursive = TRUE)
 
 Las licencias y los formatos cambian más que el paquete. `dr_update_tables()`
 descarga las tablas actuales sin instalar otra versión.
+
+:::

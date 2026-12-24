@@ -1,11 +1,23 @@
 <div class="hero">
 <div>
-<h1>See all the open data on a topic, and use it</h1>
-<p>datareuseR searches the European open data portal, shows what can be reused, and takes you to the table, the chart, the report and the citation. It is an R package and an application, in English and Spanish.</p>
+<h1>Know what you can do with any open data, and learn to do it</h1>
+<p>Search a topic, or paste the link or DOI of any dataset. datareuseR shows what can be reused and takes you to the chart, the report and the citation, and every result teaches you to read it. It is an R package and an application, in English and Spanish.</p>
 <p class="acts"><a class="key" href="https://pablosancheznunez.com/datareuseR/app/">Open the application</a> <a href="articles/datareuseR.html">Use it in R</a> <a href="articles/guia.html" lang="es">Guía en español</a></p>
 </div>
 <img src="img/field.jpg" width="1280" height="760" alt="The application after searching for libraries: 470 datasets, one mark each by year, with the 180 of 2024 to 2026 chosen. 67% of them are ready to use.">
 </div>
+
+## Any dataset, from anywhere
+
+- **By topic:** the European portal, with the catalogues of its countries.
+- **By link or persistent identifier:** a DOI, Handle, ARK, URN or PURL; a page
+  of Zenodo, figshare, Dataverse or OSF; the portal of a city or a country; a file on
+  GitHub or on any website.
+- **From your computer:** CSV, Excel, JSON, GeoJSON or ZIP.
+
+Whatever its origin, a dataset gets the same treatment: its licence, its
+review, its charts and its citation. If a page does not give its files to
+programs, download the file yourself and open it here.
 
 ## Each mark is a dataset
 
@@ -35,11 +47,10 @@ what is in it.
 </div>
 </div>
 
-## Every result shows its reasoning
+## Learn with your own data
 
-Next to each chart and table there are two things to unfold: how to interpret
-it, with what it does not prove, and the R code that makes it, with a line of
-explanation for each step.
+Next to each chart and table you can unfold how to read it, with what it does
+not prove, and how it is done in R, with a line of explanation for each step.
 
 ```r
 # Keep the chosen datasets.
@@ -48,7 +59,10 @@ l <- l[l$format %in% c("CSV"), ]
 p <- dr_plot_landscape(l, "flows")
 ```
 
-Copy it to repeat the work, to change it, or to start writing your own.
+Copy it to repeat the work, to change it, or to start writing your own. To go
+further, follow a [complete example](articles/datareuseR.html) or the
+[exercises](https://pablosancheznunez.com/datareuseR/clase/), with data and
+solutions, in Spanish.
 
 ## In R
 
@@ -67,12 +81,22 @@ s <- dr_search("libraries", max = 500)
 l <- dr_landscape(s)                        # one row for each dataset
 dr_landscape_by(l, "publisher")             # who publishes, and how much can be used
 dr_plot_landscape(l[l$ready, ], "flows", file = "flows.png")
+
+r <- dr_reuse("10.5281/zenodo.23123025", "data")   # any dataset, by its DOI or link
+r$data
+r$citation
 ```
 
-## Practise, repeat, publish
+## What makes it different
 
-- [Exercises with data and solutions](https://pablosancheznunez.com/datareuseR/clase/),
-  in Spanish, from the first search to a complete study.
+Other packages download data from one portal. [dataeuropa](https://CRAN.R-project.org/package=dataeuropa),
+for example, gives complete access to data.europa.eu, with its SPARQL service, and is a better choice for
+that. datareuseR is about what comes before and after the download: what can be reused of a
+whole topic, whether the licences of several datasets can be combined, what was
+changed in the data, and how to explain, cite and repeat the result.
+
+## Repeat and publish
+
 - `dr_protocol()` records how the data were found, with a paragraph for the
   methods section, and `dr_replication()` prepares a folder to deposit.
 - Reading was [tested with 222 real files of 14 countries](https://github.com/pablosancheznunez/datareuseR/blob/main/validacion/README.md):

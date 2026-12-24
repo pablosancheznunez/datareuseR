@@ -2,17 +2,21 @@
 % Please edit documentation in R/explore.R
 \name{dr_reuse}
 \alias{dr_reuse}
-\title{From a dataset of the portal to a report, in one step}
+\title{From a dataset to a report, in one step}
 \usage{
-dr_reuse(x, dir, lang = c("en", "es"), ...)
+dr_reuse(x, dir, lang = c("en", "es"), file = NULL, ...)
 }
 \arguments{
-\item{x}{Identifier of the dataset, or the output of \code{\link[=dr_dataset]{dr_dataset()}},
-\code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_search]{dr_search()}} (the first dataset is used).}
+\item{x}{Identifier of a dataset of data.europa.eu; address, DOI or other
+persistent identifier of any dataset, as in \code{\link[=dr_locate]{dr_locate()}}; or the output
+of \code{\link[=dr_dataset]{dr_dataset()}}, \code{\link[=dr_locate]{dr_locate()}}, \code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_search]{dr_search()}} (the first dataset is used).}
 
 \item{dir}{Directory for the files.}
 
 \item{lang}{\code{"en"} or \code{"es"}, for the report and the citation.}
+
+\item{file}{Optional: which file, by its position or title in
+\code{distributions}.}
 
 \item{...}{Arguments for \code{\link[=dr_read]{dr_read()}}, such as \code{decimal}.}
 }
@@ -24,7 +28,8 @@ A list with class \code{dr_reuse}: \code{data}, \code{title}, \code{licence} (on
 failed and why).
 }
 \description{
-Takes a dataset of data.europa.eu and does the whole journey: chooses the
+Takes a dataset of data.europa.eu, or of anywhere else by its address or
+DOI, and does the whole journey: chooses the
 file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
 record of its origin, cleans it, writes a clean copy, explores it in a web
 page, describes its licence and writes the citation.

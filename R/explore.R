@@ -195,19 +195,23 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
     "telephone numbers" = "tel\u00e9fonos", "data about people" = "datos de personas")[[p]]
 }
 
-#' From a dataset of the portal to a report, in one step
+#' From a dataset to a report, in one step
 #'
-#' Takes a dataset of data.europa.eu and does the whole journey: chooses the
+#' Takes a dataset of data.europa.eu, or of anywhere else by its address or
+#' DOI, and does the whole journey: chooses the
 #' file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
 #' record of its origin, cleans it, writes a clean copy, explores it in a web
 #' page, describes its licence and writes the citation.
 #'
 #' If a file cannot be obtained or read, it tries the next one, up to five.
 #'
-#' @param x Identifier of the dataset, or the output of [dr_dataset()],
-#'   [dr_source()] or [dr_search()] (the first dataset is used).
+#' @param x Identifier of a dataset of data.europa.eu; address, DOI or other
+#'   persistent identifier of any dataset, as in [dr_locate()]; or the output
+#'   of [dr_dataset()], [dr_locate()], [dr_source()] or [dr_search()] (the first dataset is used).
 #' @param dir Directory for the files.
 #' @param lang `"en"` or `"es"`, for the report and the citation.
+#' @param file Optional: which file, by its position or title in
+#'   `distributions`.
 #' @param ... Arguments for [dr_read()], such as `decimal`.
 #' @return A list with class `dr_reuse`: `data`, `title`, `licence` (one row of
 #'   [dr_licences()], or `NULL` when it is not recognised), `citation`,
@@ -220,18 +224,27 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
 #' r <- dr_reuse(res, tempdir())
 #' r
 #' browseURL(r$files[["report"]])
-dr_reuse <- function(x, dir, lang = c("en", "es"), ...) {
+dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
   lang <- match.arg(lang)
-  if (is.character(x)) x <- dr_dataset(x[1], lang = unique(c(lang, "en", "es")))
+  if (is.character(x)) {
+    x <- (if (.dr_is_link(x[1])) dr_locate else dr_dataset)(x[1], lang = unique(c(lang, "en", "es")))
+  }
   if (!nrow(x$datasets)) stop("There is no dataset.", call. = FALSE)
   one <- x
   one$datasets <- x$datasets[1, ]
   one$distributions <- x$distributions[x$distributions$dataset_id %in% one$datasets$id, , drop = FALSE]
   dist <- one$distributions
-  rank <- match(dist$format, c("CSV", "TSV", "XLSX", "XLS", "GEOJSON", "JSON"))
+  if (!is.null(file)) {
+    i <- if (is.numeric(file)) file else match(file, dist$title)
+    if (length(i) != 1 || is.na(i) || !i %in% seq_len(nrow(dist))) {
+      stop("`file` must be the position or the title of one of its files: ", paste(utils::head(dist$title, 10), collapse = ", "), call. = FALSE)
+    }
+    dist <- dist[i, , drop = FALSE]
+  }
+  rank <- match(dist$format, c("CSV", "TSV", "XLSX", "XLS", "GEOJSON", "JSON", "ZIP", "TXT"))
   dist <- utils::head(dist[order(rank), , drop = FALSE][!is.na(sort(rank, na.last = TRUE)), , drop = FALSE], 5)
   if (!nrow(dist)) {
-    stop("The dataset has no CSV, TSV, Excel, GeoJSON or JSON file. Formats: ", one$datasets$formats, ".", call. = FALSE)
+    stop("The dataset has no CSV, TSV, Excel, GeoJSON or JSON file. Formats: ", if (is.na(one$datasets$formats)) "not stated" else one$datasets$formats, ".", call. = FALSE)
   }
   tried <- data.frame(url = character(), problem = character())
   data <- NULL

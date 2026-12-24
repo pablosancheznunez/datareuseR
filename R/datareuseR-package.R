@@ -1,4 +1,4 @@
-#' datareuseR: reuse of open data and documents
+#' datareuseR: Find, Reuse and Learn from Open Data
 #'
 #' Tools to find, assess, prepare, analyse and describe open data for reuse:
 #'

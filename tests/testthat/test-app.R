@@ -89,3 +89,18 @@ test_that("one can go home and come back without losing the work", {
     expect_equal(cur(), "find")
   })
 })
+
+test_that("files that cannot be used are refused with a reason in the language chosen", {
+  skip_if_not_installed("shiny")
+  f <- function(x, ext = ".csv") { p <- tempfile(fileext = ext); writeLines(x, p); p }
+  bad <- list(f(character(0)), f("a,b,c"), f("<!DOCTYPE html><html></html>"), f("{\"a\": [", ".json"), f("{\"a\": 1}", ".json"))
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "es")
+    for (p in bad) {
+      own(p, "x")
+      expect_true(is.null(st$data))
+      expect_match(tr(st$error), "^(El archivo|Es una p.gina|No hay)")
+      expect_false(grepl(basename(p), tr(st$error), fixed = TRUE))
+    }
+  })
+})
