@@ -78,7 +78,7 @@ dr_report <- function(x, file, links = NULL, title = NULL, lang = c("en", "es"))
   detail <- vapply(seq_len(nrow(ds)), function(i) {
     ids <- if (is.na(ds$licences[i])) character(0) else strsplit(ds$licences[i], "; ", fixed = TRUE)[[1]]
     lacks <- tests[!unlist(chk[i, tests])]
-    cells <- c(paste0("<a href=\"", .dr_esc(.dr_dataset_url(ds$id[i])), "\">", .dr_esc(ds$title[i]), "</a><small>",
+    cells <- c(paste0("<a href=\"", .dr_esc(.dr_url_datasets(ds[i, ])), "\">", .dr_esc(ds$title[i]), "</a><small>",
                       .dr_esc(ds$publisher[i]), if (!is.na(ds$modified[i])) paste0(" \u00b7 ", w[["updated"]], " ",
                       .dr_esc(substr(ds$modified[i], 1, 10))), "</small>"),
                .dr_esc(if (length(ids)) paste(lic$name[match(ids, lic$licence_id)], collapse = "; ") else w[["unknown"]]),

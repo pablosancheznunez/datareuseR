@@ -1,0 +1,180 @@
+---
+title: "Guía de datareuseR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guía de datareuseR (Spanish)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+`datareuseR` acompaña todo el trabajo con datos abiertos: encontrarlos, saber
+si se pueden usar, prepararlos, analizarlos, citarlos y compartir el
+resultado. Esta guía sigue un caso completo.
+
+## Sin escribir código
+
+```{r, eval = FALSE}
+library(datareuseR)
+dr_app("es")
+```
+
+Se abre una aplicación en el navegador con cuatro pasos: buscar, revisar,
+gráficos y guardar. Al final muestra el código de R que repite lo que has
+hecho, útil para aprender y para que tu trabajo sea reproducible. Los archivos
+no salen de tu ordenador.
+
+El resto de la guía hace lo mismo con código.
+
+```{r}
+library(datareuseR)
+```
+
+## 1. Buscar y dejar constancia
+
+```{r, eval = FALSE}
+a <- dr_search("bibliotecas préstamos", country = "es", max = 100)
+b <- dr_search("bibliobuses", country = "es", max = 100)
+```
+
+`dr_search()` consulta data.europa.eu, que reúne catálogos de toda Europa,
+también datos.gob.es. Aquí usamos una respuesta guardada, para que la guía
+funcione sin conexión:
+
+```{r}
+res <- dr_parse_search(dr_example("search_bibliotecas"))
+```
+
+En un trabajo académico hay que explicar cómo se eligieron los datos.
+`dr_protocol()` une las búsquedas, quita los repetidos y cuenta lo incluido y
+lo excluido:
+
+```{r}
+sirve <- grepl("CSV|XLS", res$datasets$formats)
+p <- dr_protocol(res, include = sirve, reason = "sin CSV ni Excel", lang = "es")
+p
+```
+
+Con varias búsquedas, `dr_protocol(list(a, b))`. Para decidir con calma,
+exporta la lista, rellena las columnas `include` y `reason`, y vuelve a
+leerla:
+
+```{r, eval = FALSE}
+dr_export(p$datasets, "seleccion.xlsx")
+elegidos <- dr_read("seleccion.xlsx")
+```
+
+## 2. ¿Se pueden usar?
+
+Lo primero es la licencia. Si vas a unir varias fuentes, comprueba que sus
+condiciones se pueden cumplir a la vez:
+
+```{r}
+table(res$distributions$licence_id, useNA = "ifany")
+dr_licence_compatible(c("CC-BY-4.0", "CC0-1.0"))$compatible
+dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))$compatible
+```
+
+Es una orientación, no asesoramiento jurídico.
+
+## 3. Leer y limpiar
+
+`dr_read()` lee CSV, Excel, JSON, GeoJSON y ZIP. Arregla los problemas
+habituales (codificación, separadores, títulos encima de la tabla, filas de
+totales, comas decimales) y anota cada cambio. El ejemplo tiene los préstamos
+anuales de seis bibliotecas inventadas:
+
+```{r}
+d <- dr_read(dr_example("loans_csv"))
+head(d, 3)
+```
+
+Con un archivo descuidado se ve mejor qué hace:
+
+```{r}
+x <- dr_clean_csv(dr_example("bad_csv"))
+x$data
+x$log[, c("step", "column", "detail")]
+```
+
+Si un número se puede leer de dos maneras, como `1.234`, no adivina: avisa, y
+tú lo decides con `decimal = ","` o `decimal = "."`.
+
+## 4. Analizar
+
+```{r}
+dr_describe(d)[, c("column", "type", "missing", "median", "top")]
+dr_aggregate(d, "municipality", "loans", "sum")
+dr_trend(d, "year", "loans", "sum")
+```
+
+```{r, fig.width = 7, fig.height = 4.2}
+dr_plot(d, "year", "loans", by = "municipality", fun = "sum", lang = "es",
+        title = "Préstamos por municipio", source = "Fuente: datos de ejemplo")
+```
+
+Elige bien el resumen: los préstamos se suman, los porcentajes no.
+
+`dr_relations(d)` busca asociaciones entre columnas. Sirve para explorar: con
+muchas parejas, alguna sale por azar, y una asociación no es una causa.
+
+## 5. Llevarlo a un texto
+
+Gráficos a 300 ppp, o en PDF, y tablas para Word, Excel o LaTeX:
+
+```{r}
+dir <- file.path(tempdir(), "guia")
+dir.create(dir)
+dr_plot(d, "year", "loans", fun = "sum", lang = "es", file = file.path(dir, "figura1.png"))
+tabla <- dr_aggregate(d, "municipality", "loans", "sum")
+names(tabla) <- c("Municipio", "Filas", "Sin dato", "Préstamos")
+dr_export(tabla, file.path(dir, "tabla1.docx"), title = "Tabla 1. Préstamos por municipio",
+          note = "Fuente: elaboración propia.", lang = "es")
+list.files(dir)
+```
+
+## 6. Citar
+
+```{r}
+cat(dr_cite(res, res$datasets$id[1], lang = "es", accessed = "2026-11-24"))
+```
+
+Con `style = "bibtex"` sirve para Zotero, Mendeley o LaTeX. Los datos que no
+están en el portal, como los de un instituto de estadística o un repositorio,
+se describen con `dr_source()` y se tratan igual:
+
+```{r}
+fuente <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://example.org/prestamos",
+                    licence = "CC-BY-4.0", date = 2025, doi = "10.1234/ejemplo")
+cat(dr_cite(fuente, lang = "es", accessed = "2026-12-24"))
+```
+
+## 7. Compartir el trabajo
+
+`dr_codebook()` escribe el diccionario de datos, y `dr_replication()` prepara
+una carpeta con todo lo necesario para comprobar o repetir el estudio, lista
+para depositarla en un repositorio como Zenodo:
+
+```{r}
+estudio <- file.path(dir, "estudio")
+dr_replication(estudio, d, title = "Préstamos y tamaño de las bibliotecas", authors = "A. Autora",
+               sources = fuente, licence = "CC-BY-4.0", lang = "es",
+               labels = c(loans = "Préstamos en el año", users = "Usuarios activos"),
+               units = c(area_m2 = "metros cuadrados"))
+list.files(estudio, recursive = TRUE)
+```
+
+No sube nada a internet. Avisa si las licencias no encajan o si puede haber
+datos personales: revisa la carpeta antes de publicarla.
+
+```{r, include = FALSE}
+unlink(dir, recursive = TRUE)
+```
+
+## Mantenerlo al día
+
+Las licencias y los formatos cambian más que el paquete. `dr_update_tables()`
+descarga las tablas actuales sin instalar otra versión.

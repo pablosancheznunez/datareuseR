@@ -4,7 +4,7 @@
 \alias{dr_read}
 \title{Read a downloaded data file}
 \usage{
-dr_read(path, format = NULL, ...)
+dr_read(path, format = NULL, sheet = NULL, inside = NULL, ...)
 }
 \arguments{
 \item{path}{Path to the file, e.g. from \code{\link[=dr_download]{dr_download()}}.}
@@ -12,7 +12,14 @@ dr_read(path, format = NULL, ...)
 \item{format}{Format code of \code{\link[=dr_formats]{dr_formats()}}; by default, from the
 extension of the file.}
 
-\item{...}{Arguments for \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as \code{decimal}.}
+\item{sheet}{Name or number of the Excel sheet; by default, the first one
+that holds a table.}
+
+\item{inside}{Name of the file to read inside a ZIP file; by default, the
+largest CSV or, without any, the largest file of the next format.}
+
+\item{...}{For CSV and Excel files, arguments of \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as
+\code{decimal}.}
 }
 \value{
 A data frame. The attribute \code{dr_log} keeps the changes made, and
@@ -20,7 +27,7 @@ A data frame. The attribute \code{dr_log} keeps the changes made, and
 with \code{\link[=dr_download]{dr_download()}}.
 }
 \description{
-Reads CSV, TSV, JSON and GeoJSON files into a data frame ready for
+Reads CSV, TSV, Excel, JSON and GeoJSON files into a data frame ready for
 analysis. Text files are cleaned with \code{\link[=dr_clean_csv]{dr_clean_csv()}}, and columns where
 every value is a date become dates (day before month in dates such as
 \code{"03/04/2025"}).
@@ -29,6 +36,13 @@ every value is a date become dates (day before month in dates such as
 Numbers such as \code{"1.234"}, which can be read in two ways, are left as
 text with a warning, unless another value of the file settles the doubt or
 \code{decimal} is given.
+
+ZIP files are opened, also when the portal gives them another extension.
+
+Excel files need the package 'readxl'. Titles and notes above the table are
+skipped: the table starts at the first row that is filled almost to its
+full width. Tables with headers in several rows need to be prepared by
+hand.
 
 From GeoJSON, the attributes are read, with the columns \code{longitude} and
 \code{latitude} when the geometries are points.

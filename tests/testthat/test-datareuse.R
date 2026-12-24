@@ -107,15 +107,18 @@ test_that("thousands separators are told apart from decimals", {
   expect_true("no_thousands_separators" %in% failed("id,n", "a,1.234.567", "b,2"))
 })
 
-test_that("empty and UTF-16 files are explained", {
+test_that("empty and UTF-16 files are told apart", {
   f <- tempfile()
   on.exit(unlink(f))
   file.create(f)
   expect_error(dr_check_csv(f), "empty")
   writeLines(c("", ""), f)
   expect_error(dr_check_csv(f), "no content")
-  writeBin(as.raw(c(0xff, 0xfe, 0x61, 0x00, 0x0a, 0x00)), f)
-  expect_error(dr_check_csv(f), "UTF-16")
+  writeBin(as.raw(c(0x61, 0x00, 0x0a, 0x00)), f)
+  expect_error(dr_check_csv(f), "null bytes")
+  writeBin(as.raw(c(0xff, 0xfe, 0x61, 0x00, 0x0a, 0x00, 0x62, 0x00)), f)
+  chk <- dr_check_csv(f)
+  expect_false(chk$pass[chk$check == "encoding_utf8"])
 })
 
 test_that("licences are validated and never lost silently", {
@@ -466,4 +469,192 @@ test_that("the whole journey works offline, skipping unreadable files", {
   expect_equal(dr_read(r$files[["clean"]])$loans, loans$loans)
   one$distributions$format <- "PDF"
   expect_error(dr_reuse(one, dir), "no CSV")
+})
+
+test_that("simple names are readable", {
+  expect_equal(.dr_simple_names(c("articleId", "MPRN", "kWh", "A\u00f1o", "DateOfOffence")),
+               c("article_id", "mprn", "kwh", "anio", "date_of_offence"))
+})
+
+test_that("untidy real-world CSV files are read", {
+  f <- tempfile(fileext = ".csv")
+  w <- function(..., enc = NULL) {
+    con <- file(f, "wb")
+    on.exit(close(con))
+    txt <- paste0(paste(c(...), collapse = "\n"), "\n")
+    writeBin(if (is.null(enc)) charToRaw(enc2utf8(txt)) else c(as.raw(c(0xff, 0xfe)), iconv(txt, "UTF-8", enc, toRaw = TRUE)[[1]]), con)
+  }
+  # Titles above the table, whose first line has no separator.
+  w("Annual report", "Unit: loans", "", "year;library;loans;users", "2020;North;5;1", "2021;South;6;2", "2022;East;7;3", "2023;West;8;4")
+  d <- dr_read(f)
+  expect_equal(names(d), c("year", "library", "loans", "users"))
+  expect_equal(d$loans, 5:8)
+  expect_true("rows_above" %in% attr(d, "dr_log")$step)
+  # Spaces between thousands, units, codes; telephones stay as text.
+  w("a;b;c;tel", "1 234,50;97,9 %;NaN;912 345 678", "2 000;10 %;3;913 345 678", "n.d.;5,5 %;4;914 345 678")
+  d <- dr_read(f)
+  expect_equal(d$a, c(1234.5, 2000, NA))
+  expect_equal(d$b, c(97.9, 10, 5.5))
+  expect_equal(d$c, c(NA, 3, 4))
+  expect_type(d$tel, "character")
+  # Notes under the table, but not a last row that only lacks data.
+  w("a,b,c", "x,1,2", "y,.,4", "z,5,6", "Ceuta,,", "Source: INE,,", "Final data,,")
+  d <- dr_read(f)
+  expect_equal(d$a, c("x", "y", "z", "Ceuta"))
+  expect_equal(d$b, c(1, NA, 5, NA))
+  # A table that starts at once keeps its first row.
+  w("a,b,c", "1,,", "2,3,4", "5,6,7")
+  expect_equal(nrow(dr_read(f)), 3)
+  # UTF-16, as saved by Excel.
+  w("a\u00f1o\tx", "2020\t1", "2021\t2", enc = "UTF-16LE")
+  expect_equal(names(dr_read(f)), c("anio", "x"))
+})
+
+test_that("ZIP files are opened whatever their name says", {
+  f <- tempfile(fileext = ".csv")
+  .dr_zip(f, list("x/readme.txt" = charToRaw("hello"), "x/small.csv" = charToRaw("a,b\n1,2\n"),
+                  "x/data.csv" = charToRaw("a,b\n1,2\n3,4\n5,6\n")))
+  d <- dr_read(f)
+  expect_equal(d$a, c(1, 3, 5))
+  expect_true(grepl("small.csv", attr(d, "dr_log")$detail[1]))
+  expect_equal(nrow(dr_read(f, inside = "small.csv")), 1)
+  expect_error(dr_read(f, inside = "none.csv"), "Not in the ZIP")
+  expect_error(dr_clean_csv(f), "dr_read")
+  .dr_zip(f, list("photo.png" = as.raw(1:9)))
+  expect_error(dr_read(f), "no CSV")
+})
+
+test_that("tables are exported and Excel files are read", {
+  d <- dr_read(dr_example("loans_csv"))
+  d$opened[2] <- NA
+  tab <- dr_aggregate(d, "municipality", "loans", "sum")
+  f <- tempfile()
+  docx <- paste0(f, ".docx")
+  dr_export(list("Tabla 1 & <m\u00e1s>" = tab, "Tabla 2" = dr_relations(d)), docx, note = "Fuente", lang = "es")
+  xml <- paste(readLines(unz(docx, "word/document.xml"), encoding = "UTF-8", warn = FALSE), collapse = "")
+  expect_equal(lengths(regmatches(xml, gregexpr("<w:tbl>", xml, fixed = TRUE))), 2)
+  expect_true(grepl("Tabla 1 &amp; &lt;m\u00e1s&gt;", xml, fixed = TRUE))
+  expect_true(grepl("225.535", xml, fixed = TRUE))
+  expect_true(grepl("&lt; 0,001", xml, fixed = TRUE))
+  tex <- paste0(f, ".tex")
+  dr_export(data.frame(a_b = "5 % & \\x", n = 1234.5), tex, title = "T")
+  expect_true(any(grepl("5 \\% \\& \\textbackslash{}x & 1,234", readLines(tex), fixed = TRUE)))
+  html <- paste0(f, ".html")
+  dr_export(tab, html, title = "T")
+  expect_true(any(grepl("Getafe", readLines(html, encoding = "UTF-8"))))
+  expect_error(dr_export(tab, paste0(f, ".pdf")), "must end in")
+  expect_error(dr_export(list(tab, tab), paste0(f, ".csv")), "one table")
+  xlsx <- paste0(f, ".xlsx")
+  dr_export(list("Data/1" = d, "Data:1" = tab), xlsx)
+  expect_true("xl/worksheets/sheet2.xml" %in% utils::unzip(xlsx, list = TRUE)$Name)
+  skip_if_not_installed("readxl")
+  back <- dr_read(xlsx)
+  expect_equal(back, d, ignore_attr = TRUE)
+  expect_equal(nrow(dr_read(xlsx, sheet = 2)), nrow(tab))
+  # Cover sheet, title above the table, a code among numbers.
+  z <- data.frame(c(NA, "year", "2020", "2021", "2022"), c(NA, "loans", "1.5", "n.d.", "3"), c(NA, "code", "08001", "28001", "28002"))
+  names(z) <- c("Report", " ", "  ")
+  dr_export(list(Cover = data.frame(Notes = c("a", "b")), T = z), xlsx)
+  d2 <- dr_read(xlsx)
+  expect_equal(names(d2), c("year", "loans", "code"))
+  expect_equal(d2$code[1], "08001")
+  expect_equal(d2$loans, c(1.5, NA, 3))
+  # Numbers stored as text that can be read in two ways.
+  dr_export(data.frame(a = c("x", "y"), b = c("119.121", "118.049")), xlsx)
+  expect_warning(d3 <- dr_read(xlsx), "1.234")
+  expect_type(d3$b, "character")
+  expect_equal(dr_read(xlsx, decimal = ".")$b, c(119.121, 118.049))
+  txt <- tempfile(fileext = ".xlsx")
+  writeLines("{\"message\": \"being generated\"}", txt)
+  expect_error(dr_read(txt), "not an Excel file")
+})
+
+test_that("searches are recorded and counted", {
+  res <- dr_parse_search(dr_example("search_bibliotecas"))
+  n <- nrow(res$datasets)
+  res$search <- .dr_search_info("bibliotecas", list(country = "es", format = NULL), as.POSIXct("2026-12-24", tz = "UTC"))
+  p <- dr_protocol(list(res, res), include = res$datasets$id[1:2], reason = "no data", lang = "es")
+  expect_equal(unname(p$counts), c(2 * n, n, n, n - 2, 2, 0))
+  expect_equal(p$excluded$n, n - 2L)
+  expect_true(grepl("country = es", p$text, fixed = TRUE) && grepl("2026-12-24", p$text, fixed = TRUE))
+  expect_equal(sum(is.na(p$datasets$reason)), 2)
+  expect_output(print(p), "included")
+  expect_equal(dr_protocol(res)$counts[["pending"]], n)
+  expect_error(dr_protocol(res, include = "zz"), "Not among")
+  expect_error(dr_protocol(res, include = TRUE), "one TRUE or FALSE")
+})
+
+test_that("dictionaries and external sources are described", {
+  d <- dr_read(dr_example("loans_csv"))
+  k <- dr_codebook(d, c(loans = "Loans"), c(area_m2 = "m2"))
+  expect_equal(k$meaning[k$variable == "loans"], "Loans")
+  expect_equal(k$unit[k$variable == "area_m2"], "m2")
+  expect_equal(k$missing[k$variable == "loans"], 1)
+  expect_error(dr_codebook(d, c(zz = "x")), "zz")
+  expect_equal(dr_codebook(data.frame(mail = c("a@b.es", "c@d.es")))$values, "")
+  s <- dr_source("Survey", "Institute", "https://example.org/s", licence = "CC-BY-4.0", date = 2025, doi = "https://doi.org/10.1234/ab")
+  expect_true(grepl("https://doi.org/10.1234/ab", dr_cite(s), fixed = TRUE))
+  expect_true(grepl("(2025)", dr_cite(s), fixed = TRUE))
+  expect_true(grepl("https://example.org/s", dr_cite(dr_source("Survey", "I", "https://example.org/s")), fixed = TRUE))
+  expect_error(dr_source("a", "b", "https://c.org", doi = "12"), "not a DOI")
+})
+
+test_that("a study is prepared to be shared", {
+  d <- dr_read(dr_example("loans_csv"))
+  dir <- tempfile("study")
+  s <- dr_source("Survey", "Institute", "https://example.org/s", licence = "CC-BY-4.0")
+  code <- tempfile(fileext = ".R")
+  writeLines("1", code)
+  expect_silent(dr_replication(dir, d, "T\u00edtulo", c("A", "B"), sources = s, code = code, licence = "CC-BY-4.0",
+                               labels = c(loans = "Loans"), zip = TRUE))
+  expect_setequal(list.files(dir, recursive = TRUE), c("README.md", "metadata.jsonld", "session.txt", "sources.bib", "data/data.csv",
+                                                      "data/data_dictionary.csv", paste0("code/", basename(code))))
+  expect_equal(dr_read(file.path(dir, "data", "data.csv")), d, ignore_attr = TRUE)
+  expect_true(any(grepl("Survey", readLines(file.path(dir, "README.md"), encoding = "UTF-8"))))
+  expect_equal(nrow(utils::unzip(paste0(dir, ".zip"), list = TRUE)), 7)
+  expect_error(dr_replication(dir, d, "T", "A"), "not empty")
+  d$email <- "a@b.es"
+  s2 <- dr_source("S", "I", "https://example.org/s", licence = "CC-BY-NC-4.0")
+  expect_warning(dr_replication(tempfile(), d, "T", "A", sources = s2, licence = "CC0-1.0"), "personal data.*email")
+  expect_warning(dr_replication(tempfile(), d["loans"], "T", "A"), "no licence")
+})
+
+test_that("tables are updated only with valid and newer ones", {
+  site <- tempfile("site")
+  user <- tempfile("user")
+  dir.create(site)
+  own <- system.file("extdata", package = "datareuseR")
+  file.copy(file.path(own, .dr_table_files), site)
+  old <- options(datareuseR.tables = user, datareuseR.tables_url = paste0("file:///", sub("^/", "", normalizePath(site, "/")), "/"))
+  on.exit({
+    options(old)
+    rm(list = ls(.dr_cache), envir = .dr_cache)
+  })
+  n <- nrow(dr_licences())
+  s <- readLines(file.path(site, "settings.csv"))
+  l <- readLines(file.path(site, "licences.csv"), encoding = "UTF-8")
+  writeLines(sub("[0-9]{4}-[0-9]{2}-[0-9]{2}", "2099-01-01", s), file.path(site, "settings.csv"))
+  writeLines(c(l, sub("^\"?[^,\"]+\"?", "\"NEW-1\"", l[length(l)])), file.path(site, "licences.csv"), useBytes = TRUE)
+  expect_message(v <- dr_update_tables(), "2099-01-01")
+  expect_equal(v, "2099-01-01")
+  expect_equal(nrow(dr_licences()), n + 1)
+  # A table that would send requests elsewhere is refused.
+  writeLines(sub("data.europa.eu", "example.org", s, fixed = TRUE), file.path(site, "settings.csv"))
+  expect_message(dr_update_tables(), "not valid")
+  expect_equal(nrow(dr_licences()), n + 1)
+  expect_message(dr_update_tables(reset = TRUE), "of the package")
+  expect_equal(nrow(dr_licences()), n)
+  unlink(file.path(site, "formats.csv"))
+  writeLines(s, file.path(site, "settings.csv"))
+  expect_message(dr_update_tables(), "nothing changes")
+})
+
+test_that("the application is complete in both languages", {
+  skip_if_not_installed("shiny")
+  e <- new.env()
+  old <- options(shiny.maxRequestSize = getOption("shiny.maxRequestSize"))
+  on.exit(options(old))
+  app <- source(system.file("app", "app.R", package = "datareuseR"), local = e, encoding = "UTF-8")$value
+  expect_s3_class(app, "shiny.appobj")
+  expect_setequal(names(e$words$en), names(e$words$es))
 })

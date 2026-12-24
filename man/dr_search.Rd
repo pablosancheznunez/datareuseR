@@ -60,7 +60,8 @@ A list with:
 \code{format_declared}, \code{media_type}, \code{licence_declared}, \code{access_url},
 \code{download_url}, \code{byte_size}, \code{format}, \code{licence_id},
 \code{open_licence}, \code{stars}, \code{format_stars};
-\item \code{count}: total number of matches in the portal.
+\item \code{count}: total number of matches in the portal;
+\item \code{search}: text, filters and date of the search, for \code{\link[=dr_protocol]{dr_protocol()}}.
 }
 }
 \description{

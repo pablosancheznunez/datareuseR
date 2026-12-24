@@ -1,3 +1,43 @@
+# datareuseR 1.0.0
+
+First stable version: names of functions, arguments and columns will not
+change without notice.
+
+Use without code:
+
+* `dr_app()` opens an application, in English and Spanish, to search, review,
+  draw charts and save the results.
+
+For research:
+
+* `dr_protocol()` records how the datasets were found and chosen, with the
+  counts and a paragraph for the methods section. `dr_search()` now returns
+  the details of the search.
+* `dr_codebook()` writes the data dictionary.
+* `dr_source()` describes data from outside the portal, with DOI, so that they
+  can be downloaded, analysed and cited like the others.
+* `dr_replication()` prepares a folder with everything needed to repeat a
+  study, ready to deposit.
+* `dr_export()` saves tables for Word, Excel, LaTeX, CSV and HTML.
+* `dr_plot()` and `dr_plot_search()` gain `dpi`, 300 by default.
+* New vignette in Spanish, "Guía de datareuseR".
+
+Reading files, after testing 222 real files of 17 countries:
+
+* `dr_read()` reads Excel files (with 'readxl') and ZIP files, also when the
+  portal gives them another extension.
+* Titles above the table and notes under it are skipped, in CSV and Excel
+  files.
+* Numbers with spaces between thousands, or with `%`, are understood, and so
+  are files in UTF-16 and the codes `.`, `NaN`, `None` and `null`.
+* Names such as `articleId` become `article_id`.
+* Large files with dates are read and explored much faster.
+
+Fewer updates needed:
+
+* `dr_update_tables()` downloads the current tables of licences and formats
+  without installing a new version.
+
 # datareuseR 0.3.0
 
 The package now covers the whole journey, from the search to the analysis:

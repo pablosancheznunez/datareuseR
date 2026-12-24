@@ -100,6 +100,14 @@ print.dr_compatibility <- function(x, ...) {
   invisible(x)
 }
 
+# Page of each dataset: its DOI, the address given in dr_source(), or the portal.
+.dr_url_datasets <- function(d) {
+  out <- .dr_dataset_url(d$id)
+  if (!is.null(d$url)) out <- ifelse(is.na(d$url), out, d$url)
+  if (!is.null(d$doi)) out <- ifelse(is.na(d$doi), out, paste0("https://doi.org/", d$doi))
+  out
+}
+
 .dr_dataset_url <- function(id) {
   paste0("https://data.europa.eu/data/datasets/", vapply(id, utils::URLencode, character(1), reserved = TRUE,
                                                         USE.NAMES = FALSE))
@@ -110,7 +118,7 @@ print.dr_compatibility <- function(x, ...) {
 #' Writes the attribution that most open licences require: publisher, year,
 #' title, address, licence and date of access.
 #'
-#' @param x The output of [dr_search()], [dr_dataset()] or
+#' @param x The output of [dr_search()], [dr_dataset()], [dr_source()] or
 #'   [dr_parse_search()].
 #' @param id Identifiers of the datasets to cite; all by default.
 #' @param style `"text"` or `"bibtex"`.
@@ -156,7 +164,7 @@ dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "e
     l <- tab[match(ids, tab$licence_id), ]
     lic <- if (!length(ids)) w[["none"]] else
       paste(ifelse(is.na(l$url), l$name, paste0(l$name, " (", l$url, ")")), collapse = "; ")
-    url <- .dr_dataset_url(d$id)
+    url <- .dr_url_datasets(d)
     if (style == "text") {
       return(paste0(pub, " (", year, "). ", title, " [", w[["data"]], "]. ", url, ". ", w[["lic"]], ": ", lic, ". ",
                     w[["acc"]], " ", accessed, ".", if (changed) paste0(" ", w[["chg"]])))

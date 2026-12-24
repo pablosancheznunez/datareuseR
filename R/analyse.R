@@ -48,8 +48,9 @@
 .dr_personal <- function(v, name) {
   x <- as.character(v[!is.na(v)])
   if (!length(x)) return("")
-  if (mean(grepl("^[^@[:space:]]+@[^@[:space:]]+\\.[a-z]{2,}$", x, ignore.case = TRUE)) > 0.2) return("e-mail addresses")
-  if (mean(grepl("^[0-9]{8}-?[A-Za-z]$|^[XYZxyz]-?[0-9]{7}-?[A-Za-z]$", x)) > 0.2) return("identity numbers")
+  text <- !is.numeric(v)
+  if (text && mean(grepl("^[^@[:space:]]+@[^@[:space:]]+\\.[a-z]{2,}$", x, ignore.case = TRUE)) > 0.2) return("e-mail addresses")
+  if (text && mean(grepl("^[0-9]{8}-?[A-Za-z]$|^[XYZxyz]-?[0-9]{7}-?[A-Za-z]$", x)) > 0.2) return("identity numbers")
   if (grepl("telefono|telephone|phone|movil|mobile", .dr_simple_names(name))) return("telephone numbers")
   if (grepl("apellido|surname|last_name|fecha_nacimiento|birth_date|date_of_birth", .dr_simple_names(name))) return("data about people")
   ""
@@ -172,6 +173,11 @@ dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median"
 }
 
 .dr_floor <- function(d, unit) {
+  u <- unique(d)
+  .dr_floor_each(u, unit)[match(d, u)]
+}
+
+.dr_floor_each <- function(d, unit) {
   switch(unit, day = d, month = as.Date(format(d, "%Y-%m-01")), year = as.Date(format(d, "%Y-01-01")),
          quarter = as.Date(sprintf("%s-%02d-01", format(d, "%Y"), 3L * ((as.integer(format(d, "%m")) - 1L) %/% 3L) + 1L)))
 }

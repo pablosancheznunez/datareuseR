@@ -35,7 +35,7 @@ dr_check_csv <- function(path, max_lines = 10000L) {
   lines <- strsplit(txt, "\r?\n")[[1]]
   lines <- utils::head(lines, max_lines)
   txt <- paste(lines, collapse = "\n")
-  sep <- .dr_csv_sep(lines[nzchar(trimws(lines))][1])
+  sep <- .dr_csv_sep(utils::head(lines[nzchar(trimws(lines))], 50))
   add("comma_separator", sep == ",", "warning",
       sprintf("Detected separator: '%s'.%s", ifelse(sep == "\t", "\\t", sep),
               if (sep != ",") " RFC 4180 CSV uses commas." else ""))

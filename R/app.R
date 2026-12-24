@@ -1,0 +1,27 @@
+#' Use the package without writing code
+#'
+#' Opens an application in the browser to search for open data, choose a
+#' dataset or a file of your own, review it, draw charts and save the results:
+#' clean data, tables for Word or Excel, charts, report, citation, and the R
+#' code that repeats the work.
+#'
+#' It runs on your computer: your files are not sent anywhere. It needs the
+#' package 'shiny'.
+#'
+#' @param lang Initial language, `"en"` or `"es"`; it can be changed in the
+#'   application.
+#' @param ... Arguments for [shiny::runApp()], such as `port`.
+#' @return Nothing; it runs until the application is closed.
+#' @export
+#' @examplesIf interactive()
+#' dr_app()
+dr_app <- function(lang = c("en", "es"), ...) {
+  lang <- match.arg(lang)
+  if (!requireNamespace("shiny", quietly = TRUE)) {
+    stop("The application needs the package 'shiny': install.packages(\"shiny\").", call. = FALSE)
+  }
+  old <- options(datareuseR.app_lang = lang)
+  on.exit(options(old))
+  shiny::runApp(system.file("app", package = "datareuseR", mustWork = TRUE), ...)
+  invisible(NULL)
+}

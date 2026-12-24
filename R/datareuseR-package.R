@@ -12,12 +12,16 @@
 #' * **Analyse** - [dr_read()], [dr_describe()], [dr_aggregate()],
 #'   [dr_trend()], [dr_relations()], [dr_compare()] and [dr_join()].
 #' * **Visualise** - [dr_plot()], [dr_plot_search()] and [dr_explore()].
+#' * **Research** - [dr_protocol()], [dr_codebook()], [dr_source()],
+#'   [dr_cite()], [dr_export()] and [dr_replication()].
 #' * **Describe** - [dr_dcat()] and [dr_write_dcat()] produce DCAT-AP
 #'   metadata.
 #'
-#' [dr_reuse()] does the whole journey in one step.
+#' [dr_reuse()] does the whole journey in one step, and [dr_app()] opens an
+#' application to do it without code.
 #'
-#' Reference tables: [dr_licences()], [dr_formats()], [dr_themes()].
+#' Reference tables: [dr_licences()], [dr_formats()], [dr_themes()];
+#' [dr_update_tables()] brings them up to date.
 #'
 #' @keywords internal
 "_PACKAGE"

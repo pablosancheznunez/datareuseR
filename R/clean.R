@@ -3,9 +3,16 @@
   if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
   raw <- readBin(path, "raw", n = file.size(path))
   if (!length(raw)) stop("The file is empty: ", path, call. = FALSE)
+  if (length(raw) > 3 && identical(raw[1:4], as.raw(c(0x50, 0x4B, 3, 4)))) {
+    stop("This is a ZIP or Excel file, whatever its name says: open it with dr_read().", call. = FALSE)
+  }
+  # UTF-16 with its mark, as in the "Unicode text" of Excel.
+  if (length(raw) > 3 && (identical(raw[1:2], as.raw(c(0xFF, 0xFE))) || identical(raw[1:2], as.raw(c(0xFE, 0xFF))))) {
+    txt <- iconv(list(raw[-(1:2)]), if (raw[1] == as.raw(0xFF)) "UTF-16LE" else "UTF-16BE", "UTF-8")
+    if (!is.na(txt)) return(list(text = txt, utf8 = FALSE, bom = TRUE, from = "UTF-16"))
+  }
   if (any(raw == as.raw(0L))) {
-    stop("The file contains null bytes: it is probably UTF-16 or not a text file. ",
-         "Save it as UTF-8 CSV and check it again.", call. = FALSE)
+    stop("The file contains null bytes: it is not a text file. Save it as UTF-8 CSV and check it again.", call. = FALSE)
   }
   bom <- length(raw) >= 3 && identical(raw[1:3], as.raw(c(0xEF, 0xBB, 0xBF)))
   if (bom) raw <- raw[-(1:3)]
@@ -18,11 +25,18 @@
     txt <- if (is.na(win)) iconv(txt, "latin1", "UTF-8") else win
   }
   if (!nzchar(trimws(txt))) stop("The file has no content: ", path, call. = FALSE)
-  list(text = txt, utf8 = utf8, bom = bom)
+  list(text = txt, utf8 = utf8, bom = bom, from = if (utf8) "UTF-8" else "Windows-1252")
 }
 
+# `line` may be several: when the first has no separator, it is a title and
+# the typical line decides.
 .dr_csv_sep <- function(line) {
   seps <- c(",", ";", "\t", "|")
+  if (length(line) > 1 && !grepl("[,;\t|]", line[1])) {
+    n <- vapply(seps, function(s) stats::median(lengths(strsplit(line, s, fixed = TRUE))), numeric(1))
+    return(seps[which.max(n)])
+  }
+  line <- line[1]
   line <- gsub("\"[^\"]*\"", "", line)
   seps[which.max(vapply(seps, function(s) lengths(gregexpr(s, line, fixed = TRUE)) *
                           grepl(s, line, fixed = TRUE), numeric(1)))]
@@ -37,6 +51,7 @@
 
 .dr_simple_names <- function(x) {
   # In Spanish, "ano" is not a year.
+  x <- gsub("(?<=[A-Za-z][a-z])(?=[A-Z][a-z])", "_", x, perl = TRUE)
   x <- gsub("\\ba\u00f1o", "anio", tolower(x), perl = TRUE)
   x <- .dr_fold(x)
   x <- gsub("^_+|_+$", "", gsub("[^a-z0-9]+", "_", x))
@@ -67,7 +82,8 @@
 #' Fixes the problems that [dr_check_csv()] reports and records what was
 #' done, so that the cleaning can be explained and repeated: converts the
 #' text to UTF-8, detects the separator, simplifies and completes column
-#' names, removes empty rows and columns, removes a final row of totals,
+#' names, skips titles above the table and notes under it, removes empty rows and columns,
+#' removes a final row of totals, spaces between thousands and `%` signs,
 #' turns codes for missing data into `NA` in numeric columns, and converts
 #' numbers written with thousands separators or decimal commas.
 #'
@@ -101,7 +117,8 @@
 #' dr_clean_csv(dr_example("bad_csv"), file = f)
 #' readLines(f, encoding = "UTF-8")
 dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
-                         na = c("n.d.", "n.d", "nd", "n/d", "s/d", "n.a.", "na", "n/a", "-", "--", "..", "..."),
+                         na = c("n.d.", "n.d", "nd", "n/d", "s/d", "n.a.", "na", "n/a", "-", "--", ".", "..", "...",
+                                "nan", "none", "null"),
                          simple_names = TRUE, drop_totals = TRUE) {
   decimal <- match.arg(decimal)
   if (!is.null(file) && normalizePath(file, mustWork = FALSE) == normalizePath(path, mustWork = FALSE)) {
@@ -113,10 +130,10 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n),
                                            detail = detail, stringsAsFactors = FALSE)
   }
-  if (!src$utf8) note("encoding", detail = "Converted from Windows-1252 to UTF-8.")
+  if (!src$utf8) note("encoding", detail = sprintf("Converted from %s to UTF-8.", src$from))
   if (src$bom) note("byte_order_mark", detail = "Removed.")
   lines <- strsplit(src$text, "\r?\n")[[1]]
-  sep <- .dr_csv_sep(lines[nzchar(trimws(lines))][1])
+  sep <- .dr_csv_sep(utils::head(lines[nzchar(trimws(lines))], 50))
   if (sep != ",") note("separator", detail = sprintf("'%s' read as separator.", if (sep == "\t") "\\t" else sep))
   con <- textConnection(src$text, encoding = "UTF-8")
   on.exit(close(con))
@@ -127,6 +144,39 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
                            col.names = paste0("V", seq_len(width)), encoding = "UTF-8")
   tab[] <- lapply(tab, function(v) { v <- enc2utf8(trimws(v)); v[is.na(v)] <- ""; v })
 
+  # Titles and notes above the table: rows much narrower than the others.
+  n <- rowSums(as.matrix(tab) != "")
+  typical <- stats::median(n[n > 0])
+  if (nrow(tab) > 3 && typical > 1 && n[1] < 0.5 * typical) {
+    start <- which(utils::head(n, 60) >= 0.8 * typical)[1]
+    if (!is.na(start) && start < nrow(tab)) {
+      above <- unlist(lapply(seq_len(start - 1), function(i) paste(tab[i, tab[i, ] != ""], collapse = " ")))
+      note("rows_above", n = start - 1, detail = paste("Skipped above the table:", substr(paste(above, collapse = " | "), 1, 300)))
+      tab <- tab[-seq_len(start - 1), , drop = FALSE]
+    }
+  }
+
+  blank_lines <- sum(!nzchar(trimws(lines[seq_len(max(which(nzchar(trimws(lines)))))])))
+  res <- .dr_clean_table(tab, decimal, na, simple_names, drop_totals, blank_lines, log)
+  tab <- res$data
+  log <- res$log
+  if (!is.null(file)) {
+    con2 <- file(file, open = "wb")
+    on.exit(close(con2), add = TRUE)
+    writeLines(enc2utf8(.dr_csv_lines(tab)), con2, useBytes = TRUE)
+  }
+  out <- structure(list(data = tab, log = log), class = c("dr_clean", "list"))
+  if (is.null(file)) out else invisible(out)
+}
+
+# Clean a table of text whose first row holds the names. `typed` marks the
+# columns that are already numbers or dates written as text by this package.
+.dr_clean_table <- function(tab, decimal, na, simple_names, drop_totals, blank_lines, log, typed = FALSE) {
+  note <- function(step, column = NA_character_, n = NA_integer_, detail = "") {
+    log[[length(log) + 1L]] <<- data.frame(step = step, column = column, n = as.integer(n),
+                                           detail = detail, stringsAsFactors = FALSE)
+  }
+  typed <- rep_len(typed, ncol(tab))
   # Names
   old <- unlist(tab[1, ], use.names = FALSE)
   tab <- tab[-1, , drop = FALSE]
@@ -138,9 +188,24 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 
   # Rows
   blank <- if (nrow(tab)) rowSums(as.matrix(tab) != "") == 0 else logical(0)
-  n_blank <- sum(blank) + sum(!nzchar(trimws(lines[seq_len(max(which(nzchar(trimws(lines)))))])))
+  n_blank <- sum(blank) + blank_lines
   if (n_blank) note("empty_rows", n = n_blank, detail = "Removed.")
   tab <- tab[!blank, , drop = FALSE]
+  # Notes under the table: last rows with a single cell, from the first one
+  # that reads like a note.
+  if (nrow(tab) > 2 && ncol(tab) > 2) {
+    n <- rowSums(as.matrix(tab) != "")
+    last <- max(which(n > 1), 0)
+    tail <- if (last > 0) seq_len(nrow(tab))[-seq_len(last)] else integer(0)
+    cell <- vapply(tail, function(i) paste(unlist(tab[i, ]), collapse = ""), character(1))
+    is_note <- grepl("^(fuente|source|quelle|nota|note|\\(|\\*|\\.+$)", cell, ignore.case = TRUE) | nchar(cell) > 60
+    if (any(is_note)) {
+      out <- tail[which(is_note)[1]:length(tail)]
+      note("rows_below", n = length(out), detail = paste("Removed under the table:",
+           substr(paste(cell[match(out, tail)], collapse = " | "), 1, 300)))
+      tab <- tab[-out, , drop = FALSE]
+    }
+  }
   if (drop_totals && nrow(tab) && .dr_is_total(tab[nrow(tab), 1])) {
     note("total_row", n = 1L, detail = paste("Removed:", paste(unlist(tab[nrow(tab), ]), collapse = " | ")))
     tab <- tab[-nrow(tab), , drop = FALSE]
@@ -152,15 +217,45 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     for (j in which(blank)) note("empty_column", new[j], 1L, sprintf("Removed (original name: '%s').", old[j]))
     old <- old[!blank]
     tab <- tab[, !blank, drop = FALSE]
+    typed <- typed[!blank]
   }
   for (j in which(names(tab) != old)) {
     note("column_name", names(tab)[j], 1L, sprintf("Original name: '%s'.%s", old[j],
          if (nzchar(old[j])) "" else " The cells may come from misplaced separators; check them."))
   }
 
+  # Spaces between thousands, and one unit repeated in all the values.
+  for (j in which(!typed)) {
+    v <- tab[[j]]
+    ok <- v != "" & !tolower(v) %in% tolower(na)
+    if (!any(ok) || !any(grepl("^-?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) next
+    x <- v[ok]
+    unit <- c("%", "\u20ac")
+    unit <- unit[vapply(unit, function(u) all(endsWith(x, u)), logical(1))]
+    if (length(unit)) x <- trimws(substr(x, 1, nchar(x) - 1), whitespace = "[ \u00a0\u202f]")
+    gap <- grepl("^-?[0-9]{1,3}([ \u00a0\u202f][0-9]{3})+([.,][0-9]+)?$", x)
+    digits <- nchar(gsub("[^0-9]", "", x))
+    # Telephone numbers have the same shape, but always the same length.
+    phone <- grepl("tel|phone|fax|movil|mobil", names(tab)[j]) || (all(gap) && length(x) > 1 && all(digits == digits[1]) && digits[1] >= 9)
+    if (any(gap) && !phone) x[gap] <- gsub("[ \u00a0\u202f]", "", x[gap]) else gap[] <- FALSE
+    if (!length(unit) && !any(gap)) next
+    if (!all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) next
+    if (length(unit)) note("unit", names(tab)[j], length(x), sprintf("'%s' removed from the values.", unit))
+    if (any(gap)) {
+      note("number_format", names(tab)[j], sum(gap), sprintf("Spaces between thousands removed, e.g. '%s'.", v[ok][gap][1]))
+      # With spaces for thousands, the other mark is the decimal one.
+      if (!any(grepl(".", x, fixed = TRUE)) && !any(grepl(",[0-9]*,", x))) x <- sub(",", ".", x, fixed = TRUE)
+      if (!any(grepl(",", x, fixed = TRUE)) && !anyNA(suppressWarnings(as.numeric(x)))) typed[j] <- TRUE
+    }
+    tab[[j]][ok] <- x
+    if (typed[j]) tab[[j]][!ok] <- ""
+  }
+
   # Numbers. First gather the evidence of each column, then convert.
   codes <- tolower(na)
-  num <- lapply(tab, function(v) {
+  num <- lapply(seq_along(tab), function(j) {
+    if (typed[j]) return(NULL)
+    v <- tab[[j]]
     miss <- v == "" | tolower(v) %in% codes
     x <- v[!miss]
     if (!length(x) || !all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) return(NULL)
@@ -171,6 +266,11 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   file_mark <- if (decimal != "auto") decimal else if (length(proof) == 1) proof else NA
   for (j in seq_along(tab)) {
     v <- tab[[j]]
+    if (typed[j]) {
+      x <- suppressWarnings(as.numeric(v))
+      if (!anyNA(x[v != ""])) tab[[j]] <- x else tab[[j]][v == ""] <- NA
+      next
+    }
     nm <- names(tab)[j]
     n <- num[[j]]
     if (is.null(n)) {
@@ -214,15 +314,9 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     tab[[j]] <- out
   }
   rownames(tab) <- NULL
-  if (!is.null(file)) {
-    con2 <- file(file, open = "wb")
-    on.exit(close(con2), add = TRUE)
-    writeLines(enc2utf8(.dr_csv_lines(tab)), con2, useBytes = TRUE)
-  }
   log <- if (length(log)) do.call(rbind, log) else
     data.frame(step = character(), column = character(), n = integer(), detail = character())
-  out <- structure(list(data = tab, log = log), class = c("dr_clean", "list"))
-  if (is.null(file)) out else invisible(out)
+  list(data = tab, log = log)
 }
 
 .dr_is_total <- function(x) grepl("^(total|totales|total general|suma|sum)$", tolower(trimws(x)))

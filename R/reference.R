@@ -2,7 +2,7 @@
 
 .dr_read <- function(file) {
   if (is.null(.dr_cache[[file]])) {
-    path <- system.file("extdata", file, package = "datareuseR", mustWork = TRUE)
+    path <- file.path(.dr_table_dir(), file)
     .dr_cache[[file]] <- utils::read.csv(path, stringsAsFactors = FALSE, na.strings = "",
                                          encoding = "UTF-8")
   }

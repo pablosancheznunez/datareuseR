@@ -18,7 +18,8 @@ dr_plot(
   lang = c("en", "es"),
   file = NULL,
   width = 8,
-  height = 5
+  height = 5,
+  dpi = 300
 )
 }
 \arguments{
@@ -47,6 +48,8 @@ provenance of the file. Use \code{""} for none.}
 is drawn on the current device.}
 
 \item{width, height}{Size of the file in inches.}
+
+\item{dpi}{Resolution of PNG files; journals usually ask for 300 or more.}
 }
 \value{
 The data drawn, invisibly, as a data frame.

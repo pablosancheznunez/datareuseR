@@ -7,8 +7,8 @@
 dr_reuse(x, dir, lang = c("en", "es"), ...)
 }
 \arguments{
-\item{x}{Identifier of the dataset, or the output of \code{\link[=dr_dataset]{dr_dataset()}} or
-\code{\link[=dr_search]{dr_search()}} (the first dataset is used).}
+\item{x}{Identifier of the dataset, or the output of \code{\link[=dr_dataset]{dr_dataset()}},
+\code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_search]{dr_search()}} (the first dataset is used).}
 
 \item{dir}{Directory for the files.}
 
@@ -19,12 +19,13 @@ dr_reuse(x, dir, lang = c("en", "es"), ...)
 \value{
 A list with class \code{dr_reuse}: \code{data}, \code{title}, \code{licence} (one row of
 \code{\link[=dr_licences]{dr_licences()}}, or \code{NULL} when it is not recognised), \code{citation},
+\code{source} (metadata of the dataset, for \code{\link[=dr_replication]{dr_replication()}}),
 \code{files} (paths: \code{original}, \code{clean}, \code{report}) and \code{tried} (files that
 failed and why).
 }
 \description{
 Takes a dataset of data.europa.eu and does the whole journey: chooses the
-file easiest to reuse (CSV, TSV, GeoJSON or JSON), downloads it with a
+file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
 record of its origin, cleans it, writes a clean copy, explores it in a web
 page, describes its licence and writes the citation.
 }

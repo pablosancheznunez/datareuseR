@@ -70,12 +70,20 @@
   st <- c(encoding = "codificaci\u00f3n", byte_order_mark = "marca de orden de bytes", separator = "separador",
           empty_rows = "filas vac\u00edas", total_row = "fila de totales", empty_column = "columna vac\u00eda",
           column_name = "nombre de columna", missing_codes = "c\u00f3digos de dato ausente",
-          number_format = "formato de n\u00famero", left_as_text = "se deja como texto")
+          number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla", rows_below = "filas bajo la tabla", zip = "archivo ZIP",
+          sheet = "hoja", left_as_text = "se deja como texto")
   tr <- c("Converted from Windows-1252 to UTF-8." = "Convertido de Windows-1252 a UTF-8.",
+          "Converted from UTF-16 to UTF-8." = "Convertido de UTF-16 a UTF-8.",
+          "removed from the values." = "quitado de los valores.",
+          "Spaces between thousands removed, e.g." = "Quitados los espacios de los millares, p. ej.",
+          "Removed under the table:" = "Quitado lo que hay bajo la tabla:",
+          "Skipped above the table:" = "Se salta lo que hay sobre la tabla:", "from the ZIP file." = "del archivo ZIP.",
+          "Also inside:" = "Tambi\u00e9n contiene:", "Choose with `inside`." = "Elige con `inside`.",
+          "the file has" = "el archivo tiene", " sheets." = " hojas.",
           "Removed (original name:" = "Quitada (nombre original:", "Removed:" = "Quitada:", "Removed." = "Quitado.",
           "read as separator." = "le\u00eddo como separador.", "Original name:" = "Nombre original:",
           "The cells may come from misplaced separators; check them." = "Las celdas pueden venir de separadores mal puestos; rev\u00edsalas.",
-          "Read as NA:" = "Le\u00eddo como dato ausente:", "E.g. " = "P. ej. ", " read as " = " le\u00eddo como ",
+          "Read as NA:" = "Le\u00eddo como dato ausente:", "Read '" = "Le\u00eddo '", "E.g. " = "P. ej. ", " read as " = " le\u00eddo como ",
           "Mixes numbers with:" = "Mezcla n\u00fameros con:",
           "Leading zeros or very long numbers: probably codes." = "Ceros a la izquierda o n\u00fameros muy largos: probablemente c\u00f3digos.",
           "Values such as" = "Valores como", "can be read in two ways; set `decimal`." = "pueden leerse de dos formas; indica `decimal`.",
@@ -152,7 +160,7 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
   source <- if (is.null(src)) "" else sub("^[^:]+: ", "", .dr_source_text(data, NULL, .dr_words(lang)))
   if (charts > 0) for (a in .dr_pick_charts(data[safe], d$type[safe], charts, lang)) {
     tmp <- tempfile(fileext = ".png")
-    ok <- tryCatch({ suppressWarnings(do.call(dr_plot, c(a, list(source = source, lang = lang, file = tmp)))); TRUE },
+    ok <- tryCatch({ suppressWarnings(do.call(dr_plot, c(a, list(source = source, lang = lang, file = tmp, dpi = 144)))); TRUE },
                    error = function(e) FALSE)
     if (ok && file.exists(tmp)) {
       raw <- readBin(tmp, "raw", file.size(tmp))
@@ -190,19 +198,20 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
 #' From a dataset of the portal to a report, in one step
 #'
 #' Takes a dataset of data.europa.eu and does the whole journey: chooses the
-#' file easiest to reuse (CSV, TSV, GeoJSON or JSON), downloads it with a
+#' file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
 #' record of its origin, cleans it, writes a clean copy, explores it in a web
 #' page, describes its licence and writes the citation.
 #'
 #' If a file cannot be obtained or read, it tries the next one, up to five.
 #'
-#' @param x Identifier of the dataset, or the output of [dr_dataset()] or
-#'   [dr_search()] (the first dataset is used).
+#' @param x Identifier of the dataset, or the output of [dr_dataset()],
+#'   [dr_source()] or [dr_search()] (the first dataset is used).
 #' @param dir Directory for the files.
 #' @param lang `"en"` or `"es"`, for the report and the citation.
 #' @param ... Arguments for [dr_read()], such as `decimal`.
 #' @return A list with class `dr_reuse`: `data`, `title`, `licence` (one row of
 #'   [dr_licences()], or `NULL` when it is not recognised), `citation`,
+#'   `source` (metadata of the dataset, for [dr_replication()]),
 #'   `files` (paths: `original`, `clean`, `report`) and `tried` (files that
 #'   failed and why).
 #' @export
@@ -219,10 +228,10 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), ...) {
   one$datasets <- x$datasets[1, ]
   one$distributions <- x$distributions[x$distributions$dataset_id %in% one$datasets$id, , drop = FALSE]
   dist <- one$distributions
-  rank <- match(dist$format, c("CSV", "TSV", "GEOJSON", "JSON"))
+  rank <- match(dist$format, c("CSV", "TSV", "XLSX", "XLS", "GEOJSON", "JSON"))
   dist <- utils::head(dist[order(rank), , drop = FALSE][!is.na(sort(rank, na.last = TRUE)), , drop = FALSE], 5)
   if (!nrow(dist)) {
-    stop("The dataset has no CSV, TSV, GeoJSON or JSON file. Formats: ", one$datasets$formats, ".", call. = FALSE)
+    stop("The dataset has no CSV, TSV, Excel, GeoJSON or JSON file. Formats: ", one$datasets$formats, ".", call. = FALSE)
   }
   tried <- data.frame(url = character(), problem = character())
   data <- NULL
@@ -258,7 +267,7 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), ...) {
   l <- dr_licences()
   l <- l[l$licence_id %in% dist$licence_id[i], ]
   structure(list(data = data, title = one$datasets$title, licence = if (nrow(l)) l, citation = cite,
-                 files = c(original = path, clean = clean, report = report), tried = tried), class = c("dr_reuse", "list"))
+                 source = one, files = c(original = path, clean = clean, report = report), tried = tried, format = dist$format[i]), class = c("dr_reuse", "list"))
 }
 
 .dr_is_html <- function(path) {

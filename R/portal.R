@@ -1,5 +1,3 @@
-.dr_api <- "https://data.europa.eu/api/hub/search"
-
 # GET a JSON resource of the portal, with an informative error.
 .dr_get <- function(url) {
   tryCatch(suppressWarnings(jsonlite::fromJSON(url, simplifyVector = FALSE)), error = function(e) {
@@ -158,7 +156,7 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
 .dr_query <- function(query, facets, dates, limit, page = 0L) {
   q <- c(list(q = query, filter = "dataset", limit = limit, page = page), dates)
   if (length(facets)) q$facets <- as.character(jsonlite::toJSON(facets))
-  .dr_get(paste0(.dr_api, "/search?", paste0(names(q), "=",
+  .dr_get(paste0(.dr_setting("api"), "/search?", paste0(names(q), "=",
     vapply(q, function(v) utils::URLencode(as.character(v), reserved = TRUE), character(1)), collapse = "&")))
 }
 
@@ -210,7 +208,8 @@ dr_parse_search <- function(json, lang = c("es", "en")) {
 #'     `format_declared`, `media_type`, `licence_declared`, `access_url`,
 #'     `download_url`, `byte_size`, `format`, `licence_id`,
 #'     `open_licence`, `stars`, `format_stars`;
-#'   * `count`: total number of matches in the portal.
+#'   * `count`: total number of matches in the portal;
+#'   * `search`: text, filters and date of the search, for [dr_protocol()].
 #' @export
 #' @examplesIf interactive()
 #' res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 100)
@@ -225,13 +224,15 @@ dr_search <- function(query = "", catalog = NULL, format = NULL, publisher = NUL
   if (!is.null(category)) facets$categories <- as.character(category)
   if (!is.null(country)) facets$country <- tolower(as.character(country))
   if (!is.null(high_value)) facets$is_hvd <- if (isTRUE(high_value)) "true" else "false"
+  info <- .dr_search_info(query, list(catalog = catalog, format = format, publisher = publisher, category = category,
+    country = country, licence = licence, high_value = high_value, from = from, to = to, max = max), Sys.time())
   dates <- list()
   if (!is.null(from)) dates$minDate <- paste0(format(as.Date(from)), "T00:00:00Z")
   if (!is.null(to)) dates$maxDate <- paste0(format(as.Date(to)), "T23:59:59Z")
   if (!is.null(licence)) {
     facets$license <- .dr_licence_facets(licence, query, facets, dates)
     if (!length(facets$license)) {
-      return(list(datasets = .dr_empty_datasets(), distributions = .dr_empty_distributions(), count = 0))
+      return(list(datasets = .dr_empty_datasets(), distributions = .dr_empty_distributions(), count = 0, search = info))
     }
   }
   page_size <- min(max, 100)
@@ -249,11 +250,11 @@ dr_search <- function(query = "", catalog = NULL, format = NULL, publisher = NUL
   }
   if (!length(pages)) {
     return(list(datasets = .dr_empty_datasets(), distributions = .dr_empty_distributions(),
-                count = if (is.null(count)) 0 else count))
+                count = if (is.null(count)) 0 else count, search = info))
   }
   list(datasets = do.call(rbind, lapply(pages, `[[`, "datasets")),
        distributions = do.call(rbind, lapply(pages, `[[`, "distributions")),
-       count = count)
+       count = count, search = info)
 }
 
 #' Retrieve one dataset from data.europa.eu
@@ -266,6 +267,6 @@ dr_search <- function(query = "", catalog = NULL, format = NULL, publisher = NUL
 #' res <- dr_search("bibliotecas", catalog = "datos-gob-es", max = 1)
 #' dr_dataset(res$datasets$id[1])$distributions
 dr_dataset <- function(id, lang = c("es", "en")) {
-  url <- paste0(.dr_api, "/datasets/", utils::URLencode(id, reserved = TRUE))
+  url <- paste0(.dr_setting("api"), "/datasets/", utils::URLencode(id, reserved = TRUE))
   dr_parse_search(.dr_get(url), lang)
 }

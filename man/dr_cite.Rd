@@ -14,7 +14,7 @@ dr_cite(
 )
 }
 \arguments{
-\item{x}{The output of \code{\link[=dr_search]{dr_search()}}, \code{\link[=dr_dataset]{dr_dataset()}} or
+\item{x}{The output of \code{\link[=dr_search]{dr_search()}}, \code{\link[=dr_dataset]{dr_dataset()}}, \code{\link[=dr_source]{dr_source()}} or
 \code{\link[=dr_parse_search]{dr_parse_search()}}.}
 
 \item{id}{Identifiers of the datasets to cite; all by default.}

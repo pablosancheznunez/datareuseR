@@ -6,7 +6,7 @@
 \alias{datareuseR-package}
 \title{datareuseR: reuse of open data and documents}
 \description{
-Supports the reuse of open data and public sector information. Searches the official portal for European data \url{https://data.europa.eu}, which harvests national catalogues such as the Spanish \url{https://datos.gob.es}, and returns tidy tables of datasets and distributions with normalised licences and formats, the five-star open data level of each distribution and the official metadata quality score. Provides a transparent checklist of the metadata elements of the Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the FAIR dimensions (findable, accessible, interoperable, reusable), profiles of catalogues by publisher, reports in HTML, guidance on whether data under several licences can be combined, citations, and checks of links and of changes in downloaded files. Checks and cleans common problems in CSV files (encoding, separators, headers, numeric formats, total rows), with a log of every change. Explores the data with descriptions, summaries by group, trends, associations, charts and web reports, compares two versions of a dataset and joins datasets whose keys are written differently. Describes and validates datasets with DCAT-AP metadata in the linked-data format JSON-LD.
+Supports the reuse of open data and public sector information. Searches the official portal for European data \url{https://data.europa.eu}, which harvests national catalogues such as the Spanish \url{https://datos.gob.es}, and returns tidy tables of datasets and distributions with normalised licences and formats, the five-star open data level of each distribution and the official metadata quality score. Provides a transparent checklist of the metadata elements of the Data Catalogue Vocabulary Application Profile (DCAT-AP), grouped by the FAIR dimensions (findable, accessible, interoperable, reusable), profiles of catalogues by publisher, reports in HTML, guidance on whether data under several licences can be combined, citations, and checks of links and of changes in downloaded files. Checks and cleans common problems in CSV and spreadsheet files (encoding, separators, headers, numeric formats, total rows), with a log of every change. Explores the data with descriptions, summaries by group, trends, associations, charts and web reports, compares two versions of a dataset and joins datasets whose keys are written differently. Supports research with records of searches, data dictionaries, tables for word processors and folders to share a study. Describes and validates datasets with DCAT-AP metadata in the linked-data format JSON-LD. Includes an application to use it without writing code.
 }
 \details{
 \itemize{
@@ -20,13 +20,17 @@ in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data chang
 \item \strong{Analyse} - \code{\link[=dr_read]{dr_read()}}, \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}},
 \code{\link[=dr_trend]{dr_trend()}}, \code{\link[=dr_relations]{dr_relations()}}, \code{\link[=dr_compare]{dr_compare()}} and \code{\link[=dr_join]{dr_join()}}.
 \item \strong{Visualise} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_plot_search]{dr_plot_search()}} and \code{\link[=dr_explore]{dr_explore()}}.
+\item \strong{Research} - \code{\link[=dr_protocol]{dr_protocol()}}, \code{\link[=dr_codebook]{dr_codebook()}}, \code{\link[=dr_source]{dr_source()}},
+\code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_export]{dr_export()}} and \code{\link[=dr_replication]{dr_replication()}}.
 \item \strong{Describe} - \code{\link[=dr_dcat]{dr_dcat()}} and \code{\link[=dr_write_dcat]{dr_write_dcat()}} produce DCAT-AP
 metadata.
 }
 
-\code{\link[=dr_reuse]{dr_reuse()}} does the whole journey in one step.
+\code{\link[=dr_reuse]{dr_reuse()}} does the whole journey in one step, and \code{\link[=dr_app]{dr_app()}} opens an
+application to do it without code.
 
-Reference tables: \code{\link[=dr_licences]{dr_licences()}}, \code{\link[=dr_formats]{dr_formats()}}, \code{\link[=dr_themes]{dr_themes()}}.
+Reference tables: \code{\link[=dr_licences]{dr_licences()}}, \code{\link[=dr_formats]{dr_formats()}}, \code{\link[=dr_themes]{dr_themes()}};
+\code{\link[=dr_update_tables]{dr_update_tables()}} brings them up to date.
 }
 \author{
 \strong{Maintainer}: Pablo S<c3><a1>nchez-N<c3><ba><c3><b1>ez \email{psancheznunez@outlook.com} (\href{https://orcid.org/0000-0001-7845-9506}{ORCID}) [copyright holder]
