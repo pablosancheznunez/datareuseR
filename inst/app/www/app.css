@@ -128,10 +128,10 @@ table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;fo
 .pick{max-height:230px;overflow-y:auto;border:2px solid var(--line);padding:6px 12px}.pick .form-group{margin:0}
 .item{display:grid;grid-template-columns:240px minmax(0,1fr) auto;gap:22px;align-items:start;padding:18px 0;border-top:3px solid var(--deep)}
 .item img{width:100%}.item .acts{flex-direction:column}
-pre{background:var(--mist);color:var(--text);border:0;border-radius:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;line-height:1.55;margin:0 0 10px}
+pre{background:var(--mist);color:var(--text);border:0;border-radius:0;padding:14px 16px;white-space:pre-wrap;word-break:normal;overflow-wrap:break-word;font-size:.875rem;line-height:1.55;margin:0 0 10px}
 pre.prose{font:inherit}
 .saves{display:grid;grid-template-columns:minmax(170px,auto) 1fr;gap:12px 20px;align-items:center}
-.learn summary{display:list-item;cursor:pointer;font-weight:800}.learn ul{margin:12px 0 0;padding-left:20px;max-width:78ch}.learn li{margin-bottom:8px}
+.learn summary{display:list-item;cursor:pointer;font-weight:800}.learn details+details{margin-top:12px}.learn details pre{margin:12px 0 10px}.learn ul{margin:12px 0 0;padding-left:20px;max-width:78ch}.learn li{margin-bottom:8px}
 
 @media(max-width:1000px){.studio,.below{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){

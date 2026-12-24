@@ -31,6 +31,9 @@ Description: Supports the reuse of open data and public sector information.
     DCAT-AP metadata in the linked-data format JSON-LD. Includes an
     application to use it without writing code.
 License: MIT + file LICENSE
+URL: https://pablosancheznunez.com/datareuseR/,
+    https://github.com/pablosancheznunez/datareuseR
+BugReports: https://github.com/pablosancheznunez/datareuseR/issues
 Copyright: inst/COPYRIGHTS
 Encoding: UTF-8
 Language: en-GB

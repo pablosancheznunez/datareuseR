@@ -4,6 +4,7 @@ type: software
 title: "datareuseR: Find, Assess, Analyse and Describe Open Data for Reuse"
 version: 1.0.0
 license: MIT
+url: https://pablosancheznunez.com/datareuseR/
 repository-code: https://github.com/pablosancheznunez/datareuseR
 authors:
   - family-names: Sánchez-Núñez

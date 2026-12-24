@@ -60,5 +60,9 @@ test_that("the collection is filtered and its code repeats it", {
     session$setInputs(sel = "{}", view = "flows", l_caption = "Note", add_land = 1)
     expect_equal(names(report_list())[1], "Figure 1. bibliotecas, flows")
     expect_match(code(), "dr_plot_landscape(l, \"flows\")", fixed = TRUE)
+    # The code next to the chart says what each line does, and runs.
+    how <- strsplit(output$how_find, "\n", fixed = TRUE)[[1]]
+    expect_true(all(startsWith(how[which(grepl("^(s|l|p) <- |^dr_caption", how)) - 1], "#") | grepl("l <- l[", how[grepl("^(s|l|p) <- |^dr_caption", how)], fixed = TRUE)))
+    expect_true(is.expression(parse(text = how)))
   })
 })

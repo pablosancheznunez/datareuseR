@@ -6,7 +6,7 @@ máster y alguien que investigue.
 
 ## Antes
 
-- Ordenador con R y el paquete instalados, o la [versión web](https://pablosancheznunez.com/datareuseR/).
+- Ordenador con R y el paquete instalados, o la [versión web](https://pablosancheznunez.com/datareuseR/app/).
 - Di: «Piensa en voz alta. No puedo ayudarte, pero todo lo que te cueste es culpa
   del programa». Pide permiso si vas a grabar.
 

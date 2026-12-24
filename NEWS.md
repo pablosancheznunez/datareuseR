@@ -7,11 +7,11 @@ Use without code:
 
 * `dr_app()` opens an application, in English and Spanish, to study a topic as a
   whole and to search, combine, filter, analyse and report. The datasets found
-  are a field of marks that can be chosen by dragging. Charts show their values under the pointer,
-  short notes explain how to
-  interpret each result, results are gathered in a report for Word or the web, and the application
-  writes the R code that repeats everything. It is also on the web, without
-  installing anything.
+  are a field of marks that can be chosen by dragging. Charts show their values
+  under the pointer. Next to each result there are notes on how to interpret it
+  and its R code, explained line by line. Results are gathered in a report for
+  Word or the web. The application is also on the web, without installing
+  anything.
 
 Studying a topic and not only one dataset:
 

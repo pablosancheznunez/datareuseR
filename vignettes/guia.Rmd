@@ -32,7 +32,7 @@ guarda para Word con tus comentarios. En «Cita y código» está el código de 
 repite lo que has hecho, útil para aprender y para que tu trabajo sea
 reproducible. Los archivos no salen de tu ordenador.
 
-Para probarla sin instalar nada hay una [versión web](https://pablosancheznunez.com/datareuseR/).
+Para probarla sin instalar nada hay una [versión web](https://pablosancheznunez.com/datareuseR/app/).
 
 El resto de la guía hace lo mismo con código.
 
@@ -49,9 +49,9 @@ guardada en el paquete:
 ```{r, fig.width = 9, fig.height = 5.6}
 l <- dr_landscape(dr_parse_search(dr_example("search_bibliotecas")), "es")
 l
-head(dr_landscape_by(l, "publisher")[, 1:5])
+head(dr_landscape_by(l, "publisher")[, 1:4])
 p <- dr_plot_landscape(l, "flows")
-dr_caption(p)
+writeLines(strwrap(dr_caption(p), 80))
 ```
 
 Se puede filtrar como cualquier tabla, por ejemplo `l[l$ready, ]`. Describe lo que

@@ -39,6 +39,10 @@ land_keep <- function(l, k, v) {
   switch(k, years = if (is.null(v$from)) is.na(l$year) else (l$year >= v$from & l$year <= v$to) %in% TRUE | (v$none & is.na(l$year)),
          format = , licence = as.character(l[[k]]) %in% v, ready = l$ready, keyword = vapply(land_words(l), function(z) v %in% z, NA), l[[k]] == v)
 }
+# What each line of the code does, in the order in which they are looked for.
+steps <- c(n_search = "dr_search(", n_land = "dr_landscape(", n_keep_l = "l[", n_draw = "dr_plot", n_caption = "dr_caption(", n_reuse = "dr_reuse(",
+           n_data = "r$data", n_read = "dr_read(", n_stack = "dr_stack(", n_join = "dr_join(", n_group = "dr_aggregate(", n_rel = "dr_relations(",
+           n_describe = "dr_describe(", n_trend = "dr_trend(", n_keep_d = "d[")
 land_code <- function(k, v) {
   cond <- switch(k, years = paste(c(if (!is.null(v$from)) sprintf("(l$year >= %d & l$year <= %d) %%in%% TRUE", v$from, v$to), if (v$none) "is.na(l$year)"), collapse = " | "),
                  format = , licence = paste0("l$", k, " %in% c(", paste(quoted(v), collapse = ", "), ")"), ready = "l$ready",
@@ -144,7 +148,19 @@ server <- function(input, output, session) {
   head_ui <- function(k, ..., help = paste0(k, "_h")) div(class = "head", div(h2(w(k)), p(class = "soft", w(help))), div(class = "acts", ...))
   save_b <- function(id, label) downloadButton(id, label, icon = NULL)
   # Help to interpret, for those who are learning.
-  learn <- function(k) tags$details(class = "pane learn", tags$summary(w("learn")), tags$ul(lapply(split_w(paste0("l_", k)), tags$li)))
+  learn <- function(k, code = k) div(class = "pane learn", tags$details(tags$summary(w("learn")), tags$ul(lapply(split_w(paste0("l_", k)), tags$li))),
+    tags$details(tags$summary(w("how")), tags$pre(id = paste0("how_", code), class = "shiny-text-output"),
+                 tags$button(type = "button", class = "btn", onclick = sprintf("dr.copy('how_%s',this)", code), `data-done` = w("copied"), w("copy"))))
+  # Say above each line of code what it does.
+  explain <- function(code) {
+    last <- ""
+    unlist(lapply(code, function(z) {
+      k <- names(steps)[vapply(steps, function(s) startsWith(z, s) || grepl(paste0("<- ", s), z, fixed = TRUE), NA)][1]
+      if (is.na(k) || k == last) return(z)
+      last <<- k
+      c(paste("#", w(k)), z)
+    }))
+  }
   output$error <- renderUI(if (!is.null(st$error)) div(class = "note bad", role = "alert", tags$b(w("failed")), " ", st$error,
     if (!is.null(st$link)) p(tags$a(href = st$link, target = "_blank", rel = "noopener", w("page")))))
   output$no_file <- renderUI({ lang(); div(id = "no_file", class = "note bad", role = "alert", hidden = NA, w("no_file")) })
@@ -257,7 +273,7 @@ server <- function(input, output, session) {
     rows <- function(d) lapply(seq_len(nrow(d)), function(i) as.list(d[i, ]))
     session$sendCustomMessage("words", list(nodes = rows(k$keywords), links = rows(k$links)))
   })
-  output$l_learn <- renderUI(learn(view_l()))
+  output$l_learn <- renderUI(learn(view_l(), "find"))
   land_type <- reactive(c(field = "field", flows = "flows", words = "keywords", by = "compare")[[view_l()]])
   land_by <- reactive(if (is.null(input$land_by)) "publisher" else input$land_by)
   land_plot <- function(f, dpi = 300, background = "white") dr_plot_landscape(picked(), land_type(), by = land_by(), source = land_cite(), lang = lang(), file = f, dpi = dpi, background = background)
@@ -808,12 +824,19 @@ server <- function(input, output, session) {
       if (!length(st$items)) out <- c(out, "dr_describe(d)", { a <- tryCatch(args(), error = function(e) NULL); if (length(a)) c(paste0("p <- ", plot_code(a)), "dr_caption(p)") })
     paste(out, collapse = "\n")
   })
+  lapply(c("find", "chart", "groups", "trend", "rel"), function(k) output[[paste0("how_", k)]] <- renderText({
+    lines <- if (k == "find") c(req(land_prep()), land_line(), "dr_caption(p)") else
+      c(prep(), switch(k, chart = c(paste0("p <- ", plot_code(args())), "dr_caption(p)"), groups = attr(req(grouped()), "code"),
+                       trend = { req(trended()); a <- trend_args()
+                                 c(paste0("p <- ", plot_code(a)), paste0("dr_trend(d, ", paste(vapply(c(a$x, a$y), quoted, ""), collapse = ", "), if (is.null(a$y)) ", NULL", ", ", quoted(a$fun), ", ", quoted(a$unit), ")")) }, rel = "dr_relations(d)"))
+    paste(c("library(datareuseR)", "", explain(lines)), collapse = "\n")
+  }))
   output$code_page <- renderUI({
     req(!is.null(st$data) || !is.null(st$hits))
     lic <- st$source$licence
     tagList(head_ui("code"), div(class = "pane", h3(w("cite")), if (!is.null(st$hits)) tags$pre(class = "prose", land_cite()), if (is.null(st$data)) NULL else if (st$own) p(w("s_own")) else tagList(tags$pre(class = "prose", st$source$citation), p(class = "soft", sprintf(w("licence"), if (is.null(lic)) w("unknown") else lic$name))),
       lapply(st$extra$cites, function(z) tags$pre(class = "prose", z))),
-      div(class = "pane", h3(w("r_code")), tags$pre(id = "rcode", code()), tags$button(type = "button", class = "btn", onclick = "dr.copy('rcode',this)", `data-done` = w("copied"), w("copy"))))
+      div(class = "pane", h3(w("r_code")), tags$pre(id = "rcode", paste(explain(strsplit(code(), "\n", fixed = TRUE)[[1]]), collapse = "\n")), tags$button(type = "button", class = "btn", onclick = "dr.copy('rcode',this)", `data-done` = w("copied"), w("copy"))))
   })
   saver <- function(id, ext, get, name = id) {
     output[[if (ext == "") id else paste0(id, "_", ext)]] <- downloadHandler(paste0(name, ".", if (ext == "") id else ext), function(file) {

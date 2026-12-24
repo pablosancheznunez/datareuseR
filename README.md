@@ -1,29 +1,39 @@
 # datareuseR
 
-**From the search to the report: find, assess, prepare, analyse, cite and share open data, in R.**
+[![CI](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
-*[Guía en español](vignettes/guia.Rmd)*
+**See all the open data on a topic, know what you can reuse, and take it to the
+table, the chart, the report and the citation.** An R package and an
+application, in English and Spanish, for doing research with open data and for
+learning how it is done.
 
-## Without writing code
+**[Open the application](https://pablosancheznunez.com/datareuseR/app/)** (nothing to install) |
+[Documentation](https://pablosancheznunez.com/datareuseR/) |
+[Guía en español](https://pablosancheznunez.com/datareuseR/articles/guia.html)
 
-```r
-library(datareuseR)
-dr_app()              # dr_app("es") in Spanish
-```
+![The application after searching for libraries: 470 datasets, one mark each by year, with the 180 of 2024 to 2026 chosen](pkgdown/assets/img/field.jpg)
 
-![The application: 499 datasets about libraries in Spain, one mark each, with those of 2024 to 2026 chosen](.github/app.jpg)
+Each mark is a dataset of [data.europa.eu](https://data.europa.eu), which gathers
+national catalogues such as datos.gob.es. The shape is the format and the colour
+is the licence: yellow means open. Drag to choose a zone, then:
 
-Search for a topic and see all its datasets as a field: one mark each, with its
-shape for the format and its colour for the licence. Drag to choose a zone,
-follow the flows from publisher to licence, see which keywords go together and
-compare publishers, themes or countries. Then open a dataset, or your own file,
-combine it with another, filter it, draw charts, summarise by groups, measure trends and associations, and gather
-the results in a report for Word. It also saves the clean data, the citation
-and the R code that repeats it all. It runs on your computer.
+| Follow the flows from publisher to licence | See which keywords go together |
+|---|---|
+| ![Flow diagram from publishers to themes, formats and licences](pkgdown/assets/img/flows.jpg) | ![Map of linked keywords](pkgdown/assets/img/keywords.jpg) |
 
-To try it without installing anything, open the [web version](https://pablosancheznunez.com/datareuseR/).
-Many portals do not allow downloads from a web page: there, download the file
-yourself and open it. The installed version has no such limit.
+Open a dataset, or your own file, to review it, combine it with another, filter
+it, draw charts, summarise by groups and measure trends and associations. Charts
+are saved in PNG, SVG and PDF, on white or transparent, and tables for Word and
+Excel. The application also writes the report and the citation of the data.
+
+Every result shows its reasoning: next to it you can unfold how to interpret it,
+with what it does not prove, and the R code that makes it, explained line by line.
+
+> **En español:** busca un tema, mira todos sus conjuntos de datos abiertos,
+> averigua cuáles puedes reutilizar y llévatelos a la tabla, el gráfico, el informe
+> y la cita. Cada resultado explica cómo leerlo y enseña su código. Abre la [aplicación](https://pablosancheznunez.com/datareuseR/app/) o
+> lee la [guía](https://pablosancheznunez.com/datareuseR/articles/guia.html).
 
 ## Installation
 
@@ -34,7 +44,23 @@ install.packages(c("shiny", "readxl"))   # for the application and Excel files
 install.packages("svglite")              # only for SVG charts in a Mac without XQuartz
 ```
 
-## In one step
+Then `dr_app()`, or `dr_app("es")` in Spanish. It runs on your computer and your
+files stay there. The web version has two limits: many portals do not let a web
+page download their files (download them yourself and open them there), and it
+reads up to 300 datasets for each search instead of 500.
+
+## With code
+
+```r
+library(datareuseR)
+
+s <- dr_search("libraries", max = 500)
+l <- dr_landscape(s)                        # one row for each dataset
+dr_landscape_by(l, "publisher")             # who publishes, and how much can be used
+dr_plot_landscape(l[l$ready, ], "flows", file = "flows.png")
+```
+
+Or everything in one step, from the search to a report on the data:
 
 ```r
 res <- dr_search("bibliobuses", country = "es", format = "CSV", max = 1)
@@ -64,10 +90,11 @@ It was tested with 222 real files of 14 countries. In the 212 with data,
 10,837,939 values were compared with an independent reading: 3 were different.
 See the [method, results and limits](validacion/README.md).
 
-## For class
+## Practise
 
-[Exercises in Spanish](clase), with data, solutions and rubric; they can also
-be [opened on the web](https://pablosancheznunez.com/datareuseR/clase/).
+[Exercises with data and solutions](https://pablosancheznunez.com/datareuseR/clase/),
+in Spanish, from the first search to a complete study. Their
+[source](clase) includes a rubric.
 
 ## What it does not do
 
@@ -75,4 +102,10 @@ It has no statistical models or hypothesis testing beyond simple associations
 and trends: the data it returns are ordinary data frames, ready for the
 packages you already use. Licence advice is guidance, not legal advice.
 
-See `vignette("datareuseR")` and, in Spanish, `vignette("guia")`.
+## Citation and help
+
+`citation("datareuseR")` gives the citation of the package, and `dr_cite()` that
+of the data. Questions and errors go to the
+[issues](https://github.com/pablosancheznunez/datareuseR/issues), in English or
+Spanish. What changed in each version is in the
+[news](https://pablosancheznunez.com/datareuseR/news/).

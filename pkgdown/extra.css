@@ -1,0 +1,40 @@
+/* The same look as the application: cobalt, and yellow for what can be used. */
+.navbar{background:#11165e!important;padding-block:0}
+.navbar .navbar-brand,.navbar .nav-link,.navbar .nav-text{color:#fff!important}
+.navbar .navbar-brand{font-weight:800}
+.navbar .nav-link:hover{background:#1c27c4!important}
+.navbar .active>.nav-link,.navbar .nav-link.active{background:#f3ff7a!important;color:#11165e!important}
+.navbar .version,.navbar small.nav-text{color:#c9cdff!important}
+.navbar-toggler{border-color:#8f97ff;filter:invert(1)}
+.navbar input[type=search]{background:#fff;color:#11165e}
+@font-face{font-family:"Red Hat Display";font-weight:300 600;font-display:swap;src:url(fonts/red-hat-latin-500.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Display";font-weight:700 900;font-display:swap;src:url(fonts/red-hat-latin-800.woff2) format("woff2")}
+body{font-weight:500}
+h1,h2,h3,h4,b,strong{font-weight:800}
+h1,h2{letter-spacing:-.02em}
+a:focus-visible,button:focus-visible{outline:3px solid #f08a00;outline-offset:2px}
+pre,pre code{background:#ecedff}
+pre{border:0}
+.page-header{border-bottom:3px solid #11165e}
+footer{border-top:3px solid #11165e}
+.hero{background:#1c27c4;color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center;padding:76px max(24px,calc(50vw - 620px)) 52px;margin:0 calc(50% - 50vw) 48px;width:100vw}
+.hero h1{font-size:clamp(2.1rem,4vw,3.4rem);line-height:1.04;margin:0 0 20px;color:#fff}
+.hero p{font-size:1.1rem;max-width:34em}
+.hero img{width:100%;height:auto;outline:2px solid #8f97ff}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
+.hero .acts a{color:#fff;border:2px solid #8f97ff;padding:9px 16px;text-decoration:none}
+.hero .acts a:hover{border-color:#fff}
+.hero .acts .key{background:#f3ff7a;border-color:#f3ff7a;color:#11165e;font-weight:800}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start;margin:24px 0 40px}
+.pair img{width:100%;height:auto;border:1px solid #c5c8f5}
+.pair figure{margin:0}.pair figcaption{margin-top:10px}
+.pair ul{padding-left:1.1em}.pair li{margin-bottom:12px}
+@media(max-width:860px){.hero,.pair{grid-template-columns:minmax(0,1fr)}.hero{padding-block:64px 32px;gap:28px}}
+/* Home page: the blue band takes the whole width and the links go below. */
+body{overflow-x:clip}
+.template-home{margin-top:0}
+.template-home .row{display:block}
+.template-home main,.template-home aside{width:100%;max-width:none;padding-top:0;margin-top:0}
+.template-home .page-header{border:0;padding:0;margin:0;min-height:0}
+.template-home aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 32px;border-top:3px solid #11165e;padding-top:24px;margin-top:40px}
+.template-home main>p,.template-home main>ul,.template-home .section>p,.template-home .section>ul{max-width:46em}

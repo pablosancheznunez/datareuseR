@@ -11,3 +11,5 @@
 ^clase$
 ^validacion$
 ^\.zenodo\.json$
+^LICENSE\.md$
+^pkgdown$
