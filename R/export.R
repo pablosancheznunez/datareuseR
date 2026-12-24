@@ -395,11 +395,11 @@
 #' In those to be read, numbers are rounded and written in the style of the
 #' language. The rest keep the values in full. For one chart, use the argument `file` of [dr_plot()].
 #'
-#' To put a report together, Word and HTML also take, in the same list,
+#' To put a report together, Word, ODT and HTML also take, in the same list,
 #' texts and the paths of charts saved as `.png`.
 #'
 #' @param x A data frame, or a named list of them: several tables, or
-#'   several sheets in Excel and ODS. Formats that hold one table refuse more. In Word and HTML the list
+#'   several sheets in Excel and ODS. Formats that hold one table refuse more. In Word, ODT and HTML the list
 #'   can also have texts and paths of `.png` files.
 #' @param file Path ending in one of the extensions above.
 #' @param title Title of the tables; by default, the names of the list.
