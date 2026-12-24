@@ -96,7 +96,8 @@
     args <- list(filename = file, width = width, height = height, units = "in", res = dpi, pointsize = 12, bg = background)
     if (.dr_cairo()) args$type <- "cairo"
     if (ext == "jpeg") args$quality <- 92
-    if (ext == "tiff") args$compression <- "lzw"
+    # The device of macOS (quartz) writes TIFF without compression.
+    if (ext == "tiff" && (.dr_cairo() || .Platform$OS.type == "windows")) args$compression <- "lzw"
     do.call(getExportedValue("grDevices", ext), args)
   } else if (ext == "eps") {
     if (.dr_cairo()) grDevices::cairo_ps(file, width, height, bg = background, onefile = FALSE) else

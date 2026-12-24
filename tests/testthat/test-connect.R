@@ -45,7 +45,10 @@ test_that("charts have styles and more formats", {
     if (e != "eps" && !isTRUE(capabilities(if (e == "bmp") "png" else if (e == "jpg") "jpeg" else e))) next
     f <- tempfile(fileext = paste0(".", e))
     dr_plot(loans(), "library", "loans", file = f, dpi = 40, background = "transparent")
-    expect_equal(readBin(f, "raw", 2), start[[e]], info = e)
+    got <- readBin(f, "raw", 2)
+    # Both byte orders are valid in TIFF: "II" and, in macOS, "MM".
+    if (e == "tiff" && identical(got, charToRaw("MM"))) got <- charToRaw("II")
+    expect_equal(got, start[[e]], info = e)
     unlink(f)
   }
   expect_equal(attr(quiet_plot("library", "loans", colours = "red"), "dr_chart")$look$pal[1], "red")
