@@ -10,7 +10,8 @@ Use without code:
   are a field of marks that can be chosen by dragging. Charts show their values
   under the pointer. Next to each result there are notes on how to interpret it
   and its R code, explained line by line. Results are gathered in a report for
-  Word or the web. The application is also on the web, without installing
+  Word or the web. The name takes you to the start without losing the work, and
+  the Back button of the browser works. The application is also on the web, without installing
   anything.
 
 Studying a topic and not only one dataset:

@@ -66,3 +66,26 @@ test_that("the collection is filtered and its code repeats it", {
     expect_true(is.expression(parse(text = how)))
   })
 })
+
+test_that("one can go home and come back without losing the work", {
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "en")
+    expect_equal(cur(), "home")
+    # Without results the collection is the home page.
+    session$setInputs(nav = "find")
+    expect_equal(cur(), "home")
+    st$hits <- c(dr_parse_search(dr_example("search_bibliotecas")), list(count = 737))
+    st$query <- list(q = "bibliotecas", country = NULL, lang = c("en", "es"), date = "2026-11-24", key = 1)
+    session$setInputs(nav = "code")
+    expect_equal(cur(), "code")
+    session$setInputs(nav = "home")
+    expect_equal(cur(), "home")
+    expect_false(is.null(st$hits))
+    expect_match(paste(unlist(output$page), collapse = " "), "Continue with", fixed = TRUE)
+    session$setInputs(nav = "find")
+    expect_equal(cur(), "find")
+    session$setInputs(nav = "chart")
+    expect_equal(cur(), "find")
+  })
+})

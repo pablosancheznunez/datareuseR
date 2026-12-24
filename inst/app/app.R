@@ -43,6 +43,7 @@ land_keep <- function(l, k, v) {
 steps <- c(n_search = "dr_search(", n_land = "dr_landscape(", n_keep_l = "l[", n_draw = "dr_plot", n_caption = "dr_caption(", n_reuse = "dr_reuse(",
            n_data = "r$data", n_read = "dr_read(", n_stack = "dr_stack(", n_join = "dr_join(", n_group = "dr_aggregate(", n_rel = "dr_relations(",
            n_describe = "dr_describe(", n_trend = "dr_trend(", n_keep_d = "d[")
+site <- "https://pablosancheznunez.com/datareuseR/"
 land_code <- function(k, v) {
   cond <- switch(k, years = paste(c(if (!is.null(v$from)) sprintf("(l$year >= %d & l$year <= %d) %%in%% TRUE", v$from, v$to), if (v$none) "is.na(l$year)"), collapse = " | "),
                  format = , licence = paste0("l$", k, " %in% c(", paste(quoted(v), collapse = ", "), ")"), ready = "l$ready",
@@ -54,7 +55,7 @@ ui <- function(request) {
   bootstrapPage(title = "datareuseR", tags$head(tags$link(rel = "stylesheet", href = "app.css"), tags$script(src = "app.js"),
                                                 if (isTRUE(getOption("datareuseR.web"))) tags$meta(name = "dr-web", content = "yes"),
                                                 tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")),
-    div(class = "top", div(class = "brand", "datareuseR"), uiOutput("nav"),
+    div(class = "top", tags$button(type = "button", class = "brand", onclick = "dr.set('nav','home')", "datareuseR"), uiOutput("nav"),
         selectInput("lang", NULL, c(English = "en", "Espa\u00f1ol" = "es"), getOption("datareuseR.app_lang", "en"), selectize = FALSE)),
     tags$main(div(class = "alerts", uiOutput("error"), uiOutput("no_file")), uiOutput("band"), uiOutput("page")))
 }
@@ -77,11 +78,12 @@ server <- function(input, output, session) {
   was <- function(k, choices, other = choices[1]) { x <- isolate(input[[k]]); if (!is.null(x) && length(x) == 1 && x %in% choices) x else other }
   st <- reactiveValues(hits = NULL, query = NULL, message = NULL, data = NULL, name = NULL, source = NULL, path = NULL, doubt = FALSE, error = NULL, link = NULL,
                        decimal = "auto", own = TRUE, sample = FALSE, filters = list(), items = list(), ideas = list())
-  cur <- reactiveVal("find")
-  go <- function(k) { cur(k); session$sendCustomMessage("top", list()) }
+  cur <- reactiveVal("home")
+  # The browser keeps the pages visited, for its Back button.
+  go <- function(k) { if (k == "find" && is.null(st$hits)) k <- "home"; cur(k); session$sendCustomMessage("top", list(page = k)) }
   # Pages that can be used now: those of the data need a dataset.
-  can <- function(k) k == "find" || !is.null(st$data) || (k %in% c("report", "code") && (!is.null(st$hits) || length(st$items) > 0))
-  observeEvent(input$nav, if (input$nav %in% unlist(menu) && can(input$nav)) go(input$nav))
+  can <- function(k) if (k == "find") !is.null(st$hits) else !is.null(st$data) || (k %in% c("report", "code") && (!is.null(st$hits) || length(st$items) > 0))
+  observeEvent(input$nav, if (input$nav %in% c("home", "find") || input$nav %in% unlist(menu) && can(input$nav)) go(input$nav))
 
   dat <- reactive({
     d <- st$data
@@ -95,13 +97,14 @@ server <- function(input, output, session) {
 
   # Frame: menu, columns of the dataset and page
   quoted_js <- function(k) paste0("'", k, "'")
-  output$nav <- renderUI(tags$nav(lapply(names(menu), function(g) {
+  output$nav <- renderUI(tags$nav(tags$button(type = "button", class = "nav-b back-b", onclick = "history.back()", title = w("prior"), `aria-label` = w("prior"),
+    HTML("<svg width='18' height='18' viewBox='0 0 18 18' aria-hidden='true'><path d='M11.5 3 5.5 9l6 6' fill='none' stroke='currentColor' stroke-width='2.5'/></svg>")), lapply(names(menu), function(g) {
     k <- Filter(can, menu[[g]])
     if (length(k)) div(class = "group", role = "group", `aria-label` = w(g), lapply(k, function(k) tags$button(type = "button", class = "nav-b", onclick = send("nav", quoted_js(k)),
       `aria-current` = if (cur() == k) "page", w(k), if (k == "report" && length(st$items)) tags$i(length(st$items)))))
   })))
   output$band <- renderUI({
-    if (is.null(st$data) || cur() %in% c("find", if (is.null(st$data)) c("report", "code"))) return(NULL)
+    if (is.null(st$data) || cur() %in% c("home", "find", if (is.null(st$data)) c("report", "code"))) return(NULL)
     d <- dat()
     t <- about()
     nf <- length(st$filters)
@@ -168,9 +171,9 @@ server <- function(input, output, session) {
     k <- cur()
     lang()
     st$version
-    out <- isolate(switch(k, find = find_ui(), combine = combine_ui(), review = uiOutput("review"), table = table_page(), filter = filter_ui(), chart = chart_ui(),
+    out <- isolate(switch(k, home = , find = find_ui(), combine = combine_ui(), review = uiOutput("review"), table = table_page(), filter = filter_ui(), chart = chart_ui(),
                    groups = groups_ui(), trend = trend_ui(), rel = rel_ui(), report = report_ui(), saves = saves_ui(), code = uiOutput("code_page")))
-    if (k == "find") out else div(class = "work", out)
+    if (k %in% c("home", "find")) out else div(class = "work", out)
   })
   cell <- function(z) {
     z <- if (is.numeric(z)) format(z, digits = 6, trim = TRUE, scientific = FALSE, drop0trailing = TRUE, decimal.mark = if (lang() == "es") "," else ".") else as.character(z)
@@ -192,7 +195,8 @@ server <- function(input, output, session) {
   # Collection: search, and the datasets found as a field
   find_ui <- function() {
     views <- c("field", "flows", "words", "by")
-    tagList(div(class = "coll",
+    home <- cur() == "home"
+    tagList(div(class = "coll", `data-home` = if (home) "yes",
       div(class = "sea",
         div(class = "ask", div(class = "fill", textInput("q", w("what"), isolate(input$q), placeholder = w("hint"))),
             div(class = "w1", selectInput("country", w("country"), setNames(c("", countries), c(w("any"), toupper(countries))), isolate(input$country), selectize = FALSE)),
@@ -200,6 +204,12 @@ server <- function(input, output, session) {
         uiOutput("message"),
         div(class = "own", div(p(w("own_h")), fileInput("own", NULL, buttonLabel = w("own"), placeholder = w("none"), accept = c(".csv", ".tsv", ".txt", ".xlsx", ".xls", ".json", ".geojson", ".zip"))),
             div(p(w("sample_h")), actionButton("sample", w("sample")))),
+        if (home) div(class = "resume",
+          if (!is.null(st$hits) || !is.null(st$data)) div(tags$span(w("resume")),
+            if (!is.null(st$hits)) tags$button(type = "button", onclick = send("nav", "'find'"), st$query$q),
+            if (!is.null(st$data)) tags$button(type = "button", onclick = send("nav", "'review'"), st$name)),
+          div(tags$span(w("first")), tags$a(href = paste0(site, if (lang() == "es") "articles/guia.html" else "articles/datareuseR.html"), target = "_blank", rel = "noopener", w("guide")),
+              tags$a(href = paste0(site, "clase/"), target = "_blank", rel = "noopener", w("practise")))),
         div(class = "stage-box", div(class = "views", lapply(views, function(k) tags$button(type = "button", `data-v` = k, onclick = sprintf("dr.view('%s')", k), w(paste0("v_", k)))), p()),
             div(id = "sea"), div(id = "keys", class = "keys"))),
       tags$aside(id = "side", `aria-label` = w("c_list"))),
@@ -224,6 +234,7 @@ server <- function(input, output, session) {
     if (!nrow(r$datasets)) { if (is.null(st$message)) st$message <- w("nothing"); return() }
     st$query <- list(q = input$q, country = f(input$country), lang = unique(c(lang(), "en")), date = format(Sys.Date()), key = sample.int(1e9, 1))
     st$hits <- r
+    go("find")
   })
   output$message <- renderUI(if (!is.null(st$message)) div(class = "note", role = "status", st$message) else
     if (is.null(st$hits) && isTRUE(getOption("datareuseR.web"))) p(style = "margin-top:18px;color:#d5d8ff", w("web")))

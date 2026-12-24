@@ -297,7 +297,7 @@
       from = null;
       if (moved) { put("years", joined(B, bin(Math.min(p[0], a[0])), bin(Math.max(p[0], a[0])))); return; }
       var hit = near(p);
-      if (hit) { picked = hit[2]; sea(); } else if (G.years) put("years", null);
+      if (hit) { open(hit[2]); sea(); } else if (G.years) put("years", null);
     });
   }
   function land(k) {
@@ -398,7 +398,7 @@
     function btn(p, cls, t, f) { var b = html("button", cls, p, t); b.type = "button"; b.addEventListener("click", f); return b; }
     if (picked) {
       var d = picked;
-      btn(z, "back", C.w.back, function () { picked = null; sea(); });
+      btn(z, "back", C.w.back, function () { open(null); sea(); });
       html("h2", "", z, d.title).style.fontSize = "1.375rem";
       if (d.text) html("p", "", z, d.text).style.marginTop = "10px";
       [[C.w.publisher, d.publisher], [C.w.theme, d.theme], [C.w.country, name("country", d.country)], [C.w.fmt, d.formats || name("format", d.format)], [C.w.lic, name("licence", d.licence)], [C.w.year, d.date || C.w.undated], [C.w.quality, d.quality]].forEach(function (q) {
@@ -428,15 +428,16 @@
     tally(T, function (d) { return d.publisher; }).slice(0, 5).forEach(function (q) { var e = btn(z, "r", "", function () { flip("publisher", q[0]); }); html("span", "", e, q[0]); html("b", "", e, q[1]); });
     html("h3", "", z, C.w.c_list);
     T.slice().sort(function (a, b) { return b.ready - a.ready; }).slice(0, 40).forEach(function (d) {
-      var e = btn(z, "r", "", function () { picked = d; sea(); z.scrollTop = 0; }), s = html("span", "", e, short(d.title, 100));
+      var e = btn(z, "r", "", function () { open(d); sea(); z.scrollTop = 0; }), s = html("span", "", e, short(d.title, 100));
       html("small", "", s, d.publisher + (d.year ? ", " + d.year : ""));
     });
   }
   function sea() {
     var box = document.getElementById("sea"), coll = document.querySelector(".coll");
     if (!coll) return;
-    coll.classList.toggle("on", !!C); document.body.classList.toggle("started", !C);
-    if (!C || !box) return;
+    var on = !!C && !coll.dataset.home;
+    coll.classList.toggle("on", on); document.body.classList.toggle("started", !on);
+    if (!on || !box) return;
     drawn = box.clientWidth;
     document.querySelectorAll(".views button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === view); });
     document.querySelector(".views p").textContent = C.w["h_" + view];
@@ -460,9 +461,26 @@
     });
     side();
   }
+  // Pages visited, for the Back button of the browser and that of the menu.
+  var page = "home";
+  function visit(first) {
+    var h = window.history, was = h.state || {}, now = { dr: page, view: view, id: picked ? picked.id : null, n: first ? 0 : (was.n || 0) + 1 };
+    if (first) h.replaceState(now, ""); else if (was.dr !== now.dr || page === "find" && (was.view !== now.view || was.id !== now.id)) h.pushState(now, "");
+    document.body.classList.toggle("first", !(h.state && h.state.n));
+  }
+  function open(d) { picked = d; visit(); }
+  window.addEventListener("popstate", function (e) {
+    var s = e.state;
+    if (!s || !s.dr) return;
+    document.body.classList.toggle("first", !s.n);
+    view = s.view;
+    window.Shiny.setInputValue("view", view);
+    picked = s.id && C ? C.sets.filter(function (d) { return d.id === s.id; })[0] || null : null;
+    if (page !== s.dr) window.dr.set("nav", s.dr); else sea();
+  });
   window.dr = {
     set: function (id, v) { window.Shiny.setInputValue(id, v, { priority: "event" }); },
-    view: function (v) { view = v; window.Shiny.setInputValue("view", v); sea(); },
+    view: function (v) { view = v; picked = null; visit(); window.Shiny.setInputValue("view", v); sea(); },
     copy: function (id, b) {
       var t = document.getElementById(id).textContent, old = b.textContent;
       navigator.clipboard.writeText(t).then(function () { b.textContent = b.dataset.done; setTimeout(function () { b.textContent = old; }, 1600); });
@@ -506,6 +524,7 @@
     if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = now.offsetLeft - nav.offsetLeft - 16;
   }, 80); }
   $(function () {
+    visit(true);
     window.Shiny.addCustomMessageHandler("chart", function (m) { chart = m; draw(); });
     window.Shiny.addCustomMessageHandler("coll", function (m) {
       if (m && (!C || C.key !== m.key)) { G = {}; words = null; picked = null; tell(); }
@@ -513,7 +532,7 @@
       sea();
     });
     window.Shiny.addCustomMessageHandler("words", function (m) { words = m; if (view === "words") sea(); });
-    window.Shiny.addCustomMessageHandler("top", function (m) { window.scrollTo(0, 0); });
+    window.Shiny.addCustomMessageHandler("top", function (m) { page = m.page; visit(); window.scrollTo(0, 0); });
     $(document).on("keydown", "#q", function (e) { if (e.key === "Enter") { $(this).trigger("change"); setTimeout(function () { $("#go").trigger("click"); }, 50); } });
     $(document).on("shiny:value shiny:visualchange shown.bs.tab", later);
     $(window).on("resize", later);

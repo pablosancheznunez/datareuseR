@@ -16,7 +16,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid currentColor!important;outline-offset:2px}
 
 .top{display:flex;align-items:stretch;gap:0 26px;background:var(--deep);color:#fff;padding:0 24px;min-height:52px}
-.brand{font-weight:800;font-size:1.25rem;align-self:center}
+.brand{font-weight:800;font-size:1.25rem;align-self:center;border:0;background:none;color:#fff;padding:0}.brand:hover{color:var(--yel)}
+.back-b{align-self:stretch;padding:0 8px}.back-b svg{display:block}body.first .back-b{display:none}
 #nav{flex:1;min-width:0}#nav nav{display:flex;gap:0 14px;height:100%;overflow-x:auto;scrollbar-width:none}
 .top .group{display:flex;align-items:stretch}
 .nav-b{border:0;background:none;color:var(--pale);padding:0 9px;white-space:nowrap;font-size:.9375rem}
@@ -38,6 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .coll:not(.on) .sea{justify-content:center;padding-bottom:12vh}.coll:not(.on) .ask input.form-control{font-size:clamp(2.25rem,6vw,4.5rem)}
 .coll:not(.on) .stage-box,.coll:not(.on) #side{display:none}
 .coll.on .own{display:none}
+.resume{margin-top:34px;display:grid;gap:12px}.resume>div{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.resume span{color:var(--pale)}.resume button,.resume a{border:0;background:none;padding:0;color:#fff;text-decoration:underline;text-underline-offset:4px;text-align:left}.resume button{font-weight:800;color:var(--yel)}.resume button:hover,.resume a:hover{color:var(--yel)}
 .own{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start;margin-top:46px}.own>div{max-width:400px}.own p{color:var(--pale);margin-bottom:8px}.own .form-group{margin:0}
 .sea .btn,.sea .btn-default{border-color:var(--lil);color:#fff}.sea .btn:hover,.sea .btn:focus{background:#fff;color:var(--deep);border-color:#fff}
 .sea .btn-key{background:var(--yel);border-color:var(--yel);color:var(--deep)}
