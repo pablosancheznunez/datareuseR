@@ -1,3 +1,18 @@
+# datareuseR 1.2.0
+
+datareuseR now also covers the other half of the way: preparing data of your own
+so that others can reuse them. These functions come from the package
+'datashareR', which was never on CRAN and ends here.
+
+* The application has a new part, "Share", with three steps: protect the people
+  in the data, describe them and deliver a folder ready to deposit.
+* `ds_privacy()` and `ds_protect()` show the risk and the usefulness of the data
+  before and after protecting them. `ds_variables()`, `ds_record()` and
+  `ds_licence()` describe them. `ds_metadata()` writes DCAT-AP, DataCite and
+  schema.org, `ds_fair()` and `ds_stars()` review the result, and `ds_package()`
+  gathers everything.
+* Work saved with 'datashareR' can still be opened.
+
 # datareuseR 1.1.0
 
 * `dr_validate()` checks the data against your own rules: cells that cannot be

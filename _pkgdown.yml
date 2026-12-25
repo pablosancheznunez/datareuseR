@@ -65,7 +65,10 @@ reference:
   - title: Take it to other tools
     desc: Many formats, ggplot2, Flourish, Datawrapper, RAWGraphs, Vega-Lite and OpenRefine.
     contents: [dr_export, dr_ggplot, dr_chart_export, dr_openrefine]
-  - title: Cite and share
+  - title: Cite and repeat
     contents: [dr_cite, dr_codebook, dr_replication]
+  - title: Share your own data
+    desc: Protect the people in them, describe them and deliver a folder that others can reuse.
+    contents: [ds_read, ds_sheets, ds_privacy, ds_protect, ds_variables, ds_record, ds_licence, ds_metadata, ds_readme, ds_package, ds_todo, ds_fair, ds_stars, ds_deposit, ds_example]
   - title: Licences, formats and examples
     contents: [dr_licences, dr_licence_normalise, dr_formats, dr_format_normalise, dr_example]

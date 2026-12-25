@@ -118,6 +118,25 @@ test_that("one can go home and come back without losing the work", {
   })
 })
 
+test_that("reusing and sharing keep their own work in one application", {
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "en", sample = 1, nav = "table")
+    session$setInputs(nav = "share-describe")
+    # Without data to share, its steps cannot be opened.
+    expect_equal(mode(), "reuse")
+    session$setInputs(nav = "share-home")
+    expect_equal(c(mode(), sharing$step()), c("share", "home"))
+    expect_match(paste(unlist(output$nav), collapse = " "), "1 Protect", fixed = TRUE)
+    session$setInputs(share_sample = 1)
+    expect_equal(c(mode(), sharing$step()), c("share", "protect"))
+    expect_equal(nrow(dat()), 60)
+    session$setInputs(nav = "table")
+    expect_equal(c(mode(), cur(), sharing$step()), c("reuse", "table", "protect"))
+    expect_match(paste(unlist(output$modes), collapse = " "), "share-protect", fixed = TRUE)
+  })
+})
+
 test_that("files that cannot be used are refused with a reason in the language chosen", {
   skip_if_not_installed("shiny")
   f <- function(x, ext = ".csv") { p <- tempfile(fileext = ext); writeLines(x, p); p }

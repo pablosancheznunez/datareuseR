@@ -5,6 +5,10 @@
 #' clean data, tables for Word or Excel, charts, report, citation, and the R
 #' code that repeats the work.
 #'
+#' It has two parts: "Reuse", for data that already exist, and "Share", which
+#' protects the people in your own data, describes them and delivers a folder
+#' that others can reuse.
+#'
 #' It runs on your computer: your files are not sent anywhere. It needs the
 #' package 'shiny'.
 #'

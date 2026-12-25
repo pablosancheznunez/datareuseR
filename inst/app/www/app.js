@@ -185,11 +185,24 @@
     document.body.classList.toggle("first", !s.n);
     if (page !== s.dr) window.dr.set("nav", s.dr);
   });
+  // Only one of the two parts is seen: to reuse data or to share them.
+  function part() {
+    var share = page.indexOf("share-") === 0, step = share ? page.slice(6) : "", was = document.body.dataset.part;
+    document.body.dataset.part = share ? "share" : "reuse";
+    document.body.dataset.step = step;
+    if (was !== document.body.dataset.part) $(share ? "#share" : "#reuse").trigger("shown");
+    // On a narrow screen the readme file and the folder are above the work.
+    if (window.innerWidth <= 900 && (step === "describe" || step === "deliver")) setTimeout(function () {
+      window.scrollTo(0, document.getElementById("work").getBoundingClientRect().top + window.scrollY);
+    }, 0);
+  }
   window.dr = {
     set: function (id, v) { window.Shiny.setInputValue(id, v, { priority: "event" }); },
     copy: function (id, b) {
-      var t = document.getElementById(id).textContent, old = b.textContent;
-      navigator.clipboard.writeText(t).then(function () { b.textContent = b.dataset.done; setTimeout(function () { b.textContent = old; }, 1600); });
+      var e = document.getElementById(id), old = b.textContent;
+      function done() { b.textContent = b.dataset.done; setTimeout(function () { b.textContent = old; }, 1600); }
+      function select() { var r = document.createRange(), s = window.getSelection(); r.selectNodeContents(e); s.removeAllRanges(); s.addRange(r); if (document.execCommand("copy")) done(); }
+      if (navigator.clipboard) navigator.clipboard.writeText(e.textContent).then(done, select); else select();
     }
   };
   // On the web version R runs inside the page, and the browser looks for the
@@ -234,11 +247,11 @@
     if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = now.offsetLeft - nav.offsetLeft - 16;
   }, 80); }
   $(function () {
-    visit(true);
+    visit(true); part();
     window.Shiny.addCustomMessageHandler("chart", function (m) { chart = m; draw(); });
     window.Shiny.addCustomMessageHandler("top", function (m) {
       var moved = page !== m.page, main = document.getElementById("main");
-      page = m.page; visit(); window.scrollTo(0, 0);
+      page = m.page; visit(); part(); window.scrollTo(0, 0);
       // Those who use the keyboard or a screen reader go on from the new page.
       if (moved) { main.focus({ preventScroll: true }); setTimeout(name_page, 400); }
     });
@@ -261,7 +274,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") pair(e); });
     // A file can be dropped anywhere on the page, not only on its box.
     function files(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0; }
-    function target() { return ["got", "own", "own2"].map(function (k) { return document.getElementById(k); }).filter(function (o) { return o && o.offsetParent !== null || o && o.closest(".shiny-input-container") && o.closest(".shiny-input-container").offsetParent !== null; })[0]; }
+    function target() { return ["got", "own", "own2", "file"].map(function (k) { return document.getElementById(k); }).filter(function (o) { return o && o.offsetParent !== null || o && o.closest(".shiny-input-container") && o.closest(".shiny-input-container").offsetParent !== null; })[0]; }
     document.addEventListener("dragover", function (e) { if (files(e) && target()) { e.preventDefault(); document.body.classList.add("drag"); } });
     document.addEventListener("dragleave", function (e) { if (!e.relatedTarget) document.body.classList.remove("drag"); });
     document.addEventListener("drop", function (e) {

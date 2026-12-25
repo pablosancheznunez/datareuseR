@@ -57,6 +57,16 @@ solutions, in Spanish.
 - **Show your work:** the citation of the data and a record of every change
   made to them.
 
+## Share your own data
+
+In the application, choose "Share" to go the other way: it turns a table of yours into
+ data that someone else can understand and reuse. Each person is a figure, in red
+if almost nobody shares their data: group or remove values and see what happens to
+them, and what the data lose. Then explain each column, choose a licence and leave
+with a folder ready to deposit, with a readme file and metadata for catalogues,
+repositories and search engines. No tool can promise that data are anonymous: it
+helps you to see the risk and to decide.
+
 ## In R
 
 ```r

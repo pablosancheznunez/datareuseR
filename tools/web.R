@@ -34,4 +34,5 @@ head <- c("library(shiny)", "library(jsonlite)", "library(readxl)", "web_ns <- n
           "sys.source(\"pkg/code.R\", envir = web_ns)", "attach(web_ns, name = \"datareuseR\")",
           "options(datareuseR.web = TRUE, datareuseR.app_lang = \"es\")")
 write(c(head, app[!grepl("^library\\(", app)]), file.path(out, "app.R"))
-file.copy(c("inst/app/words.R", "inst/app/www"), out, recursive = TRUE)
+invisible(file.copy(c("inst/app/words.R", "inst/app/share.R", "inst/app/share_words.R", "inst/app/www"), out, recursive = TRUE))
+

@@ -26,6 +26,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav-b{border:0;background:none;color:var(--pale);padding:0 9px;white-space:nowrap;font-size:.9375rem}
 .nav-b:hover{color:#fff;background:rgba(255,255,255,.1)}
 .nav-b[aria-current=page]{background:var(--yel);color:var(--deep);font-weight:800}
+.nav-b:disabled{color:var(--lil);cursor:default;background:none}
+#modes{align-self:center}.modes{display:flex;border:2px solid var(--lil)}.modes button{border:0;background:none;color:#fff;padding:3px 12px;font-size:.9375rem}.modes button:hover{background:rgba(255,255,255,.14)}.modes [aria-pressed=true],.modes [aria-pressed=true]:hover{background:#fff;color:var(--deep);font-weight:800}
 .nav-b i{font-style:normal;font-weight:800;margin-left:6px}
 .top .form-group.shiny-input-container{margin:0;align-self:center;width:auto!important;flex:none}.top .control-label{position:absolute;color:#fff}.top select.form-control{width:auto;height:34px;background:none;color:#fff;border:0}.top option{color:#111}
 
@@ -136,7 +138,7 @@ pre.prose{font:inherit}
 @media(max-width:1000px){.studio{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
 .saves{grid-template-columns:minmax(0,1fr);gap:8px}.saves .acts{margin-bottom:16px}
-.ways{grid-template-columns:minmax(0,1fr)}.way>p{min-height:0}.found{padding:18px 16px;border-left-width:8px}.top{flex-wrap:wrap;padding:0 14px;gap:0 14px}.brand{padding:10px 0}.top .form-group.shiny-input-container{margin-left:auto}#nav{order:3;flex-basis:100%}#nav nav{height:44px}
+.ways{grid-template-columns:minmax(0,1fr)}.way>p{min-height:0}.found{padding:18px 16px;border-left-width:8px}.top{flex-wrap:wrap;padding:0 14px;gap:0 14px}.brand{padding:10px 0}.top .form-group.shiny-input-container{margin-left:auto}#modes{order:2}#nav{order:3;flex-basis:100%}#nav nav{height:44px}
 .sea,.band,.work{padding-left:16px;padding-right:16px}.checks li{grid-template-columns:86px minmax(0,1fr)}.ask input.form-control{font-size:1.5rem}.alerts .note{margin:12px 16px}
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{flex-direction:row}.band h1{font-size:1.625rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -200,6 +200,20 @@ dr_replication(dir, d, title = "Loans and size of the libraries", authors = "A. 
 list.files(dir, recursive = TRUE)
 ```
 
+## 6. Share your own data
+
+If the data are yours and there are people in them, start with `dr_app()`, or its
+[web version](https://pablosancheznunez.com/datareuseR/app/), and choose "Share". It helps to protect them, to explain
+each column and to prepare a folder to deposit. In code, it starts like this:
+
+```{r}
+people <- ds_read(ds_example("loans"))
+ds_privacy(people)
+```
+
+No program can promise that data are anonymous: it helps to see the risk and to
+decide.
+
 ```{r, include = FALSE}
 unlink(dir, recursive = TRUE)
 ```

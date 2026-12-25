@@ -1,7 +1,7 @@
 Package: datareuseR
 Type: Package
-Title: Learn from Any Dataset: Open, Connect, Analyse and Cite It
-Version: 1.1.0
+Title: Learn to Work with Data: Reuse Any Dataset and Share Your Own
+Version: 1.2.0
 Authors@R: 
     c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506")),
@@ -20,8 +20,12 @@ Description: Learn to work with any dataset, from opening it to citing it: each
     assumptions and explains the result. Exports data and charts to many formats, and takes
     them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs'
     and 'Vega-Lite'. Writes reports, citations, data dictionaries and
-    folders to repeat a study. Includes an application, in English and
-    Spanish, to do it without writing code. The internet is only used to
+    folders to repeat a study. Prepares data to share: points out personal
+    data, compares the risk and the usefulness of the data before and after
+    protecting them, helps to explain each variable and to choose a licence,
+    and writes a readme file and metadata in 'DCAT-AP', 'DataCite' and
+    'schema.org'. Includes an application, in English and Spanish, to do it
+    without writing code. The internet is only used to
     open links and identifiers.
 License: MIT + file LICENSE
 URL: https://pablosancheznunez.com/datareuseR/,

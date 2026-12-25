@@ -4,9 +4,9 @@
 \name{datareuseR-package}
 \alias{datareuseR}
 \alias{datareuseR-package}
-\title{datareuseR: Learn from Any Dataset: Open, Connect, Analyse and Cite It}
+\title{datareuseR: Learn to Work with Data: Reuse Any Dataset and Share Your Own}
 \description{
-Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, and those behind a web address or a persistent identifier (DOI, Handle, ARK, URN or PURL), and keeps their citation. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Finds what connects two or more datasets, combines them by what they have in common, and tells whether their licences allow it. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries and folders to repeat a study. Includes an application, in English and Spanish, to do it without writing code. The internet is only used to open links and identifiers.
+Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, and those behind a web address or a persistent identifier (DOI, Handle, ARK, URN or PURL), and keeps their citation. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Finds what connects two or more datasets, combines them by what they have in common, and tells whether their licences allow it. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries and folders to repeat a study. Prepares data to share: points out personal data, compares the risk and the usefulness of the data before and after protecting them, helps to explain each variable and to choose a licence, and writes a readme file and metadata in 'DCAT-AP', 'DataCite' and 'schema.org'. Includes an application, in English and Spanish, to do it without writing code. The internet is only used to open links and identifiers.
 }
 \details{
 Tools to open any dataset, learn from it, find what connects it to others and
@@ -28,8 +28,12 @@ together at once, \code{\link[=dr_join]{dr_join()}} and \code{\link[=dr_stack]{d
 \item \strong{Draw} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}} and \code{\link[=dr_explore]{dr_explore()}}.
 \item \strong{Take it elsewhere} - \code{\link[=dr_export]{dr_export()}}, \code{\link[=dr_ggplot]{dr_ggplot()}},
 \code{\link[=dr_chart_export]{dr_chart_export()}} and \code{\link[=dr_openrefine]{dr_openrefine()}}.
-\item \strong{Cite and share} - \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_codebook]{dr_codebook()}},
+\item \strong{Cite and repeat} - \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_codebook]{dr_codebook()}},
 \code{\link[=dr_licence_compatible]{dr_licence_compatible()}} and \code{\link[=dr_replication]{dr_replication()}}.
+\item \strong{Share your own data} - \code{\link[=ds_privacy]{ds_privacy()}} and \code{\link[=ds_protect]{ds_protect()}} for the people
+in them, \code{\link[=ds_variables]{ds_variables()}} and \code{\link[=ds_record]{ds_record()}} to describe them, and
+\code{\link[=ds_package]{ds_package()}} for a folder ready to deposit. \code{\link[=dr_app]{dr_app()}} does the same
+without code. No tool can promise that data are anonymous.
 }
 
 \code{\link[=dr_reuse]{dr_reuse()}} does the whole journey in one step, and \code{\link[=dr_app]{dr_app()}} opens an

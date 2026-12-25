@@ -1,27 +1,35 @@
 # Prueba con 3 a 5 personas
 
-Objetivo: ver dónde se atascan. Se prueba el programa, no a la persona.
-Duración: 30 minutos cada una. Mezcla perfiles: alguien que no use R, alguien de
-máster y alguien que investigue.
+Objetivo: ver dónde se atascan. Se prueba el programa, no a la persona. Unos 50 minutos cada una.
+Mezcla perfiles: alguien del máster, alguien que trabaje en una biblioteca y alguien poco habituado a
+los ordenadores.
 
 ## Antes
 
-- Ordenador con R y el paquete instalados, o la [versión web](https://pablosancheznunez.com/datareuseR/app/).
-- Di: «Piensa en voz alta. No puedo ayudarte, pero todo lo que te cueste es culpa
-  del programa». Pide permiso si vas a grabar.
+- Que cada persona use **su propio equipo y navegador**. Intenta que haya al menos un móvil, un Firefox y
+  un Safari: son los que no se han probado.
+- Di: «Piensa en voz alta. No puedo ayudarte, pero todo lo que te cueste es culpa del programa».
+- Pide permiso si vas a grabar. Apunta lo que pasa, no quién es.
 
 ## Tareas
 
-Léelas de una en una, sin decir qué botón o función usar.
+Léelas de una en una, sin decir qué botón usar.
 
-1. Abre la aplicación (`dr_app("es")`) y abre estos datos: 10.5281/zenodo.23123025.
-   ¿De quién son?
-2. ¿Puedes usarlos en un trabajo? ¿Cómo lo sabes?
-3. Abre `visitas_museos.csv`. ¿Se ha leído bien? ¿Qué ha cambiado el programa?
-4. Haz un gráfico que muestre las visitas de cada museo en los dos años.
-5. Añade a esos datos los habitantes de cada municipio, que están en
-   `poblacion.csv`. ¿Ha encajado todo?
-6. Prepara un informe para Word con el gráfico y una tabla, y guarda la cita.
+**En la [aplicación](https://pablosancheznunez.com/datareuseR/app/), parte «Compartir»**
+
+1. Abre el ejemplo. ¿Qué significan las figuras rojas?
+2. ¿Hay algo en las observaciones que no compartirías?
+3. Haz que no destaque nadie. ¿Qué han perdido los datos?
+4. Explica qué significa la columna `tipo_usuario` y elige una licencia.
+5. Guarda el trabajo, cierra la pestaña y vuelve a donde estabas.
+6. Descarga la carpeta. ¿Qué falta para poder publicarla?
+
+**En la parte «Reutilizar»**
+
+7. Abre los datos de esa carpeta. ¿Cómo cambian los préstamos durante el curso?
+8. Comprueba si hay algún préstamo anterior a octubre de 2025.
+9. Abre `visitas_museos.csv`, de los [datos de las prácticas](datos). ¿Se ha leído bien?
+10. Añádele los habitantes de cada municipio, que están en `poblacion.csv`. ¿Ha encajado todo?
 
 ## Hoja de observación
 
@@ -33,15 +41,16 @@ Léelas de una en una, sin decir qué botón o función usar.
 | 4 | | | | |
 | 5 | | | | |
 | 6 | | | | |
+| 7 | | | | |
+| 8 | | | | |
+| 9 | | | | |
+| 10 | | | | |
 
-## Al final
+Equipo y navegador: ______________________
 
-1. ¿Qué ha sido lo más difícil?
-2. ¿Qué palabra no has entendido?
-3. ¿Lo usarías en tu próximo trabajo? ¿Por qué?
+## Después
 
-## Qué hacer con el resultado
+Pregunta: ¿qué fue lo más difícil? ¿Qué palabra no entendiste? ¿Lo usarías sin ayuda?
 
-Corrige antes de cerrar la versión 1.0 lo que haya parado a dos personas o más, y
-cualquier caso en que alguien sacara una conclusión equivocada, aunque sea uno
-solo. No apuntes nombres ni otros datos personales en la hoja.
+**Qué corregir primero:** lo que haya parado a dos personas o más. Si alguien interpreta mal las figuras
+rojas o cree que los datos ya son anónimos, corrígelo aunque solo le pase a una.

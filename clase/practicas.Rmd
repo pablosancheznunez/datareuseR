@@ -74,7 +74,7 @@ el resultado con ella misma, y no se pueden cumplir a la vez.
 
 *Para ampliar:* busca un conjunto de datos de tu tema en un repositorio, copia su DOI y
 mira qué dice `dr_locate()`. ¿Qué trabajos lo han usado? Hay una guía aparte para
-[buscar datos](https://github.com/pablosancheznunez/datashareR/blob/main/clase/buscar-datos.md).
+[buscar datos](https://github.com/pablosancheznunez/datareuseR/blob/main/clase/buscar-datos.md).
 
 # 2. Limpiar un archivo descuidado
 

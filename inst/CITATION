@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title = "{datareuseR}: Learn from Any Dataset: Open, Connect, Analyse and Cite It",
+  title = "{datareuseR}: Learn to Work with Data: Reuse Any Dataset and Share Your Own",
   author = person("Pablo", "Sánchez-Núñez", comment = c(ORCID = "0000-0001-7845-9506")),
   year = "2026",
   note = paste("R package version", meta$Version)

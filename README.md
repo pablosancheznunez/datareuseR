@@ -26,6 +26,11 @@ them all in one step, and see what matched and what did not.
 
 ![Three datasets linked by the columns with the same values, ready to be combined](pkgdown/assets/img/combine.jpg)
 
+**Share your own data.** The part "Share" of the application turns a
+table into data that others can reuse: it shows who stands out and what the data lose
+when you protect them, helps you to explain each column and to choose a licence, and
+gives a folder ready to deposit, with metadata in DCAT-AP, DataCite and schema.org.
+
 **Learn while you work.** Next to every result you can unfold how to read it,
 with what it does not prove, and how it is done in R, explained line by line.
 There are also [exercises with solutions](https://pablosancheznunez.com/datareuseR/clase/), in Spanish,
@@ -39,7 +44,9 @@ formats, and to OpenRefine and back. Reports and tables for Word and LibreOffice
 > enlace o un DOI, para estudiarlo, combinarlo con otros, dibujarlo, describirlo y
 > citarlo. Cada resultado explica cómo leerlo y enseña cómo se hace. Abre la
 > [aplicación](https://pablosancheznunez.com/datareuseR/app/) o lee la
-> [guía](https://pablosancheznunez.com/datareuseR/articles/guia.html).
+> [guía](https://pablosancheznunez.com/datareuseR/articles/guia.html). Para compartir datos tuyos, protégelos y
+> descríbelos en «Compartir», dentro de la aplicación. También hay
+> [material de clase](clase/README.md).
 
 ## Installation
 
@@ -91,7 +98,8 @@ browseURL(r$files[["report"]])
 | Connect | `dr_connections()` and `dr_plot_connections()`: what goes together in one or more datasets; `dr_combine()`: several datasets in one, by what they have in common; `dr_join()` and `dr_stack()`: add columns or rows; `dr_licence_compatible()`: can these data be combined?; `dr_compare()`: what changed between two versions |
 | Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_test()`: chooses a statistical test, checks whether it can be trusted and explains the result |
 | Draw | `dr_plot()`: charts with their source, in styles for journals, slides or high contrast; `dr_ggplot()` and `dr_chart_export()`: the chart for other tools; `dr_caption()`: description of a chart in words; `dr_explore()`: web report on the data |
-| Write and share | `dr_cite()`: citations, as text or BibTeX; `dr_codebook()`: data dictionary; `dr_export()`: data in 19 formats, and reports with charts and texts; `dr_replication()`: folder with data, code, dictionary, sources and licences, ready to deposit |
+| Write and repeat | `dr_cite()`: citations, as text or BibTeX; `dr_codebook()`: data dictionary; `dr_export()`: data in 19 formats, and reports with charts and texts; `dr_replication()`: folder with data, code, dictionary, sources and licences, ready to deposit |
+| Share | `ds_privacy()` and `ds_protect()`: who stands out, and the risk and usefulness before and after; `ds_variables()`, `ds_record()` and `ds_licence()`: describe the data; `ds_metadata()`: DCAT-AP, DataCite and schema.org; `ds_fair()` and `ds_stars()`: review; `ds_package()` and `ds_deposit()`: the folder, and what the form of a repository asks |
 
 Everything works with your own files and without the internet, which is only used
 to open links and identifiers.
@@ -113,6 +121,10 @@ in Spanish, from choosing the data to a complete study. Their
 It has no statistical models: beyond the common tests of `dr_test()`, trends and
 associations, the data it returns are ordinary data frames, ready for the packages
 you already use. Licence advice is guidance, not legal advice.
+
+No program can promise that data are anonymous. `ds_protect()` helps to see the risk and to
+decide, does not find names or health data inside free text, and does not replace a data
+protection officer. The identifier (DOI) comes from the repository.
 
 ## Other packages
 

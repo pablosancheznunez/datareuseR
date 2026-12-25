@@ -234,6 +234,20 @@ list.files(estudio, recursive = TRUE)
 No sube nada a internet. Avisa si las licencias no encajan o si puede haber
 datos personales: revisa la carpeta antes de publicarla.
 
+## 8. Compartir datos tuyos
+
+Si los datos son tuyos y hay personas en ellos, abre `dr_app("es")`, o su
+[versión web](https://pablosancheznunez.com/datareuseR/app/), y elige «Compartir». Ayuda a protegerlas, a explicar cada
+columna y a preparar una carpeta para depositar. Con código, los primeros pasos son estos:
+
+```{r}
+personas <- ds_read(ds_example("loans"))
+ds_privacy(personas, lang = "es")
+```
+
+Ningún programa puede garantizar que unos datos sean anónimos: ayuda a ver el riesgo
+y a decidir.
+
 ```{r, include = FALSE}
 unlink(dir, recursive = TRUE)
 ```

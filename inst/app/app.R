@@ -4,6 +4,9 @@ library(datareuseR)
 ns <- getNamespace("datareuseR")
 options(shiny.maxRequestSize = 300 * 1024^2)
 source("words.R", local = TRUE, encoding = "UTF-8")
+# To share data: the names of this part stay in an environment of their own.
+to_share <- new.env()
+source("share.R", local = to_share, encoding = "UTF-8")
 
 looks <- c("classic", "journal", "minimal", "contrast", "dark", "field")
 menu <- list(g_prep = c("review", "table", "rules", "filter", "combine"), g_ana = c("chart", "groups", "trend", "rel", "test"),
@@ -68,18 +71,20 @@ sr <- function(x) tags$span(class = "sr", x)
 
 ui <- function(request) {
   bootstrapPage(title = "datareuseR", lang = getOption("datareuseR.app_lang", "en"),
-                tags$head(tags$link(rel = "stylesheet", href = "app.css"), tags$script(src = "app.js"),
+                tags$head(tags$link(rel = "stylesheet", href = "app.css"), tags$link(rel = "stylesheet", href = "share.css"),
+                          tags$script(src = "app.js"), tags$script(src = "share.js"),
                                                 if (isTRUE(getOption("datareuseR.web"))) tags$meta(name = "dr-web",
                                                   content = "yes"),
                                                 tags$meta(name = "viewport",
                                                           content = "width=device-width, initial-scale=1")),
     tags$a(class = "skip", href = "#main", "Skip to content / Ir al contenido"),
     div(class = "top", tags$button(type = "button", class = "brand", onclick = "dr.set('nav','home')", "datareuseR"),
-        uiOutput("nav"),
+        uiOutput("modes"), uiOutput("nav"),
         selectInput("lang", sr("Language / Idioma"), c(English = "en", "Espa\u00f1ol" = "es"),
                     getOption("datareuseR.app_lang", "en"), selectize = FALSE)),
-    tags$main(id = "main", tabindex = "-1", div(class = "alerts", uiOutput("error"), uiOutput("no_file_ui")),
-              uiOutput("band"), uiOutput("page")))
+    tags$main(id = "main", tabindex = "-1", div(class = "alerts", uiOutput("no_file_ui")),
+              div(id = "reuse", div(class = "alerts", uiOutput("error")), uiOutput("band"), uiOutput("page")),
+              to_share$share_frame()))
 }
 
 server <- function(input, output, session) {
@@ -106,10 +111,15 @@ server <- function(input, output, session) {
                        decimal = "auto", own = TRUE, sample = FALSE, filters = list(), items = list(), ideas = list())
   cur <- reactiveVal("home")
   # The browser keeps the pages visited, for its Back button.
-  go <- function(k) { cur(k); session$sendCustomMessage("top", list(page = k)) }
+  mode <- reactiveVal("reuse")
+  go <- function(k) { mode("reuse"); cur(k); session$sendCustomMessage("top", list(page = k)) }
+  sharing <- to_share$share_server(input, output, session, lang, reactive(mode() == "share"), function(k) {
+    mode("share")
+    session$sendCustomMessage("top", list(page = paste0("share-", k)))
+  })
   # Pages that can be used now: those of the data need a dataset.
   can <- function(k) !is.null(st$data) || (k == "report" && length(st$items) > 0)
-  observeEvent(input$nav, if (input$nav == "home" || input$nav %in% unlist(menu) && can(input$nav)) go(input$nav))
+  observeEvent(input$nav, if (startsWith(input$nav, "share-")) sharing$go(sub("^share-", "", input$nav)) else if (input$nav == "home" || input$nav %in% unlist(menu) && can(input$nav)) go(input$nav))
 
   dat <- reactive({
     d <- st$data
@@ -123,9 +133,16 @@ server <- function(input, output, session) {
 
   # Frame: menu, columns of the dataset and page
   quoted_js <- function(k) paste0("'", k, "'")
+  # The two things that can be done. Pressing the current one goes to its start.
+  output$modes <- renderUI({
+    to <- if (mode() == "reuse") c(reuse = "home", share = paste0("share-", sharing$step())) else c(reuse = cur(), share = "share-home")
+    div(class = "modes", role = "group", `aria-label` = w("modes"), lapply(names(to), function(k)
+      tags$button(type = "button", `aria-pressed` = if (mode() == k) "true" else "false", onclick = send("nav", quoted_js(to[[k]])),
+                  w(paste0("mode_", k)))))
+  })
   output$nav <- renderUI(tags$nav(tags$button(type = "button", class = "nav-b back-b", onclick = "history.back()",
                                               title = w("prior"), `aria-label` = w("prior"),
-    HTML("<svg width='18' height='18' viewBox='0 0 18 18' aria-hidden='true'><path d='M11.5 3 5.5 9l6 6' fill='none' stroke='currentColor' stroke-width='2.5'/></svg>")), lapply(names(menu), function(g) {
+    HTML("<svg width='18' height='18' viewBox='0 0 18 18' aria-hidden='true'><path d='M11.5 3 5.5 9l6 6' fill='none' stroke='currentColor' stroke-width='2.5'/></svg>")), if (mode() == "share") sharing$menu() else lapply(names(menu), function(g) {
     k <- Filter(can, menu[[g]])
     if (length(k)) div(class = "group", role = "group", `aria-label` = w(g),
                        lapply(k, function(k) tags$button(type = "button", class = "nav-b",
@@ -259,7 +276,8 @@ server <- function(input, output, session) {
         div(tags$span(w("first")), actionButton("sample", w("sample")),
             tags$a(href = paste0(site, if (lang() == "es") "articles/guia.html" else "articles/datareuseR.html"),
                    target = "_blank", rel = "noopener", w("guide")),
-            tags$a(href = paste0(site, "clase/"), target = "_blank", rel = "noopener", w("practise"))))))
+            tags$a(href = paste0(site, "clase/"), target = "_blank", rel = "noopener", w("practise"))),
+        div(tags$span(w("share_q")), tags$button(type = "button", onclick = send("nav", "'share-home'"), w("share_a"))))))
   observeEvent(input$go, {
     q <- if (is.null(input$q)) "" else trimws(input$q)
     st$found <- NULL

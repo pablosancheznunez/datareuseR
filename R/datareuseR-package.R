@@ -1,4 +1,4 @@
-#' datareuseR: Learn from Any Dataset: Open, Connect, Analyse and Cite It
+#' datareuseR: Learn to Work with Data: Reuse Any Dataset and Share Your Own
 #'
 #' Tools to open any dataset, learn from it, find what connects it to others and
 #' share the result. Everything works with files of your own and without the
@@ -18,8 +18,12 @@
 #' * **Draw** - [dr_plot()], [dr_caption()] and [dr_explore()].
 #' * **Take it elsewhere** - [dr_export()], [dr_ggplot()],
 #'   [dr_chart_export()] and [dr_openrefine()].
-#' * **Cite and share** - [dr_cite()], [dr_codebook()],
+#' * **Cite and repeat** - [dr_cite()], [dr_codebook()],
 #'   [dr_licence_compatible()] and [dr_replication()].
+#' * **Share your own data** - [ds_privacy()] and [ds_protect()] for the people
+#'   in them, [ds_variables()] and [ds_record()] to describe them, and
+#'   [ds_package()] for a folder ready to deposit. [dr_app()] does the same
+#'   without code. No tool can promise that data are anonymous.
 #'
 #' [dr_reuse()] does the whole journey in one step, and [dr_app()] opens an
 #' application to do it without code. [dr_example()] has data to learn with.
