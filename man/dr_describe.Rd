@@ -22,7 +22,7 @@ One row per column: what kind of variable it is, how complete, and its
 distribution. It is the first step before any analysis.
 }
 \details{
-Kinds: \code{"number"}, \code{"year"}, \code{"date"}, \code{"category"}, \code{"text"} (free or
+Kinds: \code{"number"}, \code{"year"}, \code{"date"} (also months, such as \code{"2025-09"}), \code{"category"}, \code{"text"} (free or
 nearly unique text), \code{"identifier"} (codes, which should not be added or
 averaged), \code{"coordinate"} and \code{"empty"}. They are inferred from the
 values and from usual column names, so check them.

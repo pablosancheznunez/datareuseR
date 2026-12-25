@@ -15,7 +15,7 @@ dr_trend(
 \arguments{
 \item{data}{A data frame.}
 
-\item{date}{Column with dates or years.}
+\item{date}{Column with dates, months such as \code{"2025-09"}, or years.}
 
 \item{value}{Numeric column; without it, rows are counted.}
 

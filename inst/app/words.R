@@ -1,6 +1,15 @@
 # Texts of the application. Both languages have the same names.
 words <- list(
   en = c(
+    rules = "Rules", rules_h = "Say what these data should meet and see which rows do not. Nothing is changed.",
+    v_rule = "Rule", v_required = "Cannot be empty", v_unique = "Cannot be repeated", v_between = "Between two values",
+    v_among = "Only these values", v_add = "Add rule", v_none = "There are no rules yet. Think of what would be impossible: a year in the future, a negative price, a repeated code.",
+    v_vals = "Accepted values", v_text = "Accepted values, separated by ;", v_need = "Write at least one of the two limits.",
+    v_no_range = "This rule needs a column of numbers or dates.", v_some = "%s of %s rows break some rule.",
+    v_fine = "All the rows meet the rules.", v_heads = "Column|Rule|Rows that break it|Examples| ",
+    v_rows = "Rows to look at", v_row = "Row", v_first = "The first %s.",
+    l_rules = "A row that breaks a rule is not always a mistake: the rule may be wrong, or the case may be rare but real. Look at it before removing it.|Correct the original only if you know the right value. If you do not, say it in your work.|That all the rules are met does not mean that the data are true, only that they are possible.",
+    n_validate = "Check the data against your rules",
     g_prep = "Prepare", g_ana = "Analyse", g_out = "Publish",
     combine = "Combine", review = "Review", table = "Table", filter = "Filters", chart = "Charts", groups = "Groups",
     trend = "Trend", rel = "Connections", report = "Report", saves = "Downloads", code = "Citation and code",
@@ -165,6 +174,15 @@ words <- list(
     k_number = "number", k_category = "category", k_date = "date", k_year = "year", k_text = "text",
     k_identifier = "identifier", k_coordinate = "coordinate", k_empty = "empty"),
   es = c(
+    rules = "Reglas", rules_h = "Di qué deberían cumplir estos datos y mira qué filas no lo cumplen. No se cambia nada.",
+    v_rule = "Regla", v_required = "No puede estar vacía", v_unique = "No se puede repetir", v_between = "Entre dos valores",
+    v_among = "Solo estos valores", v_add = "Añadir regla", v_none = "Todavía no hay reglas. Piensa en lo que sería imposible: un año futuro, un precio negativo, un código repetido.",
+    v_vals = "Valores que se aceptan", v_text = "Valores que se aceptan, separados por ;", v_need = "Escribe al menos uno de los dos límites.",
+    v_no_range = "Esta regla necesita una columna de números o fechas.", v_some = "%s de %s filas incumplen alguna regla.",
+    v_fine = "Todas las filas cumplen las reglas.", v_heads = "Columna|Regla|Filas que la incumplen|Ejemplos| ",
+    v_rows = "Filas que hay que mirar", v_row = "Fila", v_first = "Las primeras %s.",
+    l_rules = "Una fila que incumple una regla no siempre es un error: puede que la regla esté mal, o que el caso sea raro pero real. Mírala antes de quitarla.|Corrige el dato solo si sabes cuál es el correcto. Si no lo sabes, dilo en tu trabajo.|Que se cumplan todas las reglas no significa que los datos sean ciertos, solo que son posibles.",
+    n_validate = "Comprueba los datos con tus reglas",
     g_prep = "Preparar", g_ana = "Analizar", g_out = "Publicar",
     combine = "Combinar", review = "Revisión", table = "Tabla", filter = "Filtros", chart = "Gráficos",
     groups = "Grupos",

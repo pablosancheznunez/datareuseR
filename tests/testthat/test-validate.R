@@ -1,0 +1,67 @@
+test_that("rules say which rows break them", {
+  d <- data.frame(id = c(1, 2, 2, NA), year = c(1899, 2000, NA, 2030), kind = c("a", "b", "c", ""), day = as.Date(c("2025-01-01", "2025-02-01", NA, "2026-02-01")))
+  v <- dr_validate(d, required = c("id", "kind"), unique = "id", between = list(year = c(1900, 2026), day = c(NA, "2025-12-31")),
+                   among = list(kind = c("a", "b")))
+  expect_equal(v$rule, c("required", "required", "unique", "between", "between", "among"))
+  expect_equal(v$failed, c(1, 1, 2, 2, 1, 1))
+  expect_equal(v$checked, c(4, 4, 3, 3, 3, 3))
+  expect_equal(attr(v, "rows"), list(4L, 4L, 2:3, c(1L, 4L), 4L, 3L))
+  expect_equal(v$examples[4], "1899; 2030")
+  expect_true(dr_validate(d, between = list(year = c(NA, 2100)))$pass)
+})
+
+test_that("several columns can identify a row", {
+  d <- data.frame(a = c("x", "x", "y"), b = c(1, 2, 1))
+  expect_true(dr_validate(d, unique = c("a", "b"))$pass)
+  expect_equal(dr_validate(d, unique = list("a", "b"))$failed, c(2, 2))
+})
+
+test_that("wrong rules are explained", {
+  d <- data.frame(a = c("x", "y"), day = c("2025-01-01", "2025-01-02"))
+  expect_error(dr_validate(d), "at least one rule")
+  expect_error(dr_validate(d, required = "z"), "Not a column")
+  expect_error(dr_validate(d, between = list(a = c(1, 2))), "numbers or dates")
+  expect_error(dr_validate(d, between = list(day = c("1/2/2025", NA))), "2026-01-31")
+  expect_error(dr_validate(d, among = "x"), "must be lists")
+})
+
+test_that("months written as 2025-09 are dates, and stay as they are written", {
+  d <- data.frame(month = rep(c("2025-09", "2025-10", "2025-12", "2026-01"), 4:1), n = 1:10)
+  expect_equal(dr_describe(d)[1, c("type", "from", "to")], data.frame(type = "date", from = "2025-09", to = "2026-01"), ignore_attr = TRUE)
+  t <- dr_trend(d, "month")
+  expect_equal(t$period, c("2025-09", "2025-10", "2025-11", "2025-12", "2026-01"))
+  expect_equal(t$value, c(4, 3, 0, 2, 1))
+  expect_equal(attr(dr_trend(d[1:7, ], "month", unit = "day"), "unit"), "month")
+  f <- tempfile(fileext = ".png")
+  expect_equal(attr(dr_plot(d, "month", file = f), "dr_chart")$type, "line")
+  expect_equal(dr_plot(d, "month", type = "bar", file = f)$month, unique(d$month))
+  expect_equal(dr_validate(d, between = list(month = c("2025-10", "2025-12")))$failed, 5)
+  out <- tempfile(fileext = ".csv")
+  dr_export(d, out)
+  expect_match(readLines(out)[2], "2025-09")
+  # Seasons and codes are not months.
+  expect_null(datareuseR:::.dr_month(c("2009-10", "2010-11", "2011-12")))
+  expect_null(datareuseR:::.dr_month(c("2019-20", "2020-21")))
+  expect_null(datareuseR:::.dr_month(c("2025-09", "A-12")))
+})
+
+test_that("the application checks rules and writes their code", {
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "es", sample = 1)
+    session$setInputs(nav = "rules")
+    expect_match(paste(unlist(output$page), collapse = " "), "No puede estar vac\u00eda")
+    session$setInputs(v_col = "year", v_rule = "between", v_from = 2017, v_to = NA, v_add = 1)
+    expect_equal(checked()$failed, 6)
+    session$setInputs(v_col = "library", v_rule = "required", v_add = 2)
+    expect_equal(checked()$rule, c("required", "between"))
+    expect_match(paste(unlist(output$v_out), collapse = " "), "6 de 60 filas")
+    line <- utils::tail(strsplit(output$how_rules, "\n")[[1]], 1)
+    expect_equal(line, "dr_validate(d, required = \"library\", between = list(year = c(2017, NA)))")
+    expect_match(code(), line, fixed = TRUE)
+    session$setInputs(v_col = "library", v_rule = "between", v_add = 3)
+    expect_match(v_error(), "n\u00fameros o fechas")
+    session$setInputs(v_del = 1)
+    expect_equal(checked()$rule, "required")
+  })
+})

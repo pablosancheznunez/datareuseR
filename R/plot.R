@@ -344,7 +344,10 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   by <- s$by
   g <- if (is.null(by)) factor(rep("", nrow(data))) else .dr_fold_levels(data[[by]], 8, s$w)
   unit <- s$unit
-  if (unit == "auto" && inherits(data[[s$x]], "Date")) unit <- attr(dr_trend(data, s$x), "unit")
+  months <- .dr_month(data[[s$x]])
+  if (unit == "day" && !is.null(months)) unit <- "month"
+  if (unit == "auto" && (!is.null(months) || inherits(data[[s$x]], "Date"))) unit <- attr(dr_trend(data, s$x), "unit")
+  if (!is.null(months)) data[[s$x]] <- months
   parts <- lapply(levels(g), function(l) {
     p <- data[g == l, , drop = FALSE]
     if (all(is.na(p[[s$x]]))) return(NULL)

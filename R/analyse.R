@@ -18,6 +18,7 @@
     if (whole && u == length(x) && u > 5 && all(diff(x) == 1)) return("identifier")
     return("number")
   }
+  if (!is.null(.dr_month(x))) return("date")
   if (grepl(.dr_id_name, nm)) return("identifier")
   if (u == length(x) && u > 20) return("text")
   if (mean(nchar(x)) > 60 || u > max(50, 0.5 * length(x))) return("text")
@@ -63,7 +64,7 @@
 #' One row per column: what kind of variable it is, how complete, and its
 #' distribution. It is the first step before any analysis.
 #'
-#' Kinds: `"number"`, `"year"`, `"date"`, `"category"`, `"text"` (free or
+#' Kinds: `"number"`, `"year"`, `"date"` (also months, such as `"2025-09"`), `"category"`, `"text"` (free or
 #' nearly unique text), `"identifier"` (codes, which should not be added or
 #' averaged), `"coordinate"` and `"empty"`. They are inferred from the
 #' values and from usual column names, so check them.
@@ -202,7 +203,7 @@ dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median"
 #' conclusions.
 #'
 #' @param data A data frame.
-#' @param date Column with dates or years.
+#' @param date Column with dates, months such as `"2025-09"`, or years.
 #' @param value Numeric column; without it, rows are counted.
 #' @param fun Summary function, as in [dr_aggregate()].
 #' @param unit `"year"`, `"quarter"`, `"month"`, `"day"`, or `"auto"`,
@@ -229,6 +230,12 @@ dr_trend <- function(data, date, value = NULL, fun = c("mean", "sum", "median", 
   if (is.numeric(d) && all(is.na(d) | (d == round(d) & d >= 1500 & d <= 2200))) {
     d <- as.Date(ifelse(is.na(d), NA, paste0(d, "-01-01")))
     unit <- "year"
+  }
+  months <- .dr_month(d)
+  if (!is.null(months)) {
+    d <- months
+    # The day is not known.
+    if (unit == "day" || unit == "auto" && diff(range(d, na.rm = TRUE)) <= 92) unit <- "month"
   }
   if (!inherits(d, "Date")) stop("Column '", date, "' has no dates or years.", call. = FALSE)
   keep <- !is.na(d)

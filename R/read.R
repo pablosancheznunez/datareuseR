@@ -27,6 +27,19 @@
   NULL
 }
 
+# Months written as 2025-09, as the first day of each one; NULL if they are
+# something else. "2010-11", "2011-12" is a run of seasons, not of months.
+.dr_month <- function(v) {
+  if (!is.character(v)) return(NULL)
+  ok <- !is.na(v) & nzchar(v)
+  u <- unique(v[ok])
+  if (!length(u) || !all(grepl("^(1[5-9]|2[01])[0-9]{2}-(0[1-9]|1[0-2])$", u))) return(NULL)
+  if (all((as.integer(substr(u, 3, 4)) + 1L) %% 100L == as.integer(substr(u, 6, 7)))) return(NULL)
+  out <- rep(as.Date(NA), length(v))
+  out[ok] <- as.Date(paste0(u, "-01"))[match(v[ok], u)]
+  out
+}
+
 .dr_prepare <- function(data) {
   if (!is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   src <- attr(data, "dr_source")

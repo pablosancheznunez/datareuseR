@@ -56,7 +56,7 @@ reference:
     desc: Files, addresses and persistent identifiers.
     contents: [dr_read, dr_locate, dr_download, dr_source, dr_verify]
   - title: Prepare
-    contents: [dr_check_csv, dr_clean_csv]
+    contents: [dr_check_csv, dr_clean_csv, dr_validate]
   - title: Connect and combine
     desc: What goes together in one or more datasets.
     contents: [dr_connections, dr_plot_connections, dr_combine, dr_join, dr_stack, dr_compare, dr_licence_compatible]

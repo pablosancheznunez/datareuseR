@@ -1,3 +1,12 @@
+# datareuseR 1.1.0
+
+* `dr_validate()` checks the data against your own rules: cells that cannot be
+  empty or repeated, limits, and accepted values. In the application, it is in
+  "Rules".
+* Months written as `2025-09` are recognised as dates in `dr_trend()`,
+  `dr_plot()`, `dr_describe()` and the application. The values are kept as they
+  are written.
+
 # datareuseR 1.0.0
 
 First stable version: names of functions, arguments and columns will not

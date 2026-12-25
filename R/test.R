@@ -228,6 +228,10 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   keep <- stats::complete.cases(data[c(outcome, by, id)])
   data <- data[keep, , drop = FALSE]
   if (nrow(data) < 4) .dr_few_rows()
+  for (k in if (is.null(groups)) c(outcome, by) else outcome) {
+    months <- .dr_month(data[[k]])
+    if (!is.null(months)) data[[k]] <- months
+  }
   ky <- .dr_test_kind(data, outcome)
   kx <- if (is.null(groups)) .dr_test_kind(data, by) else "category"
   s <- list(yn = outcome, xn = by, ky = ky, kx = kx, id = id, design = "rows", averaged = FALSE,

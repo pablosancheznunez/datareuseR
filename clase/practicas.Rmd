@@ -73,7 +73,8 @@ el resultado con ella misma, y no se pueden cumplir a la vez.
 ```
 
 *Para ampliar:* busca un conjunto de datos de tu tema en un repositorio, copia su DOI y
-mira qué dice `dr_locate()`. ¿Qué trabajos lo han usado?
+mira qué dice `dr_locate()`. ¿Qué trabajos lo han usado? Hay una guía aparte para
+[buscar datos](https://github.com/pablosancheznunez/datashareR/blob/main/clase/buscar-datos.md).
 
 # 2. Limpiar un archivo descuidado
 
@@ -87,6 +88,8 @@ los cambios.*
 3. Léelo con `dr_read()`. ¿Cuántas filas quedan? ¿Qué se ha quitado?
 4. ¿Cómo sabe el programa que `12.450` son doce mil y no doce?
 5. ¿Qué pasaría si el archivo no tuviera la columna de porcentajes?
+6. Escribe dos reglas que estos datos deberían cumplir y compruébalas con `dr_validate()`.
+   Sin código, están en «Reglas».
 
 ```{r}
 # 2
@@ -96,6 +99,8 @@ chk[!chk$pass, c("check", "detail")]
 d <- dr_read("datos/visitas_museos.csv")
 d
 attr(d, "dr_log")[, c("step", "column", "detail")]
+# 6
+dr_validate(d, required = "visitas", unique = c("museo", "anio"), between = list(anio = c(2024, 2025)))
 ```
 
 ```{asis, echo = s}
@@ -103,7 +108,8 @@ attr(d, "dr_log")[, c("step", "column", "detail")]
 codificación antigua, punto de millar y coma decimal, `n.d.`, fila de total y
 fuente al pie. En la 4, los porcentajes usan coma decimal (`18,5`), y eso prueba
 que el punto separa millares. En la 5 no habría prueba: el programa dejaría la
-columna como texto, avisaría, y habría que decidir con `decimal = ","`.
+columna como texto, avisaría, y habría que decidir con `decimal = ","`. En la 6, falta un
+dato de visitas: que incumpla la regla no autoriza a inventarlo.
 ```
 
 # 3. Analizar y dibujar

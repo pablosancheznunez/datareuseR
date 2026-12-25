@@ -6,7 +6,7 @@ options(shiny.maxRequestSize = 300 * 1024^2)
 source("words.R", local = TRUE, encoding = "UTF-8")
 
 looks <- c("classic", "journal", "minimal", "contrast", "dark", "field")
-menu <- list(g_prep = c("review", "table", "filter", "combine"), g_ana = c("chart", "groups", "trend", "rel", "test"),
+menu <- list(g_prep = c("review", "table", "rules", "filter", "combine"), g_ana = c("chart", "groups", "trend", "rel", "test"),
              g_out = c("saves", "report", "code"))
 opens <- c(".csv", ".tsv", ".txt", ".xlsx", ".xls", ".ods", ".json", ".jsonl", ".ndjson", ".geojson", ".parquet",
            ".sav", ".por", ".dta", ".sas7bdat", ".xpt", ".zip")
@@ -36,11 +36,32 @@ filter_code <- function(f) {
   paste0("d <- d[which(", cond, "), ]")
 }
 
+# Rules of the person about the data, as code and as a call.
+rules_args <- function(rules) {
+  of <- function(k) Filter(function(r) r$rule == k, rules)
+  named <- function(l, what) setNames(lapply(l, function(r) r[[what]]), vapply(l, function(r) r$col, ""))
+  a <- list(required = vapply(of("required"), function(r) r$col, ""), unique = lapply(of("unique"), function(r) r$col),
+            between = named(of("between"), "limits"), among = named(of("among"), "values"))
+  a[lengths(a) > 0]
+}
+rules_code <- function(rules) {
+  one <- function(z) {
+    if (is.list(z)) {
+      n <- if (is.null(names(z))) "" else paste0(ifelse(make.names(names(z)) == names(z), names(z), quoted(names(z))), " = ")
+      return(paste0("list(", paste0(n, vapply(z, one, ""), collapse = ", "), ")"))
+    }
+    x <- ifelse(is.na(z), "NA", if (is.character(z)) quoted(z) else format(z, digits = 15, trim = TRUE, scientific = FALSE))
+    if (length(x) > 1) paste0("c(", paste(x, collapse = ", "), ")") else x
+  }
+  a <- rules_args(rules)
+  paste0("dr_validate(d, ", paste(names(a), "=", vapply(a, one, ""), collapse = ", "), ")")
+}
+
 # What each line of the code does, in the order in which they are looked for.
 steps <- c(n_draw = "dr_plot", n_conn = "dr_connections(", n_caption = "dr_caption(", n_reuse = "dr_reuse(",
            n_data = "r$data", n_read = "dr_read(",
            n_stack = "dr_combine(", n_group = "dr_aggregate(", n_rel = "dr_relations(", n_describe = "dr_describe(",
-           n_trend = "dr_trend(", n_keep_d = "d[", n_test = "dr_test(")
+           n_validate = "dr_validate(", n_trend = "dr_trend(", n_keep_d = "d[", n_test = "dr_test(")
 site <- "https://pablosancheznunez.com/datareuseR/"
 # Only for screen readers.
 sr <- function(x) tags$span(class = "sr", x)
@@ -190,7 +211,7 @@ server <- function(input, output, session) {
     lang()
     st$version
     out <- isolate(switch(k, home = home_ui(), combine = combine_ui(), review = uiOutput("review"),
-                          table = table_page(), filter = filter_ui(), chart = chart_ui(),
+                          table = table_page(), rules = rules_ui(), filter = filter_ui(), chart = chart_ui(),
                    groups = groups_ui(), trend = trend_ui(), rel = rel_ui(), test = test_ui(), report = report_ui(),
                    saves = saves_ui(), code = uiOutput("code_page")))
     if (k == "home") out else div(class = "work", out)
@@ -265,7 +286,7 @@ server <- function(input, output, session) {
     st$data <- d
     st$name <- st$origin <- name
     st$sets <- st$before <- st$note <- st$extra <- st$first <- st$second_name <- NULL
-    st$filters <- list()
+    st$filters <- st$rules <- list()
     changed()
     go("review")
   }
@@ -624,6 +645,86 @@ server <- function(input, output, session) {
                                         num(if (length(i)) utils::tail(i, 1) else 0), num(nrow(d))))))
   })
 
+  # Rules
+  rules_ui <- function() {
+    k <- names(dat())
+    tagList(head_ui("rules"),
+      div(class = "pane", div(style = "max-width:420px", sel("v_col", w("f_col"), k, was("v_col", k)),
+        sel("v_rule", w("v_rule"), setNames(rule_kinds, vapply(paste0("v_", rule_kinds), w, "")), was("v_rule", rule_kinds)), uiOutput("v_body"), uiOutput("v_error"),
+        actionButton("v_add", w("v_add"), class = "btn-key"))),
+      uiOutput("v_out"), learn("rules"))
+  }
+  rule_kinds <- c("required", "unique", "between", "among")
+  output$v_body <- renderUI({
+    req(input$v_col %in% names(dat()), input$v_rule)
+    z <- dat()[[input$v_col]]
+    if (input$v_rule == "between") {
+      day <- inherits(z, "Date") || !is.null(ns$.dr_month(z))
+      if (!day && !is.numeric(z)) return(p(class = "soft", w("v_no_range")))
+      box <- function(id, label) div(class = "w2", if (day) textInput(id, label, "", placeholder = "2026-01-31") else
+        numericInput(id, label, NA))
+      tagList(div(class = "bar", style = "margin-bottom:14px", box("v_from", w("f_from")), box("v_to", w("f_to"))))
+    } else if (input$v_rule == "among") {
+      t <- sort(table(as.character(z)), decreasing = TRUE)
+      if (length(t) > 60) return(textInput("v_text", w("v_text")))
+      tagList(tags$label(w("v_vals")), div(class = "pick", style = "margin-bottom:14px",
+        checkboxGroupInput("v_set", NULL, setNames(names(t), paste0(names(t), " (", t, ")")))))
+    }
+  })
+  v_error <- reactiveVal(NULL)
+  output$v_error <- renderUI(if (!is.null(v_error())) div(class = "note bad", role = "alert", v_error()))
+  observeEvent(list(input$v_col, input$v_rule, cur()), v_error(NULL))
+  observeEvent(input$v_add, {
+    v_error(NULL)
+    req(input$v_col %in% names(dat()))
+    z <- dat()[[input$v_col]]
+    r <- list(col = input$v_col, rule = input$v_rule)
+    if (r$rule == "between") {
+      if (!is.numeric(z) && !inherits(z, "Date") && is.null(ns$.dr_month(z))) return(v_error(w("v_no_range")))
+      lim <- lapply(c("v_from", "v_to"), v)
+      if (all(vapply(lim, is.null, NA))) return(v_error(w("v_need")))
+      r$limits <- vapply(lim, function(x) if (is.null(x)) if (is.numeric(z)) NA_real_ else NA_character_ else
+        if (is.numeric(z)) as.numeric(x) else trimws(as.character(x)), if (is.numeric(z)) 0 else "")
+    }
+    if (r$rule == "among") {
+      r$values <- if (length(unique(z[!is.na(z)])) > 60) trimws(strsplit(if (is.null(v("v_text"))) "" else v("v_text"), ";", fixed = TRUE)[[1]]) else input$v_set
+      r$values <- r$values[nzchar(r$values)]
+      if (!length(r$values)) return(v_error(w("f_need")))
+    }
+    bad <- tryCatch({ do.call(dr_validate, c(list(dat()), rules_args(list(r)))); NULL }, error = conditionMessage)
+    if (!is.null(bad)) return(v_error(tr(bad)))
+    # A column has one rule of each kind: the last one.
+    st$rules <- c(Filter(function(o) o$col != r$col || o$rule != r$rule, st$rules), list(r))
+  })
+  observeEvent(input$v_del, st$rules <- st$rules[-input$v_del])
+  # In the order of dr_validate(), so that each result finds its rule.
+  my_rules <- reactive({
+    r <- Filter(function(r) r$col %in% names(dat()), st$rules)
+    r[order(match(vapply(r, function(z) z$rule, ""), rule_kinds))]
+  })
+  checked <- reactive({
+    req(length(my_rules()))
+    tryCatch(do.call(dr_validate, c(list(dat()), rules_args(my_rules()))), error = function(e) NULL)
+  })
+  output$v_out <- renderUI({
+    if (!length(my_rules())) return(div(class = "pane", p(w("v_none"))))
+    t <- req(checked())
+    all <- st$rules
+    where <- vapply(my_rules(), function(r) which(vapply(all, function(o) o$col == r$col && o$rule == r$rule, NA))[1], 0L)
+    show <- data.frame(column = t$column, rule = paste0(unname(words[[lang()]][paste0("v_", t$rule)]),
+                                                        ifelse(nzchar(t$expected), paste0(": ", t$expected), "")),
+                       failed = t$failed, examples = t$examples, del = "", stringsAsFactors = FALSE)
+    show$rule <- gsub("<=", "\u2264", gsub(">=", "\u2265", show$rule, fixed = TRUE), fixed = TRUE)
+    bad <- sort(unique(unlist(attr(t, "rows"))))
+    tagList(div(class = "pane", `aria-live` = "polite",
+        p(tags$b(if (length(bad)) sprintf(w("v_some"), num(length(bad)), num(nrow(dat()))) else w("v_fine"))),
+        table_ui(show, split_w("v_heads"), list(del = function(i) tags$button(type = "button", class = "btn",
+          `aria-label` = paste(w("remove"), t$column[i]), onclick = send("v_del", where[i]), "\u00d7")))),
+      if (length(bad)) div(class = "pane", h3(w("v_rows")), if (length(bad) > 100) p(class = "soft", sprintf(w("v_first"), "100")),
+        table_ui(data.frame(setNames(list(utils::head(bad, 100)), w("v_row")), dat()[utils::head(bad, 100), , drop = FALSE],
+                            check.names = FALSE), tall = TRUE)))
+  })
+
   # Filters
   filter_ui <- function() tagList(head_ui("filter"), uiOutput("chips"),
                                   div(class = "pane", div(style = "max-width:420px",
@@ -720,6 +821,7 @@ server <- function(input, output, session) {
       "Los valores son iguales en todos los grupos: no hay nada que comparar.",
     "With `id`, two categories" =
       "Con algo que se repite, solo se pueden comparar dos categor\u00edas si cada una tiene dos valores.",
+    "Write the dates of" = "Escribe las fechas completas, como 2026-01-31, o el mes, como 2026-01.",
     "The test cannot be calculated" = "La prueba no se puede calcular con estos datos.",
     "The key is repeated in `y`" =
       "Esa columna repite valores en el segundo conjunto, y no se sabe con cu\u00e1l unir. Elige otra.",
@@ -1363,12 +1465,14 @@ server <- function(input, output, session) {
     }
     now <- prep()
     if (!identical(now, last)) out <- c(out, "", now)
+    if (length(my_rules())) out <- c(out, rules_code(my_rules()))
     if (!length(st$items)) out <- c(out, "dr_describe(d)", { a <- tryCatch(args(),
       error = function(e) NULL); if (length(a)) c(paste0("p <- ", plot_code(a)), "dr_caption(p)") })
     paste(out, collapse = "\n")
   })
-  lapply(c("chart", "groups", "trend", "rel", "test"), function(k) output[[paste0("how_", k)]] <- renderText({
-    lines <- c(prep(), switch(k, chart = c(paste0("p <- ", plot_code(args())), "dr_caption(p)"),
+  lapply(c("rules", "chart", "groups", "trend", "rel", "test"), function(k) output[[paste0("how_", k)]] <- renderText({
+    lines <- c(prep(), switch(k, rules = { req(length(my_rules())); rules_code(my_rules()) },
+                              chart = c(paste0("p <- ", plot_code(args())), "dr_caption(p)"),
                               groups = attr(req(grouped()), "code"),
                        trend = { req(trended()); a <- trend_args()
                                  c(paste0("p <- ", plot_code(a)),
