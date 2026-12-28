@@ -238,11 +238,35 @@ datos personales: revisa la carpeta antes de publicarla.
 
 Si los datos son tuyos y hay personas en ellos, abre `dr_app("es")`, o su
 [versión web](https://pablosancheznunez.com/datareuseR/app/), y elige «Compartir». Ayuda a protegerlas, a explicar cada
-columna y a preparar una carpeta para depositar. Con código, los primeros pasos son estos:
+columna y a preparar una carpeta para depositar. Con código, primero se mira quién se podría reconocer:
 
 ```{r}
 personas <- ds_read(ds_example("loans"))
-ds_privacy(personas, lang = "es")
+ds_privacy(personas, id = "carne", lang = "es")
+```
+
+Quitar los nombres no basta: el año de nacimiento, el código postal y la titulación
+señalan a todas las personas. Aquí se quita lo que identifica, se da menos detalle en el
+resto y se eliminan las filas de quien todavía destaca:
+
+```{r}
+p <- ds_protect(personas, id = "carne", remove = c("nombre", "correo", "observaciones"), code = "carne",
+                dates = c(fecha_prestamo = "month"), bands = c(anio_nacimiento = 10),
+                shorten = c(codigo_postal = 3), small = "drop", lang = "es")
+p
+```
+
+Se han perdido filas, y con ellas personas: conviene contarlo. Por último, la descripción y
+la carpeta, con los datos, el significado de cada columna, el README, la licencia y los metadatos:
+
+```{r}
+ficha <- ds_record("Préstamos de una biblioteca universitaria", description = "Cada fila es un préstamo.",
+                   creators = "Ejemplo, Ana", publisher = "Universidad de Ejemplo", licence = "CC-BY-4.0",
+                   limits = "No están las personas que se podían reconocer.")
+carpeta <- file.path(dir, "compartir")
+suppressWarnings(ds_package(p, ficha, path = carpeta, lang = "es"))
+list.files(carpeta)
+ds_todo(p, ficha, lang = "es")[, c("label", "state")]
 ```
 
 Ningún programa puede garantizar que unos datos sean anónimos: ayuda a ver el riesgo

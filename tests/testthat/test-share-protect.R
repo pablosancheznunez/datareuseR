@@ -75,3 +75,31 @@ test_that("bands and dates do not depend on repeated values", {
   expect_equal(datareuseR:::.ds_band(c(1, 12, NA, 1), 10), c("0-9", "10-19", NA, "0-9"))
   expect_equal(datareuseR:::.ds_dates(c("1/2/2025", "1/2/2025", "1/20/2025", NA)), c("2025-01-02", "2025-01-02", "2025-01-20", NA))
 })
+
+test_that("nobody is left in a small group after removing or emptying", {
+  # Removing somebody leaves their other groups smaller.
+  d <- data.frame(id = c("a", "b", "c", "a", "d"), town = c("X", "X", "X", "Y", "X"))
+  p <- ds_protect(d, id = "id", quasi = "town", k = 4, small = "blank")
+  expect_equal(p$after$exposed, 0)
+  for (s in 1:40) {
+    set.seed(s)
+    d <- data.frame(id = sample(40, 90, TRUE), a = sample(c("x", "y", NA), 90, TRUE), b = sample(4, 90, TRUE))
+    k <- sample(2:6, 1)
+    p <- tryCatch(ds_protect(d, id = "id", quasi = c("a", "b"), k = k, small = "drop"), error = function(e) NULL)
+    if (!is.null(p)) expect_equal(p$after$exposed, 0)
+    expect_equal(ds_protect(d, id = "id", quasi = c("a", "b"), k = k, small = "blank")$after$exposed, 0)
+  }
+})
+
+test_that("contact details are hidden in the ways in which they are written", {
+  hide <- function(t) ds_protect(data.frame(t = t), mask = "t", quasi = character())$data$t
+  for (t in c("612 345 678", "91-624-95-00", "+34 612345678", "(555) 123-4567", "+44 20 7946 0958", "12.345.678-Z", "12345678Z",
+              "X1234567L", "ana@example.org", "ES91 2100 0418 4502 0005 1332", "4111 1111 1111 1111")) {
+    expect_equal(hide(paste0("Avisar: ", t, ", gracias")), "Avisar: [removed], gracias")
+  }
+  for (t in c("ISBN 9788437604947", "20/05/2025", "600000 euros", "de 2024 a 2025", "sala 12")) expect_equal(hide(t), t)
+})
+
+test_that("bands below zero can be read", {
+  expect_equal(datareuseR:::.ds_band(c(-3, 7), 5), c("[-5, 0)", "[5, 10)"))
+})

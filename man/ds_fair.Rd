@@ -33,6 +33,10 @@ The states are:
 * \code{"later"}: it depends on the repository where you deposit the data.
 
 }
+\references{
+Wilkinson, M. D. et al. (2016). The FAIR Guiding Principles for
+  scientific data management and stewardship. \doi{10.1038/sdata.2016.18}
+}
 \examples{
 d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))
 r <- ds_record("Loans of a library", description = "Each row is a year.",

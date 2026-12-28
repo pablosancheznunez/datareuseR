@@ -15,6 +15,26 @@ application, in English and Spanish, for research, for teaching and for learning
 
 ![Connections between the columns of a table, drawn as curves: wider when they are stronger](pkgdown/assets/img/connections.jpg)
 
+## What you can do with it
+
+| You want to | It lets you |
+|---|---|
+| **Open** data | Read CSV, Excel, ODS, JSON, SPSS, Stata, SAS or Parquet files, or go to a dataset by its link or DOI |
+| **Clean** them | Find what is wrong in a table, correct it and keep a list of every change |
+| **Combine** them | See which columns join two or more datasets, put them together and compare their licences |
+| **Understand** them | Summarise, draw and test, with the result explained in words |
+| **Cite** them | Get the citation, a data dictionary, a report, and a folder to repeat the study |
+| **Protect** people | See who could be recognised in data of yours, and what the data lose when you avoid it |
+| **Share** your data | Explain each column, choose a licence and leave with a folder ready for a repository |
+
+The first five are to **reuse** data; the last two, to **share** your own. You can do
+all of it in the application, without code, or in R.
+
+**It does not** search for data for you, fit statistical models, promise that data are
+anonymous or upload anything to a repository.
+
+## In more detail
+
 **Any dataset.** Files on your computer (CSV, Excel, ODS, JSON, GeoJSON, SPSS, Stata, SAS,
 Parquet, ZIP), or a link or persistent identifier (DOI, Handle, ARK, URN, PURL) of any
 repository, a public Google Sheet, a file on GitHub or any website. If a repository does not give
@@ -89,7 +109,7 @@ r <- dr_reuse("10.5281/zenodo.23123025", "data")
 browseURL(r$files[["report"]])
 ```
 
-## What it does
+## Functions for each step
 
 | Step | Functions |
 |---|---|
@@ -116,7 +136,7 @@ See the [method, results and limits](validacion/README.md).
 in Spanish, from choosing the data to a complete study. Their
 [source](clase) includes a rubric.
 
-## What it does not do
+## Limits
 
 It has no statistical models: beyond the common tests of `dr_test()`, trends and
 associations, the data it returns are ordinary data frames, ready for the packages

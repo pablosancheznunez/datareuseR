@@ -16,6 +16,7 @@ una [aplicación](https://pablosancheznunez.com/datareuseR/app/), con dos partes
 - Las soluciones de las prácticas de reutilización son públicas: para evaluar, usa otros datos y
   otras preguntas.
 - Antes del curso, puedes [probar la aplicación con personas](prueba_con_personas.md).
+- Al terminar, puedes pasar un [cuestionario breve](cuestionario.md).
 - Los [datos](datos) son inventados. Las prácticas salen de [practicas.Rmd](practicas.Rmd), con o sin
   soluciones:
 

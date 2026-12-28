@@ -65,6 +65,7 @@ for name, p in pages.items():
     if "return" in tag: o.append("\\value{\n%s\n}" % md(tag["return"]).strip())
     o.append("\\description{\n%s\n}" % md(rest[0] if rest else title))
     if len(rest) > 1: o.append("\\details{\n%s\n}" % md("\n\n".join(rest[1:])))
+    if "references" in tag: o.append("\\references{\n%s\n}" % re.sub(r"<(https?://[^>]+)>", r"\\url{\1}", md(tag["references"]).strip()))
     ex = tag.get("examples") or tag.get("examplesIf")
     if ex:
         if "examplesIf" in tag: c, ex = ex.split("\n", 1); ex = "if (%s) {\n%s\n}" % (c, ex.strip())

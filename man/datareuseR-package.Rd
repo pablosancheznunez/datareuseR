@@ -6,25 +6,28 @@
 \alias{datareuseR-package}
 \title{datareuseR: Learn to Work with Data: Reuse Any Dataset and Share Your Own}
 \description{
-Learn to work with any dataset, from opening it to citing it: each step and each result comes with an explanation of how to read it and how it is done. Opens files of your own, and those behind a web address or a persistent identifier (DOI, Handle, ARK, URN or PURL), and keeps their citation. Reads and cleans delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change. Finds what connects two or more datasets, combines them by what they have in common, and tells whether their licences allow it. Explores them with summaries, trends, associations and charts in several styles, described in words. Exports data and charts to many formats, and takes them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs' and 'Vega-Lite'. Writes reports, citations, data dictionaries and folders to repeat a study. Prepares data to share: points out personal data, compares the risk and the usefulness of the data before and after protecting them, helps to explain each variable and to choose a licence, and writes a readme file and metadata in 'DCAT-AP', 'DataCite' and 'schema.org'. Includes an application, in English and Spanish, to do it without writing code. The internet is only used to open links and identifiers.
+Learn to work with data, from opening a dataset to citing it and sharing your own. Reads delimited text, spreadsheet, JSON, 'SPSS', 'Stata', 'SAS' and 'Parquet' files, or the dataset behind a web address or a persistent identifier such as a DOI, and cleans them with a log of every change. Finds what connects two or more datasets, combines them and compares their licences. Summarises, draws and tests the data, and explains in words how to read each result and what it does not prove. Writes citations, data dictionaries, reports and folders to repeat a study. Prepares data to be shared: points out personal data, counts the people who could be recognised (k-anonymity, Sweeney (2002) \doi{10.1142/S0218488502001648}), compares risk and usefulness after protecting them, and writes metadata in 'DCAT-AP', 'DataCite' and 'schema.org'. Includes a 'shiny' application, in English and Spanish, to do it without writing code. The internet is only used to open the addresses and identifiers given by the user.
 }
 \details{
-Tools to open any dataset, learn from it, find what connects it to others and
-share the result. Everything works with files of your own and without the
-internet, which is only used to open links and persistent identifiers.
+With this package you can \strong{reuse} data (open, clean, combine, understand and
+cite them) and \strong{share} your own (protect the people in them, explain them and
+gather them in a folder). Everything works with files of your own and without
+the internet, which is only used to open links and persistent identifiers.
+It does not search for data, fit statistical models or upload anything.
 
 \itemize{
 \item \strong{Open} - \code{\link[=dr_read]{dr_read()}} for files, \code{\link[=dr_locate]{dr_locate()}} for web addresses and
 persistent identifiers, \code{\link[=dr_source]{dr_source()}} to describe data by hand, and
 \code{\link[=dr_download]{dr_download()}}.
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
-in CSV files; \code{\link[=dr_verify]{dr_verify()}} tells whether the data changed.
+in CSV files; \code{\link[=dr_validate]{dr_validate()}} checks your own rules, and \code{\link[=dr_verify]{dr_verify()}} tells
+whether the data changed.
 \item \strong{Connect} - \code{\link[=dr_connections]{dr_connections()}} and \code{\link[=dr_plot_connections]{dr_plot_connections()}} show what
 goes together in one or more datasets; \code{\link[=dr_combine]{dr_combine()}} puts several
 together at once, \code{\link[=dr_join]{dr_join()}} and \code{\link[=dr_stack]{dr_stack()}} two or more in one way, and
 \code{\link[=dr_compare]{dr_compare()}} tells two versions apart.
-\item \strong{Analyse} - \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}}, \code{\link[=dr_trend]{dr_trend()}} and
-\code{\link[=dr_relations]{dr_relations()}}.
+\item \strong{Analyse} - \code{\link[=dr_describe]{dr_describe()}}, \code{\link[=dr_aggregate]{dr_aggregate()}}, \code{\link[=dr_trend]{dr_trend()}},
+\code{\link[=dr_relations]{dr_relations()}} and \code{\link[=dr_test]{dr_test()}}.
 \item \strong{Draw} - \code{\link[=dr_plot]{dr_plot()}}, \code{\link[=dr_caption]{dr_caption()}} and \code{\link[=dr_explore]{dr_explore()}}.
 \item \strong{Take it elsewhere} - \code{\link[=dr_export]{dr_export()}}, \code{\link[=dr_ggplot]{dr_ggplot()}},
 \code{\link[=dr_chart_export]{dr_chart_export()}} and \code{\link[=dr_openrefine]{dr_openrefine()}}.

@@ -100,3 +100,16 @@ test_that("data that cannot be compared are refused with a reason", {
   expect_error(dr_test(data.frame(t = paste("text", 1:40), n = 1:40 / 3), "n", "t"), "too many")
   expect_error(dr_test(data.frame(v = c(1, 2, 3, 4), g = c("a", "b", "c", "c")), "v", "g"), "Fewer than two groups")
 })
+
+test_that("the interval of a difference has the sign of the sentence", {
+  d <- data.frame(who = rep(1:12, 2), when = rep(c("after", "before"), each = 12),
+                  hits = c(7, 8, 6, 8, 7, 7, 9, 5, 6, 8, 8, 5, 4, 5, 3, 6, 5, 4, 7, 2, 5, 4, 6, 3))
+  a <- dr_test(d, "hits", "when", id = "who")
+  d$when <- ifelse(d$when == "after", "z", "before")
+  b <- dr_test(d, "hits", "when", id = "who")
+  size <- function(x) grep("real difference between", x$text, value = TRUE)
+  expect_match(size(a), "between after and before is probably between [0-9]")
+  expect_equal(size(b), gsub("after", "z", size(a)))
+  # The sentence for a paper keeps the order of the groups.
+  expect_lt(b$effect$value, 0)
+})

@@ -48,6 +48,11 @@ The columns are suggested from their names and values, and the list may be
 incomplete. A result without small groups does not make the data anonymous.
 
 }
+\references{
+Sweeney, L. (2002). k-anonymity: a model for protecting privacy.
+  International Journal of Uncertainty, Fuzziness and Knowledge-Based
+  Systems, 10(5), 557-570. \doi{10.1142/S0218488502001648}
+}
 \examples{
 d <- ds_read(ds_example("loans"))
 p <- ds_privacy(d, id = "carne")

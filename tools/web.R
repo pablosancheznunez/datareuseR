@@ -1,5 +1,5 @@
 # Builds the web version of dr_app(), which runs in the browser without R:
-# Rscript tools/web.R <folder>. The workflow web.yml publishes it.
+# Rscript tools/web.R <folder> [<folder of the page>]. The workflow web.yml publishes it.
 out <- commandArgs(TRUE)[1]
 unlink(out, recursive = TRUE)
 dir.create(file.path(out, "pkg"), recursive = TRUE)
@@ -36,3 +36,9 @@ head <- c("library(shiny)", "library(jsonlite)", "library(readxl)", "web_ns <- n
 write(c(head, app[!grepl("^library\\(", app)]), file.path(out, "app.R"))
 invisible(file.copy(c("inst/app/words.R", "inst/app/share.R", "inst/app/share_words.R", "inst/app/www"), out, recursive = TRUE))
 
+# The page around the application. The address that counts visits, if any, is in tools/web_count.txt.
+count <- trimws(paste(readLines("tools/web_count.txt", warn = FALSE), collapse = ""))
+if (nzchar(count) && !grepl("^https://[A-Za-z0-9./-]+$", count)) stop("tools/web_count.txt must have one address.")
+page <- swap("@COUNT@", count, readLines("tools/web_page.html", encoding = "UTF-8"))
+site <- commandArgs(TRUE)[2]
+if (!is.na(site)) shinylive::export(out, site, template_params = list(title = "datareuseR", include_before_body = paste(page, collapse = "\n")))

@@ -38,8 +38,8 @@ ds_protect(
 
 \item{remove}{Names of the columns to remove.}
 
-\item{mask}{Names of text columns where e-mail addresses, telephones and
-  identity documents are hidden. Names of people are not detected.}
+\item{mask}{Names of text columns where e-mail addresses, telephones, bank
+  accounts and Spanish identity documents are hidden. Names of people are not detected.}
 
 \item{code}{Names of the columns whose values become codes such as \code{P001}.}
 
@@ -58,7 +58,8 @@ ds_protect(
 
 \item{small}{What to do with people who are still in a group of fewer than
   \code{k}: \code{"keep"}, \code{"blank"} (empty the columns of the combination) or
-  \code{"drop"} (remove their rows).}
+  \code{"drop"} (remove their rows). It is repeated until nobody is left in a
+  small group, so it may reach people who were not in one at first.}
 
 \item{lang}{\code{"en"} or \code{"es"}.}
 }

@@ -23,6 +23,9 @@ Nobody gets the fourth and fifth from a CSV file alone, so the function
 never says that they have been reached.
 
 }
+\references{
+Five-star open data: \url{https://5stardata.info/}
+}
 \examples{
 r <- ds_record("Loans of a library", licence = "CC-BY-4.0")
 ds_stars(r)[, c("star", "reached", "label")]

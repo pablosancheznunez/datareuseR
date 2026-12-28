@@ -3,6 +3,7 @@
 .RData
 *.Rcheck/
 *.tar.gz
+/Rplots.pdf
 /doc/
 /Meta/
 /_site/

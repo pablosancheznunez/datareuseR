@@ -1,32 +1,27 @@
 Package: datareuseR
 Type: Package
 Title: Learn to Work with Data: Reuse Any Dataset and Share Your Own
-Version: 1.2.0
+Version: 1.2.1
 Authors@R: 
     c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506")),
     person("The Red Hat Project Authors", role = "cph",
            comment = "Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS"))
-Description: Learn to work with any dataset, from opening it to citing it: each
-    step and each result comes with an explanation of how to read it and
-    how it is done. Opens files of your own, and those behind a web address
-    or a persistent identifier (DOI, Handle, ARK, URN or PURL), and keeps
-    their citation. Reads and cleans delimited text, spreadsheet, JSON,
-    'SPSS', 'Stata', 'SAS' and 'Parquet' files with a log of every change.
-    Finds what connects two or more datasets, combines them by what they
-    have in common, and tells whether their licences allow it. Explores
-    them with summaries, trends, associations and charts in several styles,
-    described in words. Chooses a suitable statistical test, checks its
-    assumptions and explains the result. Exports data and charts to many formats, and takes
-    them to 'ggplot2', 'OpenRefine', 'Flourish', 'Datawrapper', 'RAWGraphs'
-    and 'Vega-Lite'. Writes reports, citations, data dictionaries and
-    folders to repeat a study. Prepares data to share: points out personal
-    data, compares the risk and the usefulness of the data before and after
-    protecting them, helps to explain each variable and to choose a licence,
-    and writes a readme file and metadata in 'DCAT-AP', 'DataCite' and
-    'schema.org'. Includes an application, in English and Spanish, to do it
-    without writing code. The internet is only used to
-    open links and identifiers.
+Description: Learn to work with data, from opening a dataset to citing it and
+    sharing your own. Reads delimited text, spreadsheet, JSON, 'SPSS',
+    'Stata', 'SAS' and 'Parquet' files, or the dataset behind a web address
+    or a persistent identifier such as a DOI, and cleans them with a log of
+    every change. Finds what connects two or more datasets, combines them
+    and compares their licences. Summarises, draws and tests the data, and
+    explains in words how to read each result and what it does not prove.
+    Writes citations, data dictionaries, reports and folders to repeat a
+    study. Prepares data to be shared: points out personal data, counts the
+    people who could be recognised (k-anonymity, Sweeney (2002)
+    <doi:10.1142/S0218488502001648>), compares risk and usefulness after
+    protecting them, and writes metadata in 'DCAT-AP', 'DataCite' and
+    'schema.org'. Includes a 'shiny' application, in English and Spanish, to
+    do it without writing code. The internet is only used to open the
+    addresses and identifiers given by the user.
 License: MIT + file LICENSE
 URL: https://pablosancheznunez.com/datareuseR/,
     https://github.com/pablosancheznunez/datareuseR

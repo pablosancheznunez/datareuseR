@@ -1,3 +1,18 @@
+# datareuseR 1.2.1
+
+* `ds_protect()` with `small = "drop"` or `"blank"` could leave some people in a
+  small group: removing somebody leaves their other groups smaller. Now it is
+  repeated until nobody is left in one.
+* `ds_privacy()` and `ds_protect()` recognise bank accounts and cards, document
+  numbers with dots, more ways of writing a telephone, and names of columns
+  written together, such as `lastName`.
+* `dr_test()` tells the difference from the larger group to the smaller one, so
+  that the interval has the same sign as the sentence.
+* Bands of negative numbers are written as `[-5, 0)`, which can be read.
+* The application has a link to the website, and the browser asks before closing
+  the page with your data open.
+* The web version shows what it is doing while it opens.
+
 # datareuseR 1.2.0
 
 datareuseR now also covers the other half of the way: preparing data of your own

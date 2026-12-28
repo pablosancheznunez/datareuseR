@@ -7,6 +7,24 @@
 <img src="img/connections.jpg" width="1280" height="800" alt="A table open in the application: each column is a stack of marks, and curves join the columns that vary together">
 </div>
 
+## What you can do with it
+
+| You want to | It lets you |
+|---|---|
+| **Open** data | Read CSV, Excel, ODS, JSON, SPSS, Stata, SAS or Parquet files, or go to a dataset by its link or DOI |
+| **Clean** them | Find what is wrong in a table, correct it and keep a list of every change |
+| **Combine** them | See which columns join two or more datasets, put them together and compare their licences |
+| **Understand** them | Summarise, draw and test, with the result explained in words |
+| **Cite** them | Get the citation, a data dictionary, a report, and a folder to repeat the study |
+| **Protect** people | See who could be recognised in data of yours, and what the data lose when you avoid it |
+| **Share** your data | Explain each column, choose a licence and leave with a folder ready for a repository |
+
+The first five are to **reuse** data; the last two, to **share** your own. You can do
+all of it in the application, without code, or in R.
+
+It does not search for data for you, fit statistical models, promise that data are anonymous or
+upload anything to a repository.
+
 ## Any dataset, from anywhere
 
 - **From your computer:** CSV, Excel, ODS, JSON, GeoJSON, SPSS, Stata, SAS,

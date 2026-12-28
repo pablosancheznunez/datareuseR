@@ -760,6 +760,11 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   B <- say$B
   e <- r$res$effect
   measure <- if (say$es) sub("^Cohen's (.+)$", "\\1 de Cohen", e$measure) else e$measure
+  # As the first sentence says it: from the larger to the smaller.
+  if (e$about %in% "difference" && e$value < 0) {
+    e[c("value", "low", "high")] <- list(-e$value, -e$high, -e$low)
+    r$lev <- rev(r$lev)
+  }
   size <- sprintf(B("The effect in these data is %s (%s = %s).", "El efecto en estos datos es %s (%s = %s)."), e$size,
                   measure, say$F2(e$value))
   if (is.na(e$low)) return(size)

@@ -1,25 +1,33 @@
 .ds_pat <- c(
   email = "[[:alnum:]._%+-]+@[[:alnum:].-]+\\.[[:alpha:]]{2,}",
-  phone = paste0("(?<![[:alnum:]])(?:(?:\\+|00)34[ .-]?)?[6789][0-9]{2}[ .-]?(?:[0-9]{3}[ .-]?[0-9]{3}|[0-9]{2}[ .-]?[0-9]{2}",
+  # IBAN, and cards of 16 figures in groups.
+  account = paste0("(?<![[:alnum:]])[A-Z]{2}[0-9]{2}(?:[ -]?[A-Z0-9]{4}){3,7}(?:[ -]?[A-Z0-9]{1,3})?(?![[:alnum:]])|",
+                   "(?<![[:alnum:]-])[0-9]{4}(?:[ -][0-9]{4}){3}(?![[:alnum:]-])"),
+  phone = paste0("(?<![[:alnum:]])[89][0-9][ .-][0-9]{3}[ .-][0-9]{2}[ .-][0-9]{2}(?![[:alnum:]])|",
+                 "(?<![[:alnum:]])(?:\\([0-9]{3}\\) ?|[0-9]{3}-)[0-9]{3}-[0-9]{4}(?![[:alnum:]])|",
+                 "(?<![[:alnum:]])(?:(?:\\+|00)34[ .-]?)?[6789][0-9]{2}[ .-]?(?:[0-9]{3}[ .-]?[0-9]{3}|[0-9]{2}[ .-]?[0-9]{2}",
                  "[ .-]?[0-9]{2})(?![[:alnum:]])|\\+[0-9][0-9 .-]{7,}[0-9]"),
-  national = "(?<![[:alnum:]])(?:[0-9]{8}|[XYZxyz][0-9]{7})[ -]?[A-Za-z](?![[:alnum:]])")
+  national = "(?<![[:alnum:]])(?:[0-9]{8}|[0-9]{1,2}\\.[0-9]{3}\\.[0-9]{3}|[XYZxyz]-?[0-9]{7})[ -]?[A-Za-z](?![[:alnum:]])")
 
 .ds_plain <- function(x) {
-  x <- chartr("\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f1", "aeiouun", tolower(enc2utf8(x)))
+  # "lastName" is "last_name".
+  x <- gsub("([a-z])([A-Z])", "\\1_\\2", enc2utf8(x))
+  x <- chartr("\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f1", "aeiouun", tolower(x))
   x <- gsub("([^a-z0-9]|_)+", "_", x)
   paste0("_", x, "_")
 }
 
 .ds_by_name <- c(
-  direct = paste0("_(nombres?|apellidos?|name|full_name|first_name|last_name|surname|user_?name|correo|e_?mails?|mail|",
+  direct = paste0("_(nombres?|apellidos?|name|full_?name|first_?name|last_?name|surname|user_?name|correo|e_?mails?|mail|",
                   "telefono|tfno|movil|phone|telephone|mobile|dni|nie|nif|pasaporte|passport|carnet?|card|card_number|",
-                  "direccion|domicilio|address|ip|nia|id_(usuario|alumno|persona|user|student|person)|",
-                  "(usuario|alumno|persona|user|student|person)_id)_"),
+                  "direccion|domicilio|address|ip|nia|nuss|ssn|iban|orcid|matricula|id_(usuario|alumno|persona|user|student|person)|",
+                  "(usuario|alumno|persona|user|student|person)_id)_|",
+                  "^_(alumn[oa]|estudiante|student|paciente|patient|emplead[oa]|employee|usuari[oa]|user|persona|person)_$"),
   quasi = paste0("_(nacimiento|birth|born|edad|age|sexo|sex|genero|gender|postal|cp|postcode|zip|municipio|town|city|",
                  "ciudad|localidad|poblacion|provincia|barrio|titulacion|grado|degree|carrera|curso|course|profesion|ocupacion|",
-                 "occupation|job|cargo|puesto|departamento|department|nacionalidad|nationality|pais|country)_"),
+                 "occupation|job|cargo|puesto|departamento|department|nacionalidad|nationality|pais|country|estado_civil|marital_status|latitude?|latitud|longitude?|lat|lon|lng)_"),
   sensitive = paste0("_(materia|subject|topic|tema|titulo|title|obra|libro|book|salud|health|diagnostico|diagnosis|",
-                     "enfermedad|discapacidad|disability|religion|ideologia|politica|politics|partido|afiliacion|",
+                     "enfermedad|discapacidad|disability|religi?on|raza|race|sexualidad|sexuality|ideologia|politica|politics|partido|afiliacion|",
                      "sindicato|union|etnia|ethnicity|orientacion|sancion|sanciones|salario|sueldo|salary|ingresos|income|",
                      "nota|notas|grade)_"))
 
@@ -57,6 +65,7 @@
   u <- length(unique(x))
   whole <- function(p) mean(grepl(paste0("^(?:", p, ")$"), x, perl = TRUE)) >= 0.5
   if (whole(.ds_pat[["email"]])) return("email")
+  if (whole(.ds_pat[["account"]])) return("account")
   if (whole(.ds_pat[["national"]])) return("national")
   if (whole(.ds_pat[["phone"]]) && grepl("_(telefono|tfno|movil|phone|telephone|mobile|contacto|contact)_", .ds_plain(name))) {
     return("phone")
@@ -77,6 +86,8 @@
   "category"
 }
 
+.ds_contact <- c("email", "account", "phone", "national")
+
 # What each column seems to be, and why.
 .ds_columns <- function(data, lang) {
   one <- function(j) {
@@ -85,11 +96,11 @@
     name <- .ds_plain(names(data)[j])
     hit <- vapply(.ds_by_name, grepl, NA, x = name)
     x <- as.character(v[!is.na(v)])
-    inside <- if (is.numeric(v) || kind %in% c("date", "email", "phone", "national")) 0L else
+    inside <- if (is.numeric(v) || kind %in% c("date", .ds_contact)) 0L else
       sum(Reduce(`|`, lapply(.ds_pat, grepl, x = x, perl = TRUE)))
-    role <- if (kind %in% c("email", "phone", "national") || hit[["direct"]]) "direct" else
+    role <- if (kind %in% .ds_contact || hit[["direct"]]) "direct" else
       if (kind == "text") "text" else if (hit[["quasi"]]) "quasi" else if (hit[["sensitive"]]) "sensitive" else "other"
-    why <- if (kind %in% c("email", "phone", "national")) .ds_w(lang, paste0("r_", kind)) else
+    why <- if (kind %in% .ds_contact) .ds_w(lang, paste0("r_", kind)) else
       switch(role, direct = .ds_w(lang, "r_name"), text = .ds_w(lang, "r_text"), quasi = .ds_w(lang, "r_quasi"),
              sensitive = .ds_w(lang, "r_sensitive"),
              .ds_w(lang, if (kind == "identifier") "r_unique" else "r_other"))
@@ -161,6 +172,9 @@
 #'   be and why), `people`, `exposed` (people in small groups), `smallest`,
 #'   `same` (people in larger groups where everybody shares the private
 #'   value), and `groups` (combinations and people in each one).
+#' @references Sweeney, L. (2002). k-anonymity: a model for protecting privacy.
+#'   International Journal of Uncertainty, Fuzziness and Knowledge-Based
+#'   Systems, 10(5), 557-570. \doi{10.1142/S0218488502001648}
 #' @export
 #' @examples
 #' d <- ds_read(ds_example("loans"))

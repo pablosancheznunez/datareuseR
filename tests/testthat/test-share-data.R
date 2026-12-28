@@ -108,3 +108,10 @@ test_that("errors when opening say of which kind they are", {
   writeBin(as.raw(c(0x50, 0x4B, 3, 4, 1:50)), f)
   expect_equal(kind(), "ds_bad_excel")
 })
+
+test_that("columns are recognised by names written together", {
+  d <- data.frame(firstName = "a", LastName = "b", iban = "c", alumno = "d", raza = "e", estado_civil = "f", tipo_usuario = 1, longitud = 2)
+  role <- function(k) { x <- ds_privacy(d)$columns; x$role[match(k, x$column)] }
+  expect_equal(role(c("firstName", "LastName", "iban", "alumno")), rep("direct", 4))
+  expect_equal(role(c("raza", "estado_civil", "longitud", "tipo_usuario")), c("sensitive", "quasi", "quasi", "other"))
+})

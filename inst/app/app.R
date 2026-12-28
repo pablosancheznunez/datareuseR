@@ -81,7 +81,10 @@ ui <- function(request) {
     div(class = "top", tags$button(type = "button", class = "brand", onclick = "dr.set('nav','home')", "datareuseR"),
         uiOutput("modes"), uiOutput("nav"),
         selectInput("lang", sr("Language / Idioma"), c(English = "en", "Espa\u00f1ol" = "es"),
-                    getOption("datareuseR.app_lang", "en"), selectize = FALSE)),
+                    getOption("datareuseR.app_lang", "en"), selectize = FALSE),
+        # The web version is inside a frame: the link has to leave it.
+        tags$a(class = "site-l", href = site, target = if (isTRUE(getOption("datareuseR.web"))) "_top" else "_blank",
+               textOutput("site_l", inline = TRUE))),
     tags$main(id = "main", tabindex = "-1", div(class = "alerts", uiOutput("no_file_ui")),
               div(id = "reuse", div(class = "alerts", uiOutput("error")), uiOutput("band"), uiOutput("page")),
               to_share$share_frame()))
@@ -133,6 +136,9 @@ server <- function(input, output, session) {
 
   # Frame: menu, columns of the dataset and page
   quoted_js <- function(k) paste0("'", k, "'")
+  output$site_l <- renderText(w("site_l"))
+  # Before leaving the page with a file of the person open, the browser asks.
+  observe(if (!is.null(st$data) && !isTRUE(st$sample)) session$sendCustomMessage("work", TRUE))
   # The two things that can be done. Pressing the current one goes to its start.
   output$modes <- renderUI({
     to <- if (mode() == "reuse") c(reuse = "home", share = paste0("share-", sharing$step())) else c(reuse = cur(), share = "share-home")

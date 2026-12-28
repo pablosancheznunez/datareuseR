@@ -28,6 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav-b[aria-current=page]{background:var(--yel);color:var(--deep);font-weight:800}
 .nav-b:disabled{color:var(--lil);cursor:default;background:none}
 #modes{align-self:center}.modes{display:flex;border:2px solid var(--lil)}.modes button{border:0;background:none;color:#fff;padding:3px 12px;font-size:.9375rem}.modes button:hover{background:rgba(255,255,255,.14)}.modes [aria-pressed=true],.modes [aria-pressed=true]:hover{background:#fff;color:var(--deep);font-weight:800}
+.site-l{align-self:center;color:#fff;font-size:.9375rem;text-underline-offset:4px;white-space:nowrap}.site-l:hover,.site-l:focus{color:var(--yel)}
 .nav-b i{font-style:normal;font-weight:800;margin-left:6px}
 .top .form-group.shiny-input-container{margin:0;align-self:center;width:auto!important;flex:none}.top .control-label{position:absolute;color:#fff}.top select.form-control{width:auto;height:34px;background:none;color:#fff;border:0}.top option{color:#111}
 

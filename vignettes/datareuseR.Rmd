@@ -204,11 +204,35 @@ list.files(dir, recursive = TRUE)
 
 If the data are yours and there are people in them, start with `dr_app()`, or its
 [web version](https://pablosancheznunez.com/datareuseR/app/), and choose "Share". It helps to protect them, to explain
-each column and to prepare a folder to deposit. In code, it starts like this:
+each column and to prepare a folder to deposit. In code, first look at who could be recognised:
 
 ```{r}
 people <- ds_read(ds_example("loans"))
-ds_privacy(people)
+ds_privacy(people, id = "carne")
+```
+
+Removing the names is not enough: year of birth, postcode and degree single everybody out.
+Here, what identifies is removed, the rest is given with less detail, and the rows of those
+who still stand out are dropped:
+
+```{r}
+p <- ds_protect(people, id = "carne", remove = c("nombre", "correo", "observaciones"), code = "carne",
+                dates = c(fecha_prestamo = "month"), bands = c(anio_nacimiento = 10),
+                shorten = c(codigo_postal = 3), small = "drop")
+p
+```
+
+Rows have been lost, and people with them: say so. Last, the description and the folder,
+with the data, the meaning of each column, the readme file, the licence and the metadata:
+
+```{r}
+record <- ds_record("Loans of a university library", description = "Each row is a loan.",
+                    creators = "Ejemplo, Ana", publisher = "Example University", licence = "CC-BY-4.0",
+                    limits = "People who could be recognised are not included.")
+folder <- file.path(dir, "share")
+suppressWarnings(ds_package(p, record, path = folder))
+list.files(folder)
+ds_todo(p, record)[, c("label", "state")]
 ```
 
 No program can promise that data are anonymous: it helps to see the risk and to

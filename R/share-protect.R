@@ -12,8 +12,8 @@
 #'
 #' @param data A data frame.
 #' @param remove Names of the columns to remove.
-#' @param mask Names of text columns where e-mail addresses, telephones and
-#'   identity documents are hidden. Names of people are not detected.
+#' @param mask Names of text columns where e-mail addresses, telephones, bank
+#'   accounts and Spanish identity documents are hidden. Names of people are not detected.
 #' @param code Names of the columns whose values become codes such as `P001`.
 #' @param dates Named vector, `"month"` or `"year"`, such as
 #'   `c(loan_date = "month")`. The rows are then mixed within each period,
@@ -26,7 +26,8 @@
 #'   people are joined.
 #' @param small What to do with people who are still in a group of fewer than
 #'   `k`: `"keep"`, `"blank"` (empty the columns of the combination) or
-#'   `"drop"` (remove their rows).
+#'   `"drop"` (remove their rows). It is repeated until nobody is left in a
+#'   small group, so it may reach people who were not in one at first.
 #' @inheritParams ds_privacy
 #' @return A list of class `ds_protected` with `data`, `log` (what was done,
 #'   without original values), `before` and `after` (see [ds_privacy()]),
@@ -105,13 +106,26 @@ ds_protect <- function(data, id = NULL, quasi = NULL, sensitive = NULL, k = 5, r
   q <- intersect(before$quasi, names(d))
   s <- intersect(before$sensitive, names(d))
   if (small != "keep" && length(q)) {
-    out <- person %in% .ds_count(d, person, q, s, k)$who
+    out <- rep(FALSE, nrow(d))
+    repeat {
+      # Those who go leave their other groups smaller, so it is counted again.
+      now <- if (small == "drop") !out else rep(TRUE, nrow(d))
+      if (!any(now)) break
+      n <- .ds_count(d[now, , drop = FALSE], person[now], q, s, k)
+      more <- setdiff(n$who, person[out])
+      if (!length(more)) {
+        # Too few people without values would stand out too: the smallest group joins them.
+        if (small == "drop" || !n$exposed || all(out)) break
+        more <- .ds_smallest(d[!out, q, drop = FALSE], person[!out])
+      }
+      new <- person %in% more
+      out <- out | new
+      if (small == "blank") d[new, q] <- NA
+    }
     if (small == "drop") {
       d <- d[!out, , drop = FALSE]
       person <- person[!out]
       rownames(d) <- NULL
-    } else {
-      d[out, q] <- NA
     }
     note(small, paste(q, collapse = " + "), sum(out), .ds_w(lang, paste0("s_", small), top))
   }
@@ -138,6 +152,13 @@ ds_protect <- function(data, id = NULL, quasi = NULL, sensitive = NULL, k = 5, r
             class = "ds_protected")
 }
 
+# People of the smallest combination of values.
+.ds_smallest <- function(shown, person) {
+  key <- do.call(paste, c(lapply(unname(shown), as.character), sep = "\u001f"))
+  size <- tapply(person, key, function(p) length(unique(p)))
+  unique(person[key == names(size)[which.min(size)]])
+}
+
 .ds_codes <- function(v) {
   u <- unique(v[!is.na(v)])
   code <- sprintf(paste0("P%0", max(3, nchar(length(u))), "d"), sample.int(max(1, length(u)), length(u)))
@@ -152,7 +173,8 @@ ds_protect <- function(data, id = NULL, quasi = NULL, sensitive = NULL, k = 5, r
   whole <- all(v == round(v), na.rm = TRUE) && w == round(w)
   f <- function(z) format(z, trim = TRUE, scientific = FALSE, drop0trailing = TRUE, digits = 12)
   one <- function(z) vapply(z, f, "")
-  out <- if (whole && w == 1) one(a) else if (whole) paste0(one(a), "-", one(a + w - 1)) else
+  # "-5--1" would be hard to read.
+  out <- if (whole && w == 1) one(a) else if (whole && !any(a < 0, na.rm = TRUE)) paste0(one(a), "-", one(a + w - 1)) else
     paste0("[", one(a), ", ", one(a + w), ")")
   ifelse(is.na(v), NA_character_, out)
 }

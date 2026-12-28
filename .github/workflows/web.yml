@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["R/**", "inst/**", "clase/**", "man/**", "vignettes/**", "pkgdown/**", "_pkgdown.yml", "DESCRIPTION", "NEWS.md", "README.md", "tools/web.R", "tools/sw.js", ".github/workflows/web.yml"]
+    paths: ["R/**", "inst/**", "clase/**", "man/**", "vignettes/**", "pkgdown/**", "_pkgdown.yml", "DESCRIPTION", "NEWS.md", "README.md", "tools/web*", "tools/sw.js", ".github/workflows/web.yml"]
 
 permissions:
   contents: read
@@ -36,8 +36,7 @@ jobs:
       - name: Build
         run: |
           Rscript -e 'pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE, dest_dir = "site")'
-          Rscript tools/web.R web-src
-          Rscript -e 'shinylive::export("web-src", "site/app", template_params = list(title = "datareuseR"))'
+          Rscript tools/web.R web-src site/app
           Rscript -e 'd <- normalizePath("site"); o <- file.path(d, "clase"); dir.create(o); for (s in c(FALSE, TRUE)) rmarkdown::render("clase/practicas.Rmd", output_dir = o, output_file = if (s) "soluciones.html" else "index.html", params = list(soluciones = s), envir = new.env())'
           cp tools/sw.js site/shinylive-sw.js
           cp -r clase/datos site/clase/ && (cd clase && zip -qr ../site/clase/datos.zip datos)
