@@ -61,7 +61,7 @@ while the first time. It is only of the web: it is not part of the package. -->
   var where = "@COUNT@", group = (/[?&](?:grupo|group)=([a-z0-9-]{1,30})(?:&|$)/i.exec(location.search) || [])[1];
   function count(what) {
     if (!where || navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
-    new Image().src = where + "?p=" + encodeURIComponent("app/" + (group ? group.toLowerCase() + "/" : "") + what) + "&e=true&rnd=" + Math.random().toString(36).slice(2);
+    new Image().src = where + "?p=" + encodeURIComponent("datareuseR/" + (group ? group.toLowerCase() + "/" : "") + what) + "&e=true&rnd=" + Math.random().toString(36).slice(2);
   }
   function listen(d) {
     var seen = {}, once = function (k) { if (!seen[k]) { seen[k] = 1; count(k); } };
