@@ -17,19 +17,28 @@ pre,pre code{background:#ecedff}
 pre{border:0}
 .page-header{border-bottom:3px solid #11165e}
 footer{border-top:3px solid #11165e}
-.hero{background:#1c27c4;color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center;padding:76px max(24px,calc(50vw - 620px)) 52px;margin:0 calc(50% - 50vw) 48px;width:100vw}
-.hero h1{font-size:clamp(2.1rem,4vw,3.4rem);line-height:1.04;margin:0 0 20px;color:#fff}
-.hero p{font-size:1.1rem;max-width:34em}
-.hero img{width:100%;height:auto;outline:2px solid #8f97ff}
-.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
-.hero .acts a{color:#fff;border:2px solid #8f97ff;padding:9px 16px;text-decoration:none}
-.hero .acts a:hover{border-color:#fff}
-.hero .acts .key{background:#f3ff7a;border-color:#f3ff7a;color:#11165e;font-weight:800}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start;margin:24px 0 40px}
-.pair img{width:100%;height:auto;border:1px solid #c5c8f5}
-.pair figure{margin:0}.pair figcaption{margin-top:10px}
-.pair ul{padding-left:1.1em}.pair li{margin-bottom:12px}
-@media(max-width:860px){.hero,.pair{grid-template-columns:minmax(0,1fr)}.hero{padding-block:64px 32px;gap:28px}}
+.template-home{max-width:none;padding:0}.template-home>.row{margin:0}.template-home main{padding:0;max-width:none;width:100%}
+body:has(.template-home) .navbar>.container{max-width:1360px;padding-left:28px;padding-right:28px}
+body:has(.template-home) footer,.template-home aside{padding-left:max(28px,calc(50% - 652px))!important;padding-right:max(28px,calc(50% - 652px))!important}
+/* The front page: the same 200 marks do what each verb says. */
+.verbs-hero{background:#1c27c4;color:#fff;margin:0;padding:84px max(28px,calc(50% - 652px)) 40px;display:grid;grid-template-columns:minmax(330px,4fr) 8fr;gap:0 56px;min-height:min(100vh,900px);align-items:center}
+html:not([data-l=es]) .template-home main [lang=es]:not(button),html[data-l=es] .template-home main [lang=en]:not(button){display:none}
+.verbs-hero h1{font-size:1.75rem;line-height:1.1;letter-spacing:-.02em;margin:18px 0 4px;color:#fff}.v-lead{color:#d5d8ff;margin:0}
+.v-lang{display:flex;gap:16px}.v-lang button{background:none;border:0;color:#fff;padding:2px 0;border-bottom:2px solid transparent}.v-lang [aria-pressed=true]{border-color:#f3ff7a}
+.v-group h2{font-size:1rem;font-weight:500;letter-spacing:0;color:#d5d8ff;margin:20px 0 2px}
+.v-b{display:block;background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:clamp(2.2rem,3.7vw,3.5rem);line-height:1.05;letter-spacing:-.035em;color:#a3a9ff}
+.v-b:hover{color:#fff}.v-b[aria-pressed=true]{color:#f3ff7a}
+.verbs-hero :focus-visible{outline:3px solid #fff;outline-offset:3px}
+.v-view{min-width:0}#v-field{display:block;width:100%;height:auto;overflow:visible}
+#v-field g.m{transition:transform .8s cubic-bezier(.6,0,.2,1)}#v-field .m *{transition:all .6s}
+#v-field text{fill:#fff;font-size:17px}#v-field .big{font-size:25px;font-weight:800}#v-field .was{font-size:25px;fill:#d5d8ff;text-decoration:line-through}#v-field .join{fill:none;stroke:#a3a9ff;stroke-width:4}
+.v-tools{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin-bottom:8px}.v-tools button{background:none;border:2px solid #a3a9ff;color:#fff;padding:5px 14px}.v-tools button:hover{border-color:#fff}.v-tools [aria-pressed=true]{background:#fff;color:#11165e;border-color:#fff;font-weight:800}
+.v-caps{min-height:12.5rem;padding-top:14px}.v-cap[hidden]{display:none}.v-cap h3{font-size:1.75rem;letter-spacing:-.02em;margin:0 0 8px;color:#fff}.v-cap p{max-width:60ch;margin:0 0 16px;font-size:1.0625rem}
+.verbs-hero .key{display:inline-block;background:#f3ff7a;color:#11165e;font-weight:800;padding:11px 22px;text-decoration:none}.verbs-hero .key:hover{background:#fff}
+.v-more{display:grid;grid-template-columns:1fr 1fr;gap:44px 72px;padding:60px max(28px,calc(50% - 652px)) 20px}.v-more h2{font-size:1.75rem;margin:0 0 12px}.v-more ul{padding-left:1.1em}
+@media(max-width:900px){.verbs-hero{grid-template-columns:minmax(0,1fr);padding:76px 18px 28px;gap:16px;min-height:0}.v-group{display:flex;flex-wrap:wrap;gap:2px 16px}.v-group h2{flex-basis:100%;margin-top:12px}.v-b{font-size:1.75rem;padding:4px 0}.v-more{grid-template-columns:minmax(0,1fr);gap:32px;padding-left:18px;padding-right:18px}body:has(.template-home) .navbar>.container{padding-left:18px;padding-right:18px}body:has(.template-home) footer,.template-home aside{padding-left:18px!important;padding-right:18px!important}#v-field text{font-size:30px}#v-field .big,#v-field .was{font-size:32px}.v-caps{min-height:0}}
+.v-more>div{min-width:0}.v-more pre{margin-left:0!important;margin-right:0!important}.template-home aside{margin:20px 0 0!important;background:none!important}
+@media(prefers-reduced-motion:reduce){#v-field *{transition:none!important}}
 /* Home page: the blue band takes the whole width and the links go below. */
 body{overflow-x:clip}
 .template-home{margin-top:0}

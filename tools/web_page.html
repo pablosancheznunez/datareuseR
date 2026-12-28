@@ -26,7 +26,7 @@ while the first time. It is only of the web: it is not part of the package. -->
 <script>
 (function () {
   "use strict";
-  var $ = function (k) { return document.getElementById(k); }, L = /^(es|ca|gl|eu)/i.test(navigator.language || "") ? "es" : "en";
+  var $ = function (k) { return document.getElementById(k); }, asked = /[?&]lang=(es|en)(?:&|$)/.exec(location.search), L = asked ? asked[1] : /^(es|ca|gl|eu)/i.test(navigator.language || "") ? "es" : "en";
   document.documentElement.lang = L;
   var T = {
     es: { back: "Web de datareuseR", open: "Abriendo la aplicación. La primera vez tarda alrededor de medio minuto.", ready: "La aplicación está lista.", slow: "Está tardando más de lo normal. Si no se abre, recarga la página.", go: "Entrar", q: [
@@ -91,6 +91,8 @@ while the first time. It is only of the web: it is not part of the package. -->
     ready = true;
     var l = d.getElementById("lang");
     if (l && l.value !== L) { l.value = L; l.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); }
+    // The website has a link to each part.
+    if (/[?&]part=share(?:&|$)/.test(location.search)) d.defaultView.dr.set("nav", "share-home");
     $("ws").textContent = T.ready;
     listen(d);
     if (used) { $("wgo").hidden = false; $("wgo").focus(); } else setTimeout(function () { if (used) $("wgo").hidden = false; else enter(); }, 700);

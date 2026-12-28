@@ -17,23 +17,25 @@ template:
       alt: "datareuseR: learn what any dataset can tell you, and what it connects to"
 
 home:
-  title: "datareuseR: learn from any dataset"
+  title: "datareuseR: learn to work with data"
   description: >
-    Learn what any dataset can tell you, and what it connects to: your own file, a
-    link or a DOI. Study it, combine it, draw it and cite it. R package and application,
-    in English and Spanish.
+    Learn to work with data: open, clean, combine, understand and cite any dataset,
+    and protect and share your own. R package and application, in English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
 
 navbar:
   structure:
-    left: [app, learn, reference, news]
+    left: [reuse, share, learn, reference]
     right: [search, github]
   components:
-    app:
-      text: Application
+    reuse:
+      text: Reuse data
       href: https://pablosancheznunez.com/datareuseR/app/
+    share:
+      text: Share your own
+      href: https://pablosancheznunez.com/datareuseR/app/?part=share
     learn:
       text: Learn
       menu:
@@ -43,6 +45,8 @@ navbar:
           href: articles/guia.html
         - text: Exercises with solutions (Spanish)
           href: https://pablosancheznunez.com/datareuseR/clase/
+        - text: What changed in each version
+          href: news/index.html
 
 articles:
   - title: Guides
