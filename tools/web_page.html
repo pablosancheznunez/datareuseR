@@ -29,13 +29,13 @@ while the first time. It is only of the web: it is not part of the package. -->
   var $ = function (k) { return document.getElementById(k); }, asked = /[?&]lang=(es|en)(?:&|$)/.exec(location.search), L = asked ? asked[1] : /^(es|ca|gl|eu)/i.test(navigator.language || "") ? "es" : "en";
   document.documentElement.lang = L;
   var T = {
-    es: { back: "Web de datareuseR", open: "Abriendo la aplicación. La primera vez tarda alrededor de medio minuto.", ready: "La aplicación está lista.", slow: "Está tardando más de lo normal. Si no se abre, recarga la página.", go: "Entrar", q: [
+    es: { back: "Web de datareuseR", open: "Abriendo la aplicación. La primera vez puede tardar un minuto.", ready: "La aplicación está lista.", slow: "Está tardando más de lo normal. Si no se abre, recarga la página.", no: "Este navegador no deja abrir la aplicación. Suele pasar en ventanas privadas y en enlaces abiertos dentro de otra app. Copia la dirección y ábrela en una ventana normal de Chrome, Edge, Firefox o Safari.", go: "Entrar", q: [
       ["Una biblioteca presta 9000 libros y otra 3000. ¿Cuál funciona mejor?", ["La primera", "La segunda", "No se puede saber"], 2, "Falta saber a cuánta gente atiende cada una. Un total sin su contexto no compara nada: divide entre habitantes o usuarios."],
       ["En una tabla, la casilla de préstamos de mayo está vacía. ¿Cuántos hubo?", ["Cero", "No se sabe", "Los mismos que en abril"], 1, "Vacío no es cero. Puede que nadie lo apuntara. Si lo cambias por un cero, la media bajará sin motivo."],
       ["Quitas los nombres de una lista de estudiantes. ¿Es ya anónima?", ["Sí", "No siempre"], 1, "El año de nacimiento, el código postal y la titulación pueden bastar para reconocer a alguien."],
       ["Donde hay más bibliotecas hay más librerías. ¿Unas atraen a las otras?", ["Sí", "Puede que sí o que no"], 1, "Las dos cosas crecen con la población. Que vayan juntas es una pista, no una explicación."],
       ["Encuentras unos datos en una web, sin ninguna licencia. ¿Los puedes publicar?", ["Sí, están a la vista", "No sin permiso"], 1, "Poder descargarlos no es tener permiso para difundirlos. Pregunta a quien los publica."]] },
-    en: { back: "datareuseR website", open: "Opening the application. The first time takes about half a minute.", ready: "The application is ready.", slow: "It is taking longer than usual. If it does not open, reload the page.", go: "Enter", q: [
+    en: { back: "datareuseR website", open: "Opening the application. The first time may take a minute.", ready: "The application is ready.", slow: "It is taking longer than usual. If it does not open, reload the page.", no: "This browser does not let the application open. It usually happens in private windows and in links opened inside another app. Copy the address and open it in a normal window of Chrome, Edge, Firefox or Safari.", go: "Enter", q: [
       ["One library lends 9,000 books and another 3,000. Which one works better?", ["The first", "The second", "It cannot be known"], 2, "You need to know how many people each one serves. A total without its context compares nothing: divide by inhabitants or users."],
       ["In a table, the cell for the loans of May is empty. How many were there?", ["None", "Nobody knows", "As many as in April"], 1, "Empty is not zero. Perhaps nobody wrote it down. If you change it to zero, the mean goes down for no reason."],
       ["You remove the names from a list of students. Is it anonymous now?", ["Yes", "Not always"], 1, "Year of birth, postcode and degree may be enough to recognise somebody."],
@@ -79,7 +79,13 @@ while the first time. It is only of the web: it is not part of the package. -->
 
   function enter() { $("wait").hidden = true; var f = document.querySelector("iframe"); if (f) f.focus(); }
   $("wgo").onclick = enter;
+  // The application needs a service worker. Where they are not allowed, waiting or reloading is no use.
+  var never = false;
+  function stop() { never = true; $("ws").textContent = T.no; }
+  if (!navigator.serviceWorker) stop();
+  else navigator.serviceWorker.register("shinylive-sw.js", { type: "module" }).catch(function () { if (navigator.onLine !== false) stop(); });
   var timer = setInterval(function () {
+    if (never) return clearInterval(timer);
     // The marks slow down as they fill: how long it will take is not known.
     var t = (Date.now() - start) / 1000, up = ready ? 80 : Math.floor(78 * (1 - Math.exp(-t / 16)));
     for (; n < up; n++) $("wm").children[n].className = "on";
