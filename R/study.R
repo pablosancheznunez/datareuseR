@@ -19,8 +19,9 @@
 #' dr_codebook(d, labels = c(loans = "Loans of books in the year", users = "Active users"),
 #'             units = c(loans = "loans", area_m2 = "square metres"))
 dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   data <- .dr_prepare(data)
+  .dr_need_place(file)
   .dr_need(data, c(names(labels), names(units)))
   if ((length(labels) && is.null(names(labels))) || (length(units) && is.null(names(units)))) {
     stop("`labels` and `units` need the names of the variables.", call. = FALSE)
@@ -121,7 +122,8 @@ dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, da
 #' unlink(dir, recursive = TRUE)
 dr_replication <- function(dir, data, title, authors, sources = NULL, originals = NULL, code = NULL, labels = NULL,
                            units = NULL, licence = NULL, description = NULL, zip = FALSE, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
+  .dr_need_folder(dir)
   if (dir.exists(dir) && length(list.files(dir))) stop("The folder is not empty: ", dir, call. = FALSE)
   if (is.data.frame(data)) data <- list(data = data)
   if (is.null(names(data)) || any(!nzchar(names(data)))) stop("Give names to the list of data.", call. = FALSE)

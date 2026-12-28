@@ -14,7 +14,7 @@
 #'                creators = "Ana Ejemplo", licence = "CC-BY-4.0")
 #' cat(ds_readme(d, r), sep = "\n")
 ds_readme <- function(data, record, variables = NULL, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   x <- .ds_parts(data, record, variables, lang)
   w <- function(k, ...) .ds_w(lang, k, ...)
   r <- x$record
@@ -82,7 +82,7 @@ ds_readme <- function(data, record, variables = NULL, lang = c("en", "es")) {
 #' d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))
 #' ds_todo(d, ds_record("Loans of a library"))[, c("label", "state")]
 ds_todo <- function(data, record, variables = NULL, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   x <- .ds_parts(data, record, variables, lang)
   w <- function(k, ...) .ds_w(lang, k, ...)
   after <- if (is.null(x$after)) ds_privacy(x$data, lang = lang) else x$after
@@ -138,7 +138,7 @@ ds_todo <- function(data, record, variables = NULL, lang = c("en", "es")) {
 #' v <- ds_variables(d, meaning = c(year = "Year", loans = "Loans in the year"))
 #' ds_package(d, r, v, path = file.path(tempdir(), "loans.zip"))
 ds_package <- function(data, record, variables = NULL, path, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   x <- .ds_parts(data, record, variables, lang)
   todo <- ds_todo(data, record, variables, lang)
   todo <- todo[todo$state == "missing", ]

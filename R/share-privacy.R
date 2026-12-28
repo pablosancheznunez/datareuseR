@@ -182,7 +182,7 @@
 #' p
 #' head(p$groups)
 ds_privacy <- function(data, id = NULL, quasi = NULL, sensitive = NULL, k = 5, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   .ds_need(data, c(id, quasi, sensitive))
   .ds_k(k)
   about <- .ds_columns(data, lang)

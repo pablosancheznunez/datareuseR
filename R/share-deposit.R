@@ -17,7 +17,7 @@
 #'                creators = "Ejemplo, Ana", licence = "CC-BY-4.0")
 #' ds_deposit(r)[, c("field", "value")]
 ds_deposit <- function(record, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   if (!inherits(record, "ds_record")) .ds_stop("`record` must come from ds_record().")
   r <- record
   w <- function(k) .ds_w(lang, k)

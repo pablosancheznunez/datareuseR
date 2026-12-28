@@ -205,8 +205,9 @@ print.dr_connections <- function(x, ...) {
 dr_plot_connections <- function(x, title = NULL, source = "", lang = c("en", "es"), file = NULL, width = 8,
                                 height = NULL, dpi = 300,
                                 background = c("white", "transparent"), style = "classic") {
-  lang <- match.arg(lang)
-  background <- match.arg(background)
+  lang <- .dr_pick(lang)
+  background <- .dr_pick(background)
+  .dr_need_place(file)
   es <- lang == "es"
   L <- .dr_conn_layout(x)
   if (!nrow(L$links)) stop("There are no connections to draw.", call. = FALSE)

@@ -40,6 +40,7 @@
 #' dr_verify(dir)[, c("file", "algorithm", "local")]
 #' unlink(dir, recursive = TRUE)
 dr_verify <- function(dir, remote = FALSE) {
+  .dr_need_folder(dir)
   p <- .dr_read_provenance(dir)
   if (is.null(p)) stop("There is no ", .dr_prov_file, " in ", dir, ".", call. = FALSE)
   same <- function(path, i) {

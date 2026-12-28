@@ -146,15 +146,22 @@ server <- function(input, output, session) {
       tags$button(type = "button", `aria-pressed` = if (mode() == k) "true" else "false", onclick = send("nav", quoted_js(to[[k]])),
                   w(paste0("mode_", k)))))
   })
-  output$nav <- renderUI(tags$nav(tags$button(type = "button", class = "nav-b back-b", onclick = "history.back()",
+  # On a phone thirteen sections do not fit in a strip: a list has them all.
+  jump_ui <- function() tags$select(class = "jump", `aria-label` = w("jump"), onchange = "dr.set('nav', this.value)",
+    lapply(names(menu), function(g) {
+      k <- Filter(can, menu[[g]])
+      if (length(k)) tags$optgroup(label = w(g), lapply(k, function(k) tags$option(value = k,
+        selected = if (cur() == k) NA, w(k))))
+    }))
+  output$nav <- renderUI(tags$nav(class = if (mode() == "reuse" && !is.null(st$data)) "all", tags$button(type = "button", class = "nav-b back-b", onclick = "history.back()",
                                               title = w("prior"), `aria-label` = w("prior"),
     HTML("<svg width='18' height='18' viewBox='0 0 18 18' aria-hidden='true'><path d='M11.5 3 5.5 9l6 6' fill='none' stroke='currentColor' stroke-width='2.5'/></svg>")), if (mode() == "share") sharing$menu() else lapply(names(menu), function(g) {
     k <- Filter(can, menu[[g]])
-    if (length(k)) div(class = "group", role = "group", `aria-label` = w(g),
+    if (length(k)) div(class = "group", role = "group", `aria-label` = w(g), tags$span(`aria-hidden` = "true", w(g)),
                        lapply(k, function(k) tags$button(type = "button", class = "nav-b",
                                                          onclick = send("nav", quoted_js(k)),
       `aria-current` = if (cur() == k) "page", w(k), if (k == "report" && length(st$items)) tags$i(length(st$items)))))
-  })))
+  }), if (mode() == "reuse" && !is.null(st$data)) jump_ui()))
   output$band <- renderUI({
     if (is.null(st$data) || cur() == "home") return(NULL)
     d <- dat()
@@ -511,10 +518,9 @@ server <- function(input, output, session) {
             placeholder = "10.5281/zenodo...")), actionButton("link2_go", w("use")))),
           div(fileInput("own2", w("way_files"), multiple = TRUE, buttonLabel = w("browse_n"), placeholder = w("drop"),
                         accept = opens))),
-        if (isTRUE(st$sample) && length(samples)) p(w("sample2_h"),
-                                                    lapply(samples, function(z) tagList(" ",
-                                                      actionButton(paste0("sample_", z), w(paste0("sample_", z)))))),
-                                                      uiOutput("found2")),
+        if (isTRUE(st$sample) && length(samples)) div(class = "acts", tags$span(w("sample2_h")),
+          lapply(samples, function(z) actionButton(paste0("sample_", z), w(paste0("sample_", z))))),
+        uiOutput("found2")),
       if (length(st$sets)) tagList(
         if (length(shared) && nrow(shared)) div(class = "pane conn", h3(w("in_common")), conn_svg(k, FALSE)),
         div(class = "acts last", actionButton("combine_go", sprintf(w("do_combine"), length(st$sets) + 1),
@@ -811,7 +817,20 @@ server <- function(input, output, session) {
   observeEvent(input$f_clear, { st$filters <- list(); changed() })
 
   # Charts
-  errors_es <- c("The file is empty" = "El archivo est\u00e1 vac\u00edo.",
+  errors_es <- c("`data` has no rows" = "No queda ninguna fila. Cambia o quita el filtro.",
+    "Not recognised:" =
+      "No se reconoce como enlace ni identificador. Escribe la direcci\u00f3n completa o un DOI, Handle, ARK, URN o PURL.",
+    "There is already a column called" = "Ya hay una columna con ese nombre. Elige otro.",
+    "This is a compressed or R file" = "Es un archivo comprimido o de R. Descompr\u00edmelo o gu\u00e1rdalo antes como CSV.",
+    "This is a ZIP or Excel file" = "Es un archivo ZIP o Excel, aunque su nombre diga otra cosa. Corrige la extensi\u00f3n.",
+    "dr_read() does not read" = "No se puede leer este tipo de archivo. Gu\u00e1rdalo como CSV o Excel y \u00e1brelo de nuevo.",
+    "The table is too large for Excel" = "La tabla no cabe en Excel. Desc\u00e1rgala en CSV.",
+    "The address gives a web page" = "El enlace lleva a una p\u00e1gina web, no a un archivo de datos.",
+    "There are no connections" = "No hay conexiones que dibujar.",
+    "The files have no column" = "Los dos conjuntos no tienen ninguna columna en com\u00fan.",
+    "The two versions have no column" = "Las dos versiones no tienen ninguna columna en com\u00fan.",
+    "The key does not identify" = "Esa columna no distingue cada fila. Elige otra.",
+    "The file is empty" = "El archivo est\u00e1 vac\u00edo.",
                  "The file has no content" = "El archivo est\u00e1 vac\u00edo.",
     "The file contains null bytes" = "No es un archivo de texto. Gu\u00e1rdalo como CSV UTF-8 y vuelve a abrirlo.",
     "This is a web page" =
@@ -849,7 +868,7 @@ server <- function(input, output, session) {
     "The test cannot be calculated" = "La prueba no se puede calcular con estos datos.",
     "The key is repeated in `y`" =
       "Esa columna repite valores en el segundo conjunto, y no se sabe con cu\u00e1l unir. Elige otra.",
-    "The files have no column in common" = "Los dos conjuntos no tienen ninguna columna en com\u00fan.")
+    "Not a value of" = "Uno de los grupos elegidos ya no est\u00e1 en los datos.")
   tr <- function(m) {
     # Files are read from a temporary copy: its path says nothing to the reader.
     if (grepl("The sheet must be shared", m,
@@ -1217,6 +1236,8 @@ server <- function(input, output, session) {
   conn_plot <- function(k, f, dpi = 300, background = "white") dr_plot_connections(k,
     source = if (is.null(cited())) "" else cited(), lang = lang(), file = f, dpi = dpi, background = background)
   # The same drawing as dr_plot_connections(), with curves that can be pressed.
+  measure <- function(m) if (lang() != "es") m else switch(m, "epsilon squared" = "\u00e9psilon cuadrado",
+                                                           "Cramer's V" = "V de Cramer", m)
   conn_svg <- function(k, press = TRUE) {
     L <- ns$.dr_conn_layout(k)
     N <- L$nodes
@@ -1224,9 +1245,10 @@ server <- function(input, output, session) {
     row <- 34
     top <- if (n > 1) 44 else 10
     high <- top + row * L$high + 10
-    wide <- max(900, 230 * n)
+    # One dataset takes only the room of its names and curves.
+    wide <- if (n == 1) max(480, 300 + 1.09 * row * L$high) else max(900, 230 * n)
     lab <- ns$.dr_short(N$column, if (n > 2) 22 else 26)
-    x <- if (n == 1) rep(300, nrow(N)) else if (n == 2) ifelse(N$set == 1, 380, 560) else wide * N$px
+    x <- if (n == 1) rep(240, nrow(N)) else if (n == 2) ifelse(N$set == 1, 380, 560) else wide * N$px
     half <- if (n > 2) 6 + 4.4 * nchar(lab) else -12
     y <- top + row * L$high * N$py
     side <- if (n == 1) rep(-1, nrow(N)) else ifelse(N$set == 1, -1, 1)
@@ -1244,7 +1266,7 @@ server <- function(input, output, session) {
                 rail[b], y[b])
       }
       say <- ns$.dr_esc(if (l$kind == "values") sprintf(w("tip_v"), l$x, l$y, num(l$n)) else
-                        sprintf(w("tip_t"), l$x, l$y, l$measure, num(round(l$strength, 2), 2)))
+                        sprintf(w("tip_t"), l$x, l$y, measure(l$measure), num(round(l$strength, 2), 2)))
       go <- press && l$measure != "Cramer's V"
       sprintf("<path d='%s' class='%s%s' stroke-width='%.1f'%s aria-label=\"%s\"><title>%s</title></path>", d, l$kind,
               if (l$strength < 0) " neg" else "", 2 + 8 * abs(l$strength),
@@ -1256,8 +1278,9 @@ server <- function(input, output, session) {
     heads <- if (n > 1) sprintf("<text x='%d' y='16' class='set' text-anchor='middle'>%s</text>",
                                 as.integer(if (n == 2) c(290, 650) else wide * (seq_len(n) - 0.5) / n),
                                 ns$.dr_esc(ns$.dr_short(L$sets, if (n > 2) 25 else 34)))
-    div(class = "connect", style = if (n > 2) paste0("--least:", 200 * n, "px"), tabindex = "0", role = "region",
-        `aria-label` = w("rel"), HTML(paste0("<svg viewBox='0 0 ", wide, " ", ceiling(high),
+    div(class = "connect", style = if (n > 2) paste0("--least:", 200 * n, "px") else
+        if (n == 1) sprintf("--least:%.0fpx;--most:%.0fpx", 0.7 * wide, 1.1 * wide), tabindex = "0", role = "region",
+        `aria-label` = w("rel"), HTML(paste0("<svg viewBox='0 0 ", ceiling(wide), " ", ceiling(high),
                                              "' role='group' aria-label=\"", ns$.dr_esc(w("rel")), "\">",
                                              paste(c(lines, marks, heads), collapse = ""), "</svg>")))
   }
@@ -1274,7 +1297,10 @@ server <- function(input, output, session) {
                                       error = function(e) NULL); if (is.null(r) || !nrow(r)) NULL else
                                         as.data.frame(r) })
   rel_table <- reactive({ r <- req(related()); names(r) <- if (lang() == "es") c("columna", "con", "medida", "fuerza",
-    "filas", "p", "p_ajustada") else names(r); r })
+    "filas", "p", "p_ajustada") else names(r)
+    r[[3]] <- vapply(r[[3]], measure, "", USE.NAMES = FALSE)
+    r
+  })
   output$rel_t <- renderUI({
     r <- related()
     if (is.null(r)) return(p(w("rel_no")))
@@ -1283,7 +1309,7 @@ server <- function(input, output, session) {
                        p = ifelse(r$p_adjusted < 0.001, paste("<", num(0.001)), vapply(r$p_adjusted, num, "", k = 2)),
                        see = "", stringsAsFactors = FALSE)
     table_ui(show, c(split_w("rel_t"), ""), list(s = function(i) tagList(tags$b(num(show$s[i], 2)), " ",
-      tags$span(class = "soft", r$measure[i])), bar = function(i) meter(show$s[i]),
+      tags$span(class = "soft", measure(r$measure[i]))), bar = function(i) meter(show$s[i]),
       see = function(i) if (r$measure[i] != "Cramer's V") tags$button(type = "button", class = "btn",
         onclick = send("see", i), w("see"))), tall = TRUE)
   })

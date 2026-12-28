@@ -106,8 +106,8 @@
 #'                period = "2023-2025", licence = "CC-BY-4.0", theme = "EDUC")
 #' cat(ds_metadata(d, r, format = "schema"))
 ds_metadata <- function(data, record, variables = NULL, format = c("dcat", "datacite", "schema"), lang = c("en", "es")) {
-  format <- match.arg(format)
-  lang <- match.arg(lang)
+  format <- .dr_pick(format)
+  lang <- .dr_pick(lang)
   x <- .ds_parts(data, record, variables, lang)
   lacks <- .ds_meta_lacks(record, format)
   if (length(lacks)) .ds_stop("This standard needs: ", paste(.ds_w(lang, paste0("t_", lacks)), collapse = ", "), ".")

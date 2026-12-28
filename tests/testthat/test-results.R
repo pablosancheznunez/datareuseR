@@ -69,7 +69,7 @@ test_that("charts are saved with a white or a transparent background", {
   }
   expect_true(first("white"))
   expect_false(first("transparent"))
-  expect_error(dr_plot(d, "g", "n", file = f[1], background = "red"), "arg")
+  expect_error(dr_plot(d, "g", "n", file = f[1], background = "red"), "must be one of")
 })
 
 test_that("charts are saved where cairo does not work", {

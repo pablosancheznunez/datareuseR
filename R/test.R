@@ -95,8 +95,8 @@
 #' r$write
 dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("auto", "means", "ranks"),
                     lang = c("en", "es")) {
-  method <- match.arg(method)
-  say <- .dr_test_say(match.arg(lang))
+  method <- .dr_pick(method)
+  say <- .dr_test_say(.dr_pick(lang))
   s <- .dr_test_data(.dr_prepare(data), outcome, by, id, groups, say)
   rows <- .dr_test_rows(s, outcome, by, say)
   r <- if (s$ky == "number" && s$kx == "category") {
@@ -213,6 +213,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
 # each value is: a row, a unit (of `id`), or several measures of each unit.
 .dr_test_data <- function(data, outcome, by, id, groups, say) {
   .dr_need(data, c(outcome, by, id))
+  data <- .dr_finite(data, c(outcome, by))
   if (length(outcome) != 1 || length(by) != 1 || length(id) > 1) {
     stop("Give one column in `outcome`, one in `by` and one at most in `id`.", call. = FALSE)
   }

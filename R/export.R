@@ -499,7 +499,8 @@
 #' p <- dr_plot(d, "year", "loans", fun = "sum", file = png)
 #' dr_export(list("Figure 1" = png, dr_caption(p), "Table 1" = tab), f)
 dr_export <- function(x, file, title = NULL, note = "", lang = c("en", "es"), digits = 3) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
+  .dr_need_place(file)
   ext <- tolower(sub("^.*\\.", "", basename(file)))
   if (ext == "ndjson") ext <- "jsonl"
   if (!ext %in% .dr_export_to) stop("`file` must end in ", paste0(".", .dr_export_to, collapse = ", "), ".",

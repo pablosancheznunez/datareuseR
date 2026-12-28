@@ -1,3 +1,14 @@
+# datareuseR 1.2.2
+
+* Options are not completed any more: `fun = "media"`, the Spanish for "mean", gave the
+  median without a warning. Now it is an error that says which word to use.
+* Infinite values, as those of a division by zero, are counted as missing, with a
+  warning. Before, they stopped charts and tests.
+* Clearer errors when data are given instead of a file, when the path is a folder,
+  when the folder for a new file does not exist, and when a date is not valid.
+* In the application, all the sections are in view, in three groups; on a phone they
+  are a list. More errors are explained in Spanish.
+
 # datareuseR 1.2.1
 
 * `ds_protect()` with `small = "drop"` or `"blank"` could leave some people in a

@@ -22,7 +22,7 @@ dr_caption <- function(chart, labels = NULL, lang = NULL) {
   m <- attr(chart, "dr_chart")
   if (is.null(m)) stop("`chart` must be what dr_plot() returns.", call. = FALSE)
   if (is.null(lang)) lang <- m$lang
-  lang <- match.arg(lang, c("en", "es"))
+  lang <- .dr_pick(lang, c("en", "es"))
   if (m$type == "connections") return(.dr_conn_caption(chart, labels, lang))
   s <- .dr_caption_say(m, labels, lang)
   describe <- switch(m$type,

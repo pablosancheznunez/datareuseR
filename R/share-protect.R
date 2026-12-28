@@ -45,8 +45,8 @@
 ds_protect <- function(data, id = NULL, quasi = NULL, sensitive = NULL, k = 5, remove = NULL, mask = NULL, code = NULL,
                        dates = NULL, bands = NULL, shorten = NULL, group = NULL, small = c("keep", "blank", "drop"),
                        lang = c("en", "es")) {
-  lang <- match.arg(lang)
-  small <- match.arg(small)
+  lang <- .dr_pick(lang)
+  small <- .dr_pick(small)
   for (a in list(dates, bands, shorten)) {
     if (length(a) && is.null(names(a))) .ds_stop("`dates`, `bands` and `shorten` need the names of the columns.")
   }

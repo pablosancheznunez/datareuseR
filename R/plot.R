@@ -27,7 +27,7 @@
   s[[k]]
 }
 .dr_style <- function(style, colours = NULL, font = NULL) {
-  s <- .dr_styles[[match.arg(style, names(.dr_styles))]]
+  s <- .dr_styles[[.dr_pick(style, names(.dr_styles))]]
   if (!is.null(colours)) {
     ok <- tryCatch({ grDevices::col2rgb(colours); TRUE }, error = function(e) FALSE)
     if (!ok || !length(colours)) stop("`colours` must be names of colours or codes such as \"#1c27c4\".", call. = FALSE)
@@ -275,14 +275,16 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
                     background = c("white", "transparent"),
                     style = c("classic", "journal", "minimal", "contrast", "dark", "field"),
                     colours = NULL, font = NULL) {
-  background <- match.arg(background)
-  look <- .dr_style(match.arg(style), colours, font)
-  type <- match.arg(type)
-  fun <- match.arg(fun)
-  lang <- match.arg(lang)
+  background <- .dr_pick(background)
+  look <- .dr_style(.dr_pick(style), colours, font)
+  type <- .dr_pick(type)
+  fun <- .dr_pick(fun)
+  lang <- .dr_pick(lang)
   w <- .dr_words(lang)
   data <- .dr_prepare(data)
   .dr_need(data, c(x, y, by))
+  .dr_need_place(file)
+  data <- .dr_finite(data, c(x, y))
   source <- .dr_source_text(data, source, w)
   if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
   type <- .dr_plot_type(data, x, y, by, type)

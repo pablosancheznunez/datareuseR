@@ -109,7 +109,7 @@
 #' d <- dr_read(dr_example("loans_csv"))
 #' str(d)
 dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
-  if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
+  .dr_need_file(path)
   if (is.null(format)) format <- dr_format_normalise(NA, url = path)
   if (is.na(format)) format <- "CSV"
   original <- path
@@ -245,7 +245,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
 
 .dr_read_excel <- function(path, sheet, decimal = "auto", na = eval(formals(dr_clean_csv)$na), simple_names = TRUE,
                            drop_totals = TRUE) {
-  decimal <- match.arg(decimal, c("auto", ",", "."))
+  decimal <- .dr_pick(decimal, c("auto", ",", "."))
   if (!requireNamespace("readxl", quietly = TRUE)) {
     stop("Reading Excel files needs the package 'readxl': install.packages(\"readxl\").", call. = FALSE)
   }

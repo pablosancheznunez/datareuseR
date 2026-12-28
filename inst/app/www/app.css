@@ -22,7 +22,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shiny-notification-close{opacity:1;color:inherit}
 .back-b{align-self:stretch;padding:0 8px}.back-b svg{display:block}body.first .back-b{display:none}
 #nav{flex:1;min-width:0}#nav nav{display:flex;gap:0 14px;height:100%;overflow-x:auto;scrollbar-width:none}
-.top .group{display:flex;align-items:stretch}
+.top .group{display:flex;align-items:stretch}.top .group>span{align-self:center;color:#fff;font-weight:800;font-size:.9375rem;margin-right:6px}.jump{display:none}
+/* With data open the sections have a line of their own, where they all fit. */
+.top:has(nav.all){flex-wrap:wrap}.top:has(nav.all) #modes{margin-right:auto}.top:has(nav.all) #nav{order:9;flex-basis:100%}#nav nav.all{height:44px;gap:0 14px;margin-left:-9px}
 .nav-b{border:0;background:none;color:var(--pale);padding:0 9px;white-space:nowrap;font-size:.9375rem}
 .nav-b:hover{color:#fff;background:rgba(255,255,255,.1)}
 .nav-b[aria-current=page]{background:var(--yel);color:var(--deep);font-weight:800}
@@ -61,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .quiet{border:0;background:none;padding:0;text-decoration:underline}
 
 /* Connections: columns joined by curves, wider when stronger. */
-.connect{overflow-x:auto}.connect svg{display:block;width:100%;min-width:var(--least,640px);max-width:max(1100px,var(--least,0px))}.connect text{fill:var(--text);font-size:16px;font-family:inherit}.connect .set{font-weight:800}
+.connect{overflow-x:auto}.connect svg{display:block;width:100%;min-width:var(--least,640px);max-width:max(var(--most,1100px),var(--least,0px))}.connect text{fill:var(--text);font-size:16px;font-family:inherit}.connect .set{font-weight:800}
 .connect path{fill:none;stroke:var(--lil);stroke-opacity:.6}.connect path.values{stroke:var(--blue);stroke-opacity:.85}.connect path.neg{stroke-dasharray:9 6}
 .connect path[data-pair]{cursor:pointer}.connect path[data-pair]:hover,.connect path[data-pair]:focus{stroke:var(--c2);stroke-opacity:1;outline:0!important}
 .connect circle{stroke:var(--deep);stroke-width:2}.connect circle.on{fill:var(--deep)}.connect circle.off{fill:#fff}
@@ -136,10 +138,11 @@ pre.prose{font:inherit}
 .saves{display:grid;grid-template-columns:minmax(170px,auto) 1fr;gap:12px 20px;align-items:center}
 .learn summary{display:list-item;cursor:pointer;font-weight:800}.learn details+details{margin-top:12px}.learn details pre{margin:12px 0 10px}.learn ul{margin:12px 0 0;padding-left:20px;max-width:78ch}.learn li{margin-bottom:8px}
 
+@media(max-width:1355px){#nav nav.all{height:auto;margin:0;padding:0 0 10px}#nav nav.all .group{display:none}.jump{display:block;flex:1;max-width:420px;min-width:0;height:44px;font:inherit;font-weight:800;color:var(--deep);background:var(--yel);border:0;border-radius:0;padding:0 12px}.jump option,.jump optgroup{background:#fff;color:#111;font-weight:500}}
 @media(max-width:1000px){.studio{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
 .saves{grid-template-columns:minmax(0,1fr);gap:8px}.saves .acts{margin-bottom:16px}
-.ways{grid-template-columns:minmax(0,1fr)}.way>p{min-height:0}.found{padding:18px 16px;border-left-width:8px}.top{flex-wrap:wrap;padding:0 14px;gap:0 14px}.brand{padding:10px 0}.top .form-group.shiny-input-container{margin-left:auto}#modes{order:2}#nav{order:3;flex-basis:100%}#nav nav{height:44px}
+.ways{grid-template-columns:minmax(0,1fr)}.way>p{min-height:0}.found{padding:18px 16px;border-left-width:8px}.top{flex-wrap:wrap;padding:0 14px;gap:0 14px}.brand{padding:10px 0}.top .form-group.shiny-input-container{margin-left:auto}#modes{order:2}#nav,.top:has(nav.all) #nav{order:9;flex-basis:100%}#nav nav{height:44px}#nav nav.all{height:auto;margin:0;gap:0 6px;padding:8px 0 10px}.jump{max-width:none}.band .facts>span:last-child{display:none}.meter{min-width:56px}
 .sea,.band,.work{padding-left:16px;padding-right:16px}.checks li{grid-template-columns:86px minmax(0,1fr)}.ask input.form-control{font-size:1.5rem}.alerts .note{margin:12px 16px}
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{flex-direction:row}.band h1{font-size:1.625rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -21,7 +21,7 @@
 #'                licence = "CC-BY-4.0")
 #' ds_fair(d, r)[, c("principle", "state", "label")]
 ds_fair <- function(data, record, variables = NULL, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   x <- .ds_parts(data, record, variables, lang)
   r <- x$record
   w <- function(k, ...) .ds_w(lang, k, ...)
@@ -68,7 +68,7 @@ ds_fair <- function(data, record, variables = NULL, lang = c("en", "es")) {
 #' r <- ds_record("Loans of a library", licence = "CC-BY-4.0")
 #' ds_stars(r)[, c("star", "reached", "label")]
 ds_stars <- function(record, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   if (!inherits(record, "ds_record")) .ds_stop("`record` must come from ds_record().")
   open <- if (is.na(record$licence)) NA else .ds_licences$open[match(record$licence, .ds_licences$id)]
   key <- if (is.na(open)) "sd_1_none" else if (!open) "sd_1_no" else if (nzchar(record$doi) || nzchar(record$url)) "sd_1_ok" else "sd_1"

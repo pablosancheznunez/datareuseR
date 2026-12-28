@@ -17,7 +17,7 @@
 #' ds_variables(d, meaning = c(loans = "Loans in the year", type = "a: adult; b: child"),
 #'              unit = c(loans = "loans"))
 ds_variables <- function(data, meaning = NULL, unit = NULL, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   .ds_need(data, c(names(meaning), names(unit)))
   if ((length(meaning) && is.null(names(meaning))) || (length(unit) && is.null(names(unit)))) {
     .ds_stop("`meaning` and `unit` need the names of the variables.")
@@ -75,7 +75,7 @@ ds_variables <- function(data, meaning = NULL, unit = NULL, lang = c("en", "es")
 #' ds_licence()$id
 #' ds_licence(commercial = FALSE)$why
 ds_licence <- function(rights = TRUE, commercial = TRUE, same = FALSE, credit = TRUE, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   if (!isTRUE(rights)) {
     return(list(id = NA_character_, name = NA_character_, url = NA_character_, open = NA, why = .ds_w(lang, "l_rights")))
   }
@@ -133,8 +133,9 @@ ds_record <- function(title, description = "", creators = character(), publisher
   if (nzchar(url) && !.ds_web(url)) .ds_stop("`url` must begin with http:// or https://.")
   doi <- sub("^(https?://(dx\\.)?doi\\.org/|doi:\\s*)", "", one(doi), ignore.case = TRUE)
   if (nzchar(doi) && !grepl("^10\\.[0-9]{4,9}/[^[:space:]]+$", doi)) .ds_stop("This is not a DOI: ", doi)
+  date <- tryCatch(format(as.Date(date)), error = function(e) .ds_stop("Write `date` as year-month-day, such as \"2027-01-31\"."))
   structure(list(title = one(title), description = one(description), creators = many(creators), publisher = one(publisher),
-                 contact = one(contact), date = format(as.Date(date)), period = one(period), place = one(place),
+                 contact = one(contact), date = date, period = one(period), place = one(place),
                  source = one(source), limits = one(limits), keywords = many(keywords), licence = licence,
                  theme = theme, language = language, url = url, doi = doi),
             class = "ds_record")

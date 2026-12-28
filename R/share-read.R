@@ -5,6 +5,7 @@
 
 .ds_need <- function(data, columns) {
   if (!is.data.frame(data)) .ds_stop("`data` must be a data frame.")
+  if (!ncol(data)) .ds_stop("`data` has no columns.")
   bad <- setdiff(columns, names(data))
   if (length(bad)) .ds_stop("Not in the data: ", paste(bad, collapse = ", "), ".")
 }
@@ -65,7 +66,7 @@ ds_sheets <- function(path) {
 }
 
 .ds_is_excel <- function(path) {
-  if (!file.exists(path)) .ds_stop("File not found: ", path)
+  .dr_need_file(path)
   sig <- readBin(path, "raw", 4)
   if (!length(sig)) .ds_bad("empty", "The file is empty.")
   identical(sig, as.raw(c(0x50, 0x4B, 3, 4))) || identical(sig, as.raw(c(0xD0, 0xCF, 0x11, 0xE0)))

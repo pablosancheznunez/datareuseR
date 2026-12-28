@@ -31,6 +31,7 @@
 #' dr_licence_compatible(c("CC-BY-4.0", "https://example.org/aviso-legal"))$compatible
 dr_licence_compatible <- function(x) {
   if (!length(x)) stop("Give at least one licence.", call. = FALSE)
+  if (is.list(x)) stop("Give the names of the licences, such as \"CC-BY-4.0\".", call. = FALSE)
   lic <- dr_licences()
   x <- unique(as.character(x))
   id <- ifelse(x %in% lic$licence_id, x, dr_licence_normalise(x)$licence_id)
@@ -127,9 +128,10 @@ print.dr_compatibility <- function(x, ...) {
 #' cat(dr_cite(s, style = "bibtex", accessed = "2026-11-24"))
 dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "es"), accessed = Sys.Date(),
                     changed = FALSE) {
-  style <- match.arg(style)
-  lang <- match.arg(lang)
-  ds <- x$datasets
+  style <- .dr_pick(style)
+  lang <- .dr_pick(lang)
+  ds <- if (is.list(x)) x$datasets
+  if (!is.data.frame(ds)) stop("`x` must come from dr_source(), dr_locate() or dr_reuse()$source.", call. = FALSE)
   if (!is.null(id)) {
     if (!all(id %in% ds$id)) stop("Not in `x`: ", paste(setdiff(id, ds$id), collapse = ", "), call. = FALSE)
     ds <- ds[match(id, ds$id), ]

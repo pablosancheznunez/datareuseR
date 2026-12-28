@@ -20,7 +20,7 @@
 #' @examplesIf interactive()
 #' dr_app()
 dr_app <- function(lang = c("en", "es"), ...) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   if (!requireNamespace("shiny", quietly = TRUE)) {
     stop("The application needs the package 'shiny': install.packages(\"shiny\").", call. = FALSE)
   }

@@ -82,6 +82,7 @@
 #' dr_describe(d)[, c("column", "type", "missing", "median", "top")]
 dr_describe <- function(data) {
   data <- .dr_prepare(data)
+  data <- .dr_finite(data, names(data))
   types <- .dr_types(data)
   rows <- lapply(seq_along(data), function(j) {
     v <- data[[j]]
@@ -148,9 +149,10 @@ dr_describe <- function(data) {
 #' d <- dr_read(dr_example("loans_csv"))
 #' dr_aggregate(d, "municipality", "loans", "sum")
 dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median", "min", "max", "count")) {
-  fun <- match.arg(fun)
+  fun <- .dr_pick(fun)
   data <- .dr_prepare(data)
   .dr_need(data, c(by, value))
+  data <- .dr_finite(data, value)
   if (!is.null(value) && fun != "count" && !is.numeric(data[[value]])) {
     stop("Column '", value, "' is not numeric.", call. = FALSE)
   }
@@ -218,10 +220,11 @@ dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median"
 #' dr_trend(d, "year", "loans", "sum")
 dr_trend <- function(data, date, value = NULL, fun = c("mean", "sum", "median", "min", "max", "count"),
                      unit = c("auto", "year", "quarter", "month", "day")) {
-  fun <- match.arg(fun)
-  unit <- match.arg(unit)
+  fun <- .dr_pick(fun)
+  unit <- .dr_pick(unit)
   data <- .dr_prepare(data)
   .dr_need(data, c(date, value))
+  data <- .dr_finite(data, value)
   if (!is.null(value) && fun != "count" && !is.numeric(data[[value]])) {
     stop("Column '", value, "' is not numeric.", call. = FALSE)
   }

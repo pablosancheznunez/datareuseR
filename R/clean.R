@@ -1,6 +1,6 @@
 # Text of a CSV file as UTF-8, with the original encoding and separator.
 .dr_csv_text <- function(path) {
-  if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
+  .dr_need_file(path)
   raw <- readBin(path, "raw", n = file.size(path))
   if (!length(raw)) stop("The file is empty: ", path, call. = FALSE)
   if (length(raw) > 3 && identical(raw[1:4], as.raw(c(0x50, 0x4B, 3, 4)))) {
@@ -158,7 +158,9 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
                          na = c("n.d.", "n.d", "nd", "n/d", "s/d", "n.a.", "na", "n/a", "-", "--", ".", "..", "...",
                                 "nan", "none", "null"),
                          simple_names = TRUE, drop_totals = TRUE) {
-  decimal <- match.arg(decimal)
+  decimal <- .dr_pick(decimal)
+  .dr_need_file(path)
+  .dr_need_place(file)
   if (!is.null(file) && normalizePath(file, mustWork = FALSE) == normalizePath(path, mustWork = FALSE)) {
     stop("`file` must differ from `path`: the original is never overwritten.", call. = FALSE)
   }

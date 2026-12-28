@@ -127,7 +127,8 @@ dr_ggplot <- function(p) {
 #' f <- tempfile(fileext = ".json")
 #' dr_chart_export(p, f, "vegalite")
 dr_chart_export <- function(p, file = NULL, tool = c("flourish", "datawrapper", "rawgraphs", "vegalite")) {
-  tool <- match.arg(tool)
+  tool <- .dr_pick(tool)
+  .dr_need_place(file)
   m <- .dr_chart_of(p)
   d <- .dr_chart_long(p, m)
   if (tool == "vegalite") {
@@ -253,7 +254,7 @@ dr_openrefine <- function(data, name = "datareuseR", open = interactive(), serve
 dr_from_openrefine <- function(project, server = "http://127.0.0.1:3333", ...) {
   if (inherits(project, "dr_openrefine")) { server <- project$server; project <- project$id }
   project <- format(project, scientific = FALSE, trim = TRUE)
-  if (!grepl("^[0-9]+$", project)) stop("`project` must be the number of a project.", call. = FALSE)
+  if (length(project) != 1 || !grepl("^[0-9]+$", project)) stop("`project` must be the number of a project.", call. = FALSE)
   server <- sub("/+$", "", server)
   token <- .dr_refine_token(server)
   h <- curl::new_handle()

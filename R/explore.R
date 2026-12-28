@@ -127,9 +127,10 @@
 #' f <- tempfile(fileext = ".html")
 #' dr_explore(d, f, title = "Loans")
 dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, lang = c("en", "es")) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   w <- .dr_explore_words(lang)
   data <- .dr_prepare(data)
+  .dr_need_place(file)
   if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
   if (is.null(title)) title <- w[["title"]]
   d <- dr_describe(data)
@@ -240,7 +241,7 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
 #' browseURL(r$files[["report"]])
 #' }
 dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
-  lang <- match.arg(lang)
+  lang <- .dr_pick(lang)
   local <- function(p) is.character(p) && length(p) == 1 && !is.na(p) && file.exists(p) && !dir.exists(p)
   one <- NULL
   if (local(x)) {
