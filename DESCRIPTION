@@ -7,21 +7,20 @@ Authors@R:
            comment = c(ORCID = "0000-0001-7845-9506")),
     person("The Red Hat Project Authors", role = "cph",
            comment = "Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS"))
-Description: Learn to work with data, from opening a dataset to citing it and
-    sharing your own. Reads delimited text, spreadsheet, JSON, 'SPSS',
-    'Stata', 'SAS' and 'Parquet' files, or the dataset behind a web address
-    or a persistent identifier such as a DOI, and cleans them with a log of
-    every change. Finds what connects two or more datasets, combines them
-    and compares their licences. Summarises, draws and tests the data, and
-    explains in words how to read each result and what it does not prove.
-    Writes citations, data dictionaries, reports and folders to repeat a
-    study. Prepares data to be shared: points out personal data, counts the
-    people who could be recognised (k-anonymity, Sweeney (2002)
-    <doi:10.1142/S0218488502001648>), compares risk and usefulness after
-    protecting them, and writes metadata in 'DCAT-AP', 'DataCite' and
-    'schema.org'. Includes a 'shiny' application, in English and Spanish, to
-    do it without writing code. The internet is only used to open the
-    addresses and identifiers given by the user.
+Description: A teaching resource to learn the whole path of a dataset: open
+    it, understand it, cite it, and share data of your own with care. It is
+    meant for students and researchers who reuse data made by others. Its
+    results are explained in words, with what they do not prove. To reuse
+    data, it reads common file formats, or the dataset behind a web address or
+    a persistent identifier such as a DOI, logs every change made when
+    cleaning them, combines datasets, and summarises, draws and tests them. To
+    share data, it points out personal data, counts the people who could be
+    recognised (k-anonymity, Sweeney (2002) <doi:10.1142/S0218488502001648>),
+    helps to protect them, and writes the citation, the data dictionary and
+    the metadata in 'DCAT-AP', 'DataCite' and 'schema.org'. A 'shiny'
+    application, in English and Spanish, does the same without writing code.
+    The internet is only used to open the addresses and identifiers given by
+    the user.
 License: MIT + file LICENSE
 URL: https://pablosancheznunez.com/datareuseR/,
     https://github.com/pablosancheznunez/datareuseR
