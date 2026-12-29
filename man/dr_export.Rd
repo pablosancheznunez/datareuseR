@@ -23,7 +23,7 @@ can also have texts and paths of \code{.png} files.}
 HTML.}
 }
 \value{
-The path, invisibly.
+The path of the file written, invisibly, as a character string.
 }
 \description{
 Saves any result of the package, or any data frame, in the format given

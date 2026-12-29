@@ -6,7 +6,7 @@
 #' @param variables Result of [ds_variables()]; by default, one without
 #'   meanings.
 #' @param lang `"en"` or `"es"`.
-#' @return The text, in Markdown, as a vector of lines.
+#' @return A character vector with the text in Markdown, one element for each line.
 #' @export
 #' @examples
 #' d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))
@@ -127,7 +127,7 @@ ds_todo <- function(data, record, variables = NULL, lang = c("en", "es")) {
 #'
 #' @inheritParams ds_readme
 #' @param path A new or empty folder, or a file ending in `.zip`.
-#' @return The names of the files, invisibly.
+#' @return A character vector with the names of the files written, invisibly.
 #' @export
 #' @examples
 #' d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))

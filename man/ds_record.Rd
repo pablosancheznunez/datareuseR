@@ -58,7 +58,9 @@ ds_record(
   already has them.}
 }
 \value{
-A list of class \code{ds_record}.
+A list of class \code{ds_record} with one element for each argument, checked
+  and in a common form: text without spaces around, the date as
+  year-month-day, and the DOI without its address.
 }
 \description{
 Keeps the description in one place, so that the readme file and the folder

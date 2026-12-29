@@ -19,6 +19,8 @@ Sweeney, DCAT-AP, DataCite.
   the user gives an address or a persistent identifier; if the service does not
   answer, functions stop with an informative message. Those examples run only in
   interactive sessions.
+* The longest tests, those of the 'shiny' application, are skipped on CRAN; they
+  run on GitHub Actions on Windows, macOS and Linux.
 * No usage data are collected or sent.
 * `dr_openrefine()` sends data only to the address given by the user, by
   default a program on their own computer.

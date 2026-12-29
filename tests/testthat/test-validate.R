@@ -46,6 +46,7 @@ test_that("months written as 2025-09 are dates, and stay as they are written", {
 })
 
 test_that("the application checks rules and writes their code", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "es", sample = 1)

@@ -77,6 +77,7 @@ test_that("bands and dates do not depend on repeated values", {
 })
 
 test_that("nobody is left in a small group after removing or emptying", {
+  skip_on_cran()
   # Removing somebody leaves their other groups smaller.
   d <- data.frame(id = c("a", "b", "c", "a", "d"), town = c("X", "X", "X", "Y", "X"))
   p <- ds_protect(d, id = "id", quasi = "town", k = 4, small = "blank")

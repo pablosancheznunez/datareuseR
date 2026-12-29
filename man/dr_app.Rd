@@ -13,7 +13,7 @@ application.}
 \item{...}{Arguments for \code{\link[shiny:runApp]{shiny::runApp()}}, such as \code{port}.}
 }
 \value{
-Nothing; it runs until the application is closed.
+No return value: it is called to open the application, and runs until it is closed.
 }
 \description{
 Opens an application in the browser to search for open data, study the

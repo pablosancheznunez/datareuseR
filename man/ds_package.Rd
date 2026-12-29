@@ -20,7 +20,7 @@ ds_package(data, record, variables = NULL, path, lang = c("en", "es"))
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
 \value{
-The names of the files, invisibly.
+A character vector with the names of the files written, invisibly.
 }
 \description{
 Writes the data (CSV, UTF-8), the table of variables, the readme file, the

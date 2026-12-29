@@ -15,7 +15,7 @@ dr_caption(chart, labels = NULL, lang = NULL)
 \item{lang}{\code{"en"} or \code{"es"}; by default, that of the chart.}
 }
 \value{
-A text.
+A character string: one or more sentences that describe the chart.
 }
 \description{
 Writes a short description of a chart of \code{\link[=dr_plot]{dr_plot()}} or

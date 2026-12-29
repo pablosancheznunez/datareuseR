@@ -17,6 +17,7 @@ test_that("the application has the same texts in both languages", {
 })
 
 test_that("the application protects, describes, delivers and gives code that repeats it", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "es", share_sample = 1)

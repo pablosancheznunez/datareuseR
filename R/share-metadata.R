@@ -97,7 +97,8 @@
 #' @param format `"dcat"`, `"datacite"` or `"schema"`.
 #' @param lang Language in which the description is written, `"en"` or
 #'   `"es"`.
-#' @return The text of the file.
+#' @return A character string with the metadata in the format chosen, ready to be
+#'   written to a file.
 #' @export
 #' @examples
 #' d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))

@@ -10,7 +10,8 @@ ds_example(name = NULL)
 \item{name}{Name of the example; \code{NULL} lists them.}
 }
 \value{
-Path of the file, or the names.
+A character string with the path of the file or, without \code{name}, a
+  character vector with the names of the examples.
 }
 \description{
 \code{"loans"} is a table of loans of an invented university library, with

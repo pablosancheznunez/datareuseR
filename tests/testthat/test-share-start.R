@@ -54,6 +54,7 @@ test_that("the form of a repository is filled in with the description", {
 app <- function() shiny::shinyAppDir(system.file("app", package = "datareuseR"))
 
 test_that("the work is saved without the data and taken up again", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   f <- tempfile(fileext = ".json")
   shiny::testServer(app(), {
@@ -84,6 +85,7 @@ test_that("the work is saved without the data and taken up again", {
 })
 
 test_that("a work of one's own table asks for it, and says if it is another one", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   csv <- put("quien,edad", "Ana,20", "Luis,30", "Eva,40")
   f <- tempfile(fileext = ".json")

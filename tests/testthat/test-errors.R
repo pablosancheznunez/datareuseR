@@ -79,6 +79,7 @@ test_that("a column without values is said to be empty", {
 })
 
 test_that("the application asks for the order of the dates", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   f <- file_of("d,h,v", "01/02/2024,,1", "03/04/2024,,2")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {

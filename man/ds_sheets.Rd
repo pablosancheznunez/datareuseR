@@ -10,7 +10,7 @@ ds_sheets(path)
 \item{path}{Path of the file.}
 }
 \value{
-The names of the sheets; none if it is not an Excel file.
+A character vector with the names of the sheets; of length zero if it is not an Excel file.
 }
 \description{
 Sheets of an Excel file

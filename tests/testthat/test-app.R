@@ -10,6 +10,7 @@ test_that("the application is complete in both languages", {
 })
 
 test_that("the application combines, filters and writes code that repeats the work", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   dir <- system.file("app", package = "datareuseR")
   shiny::testServer(shiny::shinyAppDir(dir), {
@@ -63,6 +64,7 @@ test_that("a dataset that cannot be read from the web keeps its citation", {
 })
 
 test_that("connections are drawn, explained and used to join", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en", sample = 1, least = "0.1")
@@ -100,6 +102,7 @@ test_that("connections are drawn, explained and used to join", {
 })
 
 test_that("one can go home and come back without losing the work", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en")
@@ -119,6 +122,7 @@ test_that("one can go home and come back without losing the work", {
 })
 
 test_that("reusing and sharing keep their own work in one application", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en", sample = 1, nav = "table")
@@ -153,6 +157,7 @@ test_that("files that cannot be used are refused with a reason in the language c
 })
 
 test_that("the app chooses a test, checks it and writes the code that repeats it", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "es")

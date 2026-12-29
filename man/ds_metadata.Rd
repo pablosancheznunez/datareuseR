@@ -26,7 +26,8 @@ ds_metadata(
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
 \value{
-The text of the file.
+A character string with the metadata in the format chosen, ready to be
+  written to a file.
 }
 \description{
 Writes the description of the dataset in one of three standards:

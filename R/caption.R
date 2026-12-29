@@ -10,7 +10,7 @@
 #' @param labels Optional named vector to replace the names of columns, e.g.
 #'   `c(loans = "loans of books")`.
 #' @param lang `"en"` or `"es"`; by default, that of the chart.
-#' @return A text.
+#' @return A character string: one or more sentences that describe the chart.
 #' @export
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))

@@ -128,7 +128,7 @@
 #' @param citation Optional text, e.g. from [dr_cite()].
 #' @param charts Maximum number of charts.
 #' @param lang `"en"` or `"es"`.
-#' @return The path, invisibly.
+#' @return The path of the file written, invisibly, as a character string.
 #' @export
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))

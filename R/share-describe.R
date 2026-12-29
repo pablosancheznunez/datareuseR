@@ -108,7 +108,9 @@ ds_licence <- function(rights = TRUE, commercial = TRUE, same = FALSE, credit = 
 #'   already has them.
 #' @param licence Identifier: `"CC0-1.0"`, `"CC-BY-4.0"`, `"CC-BY-SA-4.0"` or
 #'   `"CC-BY-NC-4.0"`. See [ds_licence()].
-#' @return A list of class `ds_record`.
+#' @return A list of class `ds_record` with one element for each argument, checked
+#'   and in a common form: text without spaces around, the date as
+#'   year-month-day, and the DOI without its address.
 #' @export
 #' @examples
 #' ds_record("Loans of a university library, 2025-2026",

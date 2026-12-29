@@ -27,7 +27,7 @@ dr_explore(
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
 \value{
-The path, invisibly.
+The path of the file written, invisibly, as a character string.
 }
 \description{
 Explores a dataset and writes a web page, readable without R: size and

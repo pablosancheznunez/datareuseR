@@ -487,7 +487,7 @@
 #' @param lang `"en"` or `"es"`, for the format of numbers.
 #' @param digits Significant digits of numbers under 1000 in Word, LaTeX and
 #'   HTML.
-#' @return The path, invisibly.
+#' @return The path of the file written, invisibly, as a character string.
 #' @export
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))

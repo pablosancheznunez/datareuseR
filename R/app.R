@@ -15,7 +15,7 @@
 #' @param lang Initial language, `"en"` or `"es"`; it can be changed in the
 #'   application.
 #' @param ... Arguments for [shiny::runApp()], such as `port`.
-#' @return Nothing; it runs until the application is closed.
+#' @return No return value: it is called to open the application, and runs until it is closed.
 #' @export
 #' @examplesIf interactive()
 #' dr_app()

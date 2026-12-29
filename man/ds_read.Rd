@@ -13,7 +13,9 @@ ds_read(path, sheet = NULL)
   that holds a table. See \code{\link[=ds_sheets]{ds_sheets()}}.}
 }
 \value{
-A data frame.
+A data frame with the rows and columns of the table: numbers for the
+  columns with plain numbers, and text for the others. The attribute \code{title}
+  holds what was written above the table, if anything.
 }
 \description{
 Opens delimited text and Excel files. Values are kept as they are written:

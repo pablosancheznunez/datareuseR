@@ -23,7 +23,9 @@
 #' @param path File ending in `.csv`, `.tsv`, `.txt`, `.xlsx` or `.xls`.
 #' @param sheet Name or number of the Excel sheet; by default, the first one
 #'   that holds a table. See [ds_sheets()].
-#' @return A data frame.
+#' @return A data frame with the rows and columns of the table: numbers for the
+#'   columns with plain numbers, and text for the others. The attribute `title`
+#'   holds what was written above the table, if anything.
 #' @export
 #' @examples
 #' d <- ds_read(ds_example("loans"))
@@ -55,7 +57,7 @@ ds_read <- function(path, sheet = NULL) {
 #' Sheets of an Excel file
 #'
 #' @param path Path of the file.
-#' @return The names of the sheets; none if it is not an Excel file.
+#' @return A character vector with the names of the sheets; of length zero if it is not an Excel file.
 #' @export
 #' @examples
 #' ds_sheets(ds_example("loans"))
@@ -219,7 +221,8 @@ ds_sheets <- function(path) {
 #' without explanation. All the people are invented.
 #'
 #' @param name Name of the example; `NULL` lists them.
-#' @return Path of the file, or the names.
+#' @return A character string with the path of the file or, without `name`, a
+#'   character vector with the names of the examples.
 #' @export
 #' @examples
 #' ds_example()

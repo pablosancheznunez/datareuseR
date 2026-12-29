@@ -18,7 +18,7 @@ ds_readme(data, record, variables = NULL, lang = c("en", "es"))
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
 \value{
-The text, in Markdown, as a vector of lines.
+A character vector with the text in Markdown, one element for each line.
 }
 \description{
 Write the readme file
