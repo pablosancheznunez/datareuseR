@@ -4,9 +4,9 @@
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
-**A teaching resource for using open data with judgement and sharing your own with care.**
-Open your own file, or
-paste a link or a DOI, to study it, combine it with others, draw it, describe it and cite it.
+**A teaching resource for reusing other people's data with judgement and sharing your own data with care.**
+Open a file, or paste a link or a DOI, to study the data, combine them with others, draw them,
+describe them and cite them.
 Every result explains how to read it and shows how it is done. An R package and an
 application, in English and Spanish, for research, for teaching and for learning on your own.
 
@@ -57,9 +57,9 @@ other instruction, `dr_read()` read 124 completely right, `readr` 94, `data.tabl
 | **Understand** them | Summarise, draw and test, with the result explained in words |
 | **Cite** them | Get the citation, a data dictionary, a report, and a folder to repeat the study |
 | **Protect** people | See who could be recognised in data of yours, and what the data lose when you avoid it |
-| **Share** your data | Explain each column, choose a licence and leave with a folder ready for a repository |
+| **Describe** your data | Explain each column, choose a licence and download a folder ready for a repository |
 
-The first five are to **reuse** data; the last two, to **share** your own. You can do
+The first five are to **reuse** data that already exist; the last two, to **share** data of your own. You can do
 all of it in the application, without code, or in R.
 
 **It does not** search for data for you, fit statistical models, promise that data are
@@ -78,8 +78,8 @@ them all in one step, and see what matched and what did not.
 
 ![Three datasets linked by the columns with the same values, ready to be combined](pkgdown/assets/img/combine.jpg)
 
-**Share your own data.** The part "Share" of the application turns a
-table into data that others can reuse: it shows who stands out and what the data lose
+**Share your data.** The part "Share your data" of the application turns a
+table into data that others can reuse: it shows who is easy to recognise and what the data lose
 when you protect them, helps you to explain each column and to choose a licence, and
 gives a folder ready to deposit, with metadata in DCAT-AP, DataCite and schema.org.
 
@@ -92,12 +92,13 @@ and data to practise with.
 and ready for ggplot2, Flourish, Datawrapper, RAWGraphs and Vega-Lite. Data in 19
 formats, and to OpenRefine and back. Reports and tables for Word and LibreOffice.
 
-> **En español:** aprende qué cuentan los datos y con qué conectan. Abre un archivo tuyo, o pega un
-> enlace o un DOI, para estudiarlo, combinarlo con otros, dibujarlo, describirlo y
-> citarlo. Cada resultado explica cómo leerlo y enseña cómo se hace. Abre la
+> **En español:** un recurso docente para reutilizar con criterio datos de otras personas y compartir
+> con cuidado tus propios datos. Abre un archivo, o pega un enlace o un DOI, para estudiar los datos,
+> combinarlos con otros, dibujarlos, describirlos y citarlos. Cada resultado explica cómo leerlo y
+> cómo se hace. Abre la
 > [aplicación](https://pablosancheznunez.com/datareuseR/app/) o lee la
 > [guía](https://pablosancheznunez.com/datareuseR/articles/guia.html). Para compartir datos tuyos, protégelos y
-> descríbelos en «Compartir», dentro de la aplicación. También hay
+> descríbelos antes en «Compartir tus datos», dentro de la aplicación. También hay
 > [material de clase](clase/README.md).
 
 ## Installation
@@ -151,7 +152,7 @@ browseURL(r$files[["report"]])
 | Analyse | `dr_describe()`, `dr_aggregate()`, `dr_trend()`, `dr_relations()`; `dr_test()`: chooses a statistical test, checks whether it can be trusted and explains the result |
 | Draw | `dr_plot()`: charts with their source, in styles for journals, slides or high contrast; `dr_ggplot()` and `dr_chart_export()`: the chart for other tools; `dr_caption()`: description of a chart in words; `dr_explore()`: web report on the data |
 | Write and repeat | `dr_cite()`: citations, as text or BibTeX; `dr_codebook()`: data dictionary; `dr_export()`: data in 19 formats, and reports with charts and texts; `dr_replication()`: folder with data, code, dictionary, sources and licences, ready to deposit |
-| Share | `ds_privacy()` and `ds_protect()`: who stands out, and the risk and usefulness before and after; `ds_variables()`, `ds_record()` and `ds_licence()`: describe the data; `ds_metadata()`: DCAT-AP, DataCite and schema.org; `ds_fair()` and `ds_stars()`: review; `ds_package()` and `ds_deposit()`: the folder, and what the form of a repository asks |
+| Share | `ds_privacy()` and `ds_protect()`: who is easy to recognise, and the risk and usefulness before and after; `ds_variables()`, `ds_record()` and `ds_licence()`: describe the data; `ds_metadata()`: DCAT-AP, DataCite and schema.org; `ds_fair()` and `ds_stars()`: review; `ds_package()` and `ds_deposit()`: the folder, and what the form of a repository asks |
 
 Everything works with your own files and without the internet, which is only used
 to open links and identifiers.

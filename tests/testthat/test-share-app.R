@@ -25,7 +25,7 @@ test_that("the application protects, describes, delivers and gives code that rep
     expect_equal(sharing$prot()$after$exposed, 200)
     shows <- function(id) paste(unlist(output[[id]]), collapse = " ")
     for (id in c("share_page", "side", "useful", "nav")) expect_true(nzchar(shows(id)))
-    expect_match(shows("side"), "Destacan 200 de 200")
+    expect_match(shows("side"), "200 de 200 personas son")
     expect_match(shows("texts"), "enfermedad")
     for (j in c(2, 3, 10)) do.call(session$setInputs, setNames(list("remove"), paste0("act1_", j)))
     session$setInputs(act1_1 = "code", act1_4 = "band:10", act1_5 = "short:3", act1_6 = "group", act1_8 = "month", small1_0 = "drop")
@@ -33,7 +33,7 @@ test_that("the application protects, describes, delivers and gives code that rep
     expect_equal(dim(sharing$prot()$data)[2], 7)
     expect_match(shows("useful"), "Eliminada")
     expect_false(grepl("enfermedad", shows("texts")))
-    expect_match(shows("side"), "No destaca nadie")
+    expect_match(shows("side"), "Nadie es f\u00e1cil de reconocer")
     session$setInputs(nav = "share-describe")
     for (id in c("share_page", "side", "var_ui")) expect_true(nzchar(shows(id)))
     session$setInputs(mean1_9 = "Materia del libro", unit1_9 = "", f_title = "Pr\u00e9stamos", f_creators = "Ana; Luis", q_rights = "yes",

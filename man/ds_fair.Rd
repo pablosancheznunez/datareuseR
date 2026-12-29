@@ -8,12 +8,12 @@ ds_fair(data, record, variables = NULL, lang = c("en", "es"))
 }
 \arguments{
 \item{data}{The data that will be shared: a data frame or the result of
-  \code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
+\code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
 
 \item{record}{Result of \code{\link[=ds_record]{ds_record()}}.}
 
 \item{variables}{Result of \code{\link[=ds_variables]{ds_variables()}}; by default, one without
-  meanings.}
+meanings.}
 
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
@@ -27,19 +27,20 @@ have restricted access. For open data, see \code{\link[=ds_stars]{ds_stars()}}.
 }
 \details{
 The states are:
-* \code{"done"}: the dataset already has it;
-* \code{"missing"}: you can still write it;
-* \code{"check"}: only a person can judge it;
-* \code{"later"}: it depends on the repository where you deposit the data.
-
+\itemize{
+\item \code{"done"}: the dataset already has it;
+\item \code{"missing"}: you can still write it;
+\item \code{"check"}: only a person can judge it;
+\item \code{"later"}: it depends on the repository where you deposit the data.
 }
-\references{
-Wilkinson, M. D. et al. (2016). The FAIR Guiding Principles for
-  scientific data management and stewardship. \doi{10.1038/sdata.2016.18}
 }
 \examples{
 d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))
 r <- ds_record("Loans of a library", description = "Each row is a year.",
                licence = "CC-BY-4.0")
 ds_fair(d, r)[, c("principle", "state", "label")]
+}
+\references{
+Wilkinson, M. D. et al. (2016). The FAIR Guiding Principles for
+scientific data management and stewardship. \doi{10.1038/sdata.2016.18}
 }

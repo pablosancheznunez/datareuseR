@@ -19,13 +19,13 @@ Zenodo tiene un [sitio de pruebas](https://sandbox.zenodo.org/). El formulario e
 Necesita una cuenta propia, distinta de la de Zenodo. Aun siendo de pruebas, lo que se publica allí se
 puede ver: usa solo los datos inventados de clase.
 
-1. En la [aplicación](https://pablosancheznunez.com/datareuseR/app/), pulsa «Compartir», abre tu trabajo guardado y ve a «Entregar».
+1. En la [aplicación](https://pablosancheznunez.com/datareuseR/app/), pulsa «Compartir tus datos», abre tu trabajo guardado y ve a «Descargar».
 2. En el sitio de pruebas, crea un envío nuevo.
 3. **Reserva el DOI.** Di que todavía no tienes uno y pide que te lo reserve.
 4. **Escríbelo en «Describir»**, en la dirección de los datos. Descarga la carpeta otra vez: ahora el
    README, la cita y los metadatos llevan el DOI.
 5. **Sube los archivos.** Descomprime la carpeta y súbelos sueltos: así se pueden ver sin descargarlos.
-6. **Copia los campos** desde «Deposítalos en un repositorio». Comprueba el tipo (*Dataset*) y la licencia.
+6. **Copia los campos** desde «Cómo publicarlos en un repositorio». Comprueba el tipo (*Dataset*) y la licencia.
 7. **Guarda el borrador** y míralo como si no conocieras los datos.
 
 Con esto termina la práctica. No hace falta publicar.
@@ -42,7 +42,7 @@ Con esto termina la práctica. No hace falta publicar.
 ## Preguntas
 
 1. ¿Qué pide el formulario que no estaba en vuestra carpeta? ¿Y al revés?
-2. ¿Qué principios FAIR cumple el repositorio por vosotros? Compáralo con «Entregar».
+2. ¿Qué principios FAIR cumple el repositorio por vosotros? Compáralo con «Descargar».
 3. Encontráis un error una semana después de publicar. ¿Qué hacéis? ¿Y si es un nombre que se os ha escapado?
 
 *Para cualquier duda: [ayuda de Zenodo](https://help.zenodo.org/).*

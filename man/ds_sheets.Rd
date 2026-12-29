@@ -2,7 +2,7 @@
 % Please edit documentation in R/share-read.R
 \name{ds_sheets}
 \alias{ds_sheets}
-\title{Sheets of an Excel file }
+\title{Sheets of an Excel file}
 \usage{
 ds_sheets(path)
 }
@@ -14,7 +14,6 @@ A character vector with the names of the sheets; of length zero if it is not an 
 }
 \description{
 Sheets of an Excel file
-
 }
 \examples{
 ds_sheets(ds_example("loans"))

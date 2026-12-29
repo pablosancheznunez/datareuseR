@@ -115,7 +115,7 @@ test_that("one can go home and come back without losing the work", {
     expect_equal(cur(), "code")
     session$setInputs(nav = "home")
     expect_equal(cur(), "home")
-    expect_match(paste(unlist(output$page), collapse = " "), "Continue with", fixed = TRUE)
+    expect_match(paste(unlist(output$page), collapse = " "), "Go back to", fixed = TRUE)
     session$setInputs(nav = "review")
     expect_equal(nrow(dat()), 60)
   })

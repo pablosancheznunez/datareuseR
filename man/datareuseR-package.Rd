@@ -6,15 +6,13 @@
 \alias{datareuseR-package}
 \title{datareuseR: Learn to Work with Data: Reuse Any Dataset and Share Your Own}
 \description{
-A teaching resource to learn the whole path of a dataset: open it, understand it, cite it, and share data of your own with care. It is meant for students and researchers who reuse data made by others. Its results are explained in words, with what they do not prove. To reuse data, it reads common file formats, or the dataset behind a web address or a persistent identifier such as a DOI, logs every change made when cleaning them, combines datasets, and summarises, draws and tests them. To share data, it points out personal data, counts the people who could be recognised (k-anonymity, Sweeney (2002) \doi{10.1142/S0218488502001648}), helps to protect them, and writes the citation, the data dictionary and the metadata in 'DCAT-AP', 'DataCite' and 'schema.org'. A 'shiny' application, in English and Spanish, does the same without writing code. The internet is only used to open the addresses and identifiers given by the user.
-}
-\details{
 With this package you can \strong{reuse} data (open, clean, combine, understand and
 cite them) and \strong{share} your own (protect the people in them, explain them and
 gather them in a folder). Everything works with files of your own and without
 the internet, which is only used to open links and persistent identifiers.
 It does not search for data, fit statistical models or upload anything.
-
+}
+\details{
 \itemize{
 \item \strong{Open} - \code{\link[=dr_read]{dr_read()}} for files, \code{\link[=dr_locate]{dr_locate()}} for web addresses and
 persistent identifiers, \code{\link[=dr_source]{dr_source()}} to describe data by hand, and
@@ -33,7 +31,7 @@ together at once, \code{\link[=dr_join]{dr_join()}} and \code{\link[=dr_stack]{d
 \code{\link[=dr_chart_export]{dr_chart_export()}} and \code{\link[=dr_openrefine]{dr_openrefine()}}.
 \item \strong{Cite and repeat} - \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_codebook]{dr_codebook()}},
 \code{\link[=dr_licence_compatible]{dr_licence_compatible()}} and \code{\link[=dr_replication]{dr_replication()}}.
-\item \strong{Share your own data} - \code{\link[=ds_privacy]{ds_privacy()}} and \code{\link[=ds_protect]{ds_protect()}} for the people
+\item \strong{Share your data} - \code{\link[=ds_privacy]{ds_privacy()}} and \code{\link[=ds_protect]{ds_protect()}} for the people
 in them, \code{\link[=ds_variables]{ds_variables()}} and \code{\link[=ds_record]{ds_record()}} to describe them, and
 \code{\link[=ds_package]{ds_package()}} for a folder ready to deposit. \code{\link[=dr_app]{dr_app()}} does the same
 without code. No tool can promise that data are anonymous.
@@ -49,9 +47,20 @@ Useful links:
   \item \url{https://github.com/pablosancheznunez/datareuseR}
   \item Report bugs at \url{https://github.com/pablosancheznunez/datareuseR/issues}
 }
+
 }
 \author{
 \strong{Maintainer}: Pablo Sánchez-Núñez \email{psancheznunez@outlook.com} (\href{https://orcid.org/0000-0001-7845-9506}{ORCID}) [copyright holder]
+
+Authors:
+\itemize{
+  \item Pablo Sánchez-Núñez \email{psancheznunez@outlook.com} (\href{https://orcid.org/0000-0001-7845-9506}{ORCID}) [copyright holder]
+}
+
+Other contributors:
+\itemize{
+  \item The Red Hat Project Authors (Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS) [copyright holder]
+}
 
 }
 \keyword{internal}

@@ -14,12 +14,12 @@ ds_licence(
 }
 \arguments{
 \item{rights}{Can you decide about these data? \code{FALSE} if they belong to
-  others or come from data with another licence.}
+others or come from data with another licence.}
 
 \item{commercial}{Do you allow commercial uses?}
 
 \item{same}{Must whoever adapts the data share the result in the same way?
-  It has no effect when commercial uses are not allowed.}
+It has no effect when commercial uses are not allowed.}
 
 \item{credit}{Must they say where the data come from?}
 
@@ -27,12 +27,11 @@ ds_licence(
 }
 \value{
 A list with \code{id}, \code{name}, \code{url}, \code{open} (whether it meets the Open
-  Definition) and \code{why}. \code{id} is \code{NA} when you cannot decide.
+Definition) and \code{why}. \code{id} is \code{NA} when you cannot decide.
 }
 \description{
 Suggests a licence from what you want to allow, and explains why. It is
 guidance, not legal advice.
-
 }
 \examples{
 ds_licence()$id

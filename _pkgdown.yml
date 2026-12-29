@@ -19,8 +19,8 @@ template:
 home:
   title: "datareuseR: learn to work with data"
   description: >
-    Learn to work with data: a teaching resource for using open data with judgement
-    and sharing your own with care. In English and Spanish.
+    Learn to work with data: a teaching resource for reusing other people's data
+    with judgement and sharing your own data with care. In English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
@@ -31,10 +31,10 @@ navbar:
     right: [search, github]
   components:
     reuse:
-      text: Use open data
+      text: Reuse data
       href: https://pablosancheznunez.com/datareuseR/app/
     share:
-      text: Share your own
+      text: Share your data
       href: https://pablosancheznunez.com/datareuseR/app/?part=share
     learn:
       text: Learn
@@ -71,8 +71,8 @@ reference:
     contents: [dr_export, dr_ggplot, dr_chart_export, dr_openrefine]
   - title: Cite and repeat
     contents: [dr_cite, dr_codebook, dr_replication]
-  - title: Share your own data
-    desc: Protect the people in them, describe them and deliver a folder that others can reuse.
+  - title: Share your data
+    desc: Protect the people in them, describe them and download a folder that others can reuse.
     contents: [ds_read, ds_sheets, ds_privacy, ds_protect, ds_variables, ds_record, ds_licence, ds_metadata, ds_readme, ds_package, ds_todo, ds_fair, ds_stars, ds_deposit, ds_example]
   - title: Licences, formats and examples
     contents: [dr_licences, dr_licence_normalise, dr_formats, dr_format_normalise, dr_example]

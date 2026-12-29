@@ -1,3 +1,10 @@
+# datareuseR 1.2.6
+
+* The texts of the application and of the website are clearer, in both languages, and use
+  the same words for the same things. The two parts are now called "Reuse data" and "Share
+  your data", and the last step of the second one is "Download".
+* The help page of `dr_app()` no longer mentions a search for data, which does not exist.
+
 # datareuseR 1.2.5
 
 * Files that are not UTF-8 are also read well when they come from Central Europe, Greece,

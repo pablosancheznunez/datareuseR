@@ -13,7 +13,7 @@ ds_deposit(record, lang = c("en", "es"))
 }
 \value{
 A data frame with \code{field}, \code{value} (empty if it is not written yet)
-  and \code{help}.
+and \code{help}.
 }
 \description{
 Repositories such as Zenodo, Dataverse or Figshare ask for similar data in a
@@ -23,7 +23,6 @@ to copy them field by field.
 \details{
 It sends nothing and does not depend on any repository. The names of the
 fields may vary a little from one to another.
-
 }
 \examples{
 r <- ds_record("Loans of a library", description = "Each row is a year.",

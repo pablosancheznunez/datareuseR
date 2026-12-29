@@ -161,7 +161,7 @@ sin `id`, 59 filas parecen 59 casos y p es minúscula; con `id` quedan cuatro bi
 consigo misma. La prueba no dice que la causa fuera la pandemia.
 ```
 
-# 4. Buscar conexiones entre conjuntos
+# 4. Buscar conexiones entre conjuntos de datos {#buscar-conexiones-entre-conjuntos}
 
 *60 minutos. Aprenderás a descubrir qué une a varios conjuntos de datos, a combinarlos y
 a convertir una conexión en una pregunta de investigación.*

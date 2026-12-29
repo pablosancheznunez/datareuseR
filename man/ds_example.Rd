@@ -11,14 +11,13 @@ ds_example(name = NULL)
 }
 \value{
 A character string with the path of the file or, without \code{name}, a
-  character vector with the names of the examples.
+character vector with the names of the examples.
 }
 \description{
 \code{"loans"} is a table of loans of an invented university library, with
 problems left on purpose: names, e-mail addresses, degrees with very few
 students, telephone numbers in the remarks, dates in two formats and codes
 without explanation. All the people are invented.
-
 }
 \examples{
 ds_example()

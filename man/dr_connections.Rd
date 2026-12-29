@@ -48,5 +48,5 @@ dr_connections(j$data)
 }
 \seealso{
 \code{\link[=dr_relations]{dr_relations()}} for all the pairs of a dataset, with their tests;
-  \code{\link[=dr_plot_connections]{dr_plot_connections()}} to draw them.
+\code{\link[=dr_plot_connections]{dr_plot_connections()}} to draw them.
 }

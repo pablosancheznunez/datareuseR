@@ -8,8 +8,8 @@ dr_clean_csv(
   path,
   file = NULL,
   decimal = c("auto", ",", "."),
-  na = c("n.d.", "n.d", "nd", "n/d", "s/d", "n.a.", "na", "n/a", "-", "--", ".",
-    "..", "...", "nan", "none", "null"),
+  na = c("n.d.", "n.d", "nd", "n/d", "s/d", "n.a.", "na", "n/a", "-", "--", ".", "..",
+    "...", "nan", "none", "null"),
   simple_names = TRUE,
   drop_totals = TRUE
 )
@@ -40,7 +40,7 @@ Fixes the problems that \code{\link[=dr_check_csv]{dr_check_csv()}} reports and 
 done, so that the cleaning can be explained and repeated: converts the
 text to UTF-8, detects the separator, simplifies and completes column
 names, skips titles above the table and notes under it, removes empty rows and columns,
-removes a final row of totals, spaces between thousands and \code{\%} signs,
+removes a final row of totals, spaces between thousands and \verb{\%} signs,
 turns codes for missing data into \code{NA} in numeric columns, and converts
 numbers written with thousands separators or decimal commas.
 }

@@ -14,35 +14,37 @@ ds_metadata(
 }
 \arguments{
 \item{data}{The data that will be shared: a data frame or the result of
-  \code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
+\code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
 
 \item{record}{Result of \code{\link[=ds_record]{ds_record()}}.}
 
 \item{variables}{Result of \code{\link[=ds_variables]{ds_variables()}}; by default, one without
-  meanings.}
+meanings.}
 
 \item{format}{\code{"dcat"}, \code{"datacite"} or \code{"schema"}.}
 
-\item{lang}{\code{"en"} or \code{"es"}.}
+\item{lang}{Language in which the description is written, \code{"en"} or
+\code{"es"}.}
 }
 \value{
 A character string with the metadata in the format chosen, ready to be
-  written to a file.
+written to a file.
 }
 \description{
 Writes the description of the dataset in one of three standards:
-* \code{"dcat"}: DCAT-AP 3, for open data catalogues such as data.europa.eu, as
-  JSON-LD;
-* \code{"datacite"}: DataCite 4, for the repositories that give a DOI, as XML;
-* \code{"schema"}: schema.org, for search engines, as JSON-LD to be placed in
-  the web page of the dataset.
+\itemize{
+\item \code{"dcat"}: DCAT-AP 3, for open data catalogues such as data.europa.eu, as
+JSON-LD;
+\item \code{"datacite"}: DataCite 4, for the repositories that give a DOI, as XML;
+\item \code{"schema"}: schema.org, for search engines, as JSON-LD to be placed in
+the web page of the dataset.
+}
 }
 \details{
 What is not known is left out, never invented. The DOI is given by the
 repository: until it is written in the record, the DataCite file does not
 have the identifier that this standard requires. The addresses of the files
 in DCAT-AP are relative, that is, next to the metadata.
-
 }
 \examples{
 d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))

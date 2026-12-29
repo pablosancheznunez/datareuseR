@@ -3,8 +3,8 @@
 Dos sesiones, en grupos de dos o tres. No hace falta programar.
 Los datos son inventados: préstamos de una biblioteca universitaria.
 
-La [aplicación](https://pablosancheznunez.com/datareuseR/app/), tiene dos partes, «Compartir» y
-«Reutilizar». Funciona en el navegador, sin instalar nada, y tarda medio minuto en abrirse.
+La [aplicación](https://pablosancheznunez.com/datareuseR/app/) tiene dos partes, «Reutilizar datos» y
+«Compartir tus datos». Funciona en el navegador, sin instalar nada, y tarda medio minuto en abrirse.
 El trabajo no se guarda solo: pulsad «Guardar para seguir después» antes de cerrar la pestaña y
 conservad ese archivo, porque os hará falta en la segunda sesión.
 
@@ -25,21 +25,21 @@ Para dudas: datos@example.org.
 
 ## Sesión 1. Compartir
 
-1. En «Compartir», pulsa «Usar el ejemplo». ¿Por qué salen en rojo las 200 personas?
-2. **Proteger.** Lee los textos de `observaciones`: ¿se pueden compartir? Quita o
-   cambia las columnas que identifican. Después prueba al menos dos maneras
-   distintas de reducir las figuras rojas. Apunta en cada una cuántas personas
-   destacan, cuántas filas quedan y qué columnas pierden detalle.
-3. **Describir.** Con lo que sabéis de los datos, escribe la descripción y el
-   significado de cada columna tal como ha quedado. En «Qué tener en cuenta», di qué
-   ha cambiado la protección. Pon el periodo, el tema, el idioma y vuestros nombres
-   (o unos inventados). Elige una licencia.
-4. **Entregar.** Revisa la lista y abre los tres archivos de metadatos. Busca el título,
+1. En «Compartir tus datos», pulsad «Usar el ejemplo». ¿Por qué salen en rojo las 200 personas?
+2. **Proteger.** Leed los textos de `observaciones`: ¿se pueden compartir? Quitad o
+   cambiad las columnas que identifican. Después probad al menos dos maneras
+   distintas de reducir las figuras rojas. Apuntad en cada una cuántas personas
+   son fáciles de reconocer, cuántas filas quedan y qué columnas pierden detalle.
+3. **Describir.** Con lo que sabéis de los datos, escribid la descripción y el
+   significado de cada columna tal como ha quedado. En «Qué tener en cuenta», decid qué
+   ha cambiado la protección. Poned el periodo, el tema, el idioma y vuestros nombres
+   (o unos inventados). Elegid una licencia.
+4. **Descargar.** Repasad la lista y abrid los tres archivos de metadatos. Buscad el título,
    la licencia y las fechas en los tres: ¿cómo los llama cada estándar?
-5. **Revisar.** Recorre los principios FAIR. ¿Cuáles dependen de vosotros y cuáles
-   del repositorio? Vuelve a «Describir», no permitas usos comerciales y mira otra vez
-   «Entregar»: ¿qué pasa con las estrellas y qué pasa con FAIR? Después deja la
-   licencia que prefieras, descarga la carpeta definitiva y guarda el trabajo.
+5. **Comparar con FAIR.** En esa misma página están los principios FAIR. ¿Cuáles dependen de vosotros y cuáles
+   del repositorio? Volved a «Describir», no permitáis usos comerciales y mirad otra vez
+   «Descargar»: ¿qué pasa con las estrellas y qué pasa con FAIR? Después dejad la
+   licencia que prefiráis, descargad la carpeta definitiva y guardad el trabajo.
 
 **Se entrega:** el archivo ZIP y media página que responda:
 
@@ -52,7 +52,7 @@ Para dudas: datos@example.org.
 1. Intercambiad las carpetas. No habléis con quienes las prepararon.
 2. Descomprimid la carpeta y leed `README.md` antes de abrir los datos. Se abre con
    cualquier editor de texto, como el Bloc de notas.
-3. Abrid `datos.csv` en «Reutilizar» y responded:
+3. Abrid `datos.csv` en «Reutilizar datos» y responded:
    - ¿Qué materias se prestan más en cada titulación? En «Grupos», agrupad por
      `titulacion` y por `materia`, y resumid «Número de filas».
    - ¿Cómo cambian los préstamos a lo largo del curso? En «Evolución», elegid
@@ -63,7 +63,7 @@ Para dudas: datos@example.org.
 5. Apuntad todo lo que no se entienda o no se pueda responder, y si se debe a la
    documentación o a la protección.
 6. Devolved las notas. Cada grupo corrige su carpeta y la entrega de nuevo. Para seguir
-   donde estabais, abrid en «Compartir» el archivo del trabajo guardado.
+   donde estabais, abrid en «Compartir tus datos» el archivo del trabajo guardado.
 
 ## Evaluación propuesta
 

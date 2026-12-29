@@ -17,14 +17,13 @@ ds_variables(data, meaning = NULL, unit = NULL, lang = c("en", "es"))
 }
 \value{
 A data frame with \code{variable}, \code{meaning}, \code{unit}, \code{kind}, \code{values},
-  \code{with_data} and \code{without_data}.
+\code{with_data} and \code{without_data}.
 }
 \description{
 Prepares the table that explains each variable. The kind, the values and
 the missing data come from the data; the meaning and the unit only you can
 write. Values are only listed for categories and numbers, never for codes
 or free text.
-
 }
 \examples{
 d <- data.frame(loans = c(3, 8, NA), type = c("a", "b", "a"))

@@ -1,7 +1,7 @@
 Package: datareuseR
 Type: Package
 Title: Learn to Work with Data: Reuse Any Dataset and Share Your Own
-Version: 1.2.5
+Version: 1.2.6
 Authors@R: 
     c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506")),
@@ -35,4 +35,4 @@ Suggests: curl, ggplot2, haven, knitr, nanoparquet, readODS, readxl, rmarkdown,
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.1
+Config/roxygen2/version: 8.1.1

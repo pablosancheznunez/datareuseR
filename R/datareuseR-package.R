@@ -23,7 +23,7 @@
 #'   [dr_chart_export()] and [dr_openrefine()].
 #' * **Cite and repeat** - [dr_cite()], [dr_codebook()],
 #'   [dr_licence_compatible()] and [dr_replication()].
-#' * **Share your own data** - [ds_privacy()] and [ds_protect()] for the people
+#' * **Share your data** - [ds_privacy()] and [ds_protect()] for the people
 #'   in them, [ds_variables()] and [ds_record()] to describe them, and
 #'   [ds_package()] for a folder ready to deposit. [dr_app()] does the same
 #'   without code. No tool can promise that data are anonymous.

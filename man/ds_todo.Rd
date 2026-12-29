@@ -8,23 +8,22 @@ ds_todo(data, record, variables = NULL, lang = c("en", "es"))
 }
 \arguments{
 \item{data}{The data that will be shared: a data frame or the result of
-  \code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
+\code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
 
 \item{record}{Result of \code{\link[=ds_record]{ds_record()}}.}
 
 \item{variables}{Result of \code{\link[=ds_variables]{ds_variables()}}; by default, one without
-  meanings.}
+meanings.}
 
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
 \value{
 A data frame with \code{item}, \code{state} (\code{"done"}, \code{"missing"} or
-  \code{"check"}), \code{label} and \code{detail}.
+\code{"check"}), \code{label} and \code{detail}.
 }
 \description{
 Goes through what a dataset needs before it is shared. It gives no mark:
 it says what is done, what is missing and what only a person can check.
-
 }
 \examples{
 d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))

@@ -81,5 +81,5 @@ En grupos. Para cada caso, decid si se puede hacer, qué pregunta lo resuelve y 
    mental.
 6. Quieres unir unos datos CC BY-NC con otros CC BY-SA y publicar el resultado.
 
-**Para terminar:** abre el ejemplo de «Compartir», en la [aplicación](https://pablosancheznunez.com/datareuseR/app/), y contesta las tres preguntas para esos
+**Para terminar:** abre el ejemplo de «Compartir tus datos», en la [aplicación](https://pablosancheznunez.com/datareuseR/app/), y contesta las tres preguntas para esos
 datos. ¿En qué paso de la aplicación se trabaja cada una?

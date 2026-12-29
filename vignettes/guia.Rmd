@@ -13,10 +13,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ::: {lang="es"}
 
-Con `datareuseR` puedes aprender qué cuentan los datos y con qué conectan: un archivo tuyo,
-un enlace, un DOI u otro identificador persistente. Acompaña todo el trabajo, desde
-abrirlos hasta combinarlos, analizarlos, citarlos y compartir el resultado. Esta guía
-sigue un caso completo.
+Con `datareuseR` puedes aprender a entender unos datos y a relacionarlos con otros. Los datos
+pueden estar en un archivo tuyo, o en internet, con un enlace, un DOI u otro identificador
+persistente. El paquete ayuda en todos los pasos: abrir los datos, limpiarlos, combinarlos,
+analizarlos, citarlos y compartirlos. Esta guía sigue un caso completo.
 
 ## Sin escribir código
 
@@ -26,9 +26,9 @@ dr_app("es")
 ```
 
 Se abre una aplicación en el navegador. Abre un archivo tuyo, pega un enlace o un DOI,
-o empieza con los datos de ejemplo. Cada columna es una pila de figuras, huecas donde
-faltan valores: pulsa una para dibujarla. En «Combinar» puedes traer todos los conjuntos
-que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
+o empieza con los datos de ejemplo. Cada pila de figuras es una columna de los datos, y las
+figuras huecas son valores que faltan: pulsa una pila para ver su gráfico. En «Combinar»
+puedes traer todos los conjuntos de datos que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
 Cada gráfico o tabla se puede añadir a un informe, que se guarda para Word con tus
 comentarios. En «Cita y código» está el código de R que repite lo que has hecho, útil
 para aprender y para que tu trabajo sea reproducible. Los archivos no salen de tu
@@ -58,7 +58,7 @@ desde ahí y di dónde está: la cita se conserva.
 r <- dr_reuse("10.4232/1.13560", "datos", file = "Descargas/encuesta.sav", lang = "es")
 ```
 
-El resto de la guía no necesita conexión. Usa tres conjuntos inventados que vienen con
+El resto de la guía no necesita conexión. Usa tres conjuntos de datos inventados que vienen con
 el paquete: préstamos de seis bibliotecas, habitantes de sus municipios y personal.
 
 ```{r}
@@ -85,7 +85,7 @@ tú lo decides con `decimal = ","` o `decimal = "."`.
 
 ## 3. Buscar conexiones y combinar
 
-¿Qué tienen en común estos tres conjuntos? `dr_connections()` compara los valores de
+¿Qué tienen en común estos tres conjuntos de datos? `dr_connections()` compara los valores de
 las columnas, no solo sus nombres, sin fijarse en mayúsculas ni tildes:
 
 ```{r, fig.width = 8, fig.height = 4.6}
@@ -216,7 +216,7 @@ cat(dr_cite(fuente, lang = "es", accessed = "2026-12-24"))
 
 Con `style = "bibtex"` sirve para Zotero, Mendeley o LaTeX.
 
-## 7. Compartir el trabajo
+## 7. Preparar una carpeta para repetir el estudio
 
 `dr_codebook()` escribe el diccionario de datos, y `dr_replication()` prepara
 una carpeta con todo lo necesario para comprobar o repetir el estudio, lista
@@ -234,10 +234,10 @@ list.files(estudio, recursive = TRUE)
 No sube nada a internet. Avisa si las licencias no encajan o si puede haber
 datos personales: revisa la carpeta antes de publicarla.
 
-## 8. Compartir datos tuyos
+## 8. Compartir tus datos
 
 Si los datos son tuyos y hay personas en ellos, abre `dr_app("es")`, o su
-[versión web](https://pablosancheznunez.com/datareuseR/app/), y elige «Compartir». Ayuda a protegerlas, a explicar cada
+[versión web](https://pablosancheznunez.com/datareuseR/app/), y elige «Compartir tus datos». Ayuda a protegerlas, a explicar cada
 columna y a preparar una carpeta para depositar. Con código, primero se mira quién se podría reconocer:
 
 ```{r}
@@ -247,7 +247,7 @@ ds_privacy(personas, id = "carne", lang = "es")
 
 Quitar los nombres no basta: el año de nacimiento, el código postal y la titulación
 señalan a todas las personas. Aquí se quita lo que identifica, se da menos detalle en el
-resto y se eliminan las filas de quien todavía destaca:
+resto y se eliminan las filas de quien todavía es fácil de reconocer:
 
 ```{r}
 p <- ds_protect(personas, id = "carne", remove = c("nombre", "correo", "observaciones"), code = "carne",

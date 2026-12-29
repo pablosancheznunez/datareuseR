@@ -29,43 +29,42 @@ ds_record(
 \item{description}{What the data are and what each row is.}
 
 \item{creators}{Names of the authors: \code{"Surname, Name"} for a person, with
-  the ORCID in brackets if you know it, and without comma for an
-  organisation.}
+the ORCID in brackets if you know it, and without comma for an
+organisation.}
 
 \item{publisher, contact}{Who publishes the data and who answers questions.}
 
 \item{date}{Date of this version.}
 
 \item{period, place}{What time and place the data cover. Dates such as
-  \code{"2025-09 / 2026-06"} or \code{"2023-2025"} can also go to the metadata.}
+\code{"2025-09 / 2026-06"} or \code{"2023-2025"} can also go to the metadata.}
 
 \item{source}{How the data were obtained and prepared.}
 
 \item{limits}{What someone should know before using them: gaps, changes of
-  method, uses for which they are not suitable.}
+method, uses for which they are not suitable.}
 
 \item{keywords}{Keywords.}
 
 \item{licence}{Identifier: \code{"CC0-1.0"}, \code{"CC-BY-4.0"}, \code{"CC-BY-SA-4.0"} or
-  \code{"CC-BY-NC-4.0"}. See \code{\link[=ds_licence]{ds_licence()}}.}
+\code{"CC-BY-NC-4.0"}. See \code{\link[=ds_licence]{ds_licence()}}.}
 
 \item{theme}{Codes of the European data themes, such as \code{"EDUC"} (education,
-  culture and sport) or \code{"SOCI"} (population and society).}
+culture and sport) or \code{"SOCI"} (population and society).}
 
 \item{language}{Language of the data, such as \code{"es"} or \code{"en"}.}
 
 \item{url, doi}{Address of the page of the dataset and its DOI, if it
-  already has them.}
+already has them.}
 }
 \value{
 A list of class \code{ds_record} with one element for each argument, checked
-  and in a common form: text without spaces around, the date as
-  year-month-day, and the DOI without its address.
+and in a common form: text without spaces around, the date as
+year-month-day, and the DOI without its address.
 }
 \description{
 Keeps the description in one place, so that the readme file and the folder
 use the same.
-
 }
 \examples{
 ds_record("Loans of a university library, 2025-2026",

@@ -200,10 +200,10 @@ dr_replication(dir, d, title = "Loans and size of the libraries", authors = "A. 
 list.files(dir, recursive = TRUE)
 ```
 
-## 6. Share your own data
+## 6. Share your data
 
 If the data are yours and there are people in them, start with `dr_app()`, or its
-[web version](https://pablosancheznunez.com/datareuseR/app/), and choose "Share". It helps to protect them, to explain
+[web version](https://pablosancheznunez.com/datareuseR/app/), and choose "Share your data". It helps to protect them, to explain
 each column and to prepare a folder to deposit. In code, first look at who could be recognised:
 
 ```{r}
@@ -213,7 +213,7 @@ ds_privacy(people, id = "carne")
 
 Removing the names is not enough: year of birth, postcode and degree single everybody out.
 Here, what identifies is removed, the rest is given with less detail, and the rows of those
-who still stand out are dropped:
+who are still easy to recognise are dropped:
 
 ```{r}
 p <- ds_protect(people, id = "carne", remove = c("nombre", "correo", "observaciones"), code = "carne",

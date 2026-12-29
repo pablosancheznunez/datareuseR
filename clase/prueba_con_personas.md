@@ -15,16 +15,16 @@ los ordenadores.
 
 Léelas de una en una, sin decir qué botón usar.
 
-**En la [aplicación](https://pablosancheznunez.com/datareuseR/app/), parte «Compartir»**
+**En la [aplicación](https://pablosancheznunez.com/datareuseR/app/), parte «Compartir tus datos»**
 
 1. Abre el ejemplo. ¿Qué significan las figuras rojas?
 2. ¿Hay algo en las observaciones que no compartirías?
-3. Haz que no destaque nadie. ¿Qué han perdido los datos?
+3. Haz que nadie sea fácil de reconocer. ¿Qué han perdido los datos?
 4. Explica qué significa la columna `tipo_usuario` y elige una licencia.
 5. Guarda el trabajo, cierra la pestaña y vuelve a donde estabas.
 6. Descarga la carpeta. ¿Qué falta para poder publicarla?
 
-**En la parte «Reutilizar»**
+**En la parte «Reutilizar datos»**
 
 7. Abre los datos de esa carpeta. ¿Cómo cambian los préstamos durante el curso?
 8. Comprueba si hay algún préstamo anterior a octubre de 2025.

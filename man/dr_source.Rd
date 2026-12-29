@@ -28,7 +28,7 @@ dr_source(
 
 \item{date}{Date or year of publication or last update.}
 
-\item{doi}{Optional DOI, with or without \code{https://doi.org/}.}
+\item{doi}{Optional DOI, with or without \verb{https://doi.org/}.}
 
 \item{format}{Format of the file; by default, from its extension.}
 

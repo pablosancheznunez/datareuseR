@@ -17,24 +17,24 @@ ds_privacy(
 \item{data}{A data frame.}
 
 \item{id}{Name of the column that says who each row is about. Without it,
-  each row is taken as a different person.}
+each row is taken as a different person.}
 
 \item{quasi}{Names of the columns that may identify when combined; \code{NULL}
-  uses the suggested ones, and \code{character()} none.}
+uses the suggested ones, and \code{character()} none.}
 
 \item{sensitive}{Names of the columns with private matters; \code{NULL} uses the
-  suggested ones.}
+suggested ones.}
 
 \item{k}{Smallest acceptable group. Five is usual, but it is a decision,
-  not a rule.}
+not a rule.}
 
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
 \value{
 A list of class \code{ds_privacy} with \code{columns} (what each one seems to
-  be and why), \code{people}, \code{exposed} (people in small groups), \code{smallest},
-  \code{same} (people in larger groups where everybody shares the private
-  value), and \code{groups} (combinations and people in each one).
+be and why), \code{people}, \code{exposed} (people in small groups), \code{smallest},
+\code{same} (people in larger groups where everybody shares the private
+value), and \code{groups} (combinations and people in each one).
 }
 \description{
 Looks for columns that identify somebody directly (names, e-mail addresses,
@@ -46,16 +46,15 @@ may be recognised by someone who knows those details.
 \details{
 The columns are suggested from their names and values, and the list may be
 incomplete. A result without small groups does not make the data anonymous.
-
-}
-\references{
-Sweeney, L. (2002). k-anonymity: a model for protecting privacy.
-  International Journal of Uncertainty, Fuzziness and Knowledge-Based
-  Systems, 10(5), 557-570. \doi{10.1142/S0218488502001648}
 }
 \examples{
 d <- ds_read(ds_example("loans"))
 p <- ds_privacy(d, id = "carne")
 p
 head(p$groups)
+}
+\references{
+Sweeney, L. (2002). k-anonymity: a model for protecting privacy.
+International Journal of Uncertainty, Fuzziness and Knowledge-Based
+Systems, 10(5), 557-570. \doi{10.1142/S0218488502001648}
 }

@@ -44,5 +44,5 @@ cat(dr_cite(s))
 }
 \seealso{
 \code{\link[=dr_reuse]{dr_reuse()}} accepts the same addresses and does everything in one
-  step; \code{\link[=dr_source]{dr_source()}} describes a dataset by hand.
+step; \code{\link[=dr_source]{dr_source()}} describes a dataset by hand.
 }

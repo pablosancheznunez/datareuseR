@@ -2,18 +2,18 @@
 % Please edit documentation in R/share-package.R
 \name{ds_readme}
 \alias{ds_readme}
-\title{Write the readme file }
+\title{Write the readme file}
 \usage{
 ds_readme(data, record, variables = NULL, lang = c("en", "es"))
 }
 \arguments{
 \item{data}{The data that will be shared: a data frame or the result of
-  \code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
+\code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
 
 \item{record}{Result of \code{\link[=ds_record]{ds_record()}}.}
 
 \item{variables}{Result of \code{\link[=ds_variables]{ds_variables()}}; by default, one without
-  meanings.}
+meanings.}
 
 \item{lang}{\code{"en"} or \code{"es"}.}
 }
@@ -22,11 +22,10 @@ A character vector with the text in Markdown, one element for each line.
 }
 \description{
 Write the readme file
-
 }
 \examples{
 d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))
 r <- ds_record("Loans of a library", description = "Each row is a year.",
                creators = "Ana Ejemplo", licence = "CC-BY-4.0")
-cat(ds_readme(d, r), sep = "\\n")
+cat(ds_readme(d, r), sep = "\n")
 }

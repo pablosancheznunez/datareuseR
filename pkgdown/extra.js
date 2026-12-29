@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       });
       var out = people[level].g.reduce(function (a, z) { return a + (z[0] < 5 ? z[0] * z[1] : 0); }, 0);
-      var words = t(out + " of 200 people stand out", "Destacan " + out + " de 200 personas");
+      var words = t(out + " of 200 people are easy to recognise", out + " de 200 personas son fáciles de reconocer");
       write(4, 434, words, "big");
       document.getElementById("v-said").textContent = words;
     },
@@ -181,7 +181,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   // The words that the site builder writes only in English.
   var words = {
-    "Use open data": "Usar datos abiertos", "Share your own": "Compartir los propios", "Learn": "Aprender", "Reference": "Funciones",
+    "Reuse data": "Reutilizar datos", "Share your data": "Compartir tus datos", "Learn": "Aprender", "Reference": "Funciones",
     "A complete example": "Un caso completo, en inglés", "Guía en español": "Un caso completo", "Exercises with solutions (Spanish)": "Ejercicios con soluciones", "What changed in each version": "Cambios de cada versión, en inglés",
     "Links": "Enlaces", "Browse source code": "Ver el código", "Report a bug": "Avisar de un error", "Open the application": "Abrir la aplicación",
     "License": "Licencia", "Full license": "Licencia completa", "+ file": "+ archivo", "Community": "Comunidad", "Contributing guide": "Cómo colaborar", "Code of conduct": "Código de conducta",

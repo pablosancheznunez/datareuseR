@@ -10,12 +10,12 @@ ds_read(path, sheet = NULL)
 \item{path}{File ending in \code{.csv}, \code{.tsv}, \code{.txt}, \code{.xlsx} or \code{.xls}.}
 
 \item{sheet}{Name or number of the Excel sheet; by default, the first one
-  that holds a table. See \code{\link[=ds_sheets]{ds_sheets()}}.}
+that holds a table. See \code{\link[=ds_sheets]{ds_sheets()}}.}
 }
 \value{
 A data frame with the rows and columns of the table: numbers for the
-  columns with plain numbers, and text for the others. The attribute \code{title}
-  holds what was written above the table, if anything.
+columns with plain numbers, and text for the others. The attribute \code{title}
+holds what was written above the table, if anything.
 }
 \description{
 Opens delimited text and Excel files. Values are kept as they are written:
@@ -26,7 +26,6 @@ become numeric, also when they are written with a decimal comma.
 \details{
 A title above the table is not part of the data: it is left out, and kept in
 the attribute \code{title}.
-
 }
 \examples{
 d <- ds_read(ds_example("loans"))

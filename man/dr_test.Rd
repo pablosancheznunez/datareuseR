@@ -47,7 +47,6 @@ explains the result in words.
 }
 \details{
 The test depends on what is compared:
-
 \itemize{
 \item A number in two groups: Welch's t-test, or Mann-Whitney. With \code{id}, when the
 same things are in both groups: paired t-test, or Wilcoxon.

@@ -8,12 +8,12 @@ ds_package(data, record, variables = NULL, path, lang = c("en", "es"))
 }
 \arguments{
 \item{data}{The data that will be shared: a data frame or the result of
-  \code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
+\code{\link[=ds_protect]{ds_protect()}}, whose changes are then explained too.}
 
 \item{record}{Result of \code{\link[=ds_record]{ds_record()}}.}
 
 \item{variables}{Result of \code{\link[=ds_variables]{ds_variables()}}; by default, one without
-  meanings.}
+meanings.}
 
 \item{path}{A new or empty folder, or a file ending in \code{.zip}.}
 
@@ -26,7 +26,6 @@ A character vector with the names of the files written, invisibly.
 Writes the data (CSV, UTF-8), the table of variables, the readme file, the
 licence and the metadata (see \code{\link[=ds_metadata]{ds_metadata()}}), in a new folder or in a ZIP file. If something is still
 missing, it warns but writes the files: the decision is yours.
-
 }
 \examples{
 d <- data.frame(year = 2023:2025, loans = c(310, 295, 340))

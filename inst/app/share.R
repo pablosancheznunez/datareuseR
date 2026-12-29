@@ -1,4 +1,4 @@
-# The part of the application to share data: protect, describe and deliver.
+# The part of the application to share data: protect, describe and download.
 # app.R reads this file in an environment of its own.
 source("share_words.R", local = TRUE, encoding = "UTF-8")
 

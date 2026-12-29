@@ -1,13 +1,14 @@
 #' Use the package without writing code
 #'
-#' Opens an application in the browser to search for open data, study the
-#' datasets of a topic as a whole, choose one of them or a file of your own, review it, draw charts and save the results:
-#' clean data, tables for Word or Excel, charts, report, citation, and the R
-#' code that repeats the work.
+#' Opens an application in the browser to work with a file, or with the dataset
+#' behind a link or a persistent identifier: review and clean it, combine it
+#' with others, draw charts, test differences and save the results. These are
+#' the clean data, tables for Word or Excel, charts, a report, the citation and
+#' the R code that repeats the work.
 #'
-#' It has two parts: "Reuse", for data that already exist, and "Share", which
-#' protects the people in your own data, describes them and delivers a folder
-#' that others can reuse.
+#' It has two parts: "Reuse data", for data that already exist, and "Share your
+#' data", which helps to protect the people in data of your own, to describe
+#' them and to download a folder that others can reuse.
 #'
 #' It runs on your computer: your files are not sent anywhere. It needs the
 #' package 'shiny'.
