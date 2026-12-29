@@ -1,3 +1,11 @@
+# datareuseR 1.2.5
+
+* Files that are not UTF-8 are also read well when they come from Central Europe, Greece,
+  Bulgaria or MS-DOS. Before, all were taken as Western: "Wrocław" became "Wroc³aw". The
+  log says which encoding was recognised. Those of the Baltic countries are not recognised yet.
+* One broken letter in a UTF-8 file no longer spoils all the others.
+* A comma in the title above a table is no longer taken as the separator.
+
 # datareuseR 1.2.4
 
 * `dr_reuse()`, `dr_example()` and `ds_example()` say what they expect when they are given

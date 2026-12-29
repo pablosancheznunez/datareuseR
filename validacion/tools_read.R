@@ -13,7 +13,7 @@ known <- function(p) K[[basename(p)]]
 tools <- c(tools, list(
   expert_read.csv = function(p) { k <- known(p); utils::read.csv(p, sep = k$sep, dec = k$dec, fileEncoding = if (k$enc == "UTF-8") "UTF-8-BOM" else k$enc) },
   expert_read_delim = function(p) { k <- known(p); readr::read_delim(p, delim = k$sep, locale = readr::locale(decimal_mark = k$dec, grouping_mark = if (k$dec == ",") "." else ",", encoding = k$enc), show_col_types = FALSE, progress = FALSE) },
-  expert_fread = function(p) { k <- known(p); data.table::fread(p, sep = k$sep, dec = k$dec, encoding = if (k$enc == "UTF-8") "UTF-8" else "Latin-1", showProgress = FALSE) }))
+  expert_fread = function(p) { k <- known(p); data.table::fread(p, sep = k$sep, dec = k$dec, encoding = if (k$enc == "UTF-8") "UTF-8" else if (k$enc == "windows-1252") "Latin-1" else "unknown", showProgress = FALSE) }))
 f <- f[basename(f) %in% names(K)]
 for (p in f) for (t in names(tools)) {
   s <- proc.time()[3]

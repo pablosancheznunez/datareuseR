@@ -3,10 +3,14 @@ import csv,json,io,os,re,sys,collections,statistics as st,unicodedata
 csv.field_size_limit(10**8)
 F=sys.argv[1]; MISS={"","n.d.","n.d","nd","n/d","s/d","n.a.","na","n/a","-","--",".","..","...","nan","none","null"}
 EU=re.compile(r"^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$"); EN=re.compile(r"^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$")
-def text(b):
+OLD={**dict.fromkeys("cz sk pl hr si ro hu".split(),"cp1250"),"gr":"cp1253","bg":"cp1251",**dict.fromkeys("lt lv ee".split(),"cp1257")}
+def text(b,country=""):
     if b[:2]==b"\xff\xfe": return b[2:].decode("utf-16le"),"UTF-16"
     try: return b.decode("utf-8-sig"),"UTF-8"
     except UnicodeDecodeError: pass
+    if country in OLD:
+        try: return b.decode(OLD[country]),"Windows-"+OLD[country][2:]
+        except UnicodeDecodeError: pass
     try: return b.decode("cp1252"),"Windows-1252"
     except UnicodeDecodeError: return b.decode("latin1"),"Windows-1252"
 def grid(t):
@@ -22,7 +26,7 @@ key=lambda x:re.sub(r"[\W_]","","".join(c for c in unicodedata.normalize("NFKD",
 def truth(p):
     b=open(p,"rb").read()
     if not b.strip() or b[:4]==b"PK\3\4" or b[:2]==b"\x1f\x8b" or re.match(rb"\s*(\xef\xbb\xbf)?\s*[<{\[]",b): return None
-    t,enc=text(b); g,s=grid(t); g=[[sp(c) for c in r] for r in g if any(c.strip() for c in r)]
+    t,enc=text(b,re.split(r"[_.]",os.path.basename(p))[-2]); g,s=grid(t); g=[[sp(c) for c in r] for r in g if any(c.strip() for c in r)]
     if len(g)<2: return None
     n=[sum(c!="" for c in r) for r in g]; med=st.median(n)
     if med<2 and max(n)<2: return None

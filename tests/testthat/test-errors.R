@@ -102,3 +102,39 @@ test_that("dr_reuse() and the examples say what they expect", {
   expect_error(dr_example(c("loans_csv", "towns_csv")), "Unknown example")
   expect_error(ds_example(1), "Unknown example")
 })
+
+test_that("the letters of other countries are read, whatever the old encoding", {
+  old <- function(x, enc) {
+    f <- tempfile(fileext = ".csv")
+    writeBin(iconv(paste0(paste(x, collapse = "\n"), "\n"), "UTF-8", enc, toRaw = TRUE)[[1]], f)
+    f
+  }
+  cases <- list(
+    CP1250 = c("Wroc\u0142aw", "Ksi\u0119\u017cycowa"), CP1250 = c("Op\u0107ina \u010cakovec", "Ra\u010dun"),
+    CP1250 = c("P\u0159\u00edli\u0161", "\u017elu\u0165ou\u010dk\u00fd"),
+    CP1253 = c("\u0391\u03b8\u03ae\u03bd\u03b1", "\u0394\u03ae\u03bc\u03bf\u03c2"),
+    CP1251 = c("\u0421\u043e\u0444\u0438\u044f", "\u0423\u0447\u0438\u043b\u0438\u0449\u0435"),
+    CP850 = c("s\u00e9par\u00e9", "Le\u00efla"),
+    CP1252 = c("Le\u00f3n", "Espa\u00f1a"), CP1252 = c("tr\u00e8s \u00e2g\u00e9e", "caff\u00e8"),
+    CP1252 = c("sm\u00f8rrebr\u00f8d", "F\u00e6r\u00f8erne"), CP1252 = c("S\u00e3o Jo\u00e3o", "popula\u00e7\u00e3o"),
+    CP1252 = c("Gr\u00f6\u00dfe", "5 m\u00b3"))
+  for (i in seq_along(cases)) {
+    f <- old(c("place,n", paste0(cases[[i]], ",", 1:2)), names(cases)[i])
+    for (read in list(dr_read, ds_read)) expect_equal(read(f)$place, cases[[i]])
+  }
+  log <- dr_clean_csv(old(c("place,n", "Wroc\u0142aw,1", "\u0141\u00f3d\u017a,2"), "CP1250"))$log
+  expect_match(log$detail[log$step == "encoding"], "Windows-1250")
+})
+
+test_that("a broken letter does not spoil the others", {
+  f <- tempfile(fileext = ".csv")
+  writeBin(c(charToRaw(enc2utf8("place,n\nLe\u00f3n \u00e1\u00e9\u00ed\u00f3\u00fa,1\nC\u00e1diz \u00e1\u00e9\u00ed\u00f3\u00fa,2\ncut ")),
+             as.raw(0xC3), charToRaw(",3\n")), f)
+  expect_equal(dr_read(f)$place, c("Le\u00f3n \u00e1\u00e9\u00ed\u00f3\u00fa", "C\u00e1diz \u00e1\u00e9\u00ed\u00f3\u00fa", "cut ?"))
+})
+
+test_that("a comma in the title is not taken as the separator", {
+  f <- file_of("Population of Eutin, town", "\"\"", "\"\";0-17;;18-24;", "Year;n;%;n;%",
+               sprintf("%d;%d;17,%d;%d;7,%d", 2000:2009, 100:109, 0:9, 50:59, 0:9), "\"\"", "Source: register")
+  expect_equal(ncol(dr_read(f)), 5)
+})

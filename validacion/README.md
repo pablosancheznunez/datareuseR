@@ -89,7 +89,13 @@ De los 142 con una tabla, y sin decirles nada, se leyeron bien del todo:
 Con el separador, los decimales y la codificación correctos, readr llegó a 121,
 `read.csv()` a 102 y `fread()` a 85. La mayoría de los fallos de `dr_read()` fueron letras
 de Europa central y del griego, que leía como si fueran occidentales. El programa que comprueba también se
-equivoca en algún archivo, como uno austriaco cuyo separador no reconoce.
+equivoca en algún archivo, como uno austriaco cuyo separador no reconoce, y cuenta como fallo
+que un teléfono se deje como texto. Esos errores no se han descontado.
+
+Después se corrigieron esas letras en la versión 1.2.5, que lee bien 134 de los 142. Esa
+cifra ya no es a ciegas: la que vale para comparar es 124. Los archivos, con su dirección, están en
+[files_new.csv](files_new.csv), y los resultados, en [files_new_result.csv](files_new_result.csv) y
+[files_new_result_expert.csv](files_new_result_expert.csv).
 
 **Cómo hay que leer esto.**
 

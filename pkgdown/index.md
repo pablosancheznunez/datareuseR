@@ -39,7 +39,7 @@
 <li lang="en"><code>data.table::fread()</code> warns, keeps two of the three libraries and turns one of the 15.230 into 15.23.</li><li lang="es"><code>data.table::fread()</code> avisa, se queda con dos de las tres bibliotecas y convierte uno de los 15.230 en 15,23.</li>
 <li lang="en"><code>dr_read()</code> reads the whole table and lists what it changed.</li><li lang="es"><code>dr_read()</code> lee la tabla entera y dice qué ha cambiado.</li>
 </ul>
-<p lang="en">With a tidy file, any of them will do.</p><p lang="es">Con un archivo ordenado, cualquiera sirve.</p>
+<p lang="en">On 142 public files chosen at random, <code>dr_read()</code> read 124 completely right; the next best, 94. With a tidy file, any of them will do.</p><p lang="es">De 142 archivos públicos elegidos al azar, <code>dr_read()</code> leyó 124 del todo bien; la siguiente, 94. Con un archivo ordenado, cualquiera sirve.</p>
 <a class="go" lang="en" href="https://github.com/pablosancheznunez/datareuseR/tree/main/validacion">See the comparison with real files (Spanish)</a><a class="go" lang="es" href="https://github.com/pablosancheznunez/datareuseR/tree/main/validacion">Ver la comparación con archivos reales</a>
 </div>
 <div>

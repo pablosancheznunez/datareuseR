@@ -40,8 +40,11 @@ dr_read(dr_example("bad_csv"))
 
 Without being told anything about it, `read.csv()` and `readr::read_delim()` stop with an
 error, and `data.table::fread()` warns, keeps two of the three rows and turns one of the 15.230 into
-15.23. `dr_read()` reads it all and keeps a list of what it changed. With a tidy file, any
-of them will do, and they are faster:
+15.23. `dr_read()` reads it all and keeps a list of what it changed.
+
+On 142 public files chosen at random, which the package had never seen, and without any
+other instruction, `dr_read()` read 124 completely right, `readr` 94, `data.table` 84 and
+`read.csv()` 68. With a tidy file any of them will do, and they are faster:
 [comparison with real files](validacion/README.md) (in Spanish).
 
 ## What you can do with it
