@@ -24,7 +24,7 @@ test_that("infinite values count as missing, and it is said", {
 
 test_that("paths are checked before using them", {
   d <- data.frame(a = 1:3)
-  for (f in list(dr_read, dr_clean_csv, dr_check_csv, ds_read, ds_sheets)) {
+  for (f in list(dr_read, dr_clean_csv, dr_check_csv)) {
     expect_error(f(d), "already open")
     expect_error(f(c("a", "b")), "one file")
     expect_error(f(tempdir()), "folder, not a file")
@@ -35,6 +35,4 @@ test_that("paths are checked before using them", {
   expect_error(dr_plot(d, "a", file = sub("csv$", "png", no)), "The folder does not exist")
   expect_error(dr_verify(d), "one folder")
   expect_error(dr_cite(d), "must come from")
-  expect_error(ds_record("Title", date = "yesterday"), "year-month-day")
-  expect_error(ds_variables(data.frame()), "no columns")
 })

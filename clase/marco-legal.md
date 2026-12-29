@@ -1,6 +1,6 @@
 # Marco legal
 
-*60 minutos. Aprenderás qué hay que mirar antes de compartir o reutilizar datos en España.*
+*60 minutos. Aprenderás qué hay que mirar antes de reutilizar datos, o de publicarlos, en España.*
 
 Explica las ideas y enlaza las leyes. En el BOE, el texto consolidado es siempre el vigente: si dice
 otra cosa que esta guía, vale el BOE. No es asesoramiento jurídico: en un caso real, consulta a la persona delegada de protección de datos de tu institución.
@@ -81,5 +81,5 @@ En grupos. Para cada caso, decid si se puede hacer, qué pregunta lo resuelve y 
    mental.
 6. Quieres unir unos datos CC BY-NC con otros CC BY-SA y publicar el resultado.
 
-**Para terminar:** abre el ejemplo de «Compartir tus datos», en la [aplicación](https://pablosancheznunez.com/datareuseR/app/), y contesta las tres preguntas para esos
-datos. ¿En qué paso de la aplicación se trabaja cada una?
+**Para terminar:** elegid un conjunto de datos público y pasadle la
+[hoja de verificación](https://pablosancheznunez.com/datareuseR/#checklist). ¿Qué puntos responden a cada una de las tres preguntas?

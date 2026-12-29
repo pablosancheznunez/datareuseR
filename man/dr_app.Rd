@@ -23,10 +23,6 @@ the clean data, tables for Word or Excel, charts, a report, the citation and
 the R code that repeats the work.
 }
 \details{
-It has two parts: "Reuse data", for data that already exist, and "Share your
-data", which helps to protect the people in data of your own, to describe
-them and to download a folder that others can reuse.
-
 It runs on your computer: your files are not sent anywhere. It needs the
 package 'shiny'.
 }

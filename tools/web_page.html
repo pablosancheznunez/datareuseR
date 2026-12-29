@@ -69,11 +69,10 @@ while the first time. It is only of the web: it is not part of the package. -->
     // Which parts are used, once per visit.
     new d.defaultView.MutationObserver(function () {
       if (d.querySelector(".band h1")) once("reuse-data");
-      if (d.querySelector("#share .cols")) once("share-data");
     }).observe(d.body, { childList: true, subtree: true });
     d.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest("a.shiny-download-link")) once(d.body.dataset.part === "share" ? "share-download" : "reuse-download");
-      if (e.target.closest && e.target.closest("details.learn summary, .learn summary, details.more summary")) once("explanation");
+      if (e.target.closest && e.target.closest("a.shiny-download-link")) once("reuse-download");
+      if (e.target.closest && e.target.closest("details.learn summary, .learn summary")) once("explanation");
     }, true);
   }
 
@@ -93,12 +92,10 @@ while the first time. It is only of the web: it is not part of the package. -->
     if (t > 90) $("ws").textContent = T.slow;
     var f = document.querySelector("iframe"), d = null;
     try { d = f && f.contentDocument; } catch (e) { d = null; }
-    if (!d || !d.querySelector("#modes button")) return;
+    if (!d || !d.querySelector("#go")) return;
     ready = true;
     var l = d.getElementById("lang");
     if (l && l.value !== L) { l.value = L; l.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); }
-    // The website has a link to each part.
-    if (/[?&]part=share(?:&|$)/.test(location.search)) d.defaultView.dr.set("nav", "share-home");
     $("ws").textContent = T.ready;
     listen(d);
     if (used) { $("wgo").hidden = false; $("wgo").focus(); } else setTimeout(function () { if (used) $("wgo").hidden = false; else enter(); }, 700);

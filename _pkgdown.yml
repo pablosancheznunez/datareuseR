@@ -14,28 +14,28 @@ template:
   opengraph:
     image:
       src: img/social.png
-      alt: "datareuseR: learn what any dataset can tell you, and what it connects to"
+      alt: "datareuseR: learn to reuse public data and documents"
 
 home:
-  title: "datareuseR: learn to work with data"
+  title: "datareuseR: learn to reuse public data"
   description: >
-    Learn to work with data: a teaching resource for reusing other people's data
-    with judgement and sharing your own data with care. In English and Spanish.
+    Learn to reuse public data and documents: open their tables, adapt them, combine them,
+    understand what they say and cite them well, knowing what their licence lets you do. In English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
 
 navbar:
   structure:
-    left: [reuse, share, learn, reference]
+    left: [app, check, learn, reference]
     right: [search, github]
   components:
-    reuse:
-      text: Reuse data
+    app:
+      text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
-    share:
-      text: Share your data
-      href: https://pablosancheznunez.com/datareuseR/app/?part=share
+    check:
+      text: Checklist
+      href: https://pablosancheznunez.com/datareuseR/#checklist
     learn:
       text: Learn
       menu:
@@ -60,7 +60,7 @@ reference:
     desc: Files, addresses and persistent identifiers.
     contents: [dr_read, dr_locate, dr_download, dr_source, dr_verify]
   - title: Prepare
-    contents: [dr_check_csv, dr_clean_csv, dr_validate]
+    contents: [dr_adapt, dr_check_csv, dr_clean_csv, dr_validate]
   - title: Connect and combine
     desc: What goes together in one or more datasets.
     contents: [dr_connections, dr_plot_connections, dr_combine, dr_join, dr_stack, dr_compare, dr_licence_compatible]
@@ -71,8 +71,5 @@ reference:
     contents: [dr_export, dr_ggplot, dr_chart_export, dr_openrefine]
   - title: Cite and repeat
     contents: [dr_cite, dr_codebook, dr_replication]
-  - title: Share your data
-    desc: Protect the people in them, describe them and download a folder that others can reuse.
-    contents: [ds_read, ds_sheets, ds_privacy, ds_protect, ds_variables, ds_record, ds_licence, ds_metadata, ds_readme, ds_package, ds_todo, ds_fair, ds_stars, ds_deposit, ds_example]
   - title: Licences, formats and examples
     contents: [dr_licences, dr_licence_normalise, dr_formats, dr_format_normalise, dr_example]

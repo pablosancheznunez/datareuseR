@@ -53,7 +53,8 @@ Contesta con lo que diga la página, sin suponer. Si no lo dice, apunta «no con
    sale con cada una.
 3. Elige tres candidatos y contesta las siete preguntas de cada uno.
 4. Quédate con uno y explica por qué descartas los otros.
-5. Ábrelo en «Reutilizar datos», en la [aplicación](https://pablosancheznunez.com/datareuseR/app/), con su enlace, su DOI o
+5. Compruébalo con la [hoja de verificación](https://pablosancheznunez.com/datareuseR/#checklist).
+6. Ábrelo en la [aplicación](https://pablosancheznunez.com/datareuseR/app/) con su enlace, su DOI o
    el archivo descargado. En «Revisión» y «Reglas», comprueba si es lo que prometía la página.
 
 **Se entrega:** la pregunta, la tabla con los tres candidatos y la cita del elegido.

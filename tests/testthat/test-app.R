@@ -39,6 +39,48 @@ test_that("the application combines, filters and writes code that repeats the wo
   })
 })
 
+test_that("the application adapts the data, and its code repeats every change", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
+    session$setInputs(lang = "en", sample = 1)
+    session$setInputs(nav = "filter")
+    session$setInputs(f_what = "value", f_col = "library", a_old = "Sur", a_new = "South", f_add = 1)
+    session$setInputs(f_what = "name", f_col = "library", a_name = "branch", f_add = 2)
+    session$setInputs(f_what = "rows", f_col = "branch", f_set = c("South", "Este"), f_add = 3)
+    session$setInputs(f_what = "sort", f_col = "loans", a_dir = "down", f_add = 4)
+    session$setInputs(f_what = "cols", a_cols = c("branch", "year", "loans"), f_add = 5)
+    session$setInputs(f_what = "move", f_col = "loans", a_after = "", f_add = 6)
+    expect_equal(names(dat()), c("loans", "branch", "year"))
+    expect_equal(nrow(dat()), 20)
+    expect_false(is.unsorted(-dat()$loans, na.rm = TRUE))
+    env <- new.env(parent = globalenv())
+    pdf(NULL)
+    on.exit(dev.off())
+    eval(parse(text = code()), env)
+    expect_equal(env$d, dat(), ignore_attr = TRUE)
+    # Mistakes are said, and nothing changes.
+    session$setInputs(f_what = "name", f_col = "loans", a_name = "year", f_add = 7)
+    expect_match(f_error(), "already a column")
+    session$setInputs(f_what = "value", f_col = "loans", a_old = "1", a_new = "2", f_add = 8)
+    expect_match(f_error(), "not in the column")
+    expect_length(st$filters, 6)
+    expect_match(paste(unlist(output$page), collapse = " "), "example data", fixed = TRUE)
+    # Without the new name, what depended on it goes too.
+    session$setInputs(f_del = 2)
+    expect_true("library" %in% names(dat()))
+    expect_false("branch" %in% names(dat()))
+    session$setInputs(f_clear = 1)
+    expect_equal(dim(dat()), c(60, 7))
+    # The licence says what may be done.
+    st$own <- st$sample <- FALSE
+    st$source <- list(licence = list(licence_id = "CC-BY-ND-4.0"))
+    expect_match(paste(unlist(rights_ui()), collapse = " "), "not publish a changed version")
+    st$source <- list(licence = list(licence_id = NA_character_))
+    expect_match(paste(unlist(rights_ui()), collapse = " "), "not recognised")
+  })
+})
+
 test_that("a dataset that cannot be read from the web keeps its citation", {
   skip_if_not_installed("shiny")
   ns <- asNamespace("datareuseR")
@@ -107,10 +149,12 @@ test_that("one can go home and come back without losing the work", {
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en")
     # Without data there is only the home page.
+    expect_no_match(paste(unlist(output$nav), collapse = " "), 'class="group"', fixed = TRUE)
     session$setInputs(nav = "chart")
     expect_equal(cur(), "home")
     session$setInputs(sample = 1)
     expect_equal(cur(), "review")
+    expect_match(paste(unlist(output$nav), collapse = " "), 'class="group"', fixed = TRUE)
     session$setInputs(nav = "code")
     expect_equal(cur(), "code")
     session$setInputs(nav = "home")
@@ -118,26 +162,6 @@ test_that("one can go home and come back without losing the work", {
     expect_match(paste(unlist(output$page), collapse = " "), "Go back to", fixed = TRUE)
     session$setInputs(nav = "review")
     expect_equal(nrow(dat()), 60)
-  })
-})
-
-test_that("reusing and sharing keep their own work in one application", {
-  skip_on_cran()
-  skip_if_not_installed("shiny")
-  shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
-    session$setInputs(lang = "en", sample = 1, nav = "table")
-    session$setInputs(nav = "share-describe")
-    # Without data to share, its steps cannot be opened.
-    expect_equal(mode(), "reuse")
-    session$setInputs(nav = "share-home")
-    expect_equal(c(mode(), sharing$step()), c("share", "home"))
-    expect_match(paste(unlist(output$nav), collapse = " "), "1 Protect", fixed = TRUE)
-    session$setInputs(share_sample = 1)
-    expect_equal(c(mode(), sharing$step()), c("share", "protect"))
-    expect_equal(nrow(dat()), 60)
-    session$setInputs(nav = "table")
-    expect_equal(c(mode(), cur(), sharing$step()), c("reuse", "table", "protect"))
-    expect_match(paste(unlist(output$modes), collapse = " "), "share-protect", fixed = TRUE)
   })
 })
 

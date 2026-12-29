@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   var field = document.getElementById("v-field");
   if (!field) return;
-  var root = document.documentElement, N = 200, YEL = "#f3ff7a", marks = [], now = "open", level = 0, said = {};
+  var root = document.documentElement, N = 200, YEL = "#f3ff7a", marks = [], now = "open", said = {};
   function el(tag, at, parent, text) {
     var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (var k in at) e.setAttribute(k, at[k]);
@@ -16,25 +16,18 @@ document.addEventListener("DOMContentLoaded", function () {
   function t(en, es) { return lang === "es" ? es : en; }
   for (var i = 0; i < N; i++) {
     var g = el("g", { "class": "m" }, all);
-    marks.push({ g: g, head: el("circle", { r: 0 }, g), box: el("rect", {}, g) });
+    marks.push({ g: g, box: el("rect", {}, g) });
   }
-  // One mark: its place, size and colour; hollow, or with the head of a person.
-  function put(i, x, y, w, h, fill, hollow, person) {
+  // One mark: its place, size and colour; hollow or not.
+  function put(i, x, y, w, h, fill, hollow) {
     var m = marks[i], b = m.box.style;
     m.g.style.transform = "translate(" + x + "px," + y + "px)";
     m.g.style.transitionDelay = (i % 40) * 6 + "ms";
-    b.x = -w / 2 + "px"; b.y = (person ? 0 : -h / 2) + "px"; b.width = w + "px"; b.height = h + "px";
-    b.rx = person ? "6px" : "0px"; b.fill = hollow ? "transparent" : fill; b.stroke = hollow ? "#a3a9ff" : "transparent"; b.strokeWidth = "2px";
-    m.head.style.r = person ? "6px" : "0px"; m.head.style.transform = "translate(0,-7px)"; m.head.style.fill = fill;
+    b.x = -w / 2 + "px"; b.y = -h / 2 + "px"; b.width = w + "px"; b.height = h + "px";
+    b.fill = hollow ? "transparent" : fill; b.stroke = hollow ? "#a3a9ff" : "transparent"; b.strokeWidth = "2px";
   }
   function rest(i) { for (; i < N; i++) put(i, 430, 220, 0, 0, YEL); }
   function write(x, y, text, kind, anchor) { el("text", { x: x, y: y, "class": kind || "", "text-anchor": anchor || "start" }, extra, text); }
-
-  // Size of the groups, and how many there are of each, for ds_example("loans").
-  var people = [
-    { b: ["Without names", "Sin nombres"], g: [[1, 135], [2, 25], [3, 5]] },
-    { b: ["Years in tens", "Años de 10 en 10"], g: [[1, 43], [2, 21], [3, 5], [4, 7], [5, 4], [6, 5], [7, 2], [8, 1]] },
-    { b: ["And short postcodes", "Y códigos postales cortos"], g: [[1, 15], [2, 8], [3, 4], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [11, 1], [14, 1], [19, 1], [22, 1], [26, 1], [30, 1]] }];
 
   var draw = {
     // Loans of the Sur library, a mark for each 100; 2018 is not known.
@@ -105,41 +98,6 @@ document.addEventListener("DOMContentLoaded", function () {
       write(28, 44, t("Example Institute (2025).", "Instituto de Ejemplo (2025)."), "big dim");
       write(28, 96, t("Library loans [Data set].", "Préstamos de bibliotecas [Conjunto de datos]."), "big" + (a === 0 ? "" : " dim"));
       write(28, 148, "https://doi.org/10.1234/" + t("example", "ejemplo"), a === undefined ? "big dim" : "big yel");
-    },
-    protect: function (a) {
-      if (a === undefined) {
-        for (var k = 0; k < N; k++) put(k, 22 + k % 25 * 34, 26 + Math.floor(k / 25) * 50, 15, 16, YEL, false, true);
-        return;
-      }
-      var x = 14, y = 24, i = 0, rows = 0, W = 20, H = 37;
-      people[level].g.forEach(function (z) {
-        for (var j = 0; j < z[1]; j++) {
-          var c = z[0] > 10 ? Math.ceil(Math.sqrt(z[0] * 2.4)) : z[0], h = Math.ceil(z[0] / c);
-          if (x + c * W > 856) { x = 14; y += rows * H + 6; rows = 0; }
-          rows = Math.max(rows, h);
-          for (var q = 0; q < z[0]; q++, i++) put(i, x + (q % c) * W, y + Math.floor(q / c) * H, 15, 16, z[0] < 5 ? "#ff9db0" : YEL, false, true);
-          x += c * W + 13;
-        }
-      });
-      var out = people[level].g.reduce(function (a, z) { return a + (z[0] < 5 ? z[0] * z[1] : 0); }, 0);
-      var words = t(out + " of 200 people are easy to recognise", out + " de 200 personas son fáciles de reconocer");
-      write(4, 434, words, "big");
-      document.getElementById("v-said").textContent = words;
-    },
-    share: function (a) {
-      var i, k, w, s = 7;
-      if (a === undefined) {
-        ["id", "p1", "p2", "p3", "p4"].forEach(function (z, j) { write(40 + j * 170, 40, z, "big" + (j === 3 ? " yel" : "")); });
-        for (i = 0; i < N; i++) {
-          k = i % 5; s = s * 16807 % 2147483647; w = k ? 24 + s % 97 : 40;
-          put(i, 40 + k * 170 + w / 2, 70 + Math.floor(i / 5) * 9.2, w, 5, k === 3 ? YEL : "#a3a9ff");
-        }
-        return;
-      }
-      var f = t("data.csv|variables.csv|README.md|LICENCE.txt|metadata_dcat-ap.jsonld|metadata_datacite.xml|metadata_schema-org.jsonld",
-        "datos.csv|variables.csv|README.md|LICENCIA.txt|metadatos_dcat-ap.jsonld|metadatos_datacite.xml|metadatos_schema-org.jsonld").split("|");
-      for (i = 0; i < N; i++) { k = Math.min(6, Math.floor(i / 29)); put(i, 36 + (i - k * 29) * 12.6, 40 + k * 60, 9, 36, k === 1 ? YEL : "#a3a9ff"); }
-      f.forEach(function (z, j) { write(424, 49 + j * 60, z, j === 1 ? "big yel" : "big"); });
     }
   };
 
@@ -149,8 +107,6 @@ document.addEventListener("DOMContentLoaded", function () {
     extra.textContent = "";
     document.querySelectorAll(".v-b").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.verb === k); });
     document.querySelectorAll(".v-cap").forEach(function (c) { c.hidden = c.id !== "v-" + k; });
-    var tools = document.getElementById("v-tools"), had = tools.contains(document.activeElement);
-    tools.textContent = "";
     document.getElementById("v-said").textContent = "";
     var a = said[k], cap = document.getElementById("v-" + k);
     cap.querySelectorAll(".v-op").forEach(function (b, j) {
@@ -167,7 +123,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (had && j === level) b.focus();
     });
     draw[k](a);
-    field.setAttribute("aria-label", seen[k](a) + (k === "protect" && a !== undefined ? " " + document.getElementById("v-said").textContent : ""));
+    field.setAttribute("aria-label", seen[k](a));
   }
   // What the drawing shows, for those who do not see it.
   var seen = {
@@ -175,13 +131,11 @@ document.addEventListener("DOMContentLoaded", function () {
     clean: function (a) { return a === undefined ? "12.450, 18.300" : a === 2 ? t("With 18,5 in the column, 12.450 is 12,450. With 3.5, it is 12.45.", "Con 18,5 en la columna, 12.450 es 12450. Con 3.5, es 12,45.") : a === 0 ? t("Two large piles: 12,450 and 18,300.", "Dos montones grandes: 12450 y 18300.") : t("Two small piles: 12.45 and 18.3.", "Dos montones pequeños: 12,45 y 18,3."); },
     combine: function (a) { return a === undefined ? t("Two tables: loans, with library, town, year and loans, 60 rows; towns, with town, year and inhabitants, 50 rows.", "Dos tablas: préstamos, con biblioteca, municipio, año y préstamos, 60 filas; municipios, con municipio, año y habitantes, 50 filas.") : a === 0 ? t("A table of 600 rows.", "Una tabla de 600 filas.") : t("A table of 60 rows, each with its inhabitants.", "Una tabla de 60 filas, cada una con sus habitantes."); },
     understand: function () { return t("Bars of the loans of the six libraries by year. They grow from 43,244 in 2016 to 47,119 in 2019, fall to 26,630 in 2020 and reach 55,380 in 2025.", "Barras con los préstamos de las seis bibliotecas por año. Suben de 43.244 en 2016 a 47.119 en 2019, caen a 26.630 en 2020 y llegan a 55.380 en 2025."); },
-    cite: function () { return t("A citation with author, year, title and DOI.", "Una cita con autor, año, título y DOI."); },
-    protect: function () { return t("200 figures of people.", "200 figuras de personas."); },
-    share: function (a) { return a === undefined ? t("A table with the columns id, p1, p2, p3 and p4.", "Una tabla con las columnas id, p1, p2, p3 y p4.") : t("The files of the folder: data, variables, readme, licence and three of metadata.", "Los archivos de la carpeta: datos, variables, léeme, licencia y tres de metadatos."); }
+    cite: function () { return t("A citation with author, year, title and DOI.", "Una cita con autor, año, título y DOI."); }
   };
   // The words that the site builder writes only in English.
   var words = {
-    "Reuse data": "Reutilizar datos", "Share your data": "Compartir tus datos", "Learn": "Aprender", "Reference": "Funciones",
+    "Checklist": "Hoja de verificación", "Learn": "Aprender", "Reference": "Funciones",
     "A complete example": "Un caso completo, en inglés", "Guía en español": "Un caso completo", "Exercises with solutions (Spanish)": "Ejercicios con soluciones", "What changed in each version": "Cambios de cada versión, en inglés",
     "Links": "Enlaces", "Browse source code": "Ver el código", "Report a bug": "Avisar de un error", "Open the application": "Abrir la aplicación",
     "License": "Licencia", "Full license": "Licencia completa", "+ file": "+ archivo", "Community": "Comunidad", "Contributing guide": "Cómo colaborar", "Code of conduct": "Código de conducta",
@@ -203,7 +157,33 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelector(".v-two").setAttribute("aria-label", l === "es" ? "Préstamos de cada biblioteca en 2019 y 2020: bajan en las seis." : "Loans of each library in 2019 and 2020: all six fall.");
     document.querySelectorAll(".v-lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === l); });
     show(now);
+    judge();
   }
+  // The checklist. What is essential decides; the rest is said in the work.
+  function judge() {
+    var no = [], must = 0, boxes = document.querySelectorAll(".v-check input"), say = document.getElementById("c-say");
+    boxes.forEach(function (b) {
+      if (b.checked) return;
+      if (b.hasAttribute("data-must")) must++;
+      no.push(b);
+    });
+    var none = no.length === boxes.length, one = must === 1;
+    say.className = "v-verdict" + (must ? "" : " yes");
+    say.innerHTML = "<strong></strong><span></span>";
+    say.firstChild.textContent = none ? t("Nothing ticked yet", "Aún no hay nada marcado") :
+      must ? t("Not yet: " + must + (one ? " essential point is" : " essential points are") + " missing", "Todavía no: " + (one ? "falta 1 punto imprescindible" : "faltan " + must + " puntos imprescindibles")) :
+      no.length ? t("Yes, with care", "Sí, con cautela") : t("Yes, they can be reused", "Sí, se pueden reutilizar");
+    say.lastChild.textContent = none ? t("Five of the twelve points are essential. Without them, the data should not be reused.", "Cinco de los doce puntos son imprescindibles. Sin ellos, los datos no se deberían reutilizar.") :
+      must ? t("Look for it on the page of the data or ask whoever publishes them. If there is no answer, look for other data.", "Búscalo en la página de los datos o pregunta a quien los publica. Si no hay respuesta, busca otros datos.") :
+      no.length ? t("The essential is there. Say in your work what is missing (" + no.length + ") and how it affects your conclusions.", "Está lo imprescindible. Di en tu trabajo qué falta (" + no.length + ") y cómo afecta a tus conclusiones.") :
+      t("Keep the original file and the date of the download, and cite the source.", "Guarda el archivo original y la fecha de descarga, y cita la fuente.");
+  }
+  document.querySelector(".v-check").addEventListener("change", judge);
+  document.getElementById("c-print").onclick = function () { window.print(); };
+  document.getElementById("c-clear").onclick = function () {
+    document.querySelectorAll(".v-check input").forEach(function (b) { b.checked = false; });
+    judge();
+  };
   document.querySelectorAll(".v-b").forEach(function (b) { b.onclick = function () { show(b.dataset.verb); }; });
   document.querySelectorAll(".v-cap").forEach(function (c) {
     var k = c.id.slice(2);

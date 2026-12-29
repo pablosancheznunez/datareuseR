@@ -15,21 +15,21 @@ los ordenadores.
 
 Léelas de una en una, sin decir qué botón usar.
 
-**En la [aplicación](https://pablosancheznunez.com/datareuseR/app/), parte «Compartir tus datos»**
+**En la [web](https://pablosancheznunez.com/datareuseR/)**
 
-1. Abre el ejemplo. ¿Qué significan las figuras rojas?
-2. ¿Hay algo en las observaciones que no compartirías?
-3. Haz que nadie sea fácil de reconocer. ¿Qué han perdido los datos?
-4. Explica qué significa la columna `tipo_usuario` y elige una licencia.
-5. Guarda el trabajo, cierra la pestaña y vuelve a donde estabas.
-6. Descarga la carpeta. ¿Qué falta para poder publicarla?
+1. ¿Para qué sirve esta página? Cuéntalo con tus palabras.
+2. Elige unos datos públicos y decide con la hoja de verificación si se pueden reutilizar.
 
-**En la parte «Reutilizar datos»**
+**En la [aplicación](https://pablosancheznunez.com/datareuseR/app/)**
 
-7. Abre los datos de esa carpeta. ¿Cómo cambian los préstamos durante el curso?
-8. Comprueba si hay algún préstamo anterior a octubre de 2025.
-9. Abre `visitas_museos.csv`, de los [datos de las prácticas](datos). ¿Se ha leído bien?
-10. Añádele los habitantes de cada municipio, que están en `poblacion.csv`. ¿Ha encajado todo?
+3. Abre los datos de ejemplo. ¿Qué significan las figuras huecas?
+4. ¿Cómo cambian los préstamos con los años?
+5. ¿Bajaron de verdad en 2020? ¿Se sabe por qué?
+6. Guarda un gráfico y abre el archivo.
+7. Abre `visitas_museos.csv`, de los [datos de las prácticas](datos). ¿Se ha leído bien?
+8. Añádele los habitantes de cada municipio, que están en `poblacion.csv`. ¿Ha encajado todo?
+9. Prepara un informe con un gráfico y un comentario tuyo.
+10. ¿Cómo citarías estos datos?
 
 ## Hoja de observación
 
@@ -52,5 +52,5 @@ Equipo y navegador: ______________________
 
 Pregunta: ¿qué fue lo más difícil? ¿Qué palabra no entendiste? ¿Lo usarías sin ayuda?
 
-**Qué corregir primero:** lo que haya parado a dos personas o más. Si alguien interpreta mal las figuras
-rojas o cree que los datos ya son anónimos, corrígelo aunque solo le pase a una.
+**Qué corregir primero:** lo que haya parado a dos personas o más. Si alguien toma un dato que falta por un
+cero, o una coincidencia por una causa, corrígelo aunque solo le pase a una.

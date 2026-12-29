@@ -1,8 +1,18 @@
-# datareuseR 1.2.6
+# datareuseR 2.0.0
 
+* The package is now only about reusing data. The part to share data of your own, with the
+  functions whose name starts with `ds_`, has been removed. The last version with it is
+  1.2.6, in the history of the repository on GitHub.
+* `dr_adapt()` corrects values, sorts the rows, keeps some columns and renames them, and
+  writes down every change. In the application, the page Filters is now Adapt: it does the
+  same, shows how the data look, and any change can be taken away.
+* That page also says what the licence of the data lets you do: copy and publish them, change
+  or combine them, and use them to earn money.
+* When several datasets are combined in the application, the changes made before are part of
+  the result.
+* The website has a checklist with what a dataset must have, and must not have, to be reused.
 * The texts of the application and of the website are clearer, in both languages, and use
-  the same words for the same things. The two parts are now called "Reuse data" and "Share
-  your data", and the last step of the second one is "Download".
+  the same words for the same things.
 * The help page of `dr_app()` no longer mentions a search for data, which does not exist.
 
 # datareuseR 1.2.5

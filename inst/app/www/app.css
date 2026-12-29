@@ -24,12 +24,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #nav{flex:1;min-width:0}#nav nav{display:flex;gap:0 14px;height:100%;overflow-x:auto;scrollbar-width:none}
 .top .group{display:flex;align-items:stretch}.top .group>span{align-self:center;color:#fff;font-weight:800;font-size:.9375rem;margin-right:6px}.jump{display:none}
 /* With data open the sections have a line of their own, where they all fit. */
-.top:has(nav.all){flex-wrap:wrap}.top:has(nav.all) #modes{margin-right:auto}.top:has(nav.all) #nav{order:9;flex-basis:100%}#nav nav.all{height:44px;gap:0 14px;margin-left:-9px}
+.top:has(nav.all){flex-wrap:wrap}.top:has(nav.all) .brand{margin-right:auto}.top:has(nav.all) #nav{order:9;flex-basis:100%}#nav nav.all{height:44px;gap:0 14px;margin-left:-9px}
 .nav-b{border:0;background:none;color:var(--pale);padding:0 9px;white-space:nowrap;font-size:.9375rem}
 .nav-b:hover{color:#fff;background:rgba(255,255,255,.1)}
 .nav-b[aria-current=page]{background:var(--yel);color:var(--deep);font-weight:800}
 .nav-b:disabled{color:var(--lil);cursor:default;background:none}
-#modes{align-self:center}.modes{display:flex;border:2px solid var(--lil)}.modes button{border:0;background:none;color:#fff;padding:3px 12px;font-size:.9375rem}.modes button:hover{background:rgba(255,255,255,.14)}.modes [aria-pressed=true],.modes [aria-pressed=true]:hover{background:#fff;color:var(--deep);font-weight:800}
+
 .site-l{align-self:center;color:#fff;font-size:.9375rem;text-underline-offset:4px;white-space:nowrap}.site-l:hover,.site-l:focus{color:var(--yel)}
 .nav-b i{font-style:normal;font-weight:800;margin-left:6px}
 .top .form-group.shiny-input-container{margin:0;align-self:center;width:auto!important;flex:none}.top .control-label{position:absolute;color:#fff}.top select.form-control{width:auto;height:34px;background:none;color:#fff;border:0}.top option{color:#111}
@@ -142,7 +142,7 @@ pre.prose{font:inherit}
 @media(max-width:1000px){.studio{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
 .saves{grid-template-columns:minmax(0,1fr);gap:8px}.saves .acts{margin-bottom:16px}
-.ways{grid-template-columns:minmax(0,1fr)}.way>p{min-height:0}.found{padding:18px 16px;border-left-width:8px}.top{flex-wrap:wrap;padding:0 14px;gap:0 14px}.brand{padding:10px 0}.top .form-group.shiny-input-container{margin-left:auto}#modes{order:2}#nav,.top:has(nav.all) #nav{order:9;flex-basis:100%}#nav nav{height:44px}#nav nav.all{height:auto;margin:0;gap:0 6px;padding:8px 0 10px}.jump{max-width:none}.band .facts>span:last-child{display:none}.meter{min-width:56px}
+.ways{grid-template-columns:minmax(0,1fr)}.way>p{min-height:0}.found{padding:18px 16px;border-left-width:8px}.top{flex-wrap:wrap;padding:0 14px;gap:0 14px}.brand{padding:10px 0}.top .form-group.shiny-input-container{margin-left:auto}#nav,.top:has(nav.all) #nav{order:9;flex-basis:100%}#nav nav{height:44px}#nav nav.all{height:auto;margin:0;gap:0 6px;padding:8px 0 10px}.jump{max-width:none}.band .facts>span:last-child{display:none}.meter{min-width:56px}
 .sea,.band,.work{padding-left:16px;padding-right:16px}.checks li{grid-template-columns:86px minmax(0,1fr)}.ask input.form-control{font-size:1.5rem}.alerts .note{margin:12px 16px}
 .item{grid-template-columns:minmax(0,1fr)}.item .acts{flex-direction:row}.band h1{font-size:1.625rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

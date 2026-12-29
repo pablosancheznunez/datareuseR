@@ -13,10 +13,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ::: {lang="es"}
 
-Con `datareuseR` puedes aprender a entender unos datos y a relacionarlos con otros. Los datos
-pueden estar en un archivo tuyo, o en internet, con un enlace, un DOI u otro identificador
+Con `datareuseR` puedes aprender a reutilizar datos públicos, o los de cualquier otra tabla. Los
+datos pueden estar en un archivo o en internet, con un enlace, un DOI u otro identificador
 persistente. El paquete ayuda en todos los pasos: abrir los datos, limpiarlos, combinarlos,
-analizarlos, citarlos y compartirlos. Esta guía sigue un caso completo.
+analizarlos y citarlos. Esta guía sigue un caso completo.
 
 ## Sin escribir código
 
@@ -82,6 +82,17 @@ x$log[, c("step", "column", "detail")]
 
 Si un número se puede leer de dos maneras, como `1.234`, no adivina: avisa, y
 tú lo decides con `decimal = ","` o `decimal = "."`.
+
+Para adaptar los datos a lo que necesitas, `dr_adapt()` corrige valores, ordena, se queda con
+algunas columnas y les cambia el nombre. El archivo original no se toca, y cada cambio queda
+anotado:
+
+```{r}
+mio <- dr_adapt(prestamos, sort = "loans", decreasing = TRUE,
+                columns = c("library", "year", "loans"),
+                rename = c(library = "biblioteca", year = "anio", loans = "prestamos"))
+head(mio, 3)
+```
 
 ## 3. Buscar conexiones y combinar
 
@@ -233,44 +244,6 @@ list.files(estudio, recursive = TRUE)
 
 No sube nada a internet. Avisa si las licencias no encajan o si puede haber
 datos personales: revisa la carpeta antes de publicarla.
-
-## 8. Compartir tus datos
-
-Si los datos son tuyos y hay personas en ellos, abre `dr_app("es")`, o su
-[versión web](https://pablosancheznunez.com/datareuseR/app/), y elige «Compartir tus datos». Ayuda a protegerlas, a explicar cada
-columna y a preparar una carpeta para depositar. Con código, primero se mira quién se podría reconocer:
-
-```{r}
-personas <- ds_read(ds_example("loans"))
-ds_privacy(personas, id = "carne", lang = "es")
-```
-
-Quitar los nombres no basta: el año de nacimiento, el código postal y la titulación
-señalan a todas las personas. Aquí se quita lo que identifica, se da menos detalle en el
-resto y se eliminan las filas de quien todavía es fácil de reconocer:
-
-```{r}
-p <- ds_protect(personas, id = "carne", remove = c("nombre", "correo", "observaciones"), code = "carne",
-                dates = c(fecha_prestamo = "month"), bands = c(anio_nacimiento = 10),
-                shorten = c(codigo_postal = 3), small = "drop", lang = "es")
-p
-```
-
-Se han perdido filas, y con ellas personas: conviene contarlo. Por último, la descripción y
-la carpeta, con los datos, el significado de cada columna, el README, la licencia y los metadatos:
-
-```{r}
-ficha <- ds_record("Préstamos de una biblioteca universitaria", description = "Cada fila es un préstamo.",
-                   creators = "Ejemplo, Ana", publisher = "Universidad de Ejemplo", licence = "CC-BY-4.0",
-                   limits = "No están las personas que se podían reconocer.")
-carpeta <- file.path(dir, "compartir")
-suppressWarnings(ds_package(p, ficha, path = carpeta, lang = "es"))
-list.files(carpeta)
-ds_todo(p, ficha, lang = "es")[, c("label", "state")]
-```
-
-Ningún programa puede garantizar que unos datos sean anónimos: ayuda a ver el riesgo
-y a decidir.
 
 ```{r, include = FALSE}
 unlink(dir, recursive = TRUE)

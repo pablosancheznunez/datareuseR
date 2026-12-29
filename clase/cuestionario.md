@@ -12,7 +12,7 @@ contestar no cambia la nota.
 3. Ahora reviso unos datos antes de fiarme de ellos.
 4. Sabría explicar qué demuestra un gráfico y qué no.
 5. Sabría decidir si puedo reutilizar unos datos según su licencia.
-6. Sabría preparar unos datos para compartirlos sin exponer a nadie.
+6. Sabría decir qué les falta a unos datos para que otra persona pueda reutilizarlos.
 7. Lo usaría en otro trabajo.
 
 **Con tus palabras:**

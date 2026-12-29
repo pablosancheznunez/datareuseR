@@ -4,11 +4,10 @@
 \name{datareuseR-package}
 \alias{datareuseR}
 \alias{datareuseR-package}
-\title{datareuseR: Learn to Work with Data: Reuse Any Dataset and Share Your Own}
+\title{datareuseR: Learn to Reuse Public Data and Documents}
 \description{
-With this package you can \strong{reuse} data (open, clean, combine, understand and
-cite them) and \strong{share} your own (protect the people in them, explain them and
-gather them in a folder). Everything works with files of your own and without
+With this package you can open, clean, combine, understand and cite public
+data, or any other table. Everything works with files of your own and without
 the internet, which is only used to open links and persistent identifiers.
 It does not search for data, fit statistical models or upload anything.
 }
@@ -17,6 +16,8 @@ It does not search for data, fit statistical models or upload anything.
 \item \strong{Open} - \code{\link[=dr_read]{dr_read()}} for files, \code{\link[=dr_locate]{dr_locate()}} for web addresses and
 persistent identifiers, \code{\link[=dr_source]{dr_source()}} to describe data by hand, and
 \code{\link[=dr_download]{dr_download()}}.
+\item \strong{Adapt} - \code{\link[=dr_adapt]{dr_adapt()}} corrects values, sorts, keeps some columns and renames
+them, and writes down every change.
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
 in CSV files; \code{\link[=dr_validate]{dr_validate()}} checks your own rules, and \code{\link[=dr_verify]{dr_verify()}} tells
 whether the data changed.
@@ -31,10 +32,6 @@ together at once, \code{\link[=dr_join]{dr_join()}} and \code{\link[=dr_stack]{d
 \code{\link[=dr_chart_export]{dr_chart_export()}} and \code{\link[=dr_openrefine]{dr_openrefine()}}.
 \item \strong{Cite and repeat} - \code{\link[=dr_cite]{dr_cite()}}, \code{\link[=dr_codebook]{dr_codebook()}},
 \code{\link[=dr_licence_compatible]{dr_licence_compatible()}} and \code{\link[=dr_replication]{dr_replication()}}.
-\item \strong{Share your data} - \code{\link[=ds_privacy]{ds_privacy()}} and \code{\link[=ds_protect]{ds_protect()}} for the people
-in them, \code{\link[=ds_variables]{ds_variables()}} and \code{\link[=ds_record]{ds_record()}} to describe them, and
-\code{\link[=ds_package]{ds_package()}} for a folder ready to deposit. \code{\link[=dr_app]{dr_app()}} does the same
-without code. No tool can promise that data are anonymous.
 }
 
 \code{\link[=dr_reuse]{dr_reuse()}} does the whole journey in one step, and \code{\link[=dr_app]{dr_app()}} opens an

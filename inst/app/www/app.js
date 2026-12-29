@@ -185,17 +185,6 @@
     document.body.classList.toggle("first", !s.n);
     if (page !== s.dr) window.dr.set("nav", s.dr);
   });
-  // Only one of the two parts is seen: to reuse data or to share them.
-  function part() {
-    var share = page.indexOf("share-") === 0, step = share ? page.slice(6) : "", was = document.body.dataset.part;
-    document.body.dataset.part = share ? "share" : "reuse";
-    document.body.dataset.step = step;
-    if (was !== document.body.dataset.part) $(share ? "#share" : "#reuse").trigger("shown");
-    // On a narrow screen the readme file and the folder are above the work.
-    if (window.innerWidth <= 900 && (step === "describe" || step === "deliver")) setTimeout(function () {
-      window.scrollTo(0, document.getElementById("work").getBoundingClientRect().top + window.scrollY);
-    }, 0);
-  }
   window.dr = {
     set: function (id, v) { window.Shiny.setInputValue(id, v, { priority: "event" }); },
     copy: function (id, b) {
@@ -247,11 +236,11 @@
     if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = now.offsetLeft - nav.offsetLeft - 16;
   }, 80); }
   $(function () {
-    visit(true); part();
+    visit(true);
     window.Shiny.addCustomMessageHandler("chart", function (m) { chart = m; draw(); });
     window.Shiny.addCustomMessageHandler("top", function (m) {
       var moved = page !== m.page, main = document.getElementById("main");
-      page = m.page; visit(); part(); window.scrollTo(0, 0);
+      page = m.page; visit(); window.scrollTo(0, 0);
       // Those who use the keyboard or a screen reader go on from the new page.
       if (moved) { main.focus({ preventScroll: true }); setTimeout(name_page, 400); }
     });

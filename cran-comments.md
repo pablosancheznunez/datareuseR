@@ -10,9 +10,6 @@ I am sorry for that. This is now the only package that I submit.
 
 * New submission.
 
-Possibly misspelled words in DESCRIPTION, if reported, are proper names:
-Sweeney, DCAT-AP, DataCite.
-
 ## Notes
 
 * Examples, tests and vignettes do not need the internet. It is only used when

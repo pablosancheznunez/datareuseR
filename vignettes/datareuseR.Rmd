@@ -11,8 +11,8 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-This guide follows some data from the moment they are opened until they are cited and
-shared. Repeat each step with your own: a file, a link or the DOI of a dataset. `dr_app()`
+This guide follows some data from the moment they are opened until they are cited, with
+a folder to repeat the study. Repeat each step with other data: a file, a link or a DOI. `dr_app()`
 does the same without writing code.
 
 ```{r}
@@ -72,6 +72,15 @@ in two ways, it is left as text and reported:
 clean <- dr_clean_csv(dr_example("bad_csv"))
 clean$data
 clean$log[, c("step", "column", "n")]
+```
+
+`dr_adapt()` changes the data to suit your work: it corrects values, sorts, keeps some
+columns and renames them. The original file is not touched, and every change is logged:
+
+```{r}
+mine <- dr_adapt(loans, sort = "loans", decreasing = TRUE,
+                 columns = c("library", "year", "loans"), rename = c(library = "branch"))
+head(mine, 3)
 ```
 
 `dr_reuse()` and `dr_download()` keep a record of where each file came from, when, and its
@@ -180,7 +189,7 @@ d2 <- dr_from_openrefine(o)
 attr(d2, "dr_log")
 ```
 
-## 5. Cite and share
+## 5. Cite and repeat
 
 `dr_reuse()` writes the citation of what it opens. For other data, describe the source once:
 
@@ -199,44 +208,6 @@ dr_replication(dir, d, title = "Loans and size of the libraries", authors = "A. 
                sources = s, licence = "CC-BY-4.0", labels = c(loans = "Loans in the year"))
 list.files(dir, recursive = TRUE)
 ```
-
-## 6. Share your data
-
-If the data are yours and there are people in them, start with `dr_app()`, or its
-[web version](https://pablosancheznunez.com/datareuseR/app/), and choose "Share your data". It helps to protect them, to explain
-each column and to prepare a folder to deposit. In code, first look at who could be recognised:
-
-```{r}
-people <- ds_read(ds_example("loans"))
-ds_privacy(people, id = "carne")
-```
-
-Removing the names is not enough: year of birth, postcode and degree single everybody out.
-Here, what identifies is removed, the rest is given with less detail, and the rows of those
-who are still easy to recognise are dropped:
-
-```{r}
-p <- ds_protect(people, id = "carne", remove = c("nombre", "correo", "observaciones"), code = "carne",
-                dates = c(fecha_prestamo = "month"), bands = c(anio_nacimiento = 10),
-                shorten = c(codigo_postal = 3), small = "drop")
-p
-```
-
-Rows have been lost, and people with them: say so. Last, the description and the folder,
-with the data, the meaning of each column, the readme file, the licence and the metadata:
-
-```{r}
-record <- ds_record("Loans of a university library", description = "Each row is a loan.",
-                    creators = "Ejemplo, Ana", publisher = "Example University", licence = "CC-BY-4.0",
-                    limits = "People who could be recognised are not included.")
-folder <- file.path(dir, "share")
-suppressWarnings(ds_package(p, record, path = folder))
-list.files(folder)
-ds_todo(p, record)[, c("label", "state")]
-```
-
-No program can promise that data are anonymous: it helps to see the risk and to
-decide.
 
 ```{r, include = FALSE}
 unlink(dir, recursive = TRUE)

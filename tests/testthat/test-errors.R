@@ -7,11 +7,9 @@ file_of <- function(...) {
 
 test_that("a quotation mark inside a cell does not join rows", {
   f <- file_of("part,n", "5\" pipe,3", "6\" pipe,4", "\"7\"\" pipe, long\",5")
-  for (read in list(dr_read, ds_read)) {
-    d <- read(f)
-    expect_equal(d$n, 3:5)
-    expect_equal(d$part, c("5\" pipe", "6\" pipe", "7\" pipe, long"))
-  }
+  d <- dr_read(f)
+  expect_equal(d$n, 3:5)
+  expect_equal(d$part, c("5\" pipe", "6\" pipe", "7\" pipe, long"))
   expect_true(all(subset(dr_check_csv(f), check == "consistent_fields")$pass))
   expect_equal(dr_read(file_of("a,b", "\"open,3", "x,4"))$b, 3:4)
   expect_equal(dr_read(file_of("a, \"b\"", "1, \"x, y\"", "2, \"two", "lines\""))$b, c("x, y", "two\nlines"))
@@ -20,7 +18,6 @@ test_that("a quotation mark inside a cell does not join rows", {
 test_that("the line that says the separator is not data", {
   f <- file_of("sep=;", "a;b", "1;2", "3;4")
   expect_equal(names(dr_read(f)), c("a", "b"))
-  expect_equal(names(ds_read(f)), c("a", "b"))
 })
 
 test_that("scientific notation and typographic minus are numbers, and codes are not", {
@@ -63,13 +60,6 @@ test_that("the order of the dates is told or asked", {
   expect_match(attr(bad, "dr_log")$detail, "2024-02-30")
 })
 
-test_that("codes never repeat an identifier of the data", {
-  d <- data.frame(id = sprintf("P%03d", 1:40), v = 1:40)
-  expect_length(intersect(ds_protect(d, id = "id", code = "id")$data$id, d$id), 0)
-  d$id <- c(sprintf("P%03d", 1:20), sprintf("C%03d", 1:20))
-  expect_length(intersect(ds_protect(d, id = "id", code = "id")$data$id, d$id), 0)
-})
-
 test_that("a column without values is said to be empty", {
   d <- data.frame(g = c("a", "b"), y = 2020:2021, v = NA)
   expect_error(dr_aggregate(d, "g", "v", "mean"), "'v' is empty")
@@ -100,7 +90,6 @@ test_that("dr_reuse() and the examples say what they expect", {
   expect_error(dr_reuse(NULL, tempfile()), "must be the path of a file")
   expect_error(dr_reuse(character(0), tempfile()), "must be the path of a file")
   expect_error(dr_example(c("loans_csv", "towns_csv")), "Unknown example")
-  expect_error(ds_example(1), "Unknown example")
 })
 
 test_that("the letters of other countries are read, whatever the old encoding", {
@@ -120,7 +109,7 @@ test_that("the letters of other countries are read, whatever the old encoding", 
     CP1252 = c("Gr\u00f6\u00dfe", "5 m\u00b3"))
   for (i in seq_along(cases)) {
     f <- old(c("place,n", paste0(cases[[i]], ",", 1:2)), names(cases)[i])
-    for (read in list(dr_read, ds_read)) expect_equal(read(f)$place, cases[[i]])
+    expect_equal(dr_read(f)$place, cases[[i]])
   }
   log <- dr_clean_csv(old(c("place,n", "Wroc\u0142aw,1", "\u0141\u00f3d\u017a,2"), "CP1250"))$log
   expect_match(log$detail[log$step == "encoding"], "Windows-1250")
