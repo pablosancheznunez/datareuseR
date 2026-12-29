@@ -1,6 +1,7 @@
 # Dates in the forms used by publishers. Day before month, as in
-# Europe. Returns NULL unless every value is a date.
-.dr_as_date <- function(v) {
+# Europe, unless some value can only be month before day. Returns NULL unless
+# every value is a date.
+.dr_as_date <- function(v, month_first = FALSE) {
   if (inherits(v, "Date")) return(v)
   if (inherits(v, "POSIXt")) return(as.Date(v))
   if (!is.character(v)) return(NULL)
@@ -8,7 +9,7 @@
   x <- v[ok]
   if (!length(x)) return(NULL)
   forms <- c("^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$" = "%Y-%m-%d",
-             "^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}.*$" = "%Y-%m-%d",
+             "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}.*)?$" = "%Y-%m-%d",
              "^[0-9]{4}/[0-9]{1,2}/[0-9]{1,2}$" = "%Y/%m/%d",
              "^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$" = "%d/%m/%Y",
              "^[0-9]{1,2}-[0-9]{1,2}-[0-9]{4}$" = "%d-%m-%Y",
@@ -18,13 +19,72 @@
     # Dates repeat a lot: convert each one once.
     u <- unique(x)
     if (!all(grepl(names(forms)[i], u))) next
-    d <- as.Date(u, format = forms[[i]])
+    # The other order is tried when the first one is not possible.
+    form <- unique(c(forms[[i]], sub("%d(.)%m", "%m\\1%d", forms[[i]])))
+    if (month_first) form <- rev(form)
+    d <- as.Date(u, format = form[1])
+    if (anyNA(d) && length(form) > 1) d <- as.Date(u, format = form[2])
     if (anyNA(d)) return(NULL)
     out <- rep(as.Date(NA), length(v))
     out[ok] <- d[match(x, u)]
     return(out)
   }
   NULL
+}
+
+# Dates of a file just read. A time of day goes to a column of its own, so that
+# it is not lost, and what had to be decided is written in the log.
+.dr_split_dates <- function(data, order = "auto") {
+  log <- .dr_log()
+  time <- "[T ]+([0-9]{1,2}:[0-9]{2}(:[0-9]{2}([.,][0-9]+)?)?( ?(Z|[-+][0-9]{2}(:?[0-9]{2})?))?)$"
+  for (name in names(data)) {
+    v <- data[[name]]
+    if (!is.character(v)) next
+    ok <- !is.na(v) & nzchar(v)
+    if (!any(ok) || !grepl("^[0-9]{1,4}[-/.][0-9]{1,2}[-/.][0-9]{1,4}", v[ok][1])) next
+    timed <- ok & grepl(time, v)
+    day <- sub(time, "", v)
+    d <- .dr_as_date(day, order == "mdy")
+    if (is.null(d)) {
+      if (all(grepl("^([0-9]{4}[-/][0-9]{1,2}[-/][0-9]{1,2}|[0-9]{1,2}[-/][0-9]{1,2}[-/][0-9]{4})$", day[ok]))) {
+        form <- if (grepl("^[0-9]{4}", day[ok][1])) "%Y-%m-%d" else "%d-%m-%Y"
+        u <- unique(day[ok])
+        wrong <- u[is.na(as.Date(gsub("/", "-", u, fixed = TRUE), format = form))]
+        if (length(wrong)) {
+          log$note("left_as_text", name, sum(day[ok] %in% wrong),
+                   paste("Mixes dates with others that do not exist or have another order:", wrong[1]))
+        }
+      }
+      next
+    }
+    data[[name]] <- d
+    p <- strsplit(unique(day[ok]), "[-/.]")
+    a <- vapply(p, `[`, "", 1L)
+    if (all(nchar(a) < 3)) {
+      a <- as.integer(a)
+      b <- as.integer(vapply(p, `[`, "", 2L))
+      first <- as.integer(format(d[ok][match(unique(day[ok]), day[ok])], "%m")) == a
+      if (all(first) && any(a != b)) {
+        log$note("dates", name, sum(ok), sprintf("Read as month, day and year, e.g. '%s'.", day[ok][1]))
+      } else if (order == "auto" && all(a <= 12) && any(a != b) && !(length(a) > 1 && all(a == 1))) {
+        # The first day of several months is not in doubt.
+        log$note("dates", name, sum(ok),
+                 sprintf("Read as day, month and year, but could be month first, e.g. '%s'.", day[ok][1]))
+      }
+    }
+    hour <- rep(NA_character_, length(v))
+    hour[timed] <- trimws(sub("^T", "", substring(v[timed], nchar(day[timed]) + 1)))
+    if (any(timed) && !all(grepl("^0{1,2}:00(:00([.,]0+)?)?( ?(Z|[-+][0-9:]+))?$", hour[timed]))) {
+      if (all(grepl("^[0-9]{1,2}:[0-9]{2}:00$", hour[timed]))) hour <- sub(":00$", "", hour)
+      new <- utils::tail(make.unique(c(names(data), paste0(name, "_time")), sep = "_"), 1)
+      log$note("dates", name, sum(timed), sprintf("The time of day is in the column '%s'.", new))
+      at <- match(name, names(data))
+      extra <- stats::setNames(data.frame(hour, stringsAsFactors = FALSE), new)
+      data <- cbind(data[seq_len(at)], extra, data[-seq_len(at)])
+    }
+  }
+  steps <- log$all()
+  list(data = data, log = if (length(steps)) do.call(rbind, steps))
 }
 
 # Months written as 2025-09, as the first day of each one; NULL if they are
@@ -72,7 +132,8 @@
 #' Reads CSV, TSV, Excel, JSON and GeoJSON files into a data frame ready for
 #' analysis. Text files are cleaned with [dr_clean_csv()], and columns where
 #' every value is a date become dates (day before month in dates such as
-#' `"03/04/2025"`).
+#' `"03/04/2025"`, with a warning when it could be the other way round). A time
+#' of day goes to another column, whose name ends in `_time`.
 #'
 #' Numbers such as `"1.234"`, which can be read in two ways, are left as
 #' text with a warning, unless another value of the file settles the doubt or
@@ -99,6 +160,9 @@
 #'   that holds a table.
 #' @param inside Name of the file to read inside a ZIP file; by default, the
 #'   largest CSV or, without any, the largest file of the next format.
+#' @param date_order Order of dates such as `"03/04/2025"`: `"dmy"` (day, month
+#'   and year) or `"mdy"` (month, day and year). With `"auto"`, it is the first
+#'   one, with a warning, unless some date is only possible in the other.
 #' @param ... For CSV and Excel files, arguments of [dr_clean_csv()], such as
 #'   `decimal`.
 #' @return A data frame. The attribute `dr_log` keeps the changes made, and
@@ -108,7 +172,8 @@
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))
 #' str(d)
-dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
+dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order = c("auto", "dmy", "mdy"), ...) {
+  date_order <- .dr_pick(date_order)
   .dr_need_file(path)
   if (is.null(format)) format <- dr_format_normalise(NA, url = path)
   if (is.na(format)) format <- "CSV"
@@ -166,6 +231,16 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
             paste(utils::head(doubt, 10), collapse = ", "), if (length(doubt) > 10) paste(" and", length(doubt) - 10,
               "more"),
             ". Say which with decimal = \",\" or decimal = \".\".", call. = FALSE)
+  }
+  labels <- attr(data, "dr_labels")
+  dates <- .dr_split_dates(data, date_order)
+  data <- dates$data
+  if (!is.null(labels)) attr(data, "dr_labels") <- labels
+  log <- rbind(log, dates$log)
+  doubt <- dates$log$column[grepl("could be month first", dates$log$detail, fixed = TRUE)]
+  if (length(doubt)) {
+    warning("Dates such as '01/02/2024' were read as day, month and year: ",
+            paste(utils::head(doubt, 10), collapse = ", "), ". If the month goes first, say it with date_order = \"mdy\".", call. = FALSE)
   }
   data <- .dr_prepare(data)
   p <- .dr_read_provenance(dirname(original))
@@ -243,6 +318,15 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   list(data = data, log = log)
 }
 
+# Excel keeps a time without date as a moment of its first day.
+.dr_moment <- function(v) {
+  v <- v + 0.5
+  day <- format(v, "%Y-%m-%d")
+  time <- format(v, "%H:%M:%S")
+  if (all(is.na(v) | day %in% c("1899-12-30", "1899-12-31"))) return(sub(":00$", "", time))
+  if (all(is.na(v) | time == "00:00:00")) day else ifelse(is.na(v), NA, paste(day, time))
+}
+
 .dr_read_excel <- function(path, sheet, decimal = "auto", na = eval(formals(dr_clean_csv)$na), simple_names = TRUE,
                            drop_totals = TRUE) {
   decimal <- .dr_pick(decimal, c("auto", ",", "."))
@@ -297,7 +381,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, ...) {
   same <- ncol(body) == length(head)
   if (!same) body <- raw[-seq_len(start), ]
   as_text <- function(v) {
-    v <- if (inherits(v, "POSIXt")) format(v, "%Y-%m-%d") else
+    v <- if (inherits(v, "POSIXt")) .dr_moment(v) else
       if (is.numeric(v)) formatC(v, digits = 15, format = "g", width = 1) else
       trimws(as.character(v))
     v[is.na(v) | v == "NA"] <- ""

@@ -154,7 +154,7 @@ dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median"
   .dr_need(data, c(by, value))
   data <- .dr_finite(data, value)
   if (!is.null(value) && fun != "count" && !is.numeric(data[[value]])) {
-    stop("Column '", value, "' is not numeric.", call. = FALSE)
+    .dr_not_numeric(data, value)
   }
   if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
   .dr_warn_mixed(data, value, fun, by)
@@ -226,7 +226,7 @@ dr_trend <- function(data, date, value = NULL, fun = c("mean", "sum", "median", 
   .dr_need(data, c(date, value))
   data <- .dr_finite(data, value)
   if (!is.null(value) && fun != "count" && !is.numeric(data[[value]])) {
-    stop("Column '", value, "' is not numeric.", call. = FALSE)
+    .dr_not_numeric(data, value)
   }
   .dr_warn_mixed(data, value, fun, date)
   d <- data[[date]]

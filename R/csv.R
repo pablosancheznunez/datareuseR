@@ -44,6 +44,7 @@ dr_check_csv <- function(path, max_lines = 10000L) {
   if (length(empty) && utils::tail(empty, 1)) empty[length(empty)] <- FALSE
   add("no_empty_rows", !any(empty), "warning",
       if (any(empty)) sprintf("%d empty row(s), e.g. line %d.", sum(empty), which(empty)[1]) else "No empty rows.")
+  txt <- .dr_hide_quotes(txt, sep)
   con <- textConnection(txt)
   on.exit(close(con), add = TRUE)
   nf <- utils::count.fields(con, sep = sep, quote = "\"",
@@ -53,6 +54,7 @@ dr_check_csv <- function(path, max_lines = 10000L) {
                            header = FALSE, fill = TRUE, comment.char = "", strip.white = TRUE,
                            blank.lines.skip = TRUE, na.strings = character(),
                            col.names = paste0("V", seq_len(max(nf))), encoding = "UTF-8")
+  tab[] <- lapply(tab, .dr_show_quotes)
   header <- as.character(unlist(tab[1, seq_len(nf[1])]))
   add("consistent_fields", length(unique(nf)) == 1, "error",
       if (length(unique(nf)) == 1) sprintf("All rows have %d fields.", nf[1]) else

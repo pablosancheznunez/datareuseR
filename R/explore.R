@@ -76,7 +76,7 @@
           column_name = "nombre de columna", missing_codes = "c\u00f3digos de dato ausente",
           number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla",
           rows_below = "filas bajo la tabla", zip = "archivo ZIP",
-          sheet = "hoja", left_as_text = "se deja como texto")
+          sheet = "hoja", left_as_text = "se deja como texto", dates = "fechas")
   tr <- c("Converted from Windows-1252 to UTF-8." = "Convertido de Windows-1252 a UTF-8.",
           "Converted from UTF-16 to UTF-8." = "Convertido de UTF-16 a UTF-8.",
           "removed from the values." = "quitado de los valores.",
@@ -94,6 +94,14 @@
           "Mixes numbers with:" = "Mezcla n\u00fameros con:",
           "Leading zeros or very long numbers: probably codes." =
             "Ceros a la izquierda o n\u00fameros muy largos: probablemente c\u00f3digos.",
+          "Minus sign written with another character, e.g." = "Signo menos escrito con otro car\u00e1cter, p. ej.",
+          "Scientific notation turned into numbers, e.g." = "Notaci\u00f3n cient\u00edfica le\u00edda como n\u00fameros, p. ej.",
+          "Mixes dates with others that do not exist or have another order:" =
+            "Mezcla fechas con otras que no existen o tienen otro orden:",
+          "Read as month, day and year, e.g." = "Le\u00eddas como mes, d\u00eda y a\u00f1o, p. ej.",
+          "Read as day, month and year, but could be month first, e.g." =
+            "Le\u00eddas como d\u00eda, mes y a\u00f1o, pero el mes podr\u00eda ir primero, p. ej.",
+          "The time of day is in the column" = "La hora est\u00e1 en la columna",
           "Values such as" = "Valores como", "can be read in two ways; set `decimal`." =
             "pueden leerse de dos formas; indica `decimal`.",
           "Values do not share one number format (e.g." = "Los valores no comparten un formato de n\u00famero (p. ej.")

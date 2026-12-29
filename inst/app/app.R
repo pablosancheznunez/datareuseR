@@ -110,7 +110,7 @@ server <- function(input, output, session) {
   was <- function(k, choices, other = choices[1]) { x <- isolate(input[[k]]); if (!is.null(x) && length(x) == 1 &&
     x %in% choices) x else other }
   st <- reactiveValues(hits = NULL, query = NULL, message = NULL, data = NULL, name = NULL, source = NULL, path = NULL,
-                       doubt = FALSE, error = NULL, link = NULL,
+                       doubt = FALSE, dates = FALSE, order = "auto", error = NULL, link = NULL,
                        decimal = "auto", own = TRUE, sample = FALSE, filters = list(), items = list(), ideas = list())
   cur <- reactiveVal("home")
   # The browser keeps the pages visited, for its Back button.
@@ -301,9 +301,10 @@ server <- function(input, output, session) {
   output$message <- renderUI(if (!is.null(st$message)) div(class = "note", role = "alert", st$message))
   load <- function(expr) {
     st$error <- NULL
-    st$doubt <- FALSE
+    st$doubt <- st$dates <- FALSE
     tryCatch(withCallingHandlers(withProgress(message = w("reading"), value = 0.5, expr), warning = function(x) {
       if (grepl("1.234", conditionMessage(x), fixed = TRUE)) st$doubt <- TRUE
+      if (grepl("date_order", conditionMessage(x), fixed = TRUE)) st$dates <- TRUE
       invokeRestart("muffleWarning")
     }), error = function(e) { st$error <- conditionMessage(e); NULL })
   }
@@ -340,7 +341,7 @@ server <- function(input, output, session) {
   take <- function(file, name = NULL) {
     f <- req(st$found)
     r <- f$source
-    keep <- st$doubt
+    keep <- c(st$doubt, st$dates)
     x <- load(dr_reuse(r, file.path(dir, paste0(f$slot, sample.int(1e9, 1))), lang = lang(), file = file))
     if (is.null(x)) {
       # What to do next is in the card of the dataset.
@@ -351,7 +352,8 @@ server <- function(input, output, session) {
     which <- if (!is.null(name)) paste0(", file = ", quoted(name)) else
       if (nrow(r$distributions) > 1) paste0(", file = ", file)
     if (f$slot == "s") {
-      st$doubt <- keep
+      st$doubt <- keep[1]
+      st$dates <- keep[2]
       l <- lang()
       return(second(x$data, x$title, x, function(i) c(paste0("r", i, " <- dr_reuse(", quoted(f$link), ", \"data", i,
         "\", lang = ", quoted(l), which, ")"), paste0("d", i, " <- r", i, "$data"))))
@@ -361,7 +363,7 @@ server <- function(input, output, session) {
     st$path <- x$files[["original"]]
     st$id <- f$link
     st$file <- which
-    st$decimal <- "auto"
+    st$decimal <- st$order <- "auto"
     accept(x$data, x$title)
   }
   observeEvent(input$take, { req(input$take %in% st$found$files); take(input$take) })
@@ -427,7 +429,7 @@ server <- function(input, output, session) {
     if (is.null(d)) return()
     st$path <- path
     st$sample <- sample
-    st$decimal <- "auto"
+    st$decimal <- st$order <- "auto"
     st$own <- TRUE
     st$source <- NULL
     accept(d, name)
@@ -453,14 +455,15 @@ server <- function(input, output, session) {
            function(i) sprintf("d%d <- dr_read(dr_example(\"%s_csv\"))", i, k))))
   observeEvent(input$own2, {
     st$found <- NULL
-    keep <- st$doubt
+    keep <- c(st$doubt, st$dates)
     # Several files can be chosen at once.
     for (j in seq_len(nrow(input$own2))) local({
       name <- input$own2$name[j]
       d <- load(dr_read(input$own2$datapath[j]))
       second(d, name, NULL, function(i) paste0("d", i, " <- dr_read(", quoted(name), ")"))
     })
-    st$doubt <- keep
+    st$doubt <- keep[1]
+    st$dates <- keep[2]
   })
   observeEvent(input$drop_set, { st$sets <- Filter(function(z) z$id != input$drop_set,
                                                    st$sets); st$error2 <- NULL; changed() })
@@ -603,13 +606,23 @@ server <- function(input, output, session) {
   })
 
   # Review
+  reopen <- function(decimal, order) {
+    keep <- c(st$doubt, st$dates)
+    d <- load(dr_read(st$path, format = if (st$own) NULL else st$source$format, decimal = decimal, date_order = order))
+    if (is.null(d)) return()
+    # The other question goes on without an answer.
+    if (decimal == "auto") st$doubt <- keep[1]
+    if (order == "auto") st$dates <- keep[2]
+    st$decimal <- decimal
+    st$order <- order
+    st$data <- d
+    changed()
+  }
   observeEvent(input$decimal, {
     if (!nzchar(input$decimal) || identical(input$decimal, st$decimal)) return()
-    d <- load(dr_read(st$path, format = if (st$own) NULL else st$source$format, decimal = input$decimal))
-    if (is.null(d)) return()
-    st$decimal <- input$decimal
-    st$data <- d
+    reopen(input$decimal, st$order)
   })
+  observeEvent(input$order, if (!identical(input$order, st$order)) reopen(st$decimal, input$order))
   output$review <- renderUI({
     req(st$data)
     d <- dat()
@@ -631,6 +644,9 @@ server <- function(input, output, session) {
       if (is.null(st$extra) && (st$doubt || st$decimal != "auto")) div(class = "note", p(w("decimal_h")),
         radioButtons("decimal", NULL, setNames(c(",", "."), c(w("comma"), w("point"))),
                      if (st$decimal == "auto") character(0) else st$decimal)),
+      if (is.null(st$extra) && (st$dates || st$order != "auto")) div(class = "note", p(w("order_h")),
+        radioButtons("order", NULL, setNames(c("dmy", "mdy"), c(w("dmy"), w("mdy"))),
+                     if (st$order == "auto") character(0) else st$order)),
       if (length(pers)) div(class = "note bad", sprintf(w("pers"), paste(names(d)[pers], collapse = ", "))),
       div(class = "pane", h3(w("cols_h")), table_ui(show, split_w("book_h"),
                                                     list(full = function(i) tagList(meter(full[i]),
@@ -776,6 +792,7 @@ server <- function(input, output, session) {
         div(class = "bar", style = "margin-bottom:14px", div(class = "w2", numericInput("f_from", w("f_from"), r[1])),
             div(class = "w2", numericInput("f_to", w("f_to"), r[2])))
     }, set = {
+      if (all(is.na(z))) return(p(w("f_zero")))
       t <- sort(table(as.character(z)), decreasing = TRUE)
       tagList(tags$label(w("f_vals")), div(class = "pick", style = "margin-bottom:14px",
                                            checkboxGroupInput("f_set", NULL,
@@ -1048,6 +1065,7 @@ server <- function(input, output, session) {
   # Report
   prep <- reactive({
     dec <- if (st$decimal != "auto") paste0(", decimal = ", quoted(st$decimal)) else ""
+    if (st$order != "auto") dec <- paste0(dec, ", date_order = ", quoted(st$order))
     c(if (st$own) paste0("d <- dr_read(", if (st$sample) "dr_example(\"loans_csv\")" else quoted(st$origin), dec,
                          ")") else
         c(paste0("r <- dr_reuse(", quoted(st$id), ", \"data\", lang = ", quoted(lang()), st$file, dec, ")"),
@@ -1134,7 +1152,7 @@ server <- function(input, output, session) {
     d <- dat()
     by <- unique(c(v("g1"), v("g2")))
     val <- v("gv")
-    req(length(by), all(c(by, val) %in% names(d)))
+    req(length(by) > 0, all(c(by, val) %in% names(d)))
     f <- if (is.null(val)) "count" else input$gf
     g <- suppressWarnings(dr_aggregate(d, by, val, f))
     g$share <- if (f %in% c("sum", "count") && all(g$value >= 0, na.rm = TRUE)) 100 * g$value / sum(g$value,
@@ -1154,7 +1172,7 @@ server <- function(input, output, session) {
   output$groups_t <- renderUI({
     g <- grouped()
     top <- max(0, abs(g$value), na.rm = TRUE)
-    g$bar <- ""
+    g$bar <- rep("", nrow(g))
     show <- utils::head(g, 200)
     heads <- names(show)
     heads[heads == "value"] <- attr(grouped(), "label")

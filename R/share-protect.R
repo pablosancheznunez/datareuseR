@@ -162,6 +162,8 @@ ds_protect <- function(data, id = NULL, quasi = NULL, sensitive = NULL, k = 5, r
 .ds_codes <- function(v) {
   u <- unique(v[!is.na(v)])
   code <- sprintf(paste0("P%0", max(3, nchar(length(u))), "d"), sample.int(max(1, length(u)), length(u)))
+  # A code equal to the identifier of another person would point at them.
+  for (new in c("C", "X", "code_")) if (any(code %in% u)) code <- sub("^[PCX]", new, code)
   code[match(v, u)]
 }
 

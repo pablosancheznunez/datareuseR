@@ -1,3 +1,23 @@
+# datareuseR 1.2.3
+
+* A quotation mark inside a cell, as in `5" pipe`, no longer joins it with the next
+  rows, and one that is never closed is not an error. The rows that were lost, without a
+  warning, are now read.
+* `dr_read()` keeps the time of day, which was lost: it goes to a column of its own, whose
+  name ends in `_time`.
+* Dates that can be read in two ways, such as `01/02/2024`, are still read as day and
+  month, but now with a warning, and the new argument `date_order` says which is the
+  order. Dates that can only be month and day, such as `12/31/2024`, are now dates. The
+  application asks when there is a doubt.
+* Numbers in scientific notation, such as `1.2e-05`, and those with a typographic minus
+  sign are read as numbers.
+* The line `sep=;`, which Excel understands, is not taken for the names of the columns.
+* `ds_read()` keeps the dates of Excel columns that also have text; they were read as
+  numbers such as 45292.
+* The codes of `ds_protect()` are never equal to an identifier of the original data.
+* A column without any value is said to be empty, not to have the wrong type.
+* In the application, filtering by an empty column no longer shows an error.
+
 # datareuseR 1.2.2
 
 * Options are not completed any more: `fun = "media"`, the Spanish for "mean", gave the

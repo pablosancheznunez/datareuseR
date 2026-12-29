@@ -4,7 +4,14 @@
 \alias{dr_read}
 \title{Read a downloaded data file}
 \usage{
-dr_read(path, format = NULL, sheet = NULL, inside = NULL, ...)
+dr_read(
+  path,
+  format = NULL,
+  sheet = NULL,
+  inside = NULL,
+  date_order = c("auto", "dmy", "mdy"),
+  ...
+)
 }
 \arguments{
 \item{path}{Path to the file, e.g. from \code{\link[=dr_download]{dr_download()}}.}
@@ -18,6 +25,10 @@ that holds a table.}
 \item{inside}{Name of the file to read inside a ZIP file; by default, the
 largest CSV or, without any, the largest file of the next format.}
 
+\item{date_order}{Order of dates such as \code{"03/04/2025"}: \code{"dmy"} (day, month
+and year) or \code{"mdy"} (month, day and year). With \code{"auto"}, it is the first
+one, with a warning, unless some date is only possible in the other.}
+
 \item{...}{For CSV and Excel files, arguments of \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as
 \code{decimal}.}
 }
@@ -30,7 +41,8 @@ with \code{\link[=dr_download]{dr_download()}}.
 Reads CSV, TSV, Excel, JSON and GeoJSON files into a data frame ready for
 analysis. Text files are cleaned with \code{\link[=dr_clean_csv]{dr_clean_csv()}}, and columns where
 every value is a date become dates (day before month in dates such as
-\code{"03/04/2025"}).
+\code{"03/04/2025"}, with a warning when it could be the other way round). A time
+of day goes to another column, whose name ends in \verb{_time}.
 }
 \details{
 Numbers such as \code{"1.234"}, which can be read in two ways, are left as

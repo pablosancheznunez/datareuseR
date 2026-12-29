@@ -49,3 +49,8 @@
   }
   data
 }
+
+# A column without any value is read as text: say that it is empty.
+.dr_not_numeric <- function(data, column) {
+  stop("Column '", column, "' is ", if (all(is.na(data[[column]]))) "empty." else "not numeric.", call. = FALSE)
+}

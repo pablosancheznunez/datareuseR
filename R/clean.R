@@ -30,9 +30,21 @@
   }
   # Some repositories, such as PANGAEA, write a description between marks first.
   if (grepl("^[[:space:]]*/[*]", txt)) txt <- sub("(?s)^\\s*/\\*.*?\\*/[ \\t]*\\r?\\n", "", txt, perl = TRUE)
+  # Excel writes "sep=;" above the table to say its separator.
+  txt <- sub("^sep=[^\r\n]\r?\n", "", txt, ignore.case = TRUE)
   if (!nzchar(trimws(txt))) stop("The file has no content: ", path, call. = FALSE)
   list(text = txt, utf8 = utf8, bom = bom, from = if (utf8) "UTF-8" else "Windows-1252")
 }
+
+# A quotation mark that does not surround a whole cell, as in 5" disc, is only
+# text: without care, it would join that cell with the next rows. It is kept
+# aside as another character while the table is read.
+.dr_hide_quotes <- function(txt, sep) {
+  if (!grepl("\"", txt, fixed = TRUE)) return(txt)
+  whole <- sprintf("(?<![^%s\r\n])[ ]*+\"(?:[^\"]++|\"\")*+\"[ ]*+(?=[%s\r\n]|\\z)(*SKIP)(*FAIL)|\"", sep, sep)
+  gsub(whole, "\001", txt, perl = TRUE)
+}
+.dr_show_quotes <- function(v) gsub("\001", "\"", v, fixed = TRUE)
 
 # `line` may be several. The first one decides, unless it is a title: then,
 # the separator that appears as many times in most lines. The comma goes
@@ -172,14 +184,15 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   lines <- strsplit(src$text, "\r?\n")[[1]]
   sep <- .dr_csv_sep(utils::head(lines[nzchar(trimws(lines))], 50))
   if (sep != ",") note("separator", detail = sprintf("'%s' read as separator.", if (sep == "\t") "\\t" else sep))
-  con <- textConnection(src$text, encoding = "UTF-8")
+  text <- .dr_hide_quotes(src$text, sep)
+  con <- textConnection(text, encoding = "UTF-8")
   on.exit(close(con), add = TRUE)
   nf <- utils::count.fields(con, sep = sep, quote = "\"", comment.char = "")
   width <- max(nf, na.rm = TRUE)
-  tab <- utils::read.table(text = src$text, sep = sep, quote = "\"", colClasses = "character", header = FALSE,
+  tab <- utils::read.table(text = text, sep = sep, quote = "\"", colClasses = "character", header = FALSE,
                            fill = TRUE, comment.char = "", strip.white = TRUE, na.strings = character(),
                            col.names = paste0("V", seq_len(width)), encoding = "UTF-8")
-  tab[] <- lapply(tab, function(v) { v <- enc2utf8(trimws(v)); v[is.na(v)] <- ""; v })
+  tab[] <- lapply(tab, function(v) { v <- .dr_show_quotes(enc2utf8(trimws(v))); v[is.na(v)] <- ""; v })
 
   nf <- nf[!is.na(nf)]
   extra <- .dr_two_columns(tab, if (length(nf) == nrow(tab)) nf == 1 else rep(FALSE, nrow(tab)))
@@ -302,12 +315,43 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   list(tab = tab, typed = typed)
 }
 
+# Scientific notation, such as 1.2e-05, in a column of numbers. "1E5" alone
+# may be a code, so some value must have a sign or a decimal mark.
+.dr_scientific <- function(x) {
+  for (mark in c(".", ",")) {
+    form <- sprintf("^-?[0-9]+([%s][0-9]+)?([eE][-+]?[0-9]{1,3})?$", mark)
+    if (all(grepl(form, x)) && any(grepl(sprintf("[eE][-+]|[%s][0-9]+[eE]", mark), x)) && !any(grepl("^-?0[0-9]", x))) {
+      return(sub(mark, ".", x, fixed = TRUE))
+    }
+  }
+  NULL
+}
+
 # Spaces between thousands, and one unit repeated in all the values.
 .dr_clean_figures <- function(v, name, na, note) {
   as_is <- list(x = v, typed = FALSE)
   ok <- v != "" & !tolower(v) %in% tolower(na)
+  minus <- ok & grepl("^\u2212[0-9]", v)
+  if (any(minus) && all(grepl("^[-\u2212]?[0-9][0-9., \u00a0\u202f]*[%\u20ac]?$", v[ok]))) {
+    note("number_format", name, sum(minus), sprintf("Minus sign written with another character, e.g. '%s'.", v[minus][1]))
+    v[minus] <- sub("^\u2212", "-", v[minus])
+    as_is$x <- v
+  }
   if (!any(ok) || !any(grepl("^-?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) return(as_is)
   x <- v[ok]
+  missing <- function() {
+    coded <- !ok & v != ""
+    if (any(coded)) note("missing_codes", name, sum(coded), paste("Read as NA:", paste(unique(v[coded]), collapse = ", ")))
+  }
+  sci <- .dr_scientific(x)
+  if (!is.null(sci)) {
+    i <- which(grepl("[eE]", x))[1]
+    note("number_format", name, sum(grepl("[eE]", x)), sprintf("Scientific notation turned into numbers, e.g. '%s'.", x[i]))
+    missing()
+    v[ok] <- sci
+    v[!ok] <- ""
+    return(list(x = v, typed = TRUE))
+  }
   unit <- c("%", "\u20ac")
   unit <- unit[vapply(unit, function(u) all(endsWith(x, u)), logical(1))]
   if (length(unit)) x <- trimws(substr(x, 1, nchar(x) - 1), whitespace = "[ \u00a0\u202f]")
@@ -327,6 +371,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     if (!any(grepl(".", x, fixed = TRUE)) && !any(grepl(",[0-9]*,", x))) x <- sub(",", ".", x, fixed = TRUE)
     typed <- !any(grepl(",", x, fixed = TRUE)) && !anyNA(suppressWarnings(as.numeric(x)))
   }
+  if (typed) missing()
   v[ok] <- x
   if (typed) v[!ok] <- ""
   list(x = v, typed = typed)

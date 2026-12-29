@@ -112,6 +112,7 @@ ds_sheets <- function(path) {
     txt <- if (is.na(win)) iconv(txt, "latin1", "UTF-8") else win
   }
   txt <- gsub("\r\n?", "\n", txt)
+  txt <- sub("^sep=[^\n]\n", "", txt, ignore.case = TRUE)
   if (grepl("^\\s*<(!doctype|html)", txt, ignore.case = TRUE)) .ds_bad("web", "This is a web page, not a table.")
   lines <- strsplit(txt, "\n", fixed = TRUE)[[1]]
   first <- gsub("\"[^\"]*\"", "", utils::head(c(lines[grepl("[^[:space:]]", lines)], ""), 60))
@@ -126,10 +127,7 @@ ds_sheets <- function(path) {
   sep <- seps[sep]
   # A quotation mark that does not surround a whole cell, as in 5" disc, is
   # only text: it is kept aside while the table is read.
-  if (grepl("\"", txt, fixed = TRUE)) {
-    whole <- sprintf("(?<![^%s\n])\"(?:[^\"]++|\"\")*+\"(?=[%s\n]|\\z)(*SKIP)(*FAIL)|\"", sep, sep)
-    txt <- gsub(whole, "\001", txt, perl = TRUE)
-  }
+  txt <- .dr_hide_quotes(txt, sep)
   tab <- tryCatch({
     # The widest row decides, so that a cell too many never moves the others.
     con <- textConnection(enc2utf8(txt), encoding = "UTF-8")
@@ -140,7 +138,7 @@ ds_sheets <- function(path) {
     utils::read.table(con, sep = sep, quote = "\"", header = FALSE, colClasses = "character", fill = TRUE,
                       col.names = paste0("V", seq_len(n)), comment.char = "", na.strings = character(), encoding = "UTF-8")
   }, error = function(e) .ds_bad("table", "The table could not be read: ", conditionMessage(e)))
-  tab[] <- lapply(tab, function(v) gsub("\001", "\"", v, fixed = TRUE))
+  tab[] <- lapply(tab, .dr_show_quotes)
   h <- .ds_header(utils::head(tab, 60))
   if (is.na(h)) h <- 1L
   title <- .ds_title(tab, h)
@@ -181,6 +179,20 @@ ds_sheets <- function(path) {
   tab <- tryCatch(suppressMessages(as.data.frame(readxl::read_excel(path, sheet = sheet, skip = if (is.null(title)) 0 else h - 1, .name_repair = "minimal",
                                                                     guess_max = 10000))),
                   error = function(e) .ds_bad("excel", "The Excel file could not be opened: ", conditionMessage(e)))
+  # Dates mixed with text come as serial numbers: those columns are read again
+  # cell by cell.
+  mixed <- vapply(tab, function(v) is.character(v) && any(grepl("^[0-9]{5}([.][0-9]+)?$", v)), NA)
+  if (any(mixed)) {
+    cells <- tryCatch(suppressMessages(readxl::read_excel(path, sheet = sheet, skip = if (is.null(title)) 0 else h - 1,
+      .name_repair = "minimal", col_types = ifelse(mixed, "list", "skip"))), error = function(e) NULL)
+    if (!is.null(cells) && nrow(cells) == nrow(tab) && ncol(cells) == sum(mixed)) {
+      for (k in seq_along(cells)) {
+        j <- which(mixed)[k]
+        date <- vapply(cells[[k]], inherits, NA, "POSIXt")
+        tab[[j]][date] <- vapply(cells[[k]][date], function(z) .dr_moment(z[1]), "")
+      }
+    }
+  }
   names(tab) <- .ds_names(names(tab))
   tab[] <- lapply(tab, function(v) {
     if (inherits(v, "POSIXct")) {

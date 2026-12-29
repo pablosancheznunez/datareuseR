@@ -313,9 +313,10 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
       if (!is.numeric(data[[x]]) || tx == "identifier") "bar" else if (is.null(y)) "histogram" else "scatter"
   }
   if (type %in% c("histogram", "scatter", "map") && !is.numeric(data[[x]])) {
-    stop("Column '", x, "' is not numeric.", call. = FALSE)
+    .dr_not_numeric(data, x)
   }
   if (type %in% c("scatter", "map") && (is.null(y) || !is.numeric(data[[y]]))) {
+    if (!is.null(y) && all(is.na(data[[y]]))) .dr_not_numeric(data, y)
     stop("`y` must be a numeric column.", call. = FALSE)
   }
   if (!is.null(by) && !type %in% c("line", "scatter", "map")) {

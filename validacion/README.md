@@ -24,6 +24,10 @@ lectura independiente. Fecha: diciembre de 2026, versión 1.0.0.
 Los tres valores distintos están en un archivo de los Países Bajos: R pierde una
 comilla doble cuando está justo al final de una celda. No cambia ningún número.
 
+La versión 1.2.3 ya conserva esa comilla. Se volvieron a leer los mismos archivos con
+ella y con la 1.2.2: cambian 17, el de la comilla y 16 en los que ahora guarda la hora, que se perdía, o
+reconoce fechas escritas con el mes delante, y los demás dan el mismo resultado.
+
 Hay números que se pueden leer de dos maneras, como `1.234`. En ninguno de estos
 archivos se interpretó uno sin que otros valores de la misma columna lo
 aclarasen; cuando no se puede saber, `dr_read()` avisa y pregunta por
