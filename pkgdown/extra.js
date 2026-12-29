@@ -47,6 +47,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (x === null) write(X, a === 0 ? base : 262 - 144, a === 0 ? "0" : a === 2 ? "1788" : "?", "big", "middle");
       });
       rest(i);
+      write(8, 40, t("Loans of the Sur library", "Préstamos de la biblioteca Sur"));
       if (a === undefined) return;
       var m = a === 0 ? 1609 : 1788, y = base + 6 - m / 100 * H;
       el("path", { "class": "mean", d: "M8 " + y + "H852" }, extra);
@@ -92,6 +93,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var v = [43244, 45354, 43618, 47119, 26630, 38854, 49730, 50515, 53834, 55380], sum = v.reduce(function (a, b) { return a + b; });
       var n = v.map(function (x) { return Math.floor(x / sum * N); }), left = N - n.reduce(function (a, b) { return a + b; }), i = 0;
       v.map(function (x, j) { return [x / sum * N % 1, j]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (z) { n[z[1]]++; });
+      write(8, 24, t("Loans of the six libraries", "Préstamos de las seis bibliotecas"));
       n.forEach(function (c, j) {
         for (var q = 0; q < c; q++, i++) put(i, 50 + j * 84, 396 - q * 16, 62, 12, a === undefined ? YEL : j === 4 ? "#ffffff" : j === 3 ? YEL : "#6d75ea");
         if (j === 4 && a !== undefined) write(386, 396 - c * 16 - 6, t("−43%", "−43 %"), "big", "middle");
@@ -143,6 +145,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function show(k) {
     now = k;
+    if (start) try { history.replaceState(null, "", "#" + k); } catch (e) { /* the address stays as it was */ }
     extra.textContent = "";
     document.querySelectorAll(".v-b").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.verb === k); });
     document.querySelectorAll(".v-cap").forEach(function (c) { c.hidden = c.id !== "v-" + k; });
@@ -164,14 +167,40 @@ document.addEventListener("DOMContentLoaded", function () {
       if (had && j === level) b.focus();
     });
     draw[k](a);
+    field.setAttribute("aria-label", seen[k](a) + (k === "protect" && a !== undefined ? " " + document.getElementById("v-said").textContent : ""));
   }
-  var bar = { "Reuse data": "Reutilizar datos", "Share your own": "Compartir los tuyos", "Learn": "Aprender", "Reference": "Funciones" }, items = [];
-  document.querySelectorAll(".navbar .nav-link").forEach(function (a) { var k = a.textContent.trim(); if (bar[k]) items.push([a, k]); });
+  // What the drawing shows, for those who do not see it.
+  var seen = {
+    open: function (a) { return t("Bars of the loans of the Sur library, from 2016 to 2025. ", "Barras con los préstamos de la biblioteca Sur, de 2016 a 2025. ") + (a === 0 ? t("2018 is zero and the mean is 1,609.", "2018 vale cero y la media es 1609.") : a === 2 ? t("2018 looks like any other year, with 1,788.", "2018 parece un año más, con 1788.") : t("2018 is hollow.", "2018 está hueco.")); },
+    clean: function (a) { return a === undefined ? "12.450, 18.300" : a === 2 ? t("With 18,5 in the column, 12.450 is 12,450. With 3.5, it is 12.45.", "Con 18,5 en la columna, 12.450 es 12450. Con 3.5, es 12,45.") : a === 0 ? t("Two large piles: 12,450 and 18,300.", "Dos montones grandes: 12450 y 18300.") : t("Two small piles: 12.45 and 18.3.", "Dos montones pequeños: 12,45 y 18,3."); },
+    combine: function (a) { return a === undefined ? t("Two tables: loans, with library, town, year and loans, 60 rows; towns, with town, year and inhabitants, 50 rows.", "Dos tablas: préstamos, con biblioteca, municipio, año y préstamos, 60 filas; municipios, con municipio, año y habitantes, 50 filas.") : a === 0 ? t("A table of 600 rows.", "Una tabla de 600 filas.") : t("A table of 60 rows, each with its inhabitants.", "Una tabla de 60 filas, cada una con sus habitantes."); },
+    understand: function () { return t("Bars of the loans of the six libraries by year. They grow from 43,244 in 2016 to 47,119 in 2019, fall to 26,630 in 2020 and reach 55,380 in 2025.", "Barras con los préstamos de las seis bibliotecas por año. Suben de 43.244 en 2016 a 47.119 en 2019, caen a 26.630 en 2020 y llegan a 55.380 en 2025."); },
+    cite: function () { return t("A citation with author, year, title and DOI.", "Una cita con autor, año, título y DOI."); },
+    protect: function () { return t("200 figures of people.", "200 figuras de personas."); },
+    share: function (a) { return a === undefined ? t("A table with the columns id, p1, p2, p3 and p4.", "Una tabla con las columnas id, p1, p2, p3 y p4.") : t("The files of the folder: data, variables, readme, licence and three of metadata.", "Los archivos de la carpeta: datos, variables, léeme, licencia y tres de metadatos."); }
+  };
+  // The words that the site builder writes only in English.
+  var words = {
+    "Use open data": "Usar datos abiertos", "Share your own": "Compartir los propios", "Learn": "Aprender", "Reference": "Funciones",
+    "A complete example": "Un caso completo, en inglés", "Guía en español": "Un caso completo", "Exercises with solutions (Spanish)": "Ejercicios con soluciones", "What changed in each version": "Cambios de cada versión, en inglés",
+    "Links": "Enlaces", "Browse source code": "Ver el código", "Report a bug": "Avisar de un error", "Open the application": "Abrir la aplicación",
+    "License": "Licencia", "Full license": "Licencia completa", "+ file": "+ archivo", "Community": "Comunidad", "Contributing guide": "Cómo colaborar", "Code of conduct": "Código de conducta",
+    "Citation": "Cita", "Citing datareuseR": "Cómo citar datareuseR", "Developers": "Autoría", "Author, maintainer, copyright holder": "Autoría, mantenimiento y derechos", "More about authors...": "Más sobre la autoría",
+    "Developed by Pablo Sánchez-Núñez.": "Desarrollado por Pablo Sánchez-Núñez.", "Site built with": "Web hecha con"
+  }, items = [];
+  document.querySelectorAll(".navbar,.template-home aside,footer").forEach(function (box) {
+    var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n;
+    while ((n = walk.nextNode())) { var k = n.nodeValue.trim(); if (words[k]) items.push([n, n.nodeValue, n.nodeValue.replace(k, words[k])]); }
+  });
+  var search = document.getElementById("search-input"), langs = document.querySelector(".v-lang"), nav = document.querySelector(".navbar>.container");
+  if (nav) nav.appendChild(langs);
   function speak(l) {
-    items.forEach(function (z) { z[0].textContent = l === "es" ? bar[z[1]] : z[1]; });
+    items.forEach(function (z) { z[0].nodeValue = l === "es" ? z[2] : z[1]; });
+    if (search) { search.placeholder = l === "es" ? "Buscar" : "Search"; search.setAttribute("aria-label", l === "es" ? "Buscar en la web, en inglés" : "Search this site"); }
     lang = l;
     root.setAttribute("data-l", l);
     root.lang = l;
+    document.querySelector(".v-two").setAttribute("aria-label", l === "es" ? "Préstamos de cada biblioteca en 2019 y 2020: bajan en las seis." : "Loans of each library in 2019 and 2020: all six fall.");
     document.querySelectorAll(".v-lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.lang === l); });
     show(now);
   }
@@ -183,6 +212,8 @@ document.addEventListener("DOMContentLoaded", function () {
         said[k] = j;
         document.querySelector(".v-b[data-verb=" + k + "]").classList.add("done");
         show(k);
+        var re = c.querySelectorAll(".v-re")[j].querySelector("[lang=" + lang + "]");
+        document.getElementById("v-said").textContent = re.textContent;
         c.querySelectorAll(".v-next").forEach(function (n) { if (n.offsetHeight) n.scrollIntoView({ block: "nearest" }); });
       };
     });
@@ -199,5 +230,8 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   var kept = null;
   try { kept = localStorage.getItem("dr-lang"); } catch (e) { /* not kept */ }
+  var start = false, asked = location.hash.slice(1);
+  if (draw[asked]) now = asked;
   speak(kept === "es" || kept === "en" ? kept : /^(es|ca|gl|eu)/i.test(navigator.language || "") ? "es" : "en");
+  start = true;
 });

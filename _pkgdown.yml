@@ -31,7 +31,7 @@ navbar:
     right: [search, github]
   components:
     reuse:
-      text: Reuse data
+      text: Use open data
       href: https://pablosancheznunez.com/datareuseR/app/
     share:
       text: Share your own
