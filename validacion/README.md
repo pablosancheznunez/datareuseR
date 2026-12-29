@@ -78,6 +78,19 @@ inglesa y con la europea, y cuenta la mejor en cada archivo.
 | Texto sobre la tabla | 2 | 2 | 0 | 1 | 0 |
 | Notas o totales debajo | 2 | 2 | 0 | 0 | 0 |
 
+**Con archivos que el paquete no había visto.** El mismo día se descargaron otros CSV
+elegidos al azar en data.europa.eu, de 25 países, y se midió la versión 1.2.4 sin corregir nada antes.
+De los 142 con una tabla, y sin decirles nada, se leyeron bien del todo:
+
+| `dr_read()` | `readr::read_delim()` | `data.table::fread()` | `read.csv()` |
+|---|---|---|---|
+| 124 | 94 | 84 | 68 |
+
+Con el separador, los decimales y la codificación correctos, readr llegó a 121,
+`read.csv()` a 102 y `fread()` a 85. La mayoría de los fallos de `dr_read()` fueron letras
+de Europa central y del griego, que leía como si fueran occidentales. El programa que comprueba también se
+equivoca en algún archivo, como uno austriaco cuyo separador no reconoce.
+
 **Cómo hay que leer esto.**
 
 - **La comparación favorece a `dr_read()`:** algunos de sus fallos se corrigieron con

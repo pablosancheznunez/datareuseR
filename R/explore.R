@@ -77,8 +77,7 @@
           number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla",
           rows_below = "filas bajo la tabla", zip = "archivo ZIP",
           sheet = "hoja", left_as_text = "se deja como texto", dates = "fechas")
-  tr <- c("Converted from Windows-1252 to UTF-8." = "Convertido de Windows-1252 a UTF-8.",
-          "Converted from UTF-16 to UTF-8." = "Convertido de UTF-16 a UTF-8.",
+  tr <- c("Converted from " = "Convertido de ", "UTF-8 with broken letters" = "UTF-8 con letras rotas", " to UTF-8." = " a UTF-8.",
           "removed from the values." = "quitado de los valores.",
           "Spaces between thousands removed, e.g." = "Quitados los espacios de los millares, p. ej.",
           "Removed under the table:" = "Quitado lo que hay bajo la tabla:",

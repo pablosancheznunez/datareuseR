@@ -22,18 +22,20 @@
   if (bom) raw <- raw[-(1:3)]
   txt <- rawToChar(raw)
   utf8 <- validUTF8(txt)
+  from <- "UTF-8"
   if (utf8) {
     Encoding(txt) <- "UTF-8"
   } else {
-    win <- iconv(txt, "CP1252", "UTF-8")
-    txt <- if (is.na(win)) iconv(txt, "latin1", "UTF-8") else win
+    old <- .dr_from_old(txt)
+    txt <- old$text
+    from <- old$from
   }
   # Some repositories, such as PANGAEA, write a description between marks first.
   if (grepl("^[[:space:]]*/[*]", txt)) txt <- sub("(?s)^\\s*/\\*.*?\\*/[ \\t]*\\r?\\n", "", txt, perl = TRUE)
   # Excel writes "sep=;" above the table to say its separator.
   txt <- sub("^sep=[^\r\n]\r?\n", "", txt, ignore.case = TRUE)
   if (!nzchar(trimws(txt))) stop("The file has no content: ", path, call. = FALSE)
-  list(text = txt, utf8 = utf8, bom = bom, from = if (utf8) "UTF-8" else "Windows-1252")
+  list(text = txt, utf8 = utf8, bom = bom, from = from)
 }
 
 # A quotation mark that does not surround a whole cell, as in 5" disc, is only
@@ -58,7 +60,7 @@
   if (nrow(n) < 3 || (n[2, first] > 0 && mean(n[-1, first] == n[1, first]) >= 0.5)) return(seps[first])
   steady <- apply(n[-1, , drop = FALSE], 2, function(v) max(0, table(v[v > 0])) / length(v))
   # With a separator in the first line, more proof is needed to call it a title.
-  if (any(steady[-1] >= if (n[1, first] > 0) 0.8 else 0.5)) return(seps[-1][which.max(steady[-1])])
+  if (any(steady[-1] >= if (n[1, first] == 0) 0.5 else if (n[2, first] == 0) 0.6 else 0.8)) return(seps[-1][which.max(steady[-1])])
   if (n[1, first] > 0) return(seps[first])
   seps[which.max(apply(n, 2, stats::median))]
 }

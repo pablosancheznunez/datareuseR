@@ -110,8 +110,7 @@ ds_sheets <- function(path) {
   if (any(raw == as.raw(0))) .ds_bad("text", "This is not a text file. Save it as CSV (UTF-8) or Excel and try again.")
   txt <- rawToChar(raw)
   if (validUTF8(txt)) Encoding(txt) <- "UTF-8" else {
-    win <- iconv(txt, "CP1252", "UTF-8")
-    txt <- if (is.na(win)) iconv(txt, "latin1", "UTF-8") else win
+    txt <- .dr_from_old(txt)$text
   }
   txt <- gsub("\r\n?", "\n", txt)
   txt <- sub("^sep=[^\n]\n", "", txt, ignore.case = TRUE)

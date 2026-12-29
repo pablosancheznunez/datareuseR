@@ -1,0 +1,246 @@
+country,publisher,url,file,state
+es,Comunidad Foral de Navarra,https://datosabiertos.navarra.es/dataset/1db48e87-1b20-497a-bce0-245b82b5261c/resource/108bd0c0-5cef-4a1a-9196-106c7992f58d/download/irurtzun_2026_dia.csv,n000_es.csv,ok
+es,Comunidad de Madrid,https://datos.comunidad.madrid/dataset/6b7da7be-8e3c-41c7-b7f5-a662d9888c84/resource/7c408b3d-2d80-4760-bc82-80b12193191c/download/extraccionesdemografia-empresarial-de-la-comunidad-de-madrid-y-comparativa-con-espana.-unidades-.csv,n001_es.csv,ok
+es,Comunidad de Madrid,https://datos.comunidad.madrid/dataset/4079ca8d-88a7-4240-8933-c7575aefca46/resource/470e5ff5-7819-42d4-8b9a-799a4f8ae21a/download/relacion-entre-residencia-hace-10-anos-y-actual-por-nacionalidad-y-sexo.-censo-2021.-municipios.csv,n002_es.csv,ok
+es,Comunidad Foral de Navarra,https://datosabiertos.navarra.es/dataset/0dcc8bcc-776f-4c70-ba87-1936736033b3/resource/d8d1e4be-d72a-48f5-9aaa-65d855b050f1/download/sunbilla_2026_dia.csv,n003_es.csv,ok
+es,Ayuntamiento de Madrid,https://datos.madrid.es/dataset/200967-0-mercados/resource/200967-4-mercados-csv/download/200967-0-mercados.csv,n004_es.csv,ok
+es,Ayuntamiento de Vigo,https://datos.vigo.org/data/sector-publico/contratos-menores-24.csv,n005_es.csv,ok
+es,"Ministerio de Inclusión, Seguridad Social y Migraciones",https://w6.seg-social.es/PXWeb/sq/559056a8-77b5-48fc-a05c-af539acecb03,n006_es.csv,<HTTPError 404: 'Not Found'>
+es,Ayuntamiento de Madrid,https://datos.madrid.es/dataset/300761-0-arbolado-especies/resource/300761-8-arbolado-especies/download/300761-6-arbolado-especies.csv,n007_es.csv,too large
+es,Ayuntamiento de Barcelona,https://opendata-ajuntament.barcelona.cat/data/dataset/45884540-b2df-4530-aa0d-a2380e6cf888/resource/f7c8754a-0599-4d46-8838-3dc814886686/download,n008_es.csv,ok
+fr,VICHY COMMUNAUTE,https://static.data.gouv.fr/resources/loi-agec-donnees-premier-semestre-2026/20260707-104241/loi-agec-2026-vichycommunaute.csv,n009_fr.csv,ok
+fr,Île-de-France Mobilités,https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/emplacement-des-gares-idf-data-generalisee/exports/csv?use_labels=true,n010_fr.csv,ok
+fr,Conseil départemental de la Haute-Garonne,https://data.haute-garonne.fr/api/explore/v2.1/catalog/datasets/atlas-des-paysages-de-la-haute-garonne-la-vallee-du-tarn/exports/csv?use_labels=true,n011_fr.csv,ok
+fr,Syndicat de collecte et de valorisation des déchets ménagers de l'Aude,https://static.data.gouv.fr/resources/donnees-schema-declaration-biens-reemploi-reutilisation-recycle-1/20250630-084552/donnees-schema-declaration-biens-reemploi-reutilisation-recycle-1-.csv,n012_fr.csv,ok
+fr,Temsys  - Ayvens France,https://static.data.gouv.fr/resources/part-des-vehicules-a-faibles-emissions-dans-le-renouvellement-dun-parc-17/20231010-162132/vfe-prive-351867692-20230919.csv,n013_fr.csv,ok
+fr,DELETED DELETED,https://static.data.gouv.fr/resources/bp-2018-3/20180906-122718/bp-2018-saint-vincent-sur-oust.csv,n014_fr.csv,ok
+fr,Équipe PublicOffre,https://static.data.gouv.fr/resources/ce-que-les-acheteurs-publics-exigent-dans-leurs-dce-poids-du-prix-visite-avance-pieces-demandees/20261130-071517/exigences-dce-acheteurs-publics.csv,n015_fr.csv,ok
+fr,BORNECO ,https://static.data.gouv.fr/resources/infrastructures-de-recharge-pour-vehicules-electriques-organisation-borneco-2/20221110-142100/data.csv,n016_fr.csv,ok
+fr,Ressourcerie datalocale,https://datacat.datalocale.fr/file/414895/raw/R_OPENDATA_PRIX-E-TTC.csv,n017_fr.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+fr,Ville de Levallois,https://static.data.gouv.fr/resources/top-100-livres-telecharges/20190701-091300/top-100-livres-telecharges-levallois.csv,n018_fr.csv,ok
+fr,Christian Quest,https://static.data.gouv.fr/resources/places-de-stationnement-pmr-detectees-a-partir-de-la-bd-ortho/20240208-004039/pmr-89.csv,n019_fr.csv,ok
+fr,FranceAgriMer - Établissement national des produits de l'agriculture et de la me,https://visionet.franceagrimer.fr/Pages/SeriesChronologiques.aspx?menuurl=SeriesChronologiques/productions%20animales/viandes/gros%20bovins%20entr%C3%A9e%20abattoir,n020_fr.csv,<HTTPError 302: 'The HTTP server returned a redirect error t
+de,CompGen - Verein für Computergenealogie,https://opendata.schleswig-holstein.de/data/compgen/marine2wk.csv,n021_de.csv,ok
+de,Statistisches Amt für Hamburg und Schleswig-Holstein A.ö.R. (Statistikamt Nord),https://region.statistik-nord.de/detail_timelineexport/13/1102/5/1/348/756/,n022_de.csv,ok
+de,"Bundeskriminalamt, IZ 35",https://www.bka.de/SharedDocs/Downloads/DE/Publikationen/PolizeilicheKriminalstatistik/2021/Bund/Opfer/BU-O-15-T942-Beruf-Taetigkeit-1_csv.csv?__blob=publicationFile&v=3,n023_de.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+de,Landesmeldestelle Schleswig-Holstein,https://opendata.schleswig-holstein.de/data/covid-19/cvd_sh_alter_2023-01-31_190001.csv,n024_de.csv,ok
+de,Stadt Dortmund,https://open-data.dortmund.de/api/v2/catalog/datasets/umgebungslarmkatierung-iv-2022/exports/csv?use_labels=true,n025_de.csv,ok
+de,Information und Technik Nordrhein-Westfalen,https://www.landesdatenbank.nrw.de/ldbnrwws/downloader/00/tables/41312-03i_00.csv,n026_de.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+de,Statistisches Bundesamt,https://genesis.destatis.de/genesisWS/downloads/00/tables/12521-0010_00.csv,n027_de.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+de,Landesamt für Denkmalpflege,https://opendata.schleswig-holstein.de/dataset/9d7f0c00-bf2b-4739-9abe-5346d50c02e8/resource/32981c5a-17ce-4ff4-9589-da846eff08f1/download/kreis-nordfriesland.csv,n028_de.csv,ok
+de,Information und Technik Nordrhein-Westfalen,https://www.landesdatenbank.nrw.de/ldbnrwws/downloader/00/tables/12711-72i_00.csv,n029_de.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+de,Institut für Hygiene und Umwelt,https://daten.transparenz.hamburg.de/Dataport.HmbTG.ZS.Webservice.GetRessource100/GetRessource100.svc/0744f30a-ee0f-4101-a94d-482a5246272f/Moehren.csv,n030_de.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+de,Wasserwirtschaftsamt Landshut,https://www.gkd.bayern.de/de/grundwasser/oberesstockwerk/passau/untere-isar-sp-57-42600/download,n031_de.csv,web page
+de,Statistisches Bundesamt,https://genesis.destatis.de/genesisWS/downloads/00/tables/14221-0002_00.csv,n032_de.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+it,Comune di Paulilatino,https://opendata2.boxxapps.com/dataset/f2d9d33a-57f0-4b57-a97d-25b64426d513/resource/03f6eaac-726b-4911-b2d8-8bc48260ac0c/download/34699_20261207_pf_bilancio_competenza.csv,n033_it.csv,ok
+it,Comunità Valsugana e Bersntol,http://www.comunita.altavalsugana.tn.it/exportas/custom/csv_search?classes=ufficio,n034_it.csv,ok
+it,Ufficio per le Relazioni con il Pubblico,https://dati.cittametropolitana.na.it/dataset/b507e05a-60c8-4f51-bb79-6a175c7210cf/resource/0b9a65f9-198b-4ba2-8a32-760aded0fbe2/download/voti-candidati-elezioni-2022.csv,n035_it.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+it,Comune di Firenze,https://data.comune.fi.it/datastore/download.php?id=7304&type=1&format=csv,n036_it.csv,ok
+it,Comune di Camerino,https://www.comune.camerino.mc.it/wp-content/blogs.dir/11/files/csv/C_B474_dataset_patrimonio-archeologico_1640774621.csv,n037_it.csv,ok
+it,Istituto Nazionale Previdenza Sociale,https://opendata.inps.it/download/dataset/migr2022/ID-5825.csv,n038_it.csv,ok
+it,Istituto Nazionale Previdenza Sociale,https://opendata.inps.it/download/dataset/migr2015/ID-2783%20RA%202014%20Tav.%20App.%204.9.csv,n039_it.csv,ok
+it,Regione del Veneto,https://dati.veneto.it/SpodCkanApi/api/2/rest/dataset/33a041a3-a3cb-479e-88dc-37b1df92155c.csv,n040_it.csv,ok
+it,"Dipartimento di Ingegneria Informatica, Modellistica, Elettronica e Sistemistica",https://raw.githubusercontent.com/unicalportale/dati-epidemiologici/main/COVID-19/covid19-provincia-cosenza.csv,n041_it.csv,ok
+it,Open,https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7062014b-b3e9-4453-8ae1-3cb3d279a2b2.csv,n042_it.csv,web page
+it,Comune di Giustino,https://www.comune.giustino.tn.it/exportas/csv/online_contact_point,n043_it.csv,ok
+it,Comune di Milano - Direzione Innovazione Tecnologica e Digitale,https://dati.comune.milano.it/dataset/9875ebcf-e818-4f68-ae21-693a6da933ca/resource/608f75b0-7833-442f-af8e-599a86e062df/download/ds1437_prezzi_indici_classif_completa_dal_2016.csv,n044_it.csv,ok
+pt,Câmara Municipal de Cascais,https://dadosabertos.cascais.pt/dataset/ccc90acc-3cab-4a8c-a3b7-dcb1859632ef/resource/65628820-8997-4d31-833b-34ec60bc79ed/download/geocascais-quartelbombeiros_20261220_171105.csv,n045_pt.csv,ok
+pt,"Administração Central do Sistema de Saúde (ACSS), I.P",https://transparencia.sns.gov.pt/explore/dataset/evolucao-da-dispensa-de-medicamentos/download?format=csv&timezone=Europe/Berlin&use_labels_for_header=true,n046_pt.csv,ok
+pt,Câmara Municipal de Cascais,https://dadosabertos.cascais.pt/dataset/5742758c-01bc-464a-8260-7dd386d38584/resource/3767ad47-97a8-4eed-860f-c491fbbfd793/download/geocascais-cartasocial_20261220_171257.csv,n047_pt.csv,ok
+pt, Câmara Municipal de Águeda ,https://dadosabertos.cm-agueda.pt/dataset/451d48bf-ee6b-49c3-bb83-7b222f1ab2c6/resource/d64cbda3-19cd-4cf7-928d-806ad64983a2/download/ic2.csv,n048_pt.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+pt,Arquivo.pt - pesquise páginas do passado,https://dados.gov.pt/s/resources/para-sempre-arte-contemporanea-no-arquivo-pt/20260422-103113/para-sempre-dataset-phase1a-artists-2021.csv,n049_pt.csv,ok
+pt, Câmara Municipal de Águeda ,https://ckan.sig.cm-agueda.pt/dataset/18d1711d-1266-41f4-9466-2447e49ddebc/resource/799f2b49-f671-42e4-aae5-fc5ec072414f/download/rua-dos-tres-marcos.csv,n050_pt.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+pt,"Administração Central do Sistema de Saúde (ACSS), I.P",https://transparencia.sns.gov.pt/explore/dataset/evolucao-do-numero-de-unidades-funcionais/download?format=csv&timezone=Europe/Berlin&use_labels_for_header=true,n051_pt.csv,ok
+pt,INFARMED,https://transparencia.sns.gov.pt/explore/dataset/dispensa-de-medicamentos-por-grupo-farmacoterapeutico/download?format=csv&timezone=Europe/Berlin&use_labels_for_header=true,n052_pt.csv,ok
+pt,Agência para a Reforma Tecnológica do Estado,https://dados.gov.pt/s/resources/catalogo-de-dados-dos-dados-gov-pt/20261220-021218/export-tag-20261220-021218.csv,n053_pt.csv,<HTTPError 404: 'NOT FOUND'>
+pt,"Instituto Nacional de Saúde Dr. Ricardo Jorge (INSA), IP",https://transparencia.sns.gov.pt/explore/dataset/programa-nacional-de-diagnostico-precoce/download?format=csv&timezone=Europe/Berlin&use_labels_for_header=true,n054_pt.csv,ok
+nl,?,https://opendata.arcgis.com/datasets/d21e10f5269b450694bba6d9754788ec_0.csv,n055_nl.csv,<HTTPError 403: 'Forbidden'>
+nl,?,https://opendata.arcgis.com/datasets/9ad5b8d7f1414cff8329b588e03d6ea7_0.csv,n056_nl.csv,ok
+be,Infrabel,https://opendata.infrabel.be/api/explore/v2.1/catalog/datasets/it-storage/exports/csv?use_labels=true,n057_be.csv,ok
+be,Elia,https://opendata.elia.be/api/explore/v2.1/catalog/datasets/ods034/exports/csv?use_labels=true#,n058_be.csv,too large
+be,Agentschap Landbouw en Visserij,https://landbouwcijfers.vlaanderen.be/analyse-recentste-perceelsaangifte,n059_be.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+be,Stad Luik,https://www.odwb.be/api/explore/v2.1/catalog/datasets/horodateurs0/exports/csv?use_labels=true,n060_be.csv,<HTTPError 429: 'Too Many Requests'>
+be,Vlaamse Milieu Maatschappij,https://vmm.vlaanderen.be/feiten-cijfers/water/kwaliteit-waterlopen/waterbodem/indicator-waterbodemkwaliteit/waterbodemkwaliteit/@@download/csv,n061_be.csv,ok
+be,Diensten van de Regering van het Brussels Gewest,https://data.mobility.brussels/geoserver/bm_security/wms?service=wms&request=getCapabilities,n062_be.csv,web page
+be,IWEPS,http://opendata.iweps.be/api/data/csv/244401_6/period=last#,n063_be.csv,ok
+be,Departement Omgeving,https://datasets.omgeving.vlaanderen.be/be.vlaanderen.omgeving.data.id.distribution.codelijst-hoofdfunctie_stedenbouw.0.1.1.hoofdfunctie_stedenbouw.csv,n064_be.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+be,Infrabel,https://opendata.infrabel.be/api/explore/v2.1/catalog/datasets/indicatoren-performantie-contract/exports/csv?use_labels=true,n065_be.csv,ok
+be,Departement Omgeving,https://datasets.omgeving.vlaanderen.be/be.vlaanderen.bodemenondergrond.data.id.distribution.codelijst-erkenningstype.1.0.0.erkenningstype.jsonld,n066_be.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+be,Stad Namen,https://www.odwb.be/api/explore/v2.1/catalog/datasets/namur-balades-nature/exports/csv?use_labels=true,n067_be.csv,ok
+be,Agentschap Wegen en Verkeer,https://opendata.apps.mow.vlaanderen.be/opendata-geoserver/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAME=awv:Verkeersborden.Vlaanderen_Borden&CRS=EPSG:31370&OUTPUTFORMAT=CSV&COUNT=10,n068_be.csv,ok
+se,Trollhättans stad,https://catalog.trollhattan.se/store/1/resource/80,n069_se.csv,ok
+se,Skatteverket,https://skatteverket.entryscape.net/store/9/resource/1858,n070_se.csv,ok
+se,Eslövs kommun,https://catalog.eslov.se/store/1/resource/5,n071_se.csv,ok
+se,Härryda kommun,https://catalog.harryda.se/store/2/resource/90,n072_se.csv,too large
+se,Umeå Energi,https://opendata.umea.se/api/explore/v2.1/catalog/datasets/energiforbrukning-i-geografiska-omradet-071408-kassjo/exports/csv?use_labels=true,n073_se.csv,ok
+se,Skatteverket,https://skatteverket.entryscape.net/store/9/resource/69,n074_se.csv,ok
+se,Umeå kommun,https://opendata.umea.se/api/explore/v2.1/catalog/datasets/leverantorsfakturor-2023/exports/csv?use_labels=true,n075_se.csv,too large
+se,STUNS Energi,https://stuns.entryscape.net/store/1/resource/203,n076_se.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+se,Hjo kommun,https://catalog.hjo.se/store/2/resource/4,n077_se.csv,ok
+se,Umeå kommun,https://opendata.umea.se/api/explore/v2.1/catalog/datasets/leverantoerfakturor-2026/exports/csv?use_labels=true,n078_se.csv,too large
+se,Örebro kommun,https://extqgisserver.orebro.se/maps/Externkartan/KulturOchFritid/EK_EXT_MotionOchIdrott_MTB/data.csv,n079_se.csv,ok
+no,Sikt - kunnskapssektorens tjenesteleverandør,https://ess.sikt.no/en/datafile/15f089bf-f74d-4deb-a555-91e179ff7aa4,n080_no.csv,web page
+no,?,https://datahotellet.github.io/dataset-archive/datasets/kmd/partistotte/2011/dataset.csv,n081_no.csv,ok
+no,Veterinærinstituttet,https://apps.vetinst.no/laksetap/,n082_no.csv,web page
+no,Sikt - kunnskapssektorens tjenesteleverandør,https://ess.sikt.no/en/datafile/a113cd5a-7108-4056-8a3c-7d45b26a4e6a,n083_no.csv,web page
+no,Fredrikstad kommune,https://hub-frstadkomm.opendata.arcgis.com/maps/a4874c11078d447780cd1f903a3cf5f3,n084_no.csv,web page
+no,Fredrikstad kommune,https://hub-frstadkomm.opendata.arcgis.com/datasets/067cf148295840ac86d163ff1a845e5c_7/,n085_no.csv,web page
+no,?,https://raw.githubusercontent.com/LandbruksdirektoratetGIT/opendata/refs/heads/main/datasets/leveransedata-melk/2016/dataset.csv,n086_no.csv,ok
+no,Kongsberg kommune,https://kartportal-kongsbergkommune.hub.arcgis.com/maps/2dca231637b14718bfab6980af1b409e/about,n087_no.csv,web page
+fi,Kustavi,https://avoindata.suomi.fi/data/dataset/40f485cb-2427-4779-83d9-d770abe8623c/resource/d1b38012-44a0-4c77-9485-c8b68bda385b/download/ostolaskujen-julkaisu-2023.csv,n088_fi.csv,ok
+fi,Alavuden kaupunki,https://avoindata.suomi.fi/data/dataset/acf6c407-02a9-40e5-8a74-4e0caafb8641/resource/493ce596-f439-469e-baae-c730dbd248c1/download/ostolaskut2021csv.csv,n089_fi.csv,too large
+fi,Kaarina,https://avoindata.suomi.fi/data/dataset/e5af30bd-b318-4a95-bf75-bb8490901e61/resource/34dea9cd-5efb-445d-b26e-f703f9871f95/download/ostolaskudata-2024.csv,n090_fi.csv,too large
+fi,Alajärven kaupunki,https://avoindata.suomi.fi/data/dataset/f4c53020-713f-49db-bcd9-1eda3971ba13/resource/5964313b-ecb8-4a36-b155-8fd01bd5d3fc/download/alajarvi-ostolaskut-2025.csv,n091_fi.csv,ok
+fi,Kela (The Social Insurance Institution of Finland),https://avoindata.suomi.fi/data/dataset/5dd66dcd-b5e3-4d11-aa0d-9d476f5f7a1a/resource/c95c26c7-810b-4355-ac2b-a1de22b7b42b/download/data.csv,n092_fi.csv,ok
+fi,Kemijärvi,https://avoindata.suomi.fi/data/dataset/80706c8d-69c8-46ad-9763-fdae9efc6a1e/resource/2b6ec39d-b036-418a-a268-149320495581/download/ostolaskut-kemijarven-kaupunki-01072026_30092026.csv,n093_fi.csv,ok
+fi,Lieto,https://avoindata.suomi.fi/data/dataset/62b9059c-d910-4a91-8d87-77aa0f5122a7/resource/a25640ad-1c70-4d23-b6c9-459f6a602c84/download/ostolaskut-2021.csv,n094_fi.csv,too large
+fi,City of Turku,https://data.turku.fi/e42h5otsxkukez83cdke8e/turun-kaupunki-pysakointivirheet.csv,n095_fi.csv,too large
+fi,Merikarvia,https://avoindata.suomi.fi/data/dataset/36324473-77a2-4d53-a9da-a8572882cf14/resource/e8cc4281-c57f-49b5-b954-290a983117ea/download/merikarvian-kunta-avoin-ostolaskudata-1.1.-30.6.2024.csv,n096_fi.csv,ok
+fi,Merikarvia,https://avoindata.suomi.fi/data/dataset/44288f0c-80b2-49f6-bc11-68dd34d90c49/resource/542ab157-294d-4978-9fe3-2649ca4351d6/download/ostolaskut-1.1.-30.6.2022.csv,n097_fi.csv,ok
+fi, Finnish Broadcasting Company,https://avoindata.suomi.fi/data/dataset/31babb40-51b0-4694-bdf2-97bf54a4b7d5/resource/749d55c4-ff4a-4c0d-9452-054f6eebd8ac/download/mot-yritystuet-2010_16csv.csv,n098_fi.csv,too large
+fi,Kela (The Social Insurance Institution of Finland),https://avoindata.suomi.fi/data/dataset/9af378a3-c235-491d-95fb-7226786250d0/resource/a3be1d46-1c33-4a59-84d4-66a348b1551c/download/data.csv,n099_fi.csv,too large
+ie,Tusla,https://datacatalog.tusla.ie/dataset/739c8faa-6e8a-4189-adb0-81a0a44bc192/resource/c8004530-3448-49b6-916f-33e772c78821/download/no-of-child-and-family-support-networks-operating-2023.csv,n100_ie.csv,ok
+ie,Central Statistics Office,https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/ESEA15/CSV/1.0/en,n101_ie.csv,ok
+ie,Central Statistics Office,https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/SAP2022T8T1NUTS/CSV/1.0/en,n102_ie.csv,ok
+ie,"Department of Housing, Local Government and Heritage",https://opendata.housing.gov.ie/dataset/3ea68e6a-b973-43d6-8302-64a992c4ef88/resource/4b92400e-34ed-4eed-bb06-d26a273d1206/download/homelessness-report-june-2025.csv,n103_ie.csv,ok
+ie,Tusla,https://datacatalog.tusla.ie/dataset/e1bdf3c0-a4b7-466e-a607-f6e5ca0f3072/resource/29f9e4d2-230f-493e-b5f4-dae1d29eb06b/download/no-of-children-in-care-all-placement-types-2021.csv,n104_ie.csv,ok
+ie,Met Éireann,https://clidata.met.ie/cli/climate_data/webdatac/dly925.csv,n105_ie.csv,ok
+ie,"Department of Housing, Local Government and Heritage",https://opendata.housing.gov.ie/dataset/2687a6c2-23fb-4ebc-951c-dd5674edce14/resource/cf732b7d-b54d-4645-9abc-b4b51349a581/download/1999_affordable_housing_by_area_2014_to_date.csv,n106_ie.csv,ok
+at,Stadtgemeinde Langenlois,https://vrv97.offenerhaushalt.at/data/download/31322_2018_STA_RA,n107_at.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+at,Stadtgemeinde Zell am See,https://offenerhaushalt.at/gemeinde/zell-am-see/download?year=2025&rechnungsabschluss=ra&haushalt=vhh&origin=gemeinde,n108_at.csv,web page
+at,Gemeinde Wolfern,https://offenerhaushalt.at/gemeinde/wolfern/download?year=2024&rechnungsabschluss=va&haushalt=ehh&origin=gemeinde,n109_at.csv,web page
+at,Stadt Linz,https://data.linz.gv.at/katalog/politik_verwaltung/verwaltung/budget/2015/VA/12_Wirtschaftsplan_Dienstposten_Stellenplan_2015_Museen_Stadt_Linz_Teil1.csv,n110_at.csv,ok
+at,Stadtgemeinde Wörgl,https://vrv97.offenerhaushalt.at/data/download/70531_2012_STA_RA,n111_at.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+at,Gemeinde Thiersee,https://offenerhaushalt.at/gemeinde/thiersee/download?year=2025&rechnungsabschluss=ra&haushalt=ehh&origin=gemeinde,n112_at.csv,web page
+at,Stadtgemeinde Retz,https://vrv97.offenerhaushalt.at/data/download/31037_2017_GEM_RA,n113_at.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+at,Gemeinde Engerwitzdorf,https://www.data.gv.at/katalog/dataset/948c1dc1-7ba3-46a4-8be7-7cf054854f56/resource/1bfbc1a2-fafd-4b3c-a1db-b5fb0ba37caa/download/fahrzeiten_abfahrtszeiten_sammeltaxi_engerwitzdorf.csv,n114_at.csv,<HTTPError 404: 'Server Error'>
+at,Gemeinde Attersee am Attersee,https://offenerhaushalt.at/gemeinde/attersee/download?year=2021&rechnungsabschluss=ra&haushalt=ehh&origin=gemeinde,n115_at.csv,web page
+at,Gemeinde Bad Vöslau,https://vrv97.offenerhaushalt.at/data/download/30603_2004_STA_RA,n116_at.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+at,Stadtgemeinde Radenthein,https://vrv97.offenerhaushalt.at/data/download/20630_2019_STA_RA,n117_at.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+at,Gemeinde Hoheneich,https://vrv97.offenerhaushalt.at/data/download/30920_2019_STA_RA,n118_at.csv,"URLError(gaierror(11001, 'getaddrinfo failed'))"
+cz,Ministerstvo životního prostředí,https://dsms.gov.cz/dataset/chudoba-zamestnancu.csv,n119_cz.csv,ok
+cz,Česká správa sociálního zabezpečení,https://data.cssz.cz/dump/pocet-podanych-eldp.csv,n120_cz.csv,"URLError(SSLCertVerificationError(1, ""[SSL: CERTIFICATE_VERI"
+cz,Ministerstvo dopravy,https://www.mdcr.cz/MDCR/media/otevrenadata/faktury/2024/faktury_ucl_2024.csv,n121_cz.csv,ok
+cz,Ministerstvo dopravy,https://www.mdcr.cz/MDCR/media/otevrenadata/smlouvy/2020/smlouvy_rvc_2020.csv,n122_cz.csv,ok
+cz,Státní fond podpory investic,https://sfpi.cz/open/Faktury_2023.csv,n123_cz.csv,ok
+cz,Český statistický úřad,https://data.csu.gov.cz/opendata/sady/ICT0503A/distribuce/csv,n124_cz.csv,ok
+cz,Státní ústav pro kontrolu léčiv,https://opendata.sukl.cz/soubory/NKOD/DLP/nkod_dlp_slozenipriznak.csv,n125_cz.csv,ok
+cz,Ministerstvo zdravotnictví,https://data.mzcr.cz/data/distribuce/415/Otevrena-data-NR-04-18-hromadne-vyrabene-lecive-pripravky-sukl-atc-vykazani.csv,n126_cz.csv,too large
+cz,Statutární město Most,https://opendata.mesto-most.cz/api/download/v1/items/24eb66961e534890ac0ad30f283d4a3f/csv?layers=66,n127_cz.csv,ok
+cz,Ministerstvo financí,https://monitor.statnipokladna.gov.cz/data/extrakty/csv/VlastniKapital/2019_12_Data_CSUIS_POZVK.zip,n128_cz.csv,ok
+cz,Český statistický úřad,https://opendata.czso.cz/data/od_mos01/mos_data_2016.csv,n129_cz.csv,too large
+gr,Δήμος Αγρινίου,https://gis.agrinio.gov.gr/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=agriniovec%3Aprp_pol_antikeimenikes_aksies_zones&outputFormat=csv,n130_gr.csv,ok
+gr,Δήμος Δυτικής Λέσβου,https://gis.mwlesvos.gr/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=lesvosvec%3Augs_pol_xyta&outputFormat=csv,n131_gr.csv,<HTTPError 502: 'Bad Gateway'>
+gr,?,https://data.gov.gr/el/dataset/archeio-prostimon-n-4177-2013-n-4235-2014-n-4446-2016-78,n132_gr.csv,web page
+gr,Διεύθυνση Πληροφορικής και Επικοινωνιών,https://data.apdkritis.gov.gr/sites/default/files/emeric_ii_2005_eparxias_apokoronou_agios_georgios_tsiskos_fre.csv,n133_gr.csv,ok
+gr,Τμήμα Διαχείρισης Γεωχωρικών Δεδομένων Πόλεως,http://gis.cityofathens.gr/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typename=geonode%3Azones_stathmeusis&outputFormat=csv&srs=EPSG%3A2100,n134_gr.csv,ok
+gr,Δήμος Καλαμάτας,https://gis.kalamata.gr/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=klmtvec%3Atsp_lin_anatoliki_paralia_mikotomes&outputFormat=csv,n135_gr.csv,ok
+gr,Δήμος Δυτικής Λέσβου,https://gis.mwlesvos.gr/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=lesvosvec%3Ahyd_pol_gr_rlwb_50k_lesvos_1rev&outputFormat=csv,n136_gr.csv,<HTTPError 502: 'Bad Gateway'>
+gr,Δήμος Σύρου Ερμούπολης,https://syros.getmap.gr/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=syros%3Alus_pol_p7_chriseis_viomichania_viotechnia&outputFormat=csv,n137_gr.csv,ok
+gr,Δημοτική Επιχείρηση Ύδρευσης- Αποχέτευσης Πάτρας (ΔΕΥΑΠ),https://data.gov.gr/dataset/apofasi-diathesis-dedomenon-deyap-2026,n138_gr.csv,web page
+gr,Δήμος Καλαμάτας,https://gis.kalamata.gr/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=klmtvec%3Aenv_pol_corine_2012&outputFormat=csv,n139_gr.csv,ok
+gr,ΤΜΗΜΑ ΨΗΦΙΑΚΟΥ ΣΧΕΔΙΑΣΜΟΥ ΚΑΙ ΑΝΑΠΤΥΞΗΣ ΕΦΑΡΜΟΓΩΝ ΑΝΩΤΑΤΗΣ ΕΚΠΑΙΔΕΥΣΗΣ,https://data.gov.gr/dataset/36edc5a1-0e9d-4607-904d-87b749ba0ef2/resource/a4082e36-bd9a-465c-9191-ee2c386315a5/download/statisticspreflistmuslim2017.csv,n140_gr.csv,ok
+ch,ssd,https://opendata.fr.ch/api/explore/v2.1/catalog/datasets/09_03_taux_rs_des_2017/exports/csv?use_labels=true,n141_ch.csv,ok
+ch,"Stab, Tiefbauamt, Tiefbau- und Entsorgungsdepartement",https://www.stadt-zuerich.ch/geodaten/download/Wildschonreviere_OGD?format=10008,n142_ch.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+ch,Generalsekretariat,https://data.bs.ch/api/v2/catalog/datasets/100397/exports/csv?use_labels=true,n143_ch.csv,ok
+ch,Fachstelle für Daten und Statistik des Kantons Zug,https://data.zg.ch/store/1/resource/2128,n144_ch.csv,ok
+ch,Office cantonal de la statistique,https://extract.sitg.ge.ch/files/OCS_POPBATLOG_VGE_SECTEUR-csv.zip,n145_ch.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+ch,stadt-st-gallen,https://daten.stadt.sg.ch/api/v2/catalog/datasets/stromproduktion-der-solaranlagen-der-stgaller-stadtwerke-ab-2023/exports/csv?use_labels=true,n146_ch.csv,too large
+ch,Regierung und Verwaltung/Bau- und Verkehrsdepartement/Städtebau & Architektur/St,https://api.geo.bs.ch/stac/v1/download/NPBA/latest/csv,n147_ch.csv,ok
+ch,Staatskanzlei Zug,https://wab.zug.ch/vote/steuergesetzrevision/data-csv,n148_ch.csv,ok
+ch,Direction de l'information du territoire,https://extract.sitg.ge.ch/files/GMO_NOEUD_PROJET-csv.zip,n149_ch.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+ch,Standeskanzlei Graubünden,https://abstimmungen.gr.ch/vote/volksinitiative-familien-starken-steuerfreie-kinder-und-ausbildungszulagen/data-csv,n150_ch.csv,ok
+ch,Bundesamt für Energie (BFE),https://www.bfe-ogd.ch/ogd21_data_t4.csv,n151_ch.csv,ok
+ch,Staatskanzlei Zug,https://wab.zug.ch/election/kantonsratswahl-2018-gde-risch/data-csv,n152_ch.csv,ok
+pl,PPSW SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,"https://api.dane.gov.pl/resources/546872,ceny-ofertowe-mieszkan-dewelopera-ppsw-sp-z-oo-inwestycja-botanik-garden-2025-11-10/file",n153_pl.csv,ok
+pl,ANGELA INVEST SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,"https://api.dane.gov.pl/resources/3013921,ceny-ofertowe-mieszkan-dewelopera-angela-invest-sp-z-oo-2026-11-19/file",n154_pl.csv,ok
+pl,RWP DEVELOPMENT SP. Z O.O.,"https://api.dane.gov.pl/resources/128159,ceny-ofertowe-mieszkan-dewelopera-rwp-inwestycje-sp-z-oo-inwestycja-apartamenty-poligonowa-etap-4-2025-09-24/file",n155_pl.csv,ok
+pl,Urząd Miasta Lublin,"https://api.dane.gov.pl/resources/60606,b32-wskaznik-haasu-oraz-odsetek-mieszkancow-zamieszkaych-na-terenach-o-wysokim-poziomie-haasucsv/file",n156_pl.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+pl,Centrum e-Zdrowia,"https://api.dane.gov.pl/resources/47470,liczba-osob-zaszczepionych-przeciw-grypie-w-aptekach-w-podziale-na-wojewodztwa-i-dzien-szczepienia/file",n157_pl.csv,ok
+pl,NA102 SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ,"https://api.dane.gov.pl/resources/548676,ceny-ofertowe-mieszkan-dewelopera-na102-sp-z-oo-dla-mnikow-na102-na-dzien-2025-11-10-r/file",n158_pl.csv,ok
+pl,Sun House Sp. z o.o.,"https://api.dane.gov.pl/resources/572836,ceny-ofertowe-mieszkan-dewelopera-sun-house-sp-z-oo-2025-11-12/file",n159_pl.csv,ok
+pl,Urząd Miasta Lublin,"https://api.dane.gov.pl/resources/60559,b58-liczba-gospodarstw-domowych-objetych-programem-zap-deszczowkecsv/file",n160_pl.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+pl,BELGIA DEVELOPMENT SP. Z O. O.,"https://api.dane.gov.pl/resources/161186,cennik-inwestycji-z-dnia-30092025/file",n161_pl.csv,ok
+pl,GRUPA SKB sp. z o.o.,"https://api.dane.gov.pl/resources/155035,ceny-ofertowe-mieszkan-dewelopera-grupa-skb-spoka-z-ograniczona-odpowiedzialnoscia-inwestycja-osiedle-mszczonow-2025-09-29/file",n162_pl.csv,<HTTPError 404: 'Not Found'>
+pl,MC Sagaris sp. z o.o. spółka komandytowa,"https://api.dane.gov.pl/resources/98012,ceny-ofertowe-mieszkan-dewelopera-mc-sagaris-sp-z-oo-spoka-komandytowa-2025-09-16/file",n163_pl.csv,ok
+pl,POLDOM MAZOWSZE Sp.z o.o.,"https://api.dane.gov.pl/resources/124357,domy-pogodna-wierzbica-dane-z-dnia-23092025-url/file",n164_pl.csv,ok
+dk,Danmarks Statistik,https://danmarksdatavindue.dk/DDVDatasafari/#/become-user,n165_dk.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+dk,Energinet,https://api.energidataservice.dk/dataset/GasAccumulatedSystemBalance/download?format=csv&limit=50,n166_dk.csv,ok
+dk,Styrelsen for IT og Læring,https://api.uddannelsesstatistik.dk/,n167_dk.csv,<HTTPError 503: 'Service Unavailable'>
+dk,Danmarks Statistik,https://statistikbanken.dk/LIGEHI11,n168_dk.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+dk,Danmarks Nationalbank,https://statistikbanken.dk/DNVPDKF,n169_dk.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+dk,Styrelsen for Arbejdsmarked og Rekruttering,https://jobindsats.dk/api/,n170_dk.csv,web page
+ee,Siseministeerium,https://opendata.smit.ee/etl/rahvastik/abielumenetlused.csv,n171_ee.csv,ok
+ee,Politsei- ja Piirivalveamet,https://opendata.smit.ee/ppa/csv/viisaregister_d_viisad.csv,n172_ee.csv,too large
+ee,Transpordiamet,https://andmed.eesti.ee/api/datasets/ae47fec7-63d0-4b7a-969b-fbdfed21d52a/files/9b2d3dbe-e35c-4b5f-baed-6990baa408d0/download-s3,n173_ee.csv,too large
+ee,Regionaal- ja Põllumajandusministeerium,https://avaandmed.agri.ee/avaandmed/taimekaitse/TaimekaitsevahenditeTurustajad.csv,n174_ee.csv,ok
+ee,Politsei- ja Piirivalveamet,https://opendata.smit.ee/ppa/csv/ltr_taotlused.csv,n175_ee.csv,too large
+ee,Maksu- ja Tolliamet,https://www.emta.ee/eraklient/amet-uudised-ja-kontakt/uudised-pressiinfo-statistika/statistika-ja-avaandmed#vaarteomenetlused-failid,n176_ee.csv,web page
+ee,Maksu- ja Tolliamet,https://www.emta.ee/eraklient/amet-uudised-ja-kontakt/uudised-pressiinfo-statistika/statistika-ja-avaandmed#tasutud-maksud,n177_ee.csv,web page
+ee,?,https://aks.geoportaal.ee/aks/valjavotted,n178_ee.csv,web page
+si,OBČINA KAMNIK,https://podatki.gov.si/dataset/7d0a6749-def1-4a33-8c1d-4b89e1d01aac/resource/574517e9-b21a-4692-ad1e-efee8f66f8db/download/namestitvenezmogljivostistrukturnimetapodatki.csv,n179_si.csv,ok
+si,OBČINA RIBNICA NA POHORJU,https://podatki.gov.si/dataset/6389e06f-aead-4872-aa21-3e1cdd1b46b7/resource/4c405a59-e22d-4195-a537-89667c350623/download/005ob010ribnicanapohorjuzdravstvenidomovi.csv,n180_si.csv,ok
+si,OBČINA ŠENTJERNEJ,https://podatki.gov.si/dataset/68027f23-4de7-418f-8258-31e4fa4c6e4a/resource/8e760dcd-7665-4c0f-a126-7e9cd7151054/download/strazaopsiosnovnesole.csv,n181_si.csv,ok
+si,OBČINA BLED,https://podatki.gov.si/dataset/81da9cc7-2687-4789-9e8c-f3fc73bed708/resource/616fbe17-1fe2-40ca-a445-b69553ff8303/download/006ob001bledzdravstvenidomoviinambulante.csv,n182_si.csv,ok
+si,OBČINA MOKRONOG - TREBELNO,https://podatki.gov.si/dataset/5c29f348-03e7-4d26-ab1a-71b99e876bb1/resource/139d757a-834a-4594-930f-715d741001dd/download/razvidsportnihobjektovvobcinimokronogtrebelno.csv,n183_si.csv,ok
+si,OBČINA GROSUPLJE,https://podatki.gov.si/dataset/f11706de-e98a-4cc5-9386-ec8ee0c9eaf6/resource/60bf48e6-9738-44c2-9357-bb5a0b4b1b2b/download/gostinskiobjektiobcinagrosuplje.csv,n184_si.csv,ok
+si,OBČINA HRPELJE - KOZINA,https://podatki.gov.si/dataset/9233cf8a-1e95-4f4d-b37e-7b076f14f5b1/resource/f53eaa58-b352-4a47-9ada-448090067d37/download/007ob003hrpeljekozinanastanitveturistov.csv,n185_si.csv,ok
+si,OBČINA ŠKOFLJICA,https://podatki.gov.si/dataset/83bf7955-256a-4324-8ca1-80cc5f804be8/resource/0993e393-ac87-4c90-8e16-2f693185c8a5/download/kulturneznamenitostiobcinaskofljica.csv,n186_si.csv,ok
+si,OBČINA ŠKOFLJICA,https://podatki.gov.si/dataset/0dc2c5a2-99b4-431f-8556-1aa3b81dd826/resource/395e23d9-5e53-4eaf-bca5-5efb540c9ec5/download/kulturnadrustvaobcinaskofljica.csv,n187_si.csv,ok
+si,OBČINA BELTINCI,https://podatki.gov.si/dataset/e313373e-a056-4a98-bebd-41a0a71b00fe/resource/4ddabbcf-6cc3-426b-bc73-691e0556c0e1/download/portnainrekreativnadrutvaobinabeltinci.csv,n188_si.csv,ok
+si,OBČINA LJUTOMER,https://podatki.gov.si/dataset/18ff10ed-9599-4228-a4ff-36b662af2172/resource/6b34668b-f185-4a50-82d2-184de5202278/download/portnainrekreativnadrutvaobinaljutomer.csv,n189_si.csv,ok
+si,OBČINA VELIKE LAŠČE,https://podatki.gov.si/dataset/4bdca9be-a8ae-4862-b72f-7ec944705301/resource/5991d8cd-be12-430a-89d8-87d3aba4f339/download/007ob009velikelascezbiralnikioeeo.csv,n190_si.csv,ok
+sk,Správa ciest Žilinského samosprávneho kraja,https://opendataapi.sczsk.sk/set/meteorologicka-stanica--mesacny-prehlad-oravska-poruba-2026-12-19/resource/ece2993c-dc65-445e-9592-1dc6beeecd22,n191_sk.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+sk,Štatistický úrad SR,https://volby.statistics.sk/opendata/nrsr/2023/NRSR2023_SK_tab06.csv,n192_sk.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+sk,Ministerstvo pôdohospodárstva a rozvoja vidieka SR,https://data.slovensko.sk/download?id=4307ec35-c9b6-4897-b800-84b5ab07fb55,n193_sk.csv,ok
+sk,Mesto Senica,https://mesto-senica.github.io/lkod/data/2025/10/monitoring-dopravy/hlavna-krizovatka/namestie-oslobodenia/namestie-oslobodenia_vyjazd_z_krizovatky_brana_1.csv,n194_sk.csv,ok
+sk,Slovenská správa ciest,https://www.cdb.sk/files/documents/cestna-databanka/vystupy-cdb/2026/csv/SR_Uzol_zoznam_2026-01-01.csv,n195_sk.csv,too large
+sk,Ústredný kontrolný a skúšobný ústav poľnohospodársky v Bratislave,https://data.slovensko.sk/download?id=9cb862a6-f4bf-4a55-ba82-4f4e52ef2ab0,n196_sk.csv,ok
+sk,Ústredný kontrolný a skúšobný ústav poľnohospodársky v Bratislave,https://data.slovensko.sk/download?id=a44efdef-64dc-4077-b2a2-e5066a188565,n197_sk.csv,ok
+sk,Ministerstvo vnútra SR,https://data.slovensko.sk/download?id=87ca0609-7f26-4f61-a7dc-87822b1085de,n198_sk.csv,too large
+sk,Mesto Nové Mesto nad Váhom (OVM),https://nove-mesto.twinmap.ai/api/open-api/data/urbanisticke-lokality,n199_sk.csv,ok
+sk,Mesto Senica,https://mesto-senica.github.io/lkod/data/2026/03/monitoring-dopravy/hlavna-krizovatka/stefanikova/stefanikova_vjazd_do_krizovatky_brana_1.csv,n200_sk.csv,ok
+sk,Prešovská univerzita v Prešove (OVM),https://opendata.unipo.sk/api/export?id=8,n201_sk.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+hr,Grad Rijeka,http://data.rijeka.hr/dataset/6cab7168-2daf-48bf-badd-3e0c4b1a7e41/resource/9f2e57e1-4a16-4967-9d8e-2f43b547754a/download/projekti-ogu-za-skolstvo-2015-2016.csv,n202_hr.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+hr,Grad Sisak,https://data.gov.hr/ckan/dataset/ea35ee1a-e8b5-4df2-9ad9-3dcf12f07094/resource/d6377f02-85d6-4421-9b01-c008e3fa2a11/download/grad_sisak_ustanove.csv,n203_hr.csv,ok
+hr,Grad Zlatar,https://data.gov.hr/ckan/dataset/56a39462-aacf-40ae-abf8-e21b472bf004/resource/aa2640c1-9399-4175-97ef-88474ea78ecf/download/izvjesce-pravo-na-pristup-informacijama-za-2024.-godinu.csv,n204_hr.csv,ok
+hr,Općina Petrovsko,https://data.gov.hr/ckan/dataset/1789dc66-4838-4a2b-ba53-49b36f44b545/resource/ba78e3d2-62e5-43fd-a3bb-85903a9cc196/download/sportski-klubovi-na-podruju-opine-petrovsko.csv,n205_hr.csv,ok
+hr,"Sveučilište u Zagrebu,  Fakultet prometnih znanosti",https://data.zagreb.hr/dataset/d39f0574-d2b7-442b-bd04-d75e4958ace2/resource/da392ca8-4b25-493e-9554-0f9c64ef165c/download/zagreb.csv,n206_hr.csv,ok
+hr,"Ministarstvo pravosuđa, uprave i digitalne transformacije",https://data.gov.hr/ckan/dataset/31b17b2f-1f78-41a5-9d3c-6314821be954/resource/0b74c6c0-6857-483f-a895-fe7b01af725f/download/data.csv,n207_hr.csv,ok
+hr,Ministarstvo kulture i medija,https://data.gov.hr/ckan/dataset/a847169c-c6d6-46a7-aaba-d85d6e19b40d/resource/1da131f1-bcf7-4f75-9366-b0d54ed6c9df/download/data.csv,n208_hr.csv,ok
+hr,?,https://data.zagreb.hr/dataset/fddb4f87-c002-4e3c-b988-adf013997ecc/resource/44a733b6-953c-4e73-92e8-86f78e95bc4c/download/data.csv,n209_hr.csv,ok
+hr,Grad Rijeka,http://data.rijeka.hr/dataset/702a02b4-8426-40c3-a33e-ead74ea4f8a6/resource/d87c2ec1-0357-4748-9b9b-94c16ec2ac97/download/2020-ostale-o-o-ustanove-rijeka.csv,n210_hr.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+hr,Općina Sopje,https://data.gov.hr/ckan/dataset/13ff32a5-9373-4863-9674-b9441114fb1e/resource/ed4b9ba0-ece5-46a1-9eb0-20c41b0590b8/download/udruge-i-klubovi-os.csv,n211_hr.csv,ok
+hr,Općina Đurmanec,https://data.gov.hr/ckan/dataset/f166d6fc-1816-4df5-8d1f-4ac2fb7373d2/resource/3a18461a-abf1-495b-a38f-ec89b49419a3/download/subvencija-poduzetnicima.csv,n212_hr.csv,ok
+hr,Općina Ljubešćica,https://data.gov.hr/ckan/dataset/15bb90d1-2dea-45e9-a693-a95884e3cdfa/resource/1746e439-1f2a-46ef-982c-d403a2f35ad3/download/transparentnost_isplate-iz-prorauna-opine-ljubeica-za-2022.godinu.csv,n213_hr.csv,ok
+lt,Valstybinė augalininkystės tarnyba prie Žemės ūkio ministerijos,https://get.data.gov.lt/datasets/gov/vat/seklu_emejai/Subjektas/:format/csv,n214_lt.csv,TimeoutError('The read operation timed out')
+lt,Nacionalinė švietimo agentūra,https://data.gov.lt/media/filer_public/23/32/2332fd4e-3a1c-4855-a98f-74f7f8dcfec5/neformaliojo_vaiku_svietimo_programos-4-lt-lt.csv,n215_lt.csv,ok
+lt,Valstybės įmonė Registrų centras,https://get.data.gov.lt/datasets/gov/rc/ar/adresai/Adresas/:format/csv,n216_lt.csv,too large
+lt,Valstybės duomenų agentūra,https://get.data.gov.lt/datasets/gov/lamabpo/mvg_programa/KursoDalyvis/:format/csv,n217_lt.csv,TimeoutError('The read operation timed out')
+lt,Valstybės duomenų agentūra,https://get.data.gov.lt/datasets/gov/lsd/gyventoju_uzimtumas/GyvUzimtumas/:format/csv,n218_lt.csv,TimeoutError('The read operation timed out')
+lt,AB „Litgrid“,https://openapi.litgrid.eu/csv/kategorijos-csv/tarpsisteminiai-pralaidumai-prekybai/317,n219_lt.csv,ok
+lt,Nacionalinė mokėjimo agentūra prie Žemės ūkio ministerijos,https://data.gov.lt/media/filer_public/9e/67/9e6743ed-9520-47a2-af1f-36f4876ebd4d/pps_2_18.csv,n220_lt.csv,too large
+lt,Valstybės įmonė Registrų centras,https://www.registrucentras.lt/aduomenys/?byla=zemes_skl_Silutes_r_sav.csv,n221_lt.csv,too large
+lv,SIA “Elektroniskie sakari”,https://data.gov.lv/dati/dataset/a2a0789f-06a5-4ec1-967e-84869b93b836/resource/9e10b574-b092-4da5-988b-588100c57546/download/numeracijas-pieirumi-uz-2.ceturksni_2022.csv,n222_lv.csv,too large
+lv,Slimību profilakses un kontroles centrs,https://data.gov.lv/dati/dataset/5d0c9a64-b7b2-494e-b77d-22d48225791b/resource/8ea0ee31-1bea-4336-bbe4-2e66ccdadd1b/download/covid_19_valstu_saslimstibas_raditaji.csv,n223_lv.csv,ok
+lv,Iepirkumu uzraudzības birojs,https://data.gov.lv/dati/dataset/b64b54cc-a529-452d-9f80-0d3db484f780/resource/8f30baf2-c8cb-4d52-8bae-893b101cd130/download/spsil_vadlnija_2019_2-4.cet.csv,n224_lv.csv,ok
+lv,Būvniecības valsts kontroles birojs,https://data.gov.lv/dati/dataset/1d2e80d4-e919-4be7-9140-752dab3f6b62/resource/4dc8b82a-f3a4-4c6a-adc2-63e564fa45da/download/energoauditoru_statusu_izmaiu_vsture_21.12.2026.csv,n225_lv.csv,ok
+lv,Izglītības un zinātnes ministrija,https://data.gov.lv/dati/dataset/416e630e-bb3d-4d7b-9e75-44e557046147/resource/ea63b523-a929-4318-bb64-ad1ce909ced9/download/absolventu-skaits-kas-sanemusi-atestatu-par-visparejo-videjo-izglitibu-.csv,n226_lv.csv,ok
+lv,Satiksmes ministrija,https://data.gov.lv/dati/dataset/00b215c5-0bd8-4e6a-8ab9-073ae2eb0a26/resource/4c043c74-b5da-4e96-8322-044ac7630ad6/download/outsmallvesls_20240811.csv,n227_lv.csv,ok
+lv,Valsts augu aizsardzības dienests,https://data.gov.lv/dati/dataset/3698efa4-2cbd-4f07-a663-cf80cef171bd/resource/9c80f8e8-0d2b-4743-a531-544ebe8a844f/download/kudraugsnes_horizonti_2021_2023_1.csv,n228_lv.csv,ok
+lv,Viedās administrācijas un reģionālās attīstības ministrija,https://data.gov.lv/dati/dataset/4e7e1a70-b30d-4bfd-8b07-45924d2f72e1/resource/016c7e6b-cf46-4648-aebc-3f9ced620ea9/download/skirovieglipunkti-2019-10-23.csv,n229_lv.csv,ok
+lu,Ministère de l’Économie (MECO),https://www.letzaccessdata.lu/,n230_lu.csv,web page
+lu,Ministère de l’Économie (MECO),http://www.letzaccessdata.lu/,n231_lu.csv,web page
+lu,?,https://data.public.lu/fr/datasets/r/9aeb206a-5787-484e-89b5-98dcfe177bd1,n232_lu.csv,ok
+lu,?,https://data.public.lu/fr/datasets/r/0c41fb37-0309-4afe-8894-e06da64364df,n233_lu.csv,ok
+ro,Primăria Municipiului Craiova,https://data.gov.ro/dataset/d2a7e21a-cd00-4186-8dca-2e46babb64ac/resource/2cf1963a-844d-46f3-902e-c10f713345f7/download/nomenclator-strazi.csv,n234_ro.csv,ok
+ro,Institutul Național de Statistică,https://data.gov.ro/dataset/755ae24b-20aa-4894-abdf-a57e35b98bd9/resource/9493df03-1b63-499b-86e1-5ca41ede8e4f/download/comextan2021.csv,n235_ro.csv,too large
+ro,Oficiul Național al Registrului Comerțului,https://data.gov.ro/dataset/84d0824d-bc19-4b62-aac0-c26934694ea2/resource/11c28368-341e-46b2-9975-041533f46907/download/4open_data-radiate_cu_sediu-08.12.2020.003.csv,n236_ro.csv,too large
+ro,Institutul Național de Statistică,https://data.gov.ro/dataset/9357f4c7-43e5-48a4-98c4-66878c25a328/resource/257c879d-bf29-441d-b46c-2ad02144cb8b/download/prodcom_a_a_ro_2021_0000_v0001.csv,n237_ro.csv,ok
+ro,Ministerul Educației,https://data.gov.ro/dataset/9d0f446c-d522-4e09-af61-ea16c89a8fbb/resource/46a0db2b-3a20-4edb-a74f-6bc8626033fc/download/reteascolaraspecializari2016-2017.csv,n238_ro.csv,too large
+ro,Ministerul Educației,http://date.edu.ro/sites/default/files/Titularizare_date_2014.csv,n239_ro.csv,"URLError(TimeoutError(10060, 'Se produjo un error durante el"
+ro,Oficiul Român pentru Drepturile de Autor,https://data.gov.ro/dataset/d223a5b5-c260-471c-8e45-e5aae200f5a4/resource/f3ca2e46-6e72-4b24-ad30-3d2c25752997/download/top-marcaje-holografice-fonograme-2016.csv,n240_ro.csv,ok
+ro,Primăria Sectorului 2 București,https://data.gov.ro/dataset/60e5a7f1-536f-4d88-a079-3c31f660398b/resource/da9893fc-02f2-4479-a41b-e49bec640485/download/tranzactii-imobiliare-sectorul2-2019.csv,n241_ro.csv,ok
+ro,Oficiul Național al Registrului Comerțului,https://data.gov.ro/dataset/9f55c721-7a68-4047-98f9-4f99b9765e52/resource/cce02f39-eb09-4b57-855b-6747e7363371/download/n_versiune_caen.csv,n242_ro.csv,ok
+hu,Központi Statisztikai Hivatal,https://www.ksh.hu/stadat_files/mun/hu/mun0158.xlsx,n243_hu.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"
+hu,Központi Statisztikai Hivatal,https://www.ksh.hu/stadat_files/gdp/hu/gdp0001.xlsx,n244_hu.csv,"URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERI"

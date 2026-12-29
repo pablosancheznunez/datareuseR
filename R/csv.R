@@ -27,7 +27,7 @@ dr_check_csv <- function(path, max_lines = 10000L) {
   txt <- src$text
   utf8 <- src$utf8
   has_bom <- src$bom
-  enc <- if (utf8) "UTF-8" else "not UTF-8 (probably Latin-1/Windows-1252)"
+  enc <- if (utf8) "UTF-8" else paste0("not UTF-8 (probably ", src$from, ")")
   add("encoding_utf8", utf8, "error",
       if (utf8) "Valid UTF-8." else "The file is not valid UTF-8; accented characters will break.")
   add("no_bom", !has_bom, "info", if (has_bom) "The file starts with a byte-order mark." else "No byte-order mark.")
