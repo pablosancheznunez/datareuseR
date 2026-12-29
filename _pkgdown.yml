@@ -19,8 +19,8 @@ template:
 home:
   title: "datareuseR: learn to work with data"
   description: >
-    A teaching resource for learning to work with data: open, clean, combine, understand
-    and cite any dataset, and protect and share your own. In English and Spanish.
+    Learn to work with data: a teaching resource for using open data with judgement
+    and sharing your own with care. In English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/

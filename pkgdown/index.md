@@ -2,7 +2,7 @@
 <div class="v-list">
 <div class="v-lang" role="group" aria-label="Language / Idioma"><button type="button" data-lang="en">English</button><button type="button" data-lang="es" lang="es">Español</button></div>
 <h1 lang="en">Learn to work with data</h1><h1 lang="es">Aprende a trabajar con datos</h1>
-<p class="v-lead" lang="en">A teaching resource for learning to use other people’s data with judgement, and to share your own while protecting people. Nothing to install and no need to code.</p><p class="v-lead" lang="es">Un recurso docente para aprender a usar datos ajenos con criterio y a compartir los propios protegiendo a las personas. Sin instalar nada ni saber programar.</p>
+<p class="v-lead" lang="en">A teaching resource for using open data with judgement and sharing your own with care.</p><p class="v-lead" lang="es">Un recurso docente para usar datos abiertos con criterio y compartir los propios con cuidado.</p>
 <div class="v-group"><h2 lang="en">Reuse anybody’s data</h2><h2 lang="es">Reutiliza datos de cualquiera</h2>
 <button type="button" class="v-b" data-verb="open" aria-pressed="false" aria-controls="v-open"><span lang="en">Open</span><span lang="es">Abrir</span></button>
 <button type="button" class="v-b" data-verb="clean" aria-pressed="false" aria-controls="v-clean"><span lang="en">Clean</span><span lang="es">Limpiar</span></button>
