@@ -16,6 +16,34 @@ application, in English and Spanish, for research, for teaching and for learning
 
 ![Connections between the columns of a table, drawn as curves: wider when they are stronger](pkgdown/assets/img/connections.jpg)
 
+## It opens files that others open badly
+
+Many public files have a decimal comma, accents in another encoding, blank rows or a total
+at the end. This one has them all:
+
+```
+Biblioteca;Municipio;Préstamos;Préstamos;
+Biblioteca Central;Getafe;15.230;15.230;
+Biblioteca Norte;Leganés;8.920,5;8920;
+
+Biblioteca Sur;Colmenarejo;n.d.;2110;;extra
+TOTAL;;26.260;26.260;
+```
+
+```r
+dr_read(dr_example("bad_csv"))
+#>           biblioteca   municipio prestamos prestamos_1 column_6
+#> 1 Biblioteca Central      Getafe   15230.0       15230     <NA>
+#> 2   Biblioteca Norte     Leganés    8920.5        8920     <NA>
+#> 3     Biblioteca Sur Colmenarejo        NA        2110    extra
+```
+
+Without being told anything about it, `read.csv()` and `readr::read_delim()` stop with an
+error, and `data.table::fread()` warns, keeps two of the three rows and turns one of the 15.230 into
+15.23. `dr_read()` reads it all and keeps a list of what it changed. With a tidy file, any
+of them will do, and they are faster:
+[comparison with real files](validacion/README.md) (in Spanish).
+
 ## What you can do with it
 
 | You want to | It lets you |

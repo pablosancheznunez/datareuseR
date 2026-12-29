@@ -30,6 +30,31 @@
 </div>
 </div>
 
+<section class="v-s v-hard">
+<div>
+<h2 lang="en">It opens files that others open badly</h2><h2 lang="es">Abre archivos que otros abren mal</h2>
+<p lang="en">Many public files have a decimal comma, accents in another encoding, blank rows or a total at the end. This one has them all. Without any other instruction:</p><p lang="es">Muchos archivos públicos tienen coma decimal, acentos mal codificados, filas vacías o un total al final. Este lo tiene todo. Si no se indica nada más:</p>
+<ul>
+<li lang="en"><code>read.csv()</code> and <code>readr::read_delim()</code> stop with an error.</li><li lang="es"><code>read.csv()</code> y <code>readr::read_delim()</code> dan error.</li>
+<li lang="en"><code>data.table::fread()</code> warns, keeps two of the three libraries and turns one of the 15.230 into 15.23.</li><li lang="es"><code>data.table::fread()</code> avisa, se queda con dos de las tres bibliotecas y convierte uno de los 15.230 en 15,23.</li>
+<li lang="en"><code>dr_read()</code> reads the whole table and lists what it changed.</li><li lang="es"><code>dr_read()</code> lee la tabla entera y dice qué ha cambiado.</li>
+</ul>
+<p lang="en">With a tidy file, any of them will do.</p><p lang="es">Con un archivo ordenado, cualquiera sirve.</p>
+<a class="go" lang="en" href="https://github.com/pablosancheznunez/datareuseR/tree/main/validacion">See the comparison with real files (Spanish)</a><a class="go" lang="es" href="https://github.com/pablosancheznunez/datareuseR/tree/main/validacion">Ver la comparación con archivos reales</a>
+</div>
+<div>
+<h3 lang="en">The file</h3><h3 lang="es">El archivo</h3>
+<pre tabindex="0"><code>Biblioteca;Municipio;Pr&#233;stamos;Pr&#233;stamos;
+Biblioteca Central;Getafe;15.230;15.230;
+Biblioteca Norte;Legan&#233;s;8.920,5;8920;
+
+Biblioteca Sur;Colmenarejo;n.d.;2110;;extra
+TOTAL;;26.260;26.260;</code></pre>
+<h3><code>dr_read()</code></h3>
+<div class="v-scroll" tabindex="0" role="region" aria-label="dr_read()"><table><thead><tr><th scope="col">biblioteca</th><th scope="col">municipio</th><th scope="col">prestamos</th><th scope="col">prestamos_1</th><th scope="col">column_6</th></tr></thead><tbody><tr><td>Biblioteca Central</td><td>Getafe</td><td>15230.0</td><td>15230</td><td>NA</td></tr><tr><td>Biblioteca Norte</td><td>Leganés</td><td>8920.5</td><td>8920</td><td>NA</td></tr><tr><td>Biblioteca Sur</td><td>Colmenarejo</td><td>NA</td><td>2110</td><td>extra</td></tr></tbody></table></div>
+<pre class="v-code" tabindex="0"><code>dr_read(dr_example(&quot;bad_csv&quot;))</code></pre>
+</div>
+</section>
 <section class="v-s v-result">
 <div>
 <h2 lang="en">Each result is explained</h2><h2 lang="es">Cada resultado se explica</h2>

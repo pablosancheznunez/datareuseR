@@ -45,3 +45,50 @@ aclarasen; cuando no se puede saber, `dr_read()` avisa y pregunta por
   porque cada uno tiene su licencia.
 - Los cambios hechos a propósito (quitar totales, notas, unidades) no cuentan
   como diferencias: quedan en el registro de cambios que devuelve el paquete.
+
+# Comparación con otras herramientas
+
+¿Se abren mejor estos archivos con `dr_read()` que con las funciones más usadas de R?
+Fecha: 29 de diciembre de 2026, con datareuseR 1.2.4, R 4.6.2, readr 2.2.0 y
+data.table 1.18.6.1.
+
+**Cómo se midió.** De los 135 CSV, 122 tienen una tabla de texto; los otros 13 son
+archivos ZIP o Excel con otro nombre, listas de una columna o están vacíos. Un programa
+aparte ([tools_score.py](tools_score.py)) los leyó con el módulo `csv` de Python y comprobó en cada uno si
+estaban todas las filas y los nombres de las columnas, si los números eran números y tenían su valor, si
+los códigos conservaban los ceros («0080») y si las letras eran las correctas. Un
+archivo cuenta como bien leído solo si acierta en todo.
+
+| Archivos bien leídos, de 122 | Sin decirles nada | Con el separador, los decimales y la codificación correctos |
+|---|---|---|
+| `dr_read()` | 122 | no le hace falta |
+| `readr::read_delim()` | 99 | 110 |
+| `data.table::fread()` | 89 | 89 |
+| `read.csv()` | 67 | 101 |
+
+En la primera columna, `read.csv()` y `read_delim()` se probaron con la configuración
+inglesa y con la europea, y cuenta la mejor en cada archivo.
+
+| Dónde está la diferencia | Archivos | `dr_read()` | `read_delim()` | `fread()` | `read.csv()` |
+|---|---|---|---|---|---|
+| Sin ninguna de estas dificultades | 91 | 91 | 86 | 88 | 67 |
+| Códigos que empiezan por cero | 12 | 12 | 12 | 0 | 0 |
+| Letras de otra codificación | 13 | 13 | 0 | 0 | 0 |
+| Coma decimal o puntos de millar | 6 | 6 | 1 | 0 | 0 |
+| Texto sobre la tabla | 2 | 2 | 0 | 1 | 0 |
+| Notas o totales debajo | 2 | 2 | 0 | 0 | 0 |
+
+**Cómo hay que leer esto.**
+
+- **La comparación favorece a `dr_read()`:** algunos de sus fallos se corrigieron con
+  estos mismos archivos. El 122 de 122 no es lo que cabe esperar con otros nuevos.
+- Con un archivo ordenado casi no hay diferencia, y las otras son mucho más rápidas:
+  leer los 122 llevó 44 segundos a `dr_read()`, 8 a readr y 1 a data.table.
+- Las otras tienen opciones que resuelven parte de esto, como `keepLeadingZeros` en
+  `fread()`. La diferencia es que hay que mirar antes el archivo y saber cuál usar.
+- Los números que se pueden leer de dos maneras no cuentan ni a favor ni en contra.
+
+Para repetirla, con los archivos de [files.csv](files.csv) en una carpeta: `python tools_known.py CARPETA`,
+`Rscript tools_read.R N CARPETA` con N de 0 a 5, y `python tools_score.py CARPETA`
+(añade `expert` para la segunda columna). El resultado de cada archivo está en
+[tools_result.csv](tools_result.csv) y [tools_result_expert.csv](tools_result_expert.csv).
