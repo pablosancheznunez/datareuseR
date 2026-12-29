@@ -4,7 +4,8 @@
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
-**Learn what any dataset can tell you, and what it connects to.** Open your own file, or
+**A teaching resource for learning to work with data**: to use other people's data with
+judgement, and to share your own while protecting people. Open your own file, or
 paste a link or a DOI, to study it, combine it with others, draw it, describe it and cite it.
 Every result explains how to read it and shows how it is done. An R package and an
 application, in English and Spanish, for research, for teaching and for learning on your own.

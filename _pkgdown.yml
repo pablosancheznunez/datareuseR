@@ -19,8 +19,8 @@ template:
 home:
   title: "datareuseR: learn to work with data"
   description: >
-    Learn to work with data: open, clean, combine, understand and cite any dataset,
-    and protect and share your own. R package and application, in English and Spanish.
+    A teaching resource for learning to work with data: open, clean, combine, understand
+    and cite any dataset, and protect and share your own. In English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
