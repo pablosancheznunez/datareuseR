@@ -61,7 +61,7 @@ dr_example <- function(name = NULL) {
   files <- c(loans_csv = "example_loans.csv", towns_csv = "example_towns.csv", staff_csv = "example_staff.csv",
              good_csv = "example_good.csv", bad_csv = "example_bad.csv")
   if (is.null(name)) return(names(files))
-  if (!name %in% names(files)) stop("Unknown example. Available: ",
+  if (!is.character(name) || length(name) != 1 || !name %in% names(files)) stop("Unknown example. Available: ",
                                     paste(names(files), collapse = ", "), call. = FALSE)
   system.file("extdata", files[[name]], package = "datareuseR", mustWork = TRUE)
 }

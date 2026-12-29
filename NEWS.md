@@ -1,3 +1,8 @@
+# datareuseR 1.2.4
+
+* `dr_reuse()`, `dr_example()` and `ds_example()` say what they expect when they are given
+  something else, such as a table that is already in R.
+
 # datareuseR 1.2.3
 
 * A quotation mark inside a cell, as in `5" pipe`, no longer joins it with the next

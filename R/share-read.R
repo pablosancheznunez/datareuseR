@@ -226,6 +226,6 @@ ds_sheets <- function(path) {
 ds_example <- function(name = NULL) {
   files <- c(loans = "example_people.csv")
   if (is.null(name)) return(names(files))
-  if (!name %in% names(files)) .ds_stop("Unknown example. Available: ", paste(names(files), collapse = ", "), ".")
+  if (!is.character(name) || length(name) != 1 || !name %in% names(files)) .ds_stop("Unknown example. Available: ", paste(names(files), collapse = ", "), ".")
   system.file("extdata", files[[name]], package = "datareuseR", mustWork = TRUE)
 }

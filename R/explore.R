@@ -257,7 +257,12 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
                              call. = FALSE)
     file <- x
   } else {
-    if (is.character(x)) x <- dr_locate(x[1])
+    if (is.character(x) && length(x)) x <- dr_locate(x[1])
+    if (!is.list(x) || !is.data.frame(x$datasets) || !is.data.frame(x$distributions)) {
+      stop("`x` must be the path of a file, an address, a DOI, or the output of dr_locate() or dr_source().",
+           if (is.data.frame(x)) " It is a table: to study data that are already in R, use dr_explore().",
+           call. = FALSE)
+    }
     if (!nrow(x$datasets)) stop("There is no dataset.", call. = FALSE)
     one <- x
     one$datasets <- x$datasets[1, ]

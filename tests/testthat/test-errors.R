@@ -92,3 +92,12 @@ test_that("the application asks for the order of the dates", {
     expect_false(grepl("primero en este archivo", paste(unlist(output$review), collapse = "")))
   })
 })
+
+test_that("dr_reuse() and the examples say what they expect", {
+  expect_error(dr_reuse(data.frame(a = 1), tempfile()), "already in R, use dr_explore")
+  expect_error(dr_reuse(5, tempfile()), "must be the path of a file")
+  expect_error(dr_reuse(NULL, tempfile()), "must be the path of a file")
+  expect_error(dr_reuse(character(0), tempfile()), "must be the path of a file")
+  expect_error(dr_example(c("loans_csv", "towns_csv")), "Unknown example")
+  expect_error(ds_example(1), "Unknown example")
+})
