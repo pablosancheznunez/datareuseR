@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Only the last version is checked, so that machines are not waited for in vain.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   r-package:
     # The same checks CRAN runs (--as-cran), on the platforms CRAN builds for.

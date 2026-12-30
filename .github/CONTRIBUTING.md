@@ -44,9 +44,10 @@ Statistical models, dashboards and searches in data portals are out of its scope
 
 ## Maintenance
 
-The interface is stable since version 1.0.0: functions, arguments and columns are not
-renamed or removed without a version that warns first. New versions are published
-when something needs to be fixed, not on a schedule.
+Functions, arguments and columns are not renamed or removed without need. When one is,
+as the functions to share data in version 2.0.0, the first number of the version goes up
+and the news say so. New versions are published when something needs to be fixed, not on
+a schedule.
 
 Everyone who takes part is expected to follow the
 [code of conduct](CODE_OF_CONDUCT.md).
