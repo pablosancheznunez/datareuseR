@@ -175,7 +175,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   // The checklist. What is essential decides; the rest is said in the work.
   function judge() {
-    var no = [], must = 0, boxes = document.querySelectorAll(".v-check input"), say = document.getElementById("c-say");
+    var no = [], must = 0, boxes = document.querySelectorAll(".v-check li input"), say = document.getElementById("c-say");
     boxes.forEach(function (b) {
       if (b.checked) return;
       if (b.hasAttribute("data-must")) must++;
@@ -193,9 +193,69 @@ document.addEventListener("DOMContentLoaded", function () {
       t("Keep the original file and the date of the download, and cite the source.", "Guarda el archivo original y la fecha de descarga, y cita la fuente.");
   }
   document.querySelector(".v-check").addEventListener("change", judge);
-  document.getElementById("c-print").onclick = function () { window.print(); };
+  // The sheet as a PDF of one page, written here, without any library or service.
+  function sheet() {
+    var out = [], y = 794, pen = document.createElement("canvas").getContext("2d"), L = 48, R = 547;
+    var signs = { "\u20ac": 128, "\u2026": 133, "\u2018": 145, "\u2019": 146, "\u201c": 147, "\u201d": 148, "\u2013": 150, "\u2014": 151 };
+    function bytes(s) { return Array.from(s).map(function (c) { var k = c.charCodeAt(0); return signs[c] ? String.fromCharCode(signs[c]) : c.length > 1 || k > 255 || k < 32 ? "?" : c; }).join(""); }
+    function wide(s, size, bold) { pen.font = (bold ? "bold " : "") + size + "px Helvetica, Arial, sans-serif"; return pen.measureText(s).width; }
+    function put(x, y, s, size, bold, ink) { out.push((ink || "0.067 0.086 0.369") + " rg BT /F" + (bold ? 2 : 1) + " " + size + " Tf " + x.toFixed(1) + " " + y.toFixed(1) + " Td (" + bytes(s).replace(/[\\()]/g, "\\$&") + ") Tj ET"); }
+    function lines(s, size, bold, room) {
+      var all = [], line = "";
+      s.split(/\s+/).forEach(function (w) {
+        while (wide(w, size, bold) > room) { var n = w.length; while (wide(w.slice(0, n), size, bold) > room) n--; if (line) all.push(line); line = ""; all.push(w.slice(0, n)); w = w.slice(n); }
+        if (line && wide(line + " " + w, size, bold) > room) { all.push(line); line = w; } else line = line ? line + " " + w : w;
+      });
+      return line ? all.concat(line) : all;
+    }
+    function text(s, size, bold, x, ink) { lines(s, size, bold, R - x).forEach(function (l) { put(x, y, l, size, bold, ink); y -= size * 1.32; }); }
+    function own(box, what) { var e = box.querySelector(":scope > " + what + "[lang=" + lang + "]"); return e ? e.textContent.trim() : ""; }
+    var name = document.getElementById("c-name").value.trim(), say = document.getElementById("c-say"), blue = "0.11 0.153 0.769";
+    text(own(document.querySelector(".v-check-top"), "h2"), 20, true, L);
+    y -= 4;
+    text(t("Data: ", "Datos: ") + (name.slice(0, 240) || "_".repeat(60)), 10.5, false, L);
+    text(t("Checked on: ", "Comprobado el: ") + new Date().toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" }), 10.5, false, L);
+    document.querySelectorAll(".v-check fieldset").forEach(function (f, k) {
+      y -= 10;
+      text(own(f.querySelector("legend"), "span"), 14, true, L);
+      text(k ? t("Filled: checked that it is not there.", "Relleno: se ha comprobado que no está.") : t("Filled: checked that it is there.", "Relleno: se ha comprobado que está."), 9, false, L);
+      f.querySelectorAll("li").forEach(function (li) {
+        var on = li.querySelector("input").checked, box = li.querySelector("label > span"), title = own(box, "strong"), must = own(box, "em");
+        y -= 3;
+        out.push(blue + " RG " + blue + " rg 1.2 w " + L + " " + (y - 1) + " 15 9 re " + (on ? "B" : "S"));
+        put(L + 24, y, title, 10.5, true);
+        if (must) put(L + 32 + wide(title, 10.5, true), y, must, 8.5, false, blue);
+        y -= 12.5;
+        text(own(box, "span"), 9, false, L + 24);
+      });
+    });
+    y -= 16;
+    text(say.firstChild.textContent, 13, true, L);
+    text(say.lastChild.textContent, 10, false, L);
+    put(L, 34, "https://pablosancheznunez.com/datareuseR/#checklist", 8.5, false);
+    var body = out.join("\n"), title = bytes(t("Checklist to reuse data", "Hoja de verificaci\u00f3n para reutilizar datos"));
+    var parts = ["<</Type/Catalog/Pages 2 0 R/Lang(" + lang + ")/ViewerPreferences<</DisplayDocTitle true>>>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+      "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R/F2 5 0 R>>>>/Contents 6 0 R>>",
+      "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>", "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>",
+      "<</Length " + body.length + ">>\nstream\n" + body + "\nendstream", "<</Title(" + title + ")>>"], file = "%PDF-1.4\n", at = [];
+    parts.forEach(function (p, i) { at.push(file.length); file += (i + 1) + " 0 obj\n" + p + "\nendobj\n"; });
+    var end = file.length;
+    file += "xref\n0 " + (parts.length + 1) + "\n0000000000 65535 f \n" + at.map(function (n) { return String(n).padStart(10, "0") + " 00000 n \n"; }).join("") +
+      "trailer\n<</Size " + (parts.length + 1) + "/Root 1 0 R/Info 7 0 R>>\nstartxref\n" + end + "\n%%EOF\n";
+    return new Blob([Uint8Array.from(file, function (c) { return c.charCodeAt(0); })], { type: "application/pdf" });
+  }
+  document.getElementById("c-pdf").onclick = function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(sheet());
+    a.download = t("data-checklist.pdf", "hoja-de-verificacion.pdf");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  };
   document.getElementById("c-clear").onclick = function () {
-    document.querySelectorAll(".v-check input").forEach(function (b) { b.checked = false; });
+    document.querySelectorAll(".v-check li input").forEach(function (b) { b.checked = false; });
+    document.getElementById("c-name").value = "";
     judge();
   };
   document.querySelectorAll(".v-b").forEach(function (b) { b.onclick = function () { show(b.dataset.verb); }; });

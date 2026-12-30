@@ -52,7 +52,8 @@
 <li><label><input type="checkbox"><span><strong lang="en">Totals, titles or notes among the rows</strong><strong lang="es">Totales, títulos o notas entre las filas</strong><span lang="en">They are added up as if they were one more case.</span><span lang="es">Se suman como si fueran un caso más.</span></span></label></li>
 </ul>
 <div class="v-verdict" id="c-say" role="status"></div>
-<div class="v-do"><button type="button" id="c-print"><span lang="en">Print the sheet</span><span lang="es">Imprimir la hoja</span></button><button type="button" id="c-clear"><span lang="en">Start again</span><span lang="es">Empezar de nuevo</span></button></div>
+<label class="v-name" for="c-name"><span lang="en">Name or address of the data, for the PDF</span><span lang="es">Nombre o dirección de los datos, para el PDF</span></label><input class="v-name" id="c-name" type="text" autocomplete="off">
+<div class="v-do"><button type="button" class="key" id="c-pdf"><span lang="en">Save as PDF</span><span lang="es">Guardar en PDF</span></button><button type="button" id="c-clear"><span lang="en">Start again</span><span lang="es">Empezar de nuevo</span></button></div>
 </fieldset>
 </section>
 <section class="v-s v-hard">
