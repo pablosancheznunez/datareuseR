@@ -1,3 +1,20 @@
+# datareuseR 2.2.0
+
+* `dr_assess()` prepares a reasoned assessment of whether some data are suitable for a
+  purpose, with eight criteria: permission, origin, meaning, who and what is missing, errors,
+  comparability, people and traceability. It measures what can be measured, such as gaps
+  concentrated in some groups, a 999 that may mean "no data", sudden jumps in a series or
+  rows that could single out a person, and leaves the rest as questions. With the answers
+  and the decision, it is saved for Word, LibreOffice or the web.
+* `dr_read()` opens the tables of a Word document (`.docx`), of a LibreOffice text (`.odt`)
+  and of a web page saved as a file, and `dr_tables()` lists them to choose one. A PDF file
+  gets an explanation of what to do.
+* The application has four steps that are always in view, instead of a menu of thirteen
+  sections, a page for the assessment, and a list to choose the table of a document or the
+  sheet of an Excel file. It has been redrawn, also for phones.
+* The checklist of the website is now a sheet to assess some data with evidence, for
+  students, teachers and researchers, which is saved as a PDF.
+
 # datareuseR 2.1.1
 
 * `dr_read()` takes about half the time with a CSV file of 50,000 rows, and writing a CSV file,

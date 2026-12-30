@@ -3,21 +3,21 @@ while the first time. It is only of the web: it is not part of the package. -->
 <style>
 @font-face{font-family:"Red Hat Display";font-weight:300 600;src:url(../fonts/red-hat-latin-500.woff2) format("woff2")}
 @font-face{font-family:"Red Hat Display";font-weight:700 900;src:url(../fonts/red-hat-latin-800.woff2) format("woff2")}
-#wait{position:fixed;inset:0;z-index:99;overflow:auto;background:#1c27c4;color:#fff;font:500 1.0625rem/1.5 "Red Hat Display",system-ui,sans-serif}
+#wait{position:fixed;inset:0;z-index:99;overflow:auto;background:#fff;color:#111;font:500 1.0625rem/1.5 "Red Hat Display",system-ui,sans-serif}
 #wait[hidden]{display:none}
 #wait *{box-sizing:border-box}
 #wait .in{min-height:100%;max-width:1120px;margin:auto;padding:28px 32px;display:grid;grid-template-rows:auto 1fr auto;gap:28px}
-#wait a{color:#fff;text-underline-offset:4px}#wait a:hover{color:#f3ff7a}
+#wait a{color:#111;text-underline-offset:4px;justify-self:start}#wait a:hover{color:#1c27c4}
 #wait .q{align-self:center;max-width:760px}
 #wait h1{font-weight:800;font-size:clamp(1.75rem,4.4vw,3.25rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 24px;text-wrap:balance}
 #wait .a{display:grid;gap:10px;justify-items:start}
-#wait button{font:inherit;border-radius:0;color:#fff;background:none;border:2px solid #8f97ff;padding:9px 16px;text-align:left;cursor:pointer}
-#wait button:hover{border-color:#fff}#wait button:focus-visible,#wait a:focus-visible{outline:3px solid #f3ff7a;outline-offset:3px}
-#wait button[aria-pressed=true]{background:#fff;color:#11165e;border-color:#fff}
-#wait button.key{background:#f3ff7a;border-color:#f3ff7a;color:#11165e;font-weight:800}
+#wait button{font:inherit;border-radius:0;color:#111;background:none;border:1px solid #111;padding:10px 16px;text-align:left;cursor:pointer}
+#wait button:hover{background:#dfe2ff}#wait button:focus-visible,#wait a:focus-visible{outline:3px solid #1c27c4;outline-offset:3px}
+#wait button[aria-pressed=true]{background:#111;color:#fff}
+#wait button.key{background:#1c27c4;border-color:#1c27c4;color:#fff;font-weight:800}
 #wait .why{margin:20px 0 0;font-size:1.1875rem;max-width:60ch}
-#wait .marks{display:grid;grid-template-columns:repeat(40,1fr);gap:5px}
-#wait .marks i{height:12px;border:2px solid #8f97ff}#wait .marks i.on{background:#f3ff7a;border-color:#f3ff7a}
+#wait .marks{display:grid;grid-template-columns:repeat(40,1fr);border:1px solid #111;border-width:3px 0 1px}
+#wait .marks i{height:14px;border-right:1px solid #cfcfcf}#wait .marks i.on{background:#1c27c4;border-color:#1c27c4}
 #wait .state{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;min-height:48px}
 @media(max-width:600px){#wait .in{padding:20px 16px}#wait .marks{grid-template-columns:repeat(20,1fr)}}
 </style>
@@ -96,6 +96,12 @@ while the first time. It is only of the web: it is not part of the package. -->
     ready = true;
     var l = d.getElementById("lang");
     if (l && l.value !== L) { l.value = L; l.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); }
+    // "Try an example" opens the sample data by itself.
+    if (/[?&]sample=1(?:&|$)/.test(location.search)) var tries = 0, demo = setInterval(function () {
+      var b = d.getElementById("sample");
+      if (d.querySelector(".band h1") || ++tries > 20) return clearInterval(demo);
+      if (b && d.documentElement.lang === L) b.click();
+    }, 1500);
     $("ws").textContent = T.ready;
     listen(d);
     if (used) { $("wgo").hidden = false; $("wgo").focus(); } else setTimeout(function () { if (used) $("wgo").hidden = false; else enter(); }, 700);

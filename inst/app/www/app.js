@@ -1,4 +1,4 @@
-// The field of datasets, charts with values on hover, and small helpers.
+// Charts with values on hover, and small helpers.
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg", chart = null;
@@ -232,7 +232,7 @@
     document.querySelectorAll(".input-group input[readonly]").forEach(function (o) { var b = o.parentNode.querySelector(".btn-file"); o.tabIndex = -1; o.setAttribute("aria-label", b ? b.textContent.trim() : ""); });
     draw();
     // On a phone the menu is a strip: keep the current entry in view.
-    var now = document.querySelector(".nav-b[aria-current]"), nav = now && now.closest("nav");
+    var now = document.querySelector(".nav-b[aria-current]"), nav = now && now.closest(".group");
     if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = now.offsetLeft - nav.offsetLeft - 16;
   }, 80); }
   $(function () {

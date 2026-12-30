@@ -55,6 +55,35 @@ towns <- dr_read(dr_example("towns_csv"))
 staff <- dr_read(dr_example("staff_csv"))
 ```
 
+The tables inside a Word document, a LibreOffice text or a saved web page are read too.
+`dr_tables()` lists them, and `sheet` chooses one:
+
+```{r}
+f <- tempfile(fileext = ".docx")
+dr_export(list(Loans = data.frame(town = c("Getafe", "Parla"), loans = c(15230, 6110)),
+               Staff = data.frame(library = c("Central", "Este"), people = 5:4)), f)
+dr_tables(f)
+dr_read(f, sheet = 2)
+```
+
+### Are they suitable?
+
+Data are not good or bad: they are suitable, or not, for a question. `dr_assess()` measures what it
+can and asks the rest. Here, the licence does not allow one of the uses, and there is a jump
+that has to be explained:
+
+```{r}
+loans <- dr_read(dr_example("loans_csv"))
+s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
+               licence = "CC-BY-ND-4.0", date = 2025)
+a <- dr_assess(loans, "Did loans recover after 2020?", uses = c("analyse", "change"),
+               source = s, people = FALSE)
+a[a$state != "ask", c("name", "state", "evidence")]
+```
+
+With your answers, the decision and its reasons, `file = "assessment.docx"` writes the document
+to hand in or to attach to a study.
+
 ## 2. Prepare
 
 Downloaded files often need cleaning before reuse. `dr_check_csv()` lists

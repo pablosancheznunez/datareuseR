@@ -6,7 +6,7 @@ template:
   light-switch: false
   bslib:
     primary: "#1c27c4"
-    fg: "#11165e"
+    fg: "#111111"
     bg: "#ffffff"
     border-radius: 0
     btn-border-radius: 0
@@ -34,7 +34,7 @@ navbar:
       text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
     check:
-      text: Checklist
+      text: Assessment sheet
       href: https://pablosancheznunez.com/datareuseR/#checklist
     learn:
       text: Learn
@@ -58,7 +58,9 @@ reference:
     contents: [dr_app, dr_reuse]
   - title: Open
     desc: Files, addresses and persistent identifiers.
-    contents: [dr_read, dr_locate, dr_download, dr_source, dr_verify]
+    contents: [dr_read, dr_tables, dr_locate, dr_download, dr_source, dr_verify]
+  - title: Decide whether the data are suitable
+    contents: [dr_assess]
   - title: Prepare
     contents: [dr_adapt, dr_check_csv, dr_clean_csv, dr_validate]
   - title: Connect and combine

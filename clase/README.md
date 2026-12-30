@@ -8,7 +8,7 @@ una [aplicación](https://pablosancheznunez.com/datareuseR/app/), que funciona e
 | [Buscar datos](buscar-datos.md) | Encontrar datos y decidir si sirven | 60 min |
 | [Prácticas de reutilización](https://pablosancheznunez.com/datareuseR/clase/) | Leer, limpiar, adaptar, combinar, analizar y explicar unos datos | 7 de 45 a 60 min |
 | [Marco legal](marco-legal.md) | Saber qué datos se pueden reutilizar en España | 60 min |
-| [Hoja de verificación](https://pablosancheznunez.com/datareuseR/#checklist) | Comprobar si unos datos tienen lo imprescindible | 20 min |
+| [Hoja de verificación](https://pablosancheznunez.com/datareuseR/#checklist) | Valorar con pruebas si unos datos sirven para una pregunta. Incluye cómo corregirla | 60 min |
 
 ## Para el profesorado
 

@@ -76,14 +76,14 @@
           column_name = "nombre de columna", missing_codes = "c\u00f3digos de dato ausente",
           number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla",
           rows_below = "filas bajo la tabla", zip = "archivo ZIP",
-          sheet = "hoja", format = "formato", header_rows = "encabezado en dos filas", value = "valor corregido", sorted = "filas ordenadas", columns = "columnas", left_as_text = "se deja como texto", dates = "fechas")
+          sheet = "hoja", table = "tabla", notes = "llamadas a notas", format = "formato", header_rows = "encabezado en dos filas", value = "valor corregido", sorted = "filas ordenadas", columns = "columnas", left_as_text = "se deja como texto", dates = "fechas")
   tr <- c("Converted from " = "Convertido de ", "UTF-8 with broken letters" = "UTF-8 con letras rotas", " to UTF-8." = " a UTF-8.",
           "removed from the values." = "quitado de los valores.",
           "Spaces between thousands removed, e.g." = "Quitados los espacios de los millares, p. ej.",
           "Removed under the table:" = "Quitado lo que hay bajo la tabla:",
           "Skipped above the table:" = "Se salta lo que hay sobre la tabla:", "from the ZIP file." = "del archivo ZIP.",
           "Also inside:" = "Tambi\u00e9n contiene:", "Choose with `inside`." = "Elige con `inside`.",
-          "the file has" = "el archivo tiene", " sheets." = " hojas.",
+          "Small raised characters left out, such as calls to notes." = "Se quitan los caracteres peque\u00f1os en alto, como las llamadas a notas.", "Read table " = "Le\u00edda la tabla ", "the document has" = "el documento tiene", "Choose with `sheet`." = "Elige con `sheet`.", "the file has" = "el archivo tiene", " sheets." = " hojas.",
           "Removed (original name:" = "Quitada (nombre original:", "The file is GEOJSON whatever its name says." = "El archivo es GeoJSON, diga lo que diga su nombre.",
           "The file is JSONL whatever its name says." = "El archivo es JSON Lines, diga lo que diga su nombre.",
           "The file is JSON whatever its name says." = "El archivo es JSON, diga lo que diga su nombre.",

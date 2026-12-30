@@ -4,8 +4,8 @@
 [![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
-**Learn to reuse public data and documents: open their tables, adapt them, combine them,
-understand what they say and cite them well, knowing what their licence lets you do.**
+**Learn to reuse public data and documents: open their tables, decide whether they are suitable,
+adapt them, combine them, understand what they say and cite them well, knowing what their licence lets you do.**
 
 Open a file, or paste a link or a DOI. Every result explains how to read it and shows how it
 is done. An R package and an application, in English and Spanish, for research, for teaching
@@ -52,7 +52,8 @@ other instruction, `dr_read()` read 124 completely right, `readr` 94, `data.tabl
 
 | You want to | It lets you |
 |---|---|
-| **Open** data | Read CSV, Excel, ODS, JSON, SPSS, Stata, SAS or Parquet files, or go to a dataset by its link or DOI |
+| **Open** data | Read CSV, Excel, ODS, JSON, SPSS, Stata, SAS or Parquet files, take the tables out of a Word document, a LibreOffice text or a saved web page, or go to a dataset by its link or DOI |
+| **Assess** them | Decide, with evidence, whether they are suitable for your question: licence, origin, bias, errors, people |
 | **Clean** them | Find what is wrong in a table, correct it and keep a list of every change |
 | **Adapt** them | Take only some rows or columns, put them in another order, rename them or correct a value, without touching the original |
 | **Combine** them | See which columns join two or more datasets, put them together and compare their licences |
@@ -61,7 +62,7 @@ other instruction, `dr_read()` read 124 completely right, `readr` 94, `data.tabl
 
 You can do all of it in the application, without code, or in R.
 
-**It does not** search for data for you, read text documents, fit statistical models or upload anything to a repository.
+**It does not** search for data for you, read the text or images of a document, open PDF files, say whether the data are true, fit statistical models or upload anything to a repository.
 
 ## In more detail
 
@@ -76,9 +77,11 @@ them all in one step, and see what matched and what did not.
 
 ![Three datasets linked by the columns with the same values, ready to be combined](pkgdown/assets/img/combine.jpg)
 
-**Know whether data can be reused.** The website has a
-[checklist](https://pablosancheznunez.com/datareuseR/#checklist) with what a dataset must have,
-and must not have. It also serves for data that you are going to publish.
+**Decide whether data are suitable.** `dr_assess()`, and its page in the application, go through eight
+criteria. They show what can be measured in the data, such as gaps concentrated in some groups, sudden jumps or
+people who could be recognised, and ask what only a person can judge. The website has the same
+[assessment sheet](https://pablosancheznunez.com/datareuseR/#checklist) to fill in without data, on screen or on paper,
+with a guide to mark it.
 
 **Learn while you work.** Next to every result you can unfold how to read it,
 with what it does not prove, and how it is done in R, explained line by line.
@@ -119,6 +122,7 @@ library(datareuseR)
 
 d <- dr_read("my_file.xlsx")                       # or .csv, .sav, .dta, .parquet...
 dr_describe(d)
+dr_assess(d, "Did loans recover after 2020?")       # are they suitable?
 p <- dr_plot(d, "year", "loans", style = "journal", file = "loans.tiff")
 dr_caption(p)                                      # the chart in words
 dr_ggplot(p)                                       # go on in ggplot2
@@ -141,7 +145,8 @@ browseURL(r$files[["report"]])
 
 | Step | Functions |
 |---|---|
-| Open | `dr_read()`: files of many formats, cleaned; `dr_locate()` and `dr_reuse()`: any dataset, by its address or persistent identifier; `dr_download()`, `dr_source()`; `dr_verify()`: data that changed after the download |
+| Open | `dr_read()`: files of many formats, cleaned; `dr_tables()`: the tables inside a document; `dr_locate()` and `dr_reuse()`: any dataset, by its address or persistent identifier; `dr_download()`, `dr_source()`; `dr_verify()`: data that changed after the download |
+| Assess | `dr_assess()`: whether the data are suitable for a purpose, with evidence, questions and a reasoned decision |
 | Adapt | `dr_adapt()`: correct values, sort, keep some columns and rename them, with a log of every change |
 | Prepare | `dr_check_csv()` and `dr_clean_csv()`: find and fix problems, with a log of every change; `dr_openrefine()` and `dr_from_openrefine()`: clean in OpenRefine and bring back the data and the changes |
 | Connect | `dr_connections()` and `dr_plot_connections()`: what goes together in one or more datasets; `dr_combine()`: several datasets in one, by what they have in common; `dr_join()` and `dr_stack()`: add columns or rows; `dr_licence_compatible()`: can these data be combined?; `dr_compare()`: what changed between two versions |

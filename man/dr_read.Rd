@@ -20,7 +20,7 @@ dr_read(
 extension of the file.}
 
 \item{sheet}{Name or number of the Excel sheet; by default, the first one
-that holds a table.}
+that holds a table. In a document, the number of the table.}
 
 \item{inside}{Name of the file to read inside a ZIP file; by default, the
 largest CSV or, without any, the largest file of the next format.}
@@ -29,7 +29,7 @@ largest CSV or, without any, the largest file of the next format.}
 and year) or \code{"mdy"} (month, day and year). With \code{"auto"}, it is the first
 one, with a warning, unless some date is only possible in the other.}
 
-\item{...}{For CSV and Excel files, arguments of \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as
+\item{...}{For CSV and Excel files and documents, arguments of \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as
 \code{decimal}.}
 }
 \value{
@@ -38,8 +38,8 @@ A data frame. The attribute \code{dr_log} keeps the changes made, and
 with \code{\link[=dr_download]{dr_download()}}.
 }
 \description{
-Reads CSV, TSV, Excel, JSON and GeoJSON files into a data frame ready for
-analysis. Text files are cleaned with \code{\link[=dr_clean_csv]{dr_clean_csv()}}, and columns where
+Reads CSV, TSV, Excel, JSON and GeoJSON files, and the tables of documents, into a
+data frame ready for analysis. Text files are cleaned with \code{\link[=dr_clean_csv]{dr_clean_csv()}}, and columns where
 every value is a date become dates (day before month in dates such as
 \code{"03/04/2025"}, with a warning when it could be the other way round). A time
 of day goes to another column, whose name ends in \verb{_time}.
@@ -48,6 +48,10 @@ of day goes to another column, whose name ends in \verb{_time}.
 Numbers such as \code{"1.234"}, which can be read in two ways, are left as
 text with a warning, unless another value of the file settles the doubt or
 \code{decimal} is given.
+
+From a Word document (\code{.docx}), a LibreOffice text (\code{.odt}) or a web page saved as a file
+(\code{.html}), one table is read: the one with most cells, or the one chosen with \code{sheet} among those
+that \code{\link[=dr_tables]{dr_tables()}} lists. Their text is not read, nor are PDF files.
 
 ZIP files are opened, also when they have another extension.
 

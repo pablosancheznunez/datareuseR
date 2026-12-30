@@ -129,8 +129,8 @@
 
 #' Read a downloaded data file
 #'
-#' Reads CSV, TSV, Excel, JSON and GeoJSON files into a data frame ready for
-#' analysis. Text files are cleaned with [dr_clean_csv()], and columns where
+#' Reads CSV, TSV, Excel, JSON and GeoJSON files, and the tables of documents, into a
+#' data frame ready for analysis. Text files are cleaned with [dr_clean_csv()], and columns where
 #' every value is a date become dates (day before month in dates such as
 #' `"03/04/2025"`, with a warning when it could be the other way round). A time
 #' of day goes to another column, whose name ends in `_time`.
@@ -138,6 +138,10 @@
 #' Numbers such as `"1.234"`, which can be read in two ways, are left as
 #' text with a warning, unless another value of the file settles the doubt or
 #' `decimal` is given.
+#'
+#' From a Word document (`.docx`), a LibreOffice text (`.odt`) or a web page saved as a file
+#' (`.html`), one table is read: the one with most cells, or the one chosen with `sheet` among those
+#' that [dr_tables()] lists. Their text is not read, nor are PDF files.
 #'
 #' ZIP files are opened, also when they have another extension.
 #'
@@ -157,13 +161,13 @@
 #' @param format Format code of [dr_formats()]; by default, from the
 #'   extension of the file.
 #' @param sheet Name or number of the Excel sheet; by default, the first one
-#'   that holds a table.
+#'   that holds a table. In a document, the number of the table.
 #' @param inside Name of the file to read inside a ZIP file; by default, the
 #'   largest CSV or, without any, the largest file of the next format.
 #' @param date_order Order of dates such as `"03/04/2025"`: `"dmy"` (day, month
 #'   and year) or `"mdy"` (month, day and year). With `"auto"`, it is the first
 #'   one, with a warning, unless some date is only possible in the other.
-#' @param ... For CSV and Excel files, arguments of [dr_clean_csv()], such as
+#' @param ... For CSV and Excel files and documents, arguments of [dr_clean_csv()], such as
 #'   `decimal`.
 #' @return A data frame. The attribute `dr_log` keeps the changes made, and
 #'   `dr_source` the address, date and licence, when the file was obtained
@@ -184,7 +188,8 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     format <- zip$format
     on.exit(unlink(zip$tmp, recursive = TRUE), add = TRUE)
   }
-  if (.dr_is_html(path)) stop("This is a web page, not a data file. The address may have expired or ask for an account.", call. = FALSE)
+  .dr_refuse(path)
+  if (format != "HTML" && .dr_is_html(path)) stop("This is a web page, not a data file. The address may have expired or ask for an account.", call. = FALSE)
   log <- NULL
   if (format %in% c("CSV", "TSV", "TXT") && !is.na(found <- .dr_json_kind(path))) {
     log <- data.frame(step = "format", column = NA_character_, n = NA_integer_,
@@ -225,9 +230,13 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     x <- .dr_read_excel(path, sheet, ...)
     data <- x$data
     log <- x$log
+  } else if (format %in% c("DOCX", "ODT", "HTML")) {
+    x <- .dr_read_document(path, format, sheet, ...)
+    data <- x$data
+    log <- x$log
   } else {
-    stop("dr_read() does not read ", format,
-         " files; it reads CSV, TSV, Excel, ODS, JSON, JSON Lines, GeoJSON, Parquet, SPSS, Stata and SAS.",
+    stop("dr_read() does not read ", format, " files; it reads CSV, TSV, Excel, ODS, JSON, JSON Lines, GeoJSON, ",
+         "Parquet, SPSS, Stata and SAS, and the tables of .docx, .odt and .html documents.",
          call. = FALSE)
   }
   doubt <- log$column[log$step == "left_as_text" & grepl("two ways", log$detail, fixed = TRUE)]
@@ -274,7 +283,12 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   l <- tryCatch(suppressWarnings(utils::unzip(path, list = TRUE)), error = function(e) NULL)
   if (is.null(l) || !nrow(l)) stop("The ZIP or Excel file is damaged: ", path, call. = FALSE)
   if (any(grepl("^xl/", l$Name))) return(list(path = path, format = "XLSX"))
-  if ("content.xml" %in% l$Name) return(list(path = path, format = "ODS"))
+  if ("word/document.xml" %in% l$Name) return(list(path = path, format = "DOCX"))
+  if ("content.xml" %in% l$Name) {
+    kind <- if ("mimetype" %in% l$Name) tryCatch(suppressWarnings(readLines(con <- unz(path, "mimetype"), 1, warn = FALSE)),
+                                                 error = function(e) "", finally = close(con)) else ""
+    return(list(path = path, format = if (any(grepl("opendocument.text", kind, fixed = TRUE))) "ODT" else "ODS"))
+  }
   ext <- c("csv", "tsv", "xlsx", "xls", "geojson", "json", "ods", "sav", "dta", "sas7bdat", "parquet", "jsonl", "txt")
   l$rank <- match(tolower(sub("^.*\\.", "", l$Name)), ext)
   l <- l[!is.na(l$rank) & !grepl("(^|/)(__MACOSX/|\\.)", l$Name), ]
@@ -297,7 +311,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
 
 # Formats that dr_read() opens, from the easiest to reuse to the hardest.
 .dr_readable <- c("CSV", "TSV", "XLSX", "XLS", "ODS", "GEOJSON", "JSON", "JSONL", "PARQUET", "SPSS", "STATA", "SAS",
-                  "ZIP", "TXT")
+                  "ZIP", "TXT", "DOCX", "ODT")
 
 .dr_read_with <- function(path, original, format, sheet) {
   pkg <- switch(format, ODS = "readODS", PARQUET = "nanoparquet", "haven")

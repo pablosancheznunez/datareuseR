@@ -1,0 +1,359 @@
+# Criteria of dr_assess(): name, what to answer and where to look for it.
+.dr_assess_words <- function(lang) {
+  en <- list(
+    licence = c("Permission", "Does the licence allow what you want to do? Quote the sentence that says so.",
+                "The licence, the legal notice of the website and the conditions of each file, which may differ."),
+    origin = c("Origin and method", "Who collected the data, for what purpose and how? What does that leave out?",
+               "The methodology of the publisher. A register counts what is registered, not everything that happens."),
+    meaning = c("Meaning", "Do these columns measure what your question asks, or only something close to it?",
+                "The data dictionary: unit, definition and codes. Loans are not readings, and complaints are not problems."),
+    coverage = c("Who and what is missing", "Which people, places or periods are not there, and how could that change your conclusion?",
+                 "The population described by the publisher, compared with the one of your question."),
+    quality = c("Errors and gaps", "Which errors affect your question, and what will you do with them?",
+                "Totals published elsewhere, impossible values and notes of the publisher about revisions."),
+    comparable = c("Comparability", "Were things counted in the same way in every year, place or group that you compare?",
+                   "Changes of definition, of boundaries, of form or of coverage."),
+    people = c("People", "Could someone be recognised or harmed by your use, even without names?",
+               "Small groups, rare combinations and other data that could be crossed with these."),
+    trace = c("Traceability", "Could another person obtain this same version and repeat what you have done?",
+              "DOI, version, date of download, original file and list of changes."))
+  es <- list(
+    licence = c("Permiso", "\u00bfLa licencia permite lo que quieres hacer? Copia la frase que lo dice.",
+                "La licencia, el aviso legal de la web y las condiciones de cada archivo, que pueden ser distintas."),
+    origin = c("Origen y m\u00e9todo", "\u00bfQui\u00e9n recogi\u00f3 los datos, para qu\u00e9 y c\u00f3mo? \u00bfQu\u00e9 deja fuera eso?",
+               "La metodolog\u00eda de quien los publica. Un registro cuenta lo que se registra, no todo lo que ocurre."),
+    meaning = c("Significado", "\u00bfEstas columnas miden lo que pregunta tu estudio, o solo algo parecido?",
+                "El diccionario de datos: unidad, definici\u00f3n y c\u00f3digos. Los pr\u00e9stamos no son lecturas, ni las quejas son problemas."),
+    coverage = c("Qui\u00e9n y qu\u00e9 falta", "\u00bfQu\u00e9 personas, lugares o periodos no est\u00e1n, y c\u00f3mo podr\u00eda cambiar eso tu conclusi\u00f3n?",
+                 "La poblaci\u00f3n que describe quien los publica, comparada con la de tu pregunta."),
+    quality = c("Errores y huecos", "\u00bfQu\u00e9 errores afectan a tu pregunta y qu\u00e9 vas a hacer con ellos?",
+                "Totales publicados en otro sitio, valores imposibles y notas de quien los publica sobre revisiones."),
+    comparable = c("Comparabilidad", "\u00bfSe cont\u00f3 igual en todos los a\u00f1os, lugares o grupos que comparas?",
+                   "Cambios de definici\u00f3n, de l\u00edmites, de formulario o de cobertura."),
+    people = c("Personas", "\u00bfSe podr\u00eda reconocer o perjudicar a alguien con tu uso, aunque no haya nombres?",
+               "Grupos peque\u00f1os, combinaciones raras y otros datos que se podr\u00edan cruzar con estos."),
+    trace = c("Trazabilidad", "\u00bfOtra persona podr\u00eda obtener esta misma versi\u00f3n y repetir lo que has hecho?",
+              "DOI, versi\u00f3n, fecha de descarga, archivo original y lista de cambios."))
+  if (lang == "es") es else en
+}
+
+# Numbers that may be gaps in disguise: a 999 or a 0 repeated far from the rest.
+.dr_disguised <- function(v) {
+  v <- v[is.finite(v)]
+  if (length(v) < 10) return(NULL)
+  for (k in c(0, -1, -9, -99, -999, -9999, 99, 999, 9999, 99999, 999999)) {
+    n <- sum(v == k)
+    if (n < 2 || n > 0.5 * length(v)) next
+    rest <- v[v != k]
+    if (length(rest) < 8 || (k > min(rest) && k < max(rest))) next
+    q <- stats::quantile(rest, c(0.25, 0.75), names = FALSE)
+    near <- if (k <= min(rest)) min(rest) - k else k - max(rest)
+    if (near > max(1.5 * (q[2] - q[1]), 1)) return(list(value = k, n = n))
+  }
+  NULL
+}
+
+# How many rows are the only ones with their combination of values, for the
+# three columns that single out most rows.
+.dr_alone <- function(data, types) {
+  use <- which(types %in% c("category", "year", "date"))
+  few <- which(types == "number" & grepl("(^|_)(age|edad|cp|postal|postcode|zip|children|hijos)(_|$)", .dr_simple_names(names(data))))
+  use <- utils::head(c(use, few), 10)
+  if (length(use) < 2 || nrow(data) < 2) return(NULL)
+  id <- lapply(data[use], function(v) { k <- match(v, unique(v)); list(k = k, n = max(k)) })
+  best <- list(n = -1)
+  for (s in utils::combn(length(use), min(3, length(use)), simplify = FALSE)) {
+    code <- Reduce(function(a, i) a * id[[i]]$n + id[[i]]$k, s, numeric(nrow(data)))
+    n <- sum(!(duplicated(code) | duplicated(code, fromLast = TRUE)))
+    if (n > best$n) best <- list(n = n, columns = names(data)[use[s]])
+  }
+  best
+}
+
+# The largest jump between two periods, when it stands out from the others.
+.dr_jump <- function(data, time, value) {
+  s <- tryCatch(suppressWarnings(dr_trend(data, time, value)), error = function(e) NULL)
+  if (!is.null(s)) s <- s[is.finite(s$value), ]
+  if (is.null(s) || nrow(s) < 5 || any(s$value <= 0)) return(NULL)
+  r <- diff(log(s$value))
+  i <- which.max(abs(r))
+  if (abs(exp(r[i]) - 1) < 0.25 || abs(r[i]) < 3 * stats::median(abs(r[-i]))) return(NULL)
+  list(from = s$period[i], to = s$period[i + 1L], share = exp(r[i]) - 1, size = abs(r[i]))
+}
+
+# What does not fit between the evidence, the answers and the decision.
+.dr_assess_pending <- function(out, question, decision, reasons, lang) {
+  L <- function(en, es) if (lang == "es") es else en
+  blank <- !nzchar(out$answer)
+  as.character(c(
+    if (!nzchar(trimws(question))) L("Write the question first: data are suitable for a question, not in general.", "Escribe primero la pregunta: unos datos sirven para una pregunta, no en general."),
+    if (any(blank)) paste0(L("Without an answer: ", "Sin respuesta: "), paste(out$name[blank], collapse = ", "), "."),
+    if (is.null(decision)) L("The decision is missing.", "Falta la decisi\u00f3n.") else c(
+      if (decision != "no" && any(out$state == "stop")) paste0(L("You decide to reuse the data, but something prevents it: ", "Decides reutilizar los datos, pero algo lo impide: "), paste(out$name[out$state == "stop"], collapse = ", "), "."),
+      if (decision == "yes" && any(out$state == "look")) paste0(L("You see no limits, but there is something to explain in: ", "No ves l\u00edmites, pero hay algo que explicar en: "), paste(out$name[out$state == "look"], collapse = ", "), "."),
+      if (!nzchar(trimws(reasons))) L("The decision has no reasons.", "La decisi\u00f3n no est\u00e1 justificada."))))
+}
+
+#' Assess whether data can be reused for a purpose
+#'
+#' Data are not good or bad in themselves: they are suitable, or not, for a question and
+#' for a use. This function prepares a reasoned assessment with eight criteria:
+#' permission, origin and method, meaning, who and what is missing, errors and gaps,
+#' comparability, people and traceability. For each one it gives the evidence that can be
+#' measured in the data and in their licence, and the question that only a person can answer.
+#'
+#' What it measures: whether the licence allows the uses given; columns whose name or
+#' codes need a dictionary; periods without rows; columns whose missing values are
+#' concentrated in some groups; repeated rows; numbers that may be gaps in disguise, such
+#' as a 0 or a 999 far from the rest; sudden jumps in a series, which may be a change in the
+#' way of counting; signs of personal data; and how many rows are the only ones with
+#' their combination of up to three columns, which is what allows people to be recognised
+#' without names.
+#'
+#' It never says that data are good. A criterion has one of these states: `"stop"` (something
+#' prevents the use), `"look"` (something found in the data has to be explained) or
+#' `"ask"` (nothing was found, and the question still has to be answered). It is
+#' guidance, not legal advice.
+#'
+#' @param data A data frame, or the result of [dr_reuse()], which brings its source.
+#' @param question What you want to find out with the data.
+#' @param uses What you are going to do: `"analyse"` them and publish the results,
+#'   `"share"` a copy, `"change"` them and publish the new version, `"combine"` them with others and
+#'   publish the result, or `"earn"` money with them. One or several.
+#' @param source Where the data come from, made with [dr_source()] or [dr_locate()].
+#' @param people Is each row a person? `NA` if it is not known.
+#' @param answers Your answers, in a character vector or a list with the names of the criteria:
+#'   `licence`, `origin`, `meaning`, `coverage`, `quality`, `comparable`, `people` and `trace`.
+#' @param decision What you decide: `"yes"`, `"limits"` (yes, with limits) or `"no"`.
+#' @param reasons Why, and what limits your conclusions have.
+#' @param file Optional path to write the assessment as a document, ending in `.docx`, `.odt` or `.html`,
+#'   to complete it, hand it in or attach it to a study.
+#' @param lang `"en"` or `"es"`.
+#' @return A data frame with class `dr_assess` and one row for each criterion: `criterion`, `name`,
+#'   `state`, `evidence`, `question`, `where` (where to look for the answer) and `answer`. The
+#'   attribute `pending` says what does not fit: criteria without an answer, or a decision against
+#'   what was found.
+#' @export
+#' @examples
+#' d <- dr_read(dr_example("loans_csv"))
+#' s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
+#'                licence = "CC-BY-ND-4.0", date = 2025)
+#' a <- dr_assess(d, "Did loans recover after 2020?", uses = c("analyse", "change"),
+#'                source = s, people = FALSE)
+#' a
+#' a[a$state == "look", c("name", "evidence")]
+#' dr_assess(d, "Did loans recover after 2020?", source = s, people = FALSE,
+#'           answers = c(comparable = "The libraries closed for three months in 2020."),
+#'           decision = "limits", reasons = "Only for the trend, not for its causes.",
+#'           file = tempfile(fileext = ".docx"))
+dr_assess <- function(data, question = "", uses = "analyse", source = NULL, people = NA, answers = NULL,
+                      decision = NULL, reasons = "", file = NULL, lang = c("en", "es")) {
+  lang <- .dr_pick(lang)
+  all <- c("analyse", "share", "change", "combine", "earn")
+  if (!is.character(uses) || !length(uses) || !all(uses %in% all)) {
+    stop("`uses` must be one or more of: ", paste0("\"", all, "\"", collapse = ", "), ".", call. = FALSE)
+  }
+  if (!length(people) %in% 1 || !is.logical(people)) stop("`people` must be TRUE, FALSE or NA.", call. = FALSE)
+  if (!is.null(decision)) decision <- .dr_pick(decision, c("yes", "limits", "no"))
+  if (!is.null(file) && !grepl("[.](docx|odt|html)$", file, ignore.case = TRUE)) {
+    stop("`file` must end in .docx, .odt or .html.", call. = FALSE)
+  }
+  if (inherits(data, "dr_reuse")) {
+    if (is.null(source)) source <- data$source
+    data <- data$data
+  }
+  if (!is.null(source) && is.null(source$datasets)) stop("`source` must come from dr_source() or dr_locate().", call. = FALSE)
+  data <- .dr_prepare(data)
+  if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
+  w <- .dr_assess_words(lang)
+  answers <- unlist(answers)
+  if (length(answers) && (is.null(names(answers)) || !all(names(answers) %in% names(w)))) {
+    stop("The names of `answers` must be among: ", paste(names(w), collapse = ", "), ".", call. = FALSE)
+  }
+  L <- function(en, es) if (lang == "es") es else en
+  N <- function(v) .dr_num(v, lang)
+  pct <- function(v) paste0(if (v > 0 && v < 0.01) "<1" else if (v < 1 && v > 0.99) "99" else round(100 * v), L("%", " %"))
+  some <- function(z, n = 6) paste0(paste(utils::head(z, n), collapse = ", "), if (length(z) > n) L(" and others", " y otras"))
+  state <- stats::setNames(rep("ask", length(w)), names(w))
+  found <- stats::setNames(vector("list", length(w)), names(w))
+  say <- function(k, text, as = NULL) {
+    found[[k]] <<- c(found[[k]], text)
+    if (!is.null(as) && state[[k]] != "stop") state[[k]] <<- as
+  }
+  about <- dr_describe(data)
+  type <- about$type
+  s <- if (!is.null(source)) source$datasets[1, ]
+  if (!is.null(s)) for (k in c("publisher", "url", "doi", "date")) if (!nzchar(paste(s[[k]]))) s[[k]] <- NA
+
+  # Permission
+  lic <- dr_licences()
+  l <- lic[match(if (is.null(s)) NA else strsplit(paste(s$licences), "; ", fixed = TRUE)[[1]][1], lic$licence_id), ]
+  if (is.na(l$licence_id) || is.na(l$no_derivatives)) {
+    say("licence", if (is.na(l$licence_id)) L("No licence is known. Being able to download data is not permission to publish them.",
+                     "No consta ninguna licencia. Poder descargar unos datos no es tener permiso para publicarlos.") else
+      paste0(l$name, ". ", L("Its conditions have to be read: they are not among the known ones.", "Hay que leer sus condiciones: no est\u00e1n entre las conocidas.")), "look")
+  } else {
+    say("licence", paste0(l$name, "."))
+    if (l$no_derivatives && any(c("change", "combine") %in% uses)) {
+      say("licence", L("It does not allow publishing a changed or combined version.", "No permite publicar una versi\u00f3n cambiada o combinada."), "stop")
+    }
+    if (l$non_commercial && "earn" %in% uses) say("licence", L("It does not allow earning money with the data.", "No permite ganar dinero con los datos."), "stop")
+    if (l$share_alike && any(c("change", "combine") %in% uses)) {
+      say("licence", L("The new version must have the same licence.", "La versi\u00f3n nueva debe llevar la misma licencia."), "look")
+    }
+    if (l$attribution) say("licence", L("The source must be cited, and the changes stated.", "Hay que citar la fuente y decir qu\u00e9 se ha cambiado."))
+  }
+
+  # Origin
+  if (is.null(s)) say("origin", L("The source is not known.", "No consta la fuente."), "look") else {
+    say("origin", paste0(s$title, ". ", if (is.na(s$publisher)) L("The publisher is not known.", "No consta qui\u00e9n los publica.") else
+      paste0(L("Published by ", "Los publica "), s$publisher, if (!is.na(s$date)) paste0(" (", substr(s$date, 1, 4), ")"), ".")),
+      if (is.na(s$publisher)) "look")
+  }
+
+  # Meaning
+  nm <- names(data)
+  odd <- nm[grepl("^([a-z]{1,2}|[a-z]{1,3}_?[0-9]+[a-z]?|column_[0-9]+)$", .dr_simple_names(nm))]
+  labelled <- names(attr(data, "dr_labels"))
+  odd <- setdiff(odd, labelled)
+  codes <- nm[type == "number" & vapply(data, function(v) is.numeric(v) && all(v == round(v), na.rm = TRUE) &&
+    length(unique(v[!is.na(v)])) %in% 2:9 && all(abs(v) < 100, na.rm = TRUE) && nrow(data) > 20, NA)]
+  if (length(odd)) say("meaning", paste0(L("Names that need a dictionary: ", "Nombres que necesitan un diccionario: "), some(odd), "."), "look")
+  if (length(codes)) say("meaning", paste0(L("Numbers with few different values, which may be codes: ", "N\u00fameros con pocos valores distintos, que pueden ser c\u00f3digos: "), some(codes), "."), "look")
+  n_num <- nm[type == "number"]
+  if (length(n_num)) say("meaning", paste0(L("Columns that measure something, whose unit has to be known: ", "Columnas que miden algo y cuya unidad hay que conocer: "), some(n_num), "."))
+
+  # Who and what is missing
+  time <- nm[type %in% c("year", "date")]
+  for (k in utils::head(time, 2)) {
+    j <- match(k, nm)
+    say("coverage", sprintf(L("%s goes from %s to %s.", "%s va de %s a %s."), k, about$from[j], about$to[j]))
+    if (type[j] == "year") {
+      y <- sort(unique(as.integer(data[[k]])))
+      gone <- setdiff(seq(min(y), max(y)), y)
+      if (length(gone) && length(gone) <= 0.5 * length(y)) say("coverage", paste0(L("Years without any row: ", "A\u00f1os sin ninguna fila: "), some(gone), "."), "look")
+    }
+  }
+  groups <- nm[type == "category" & about$distinct %in% 2:30]
+  holes <- NULL
+  for (k in nm[about$share_missing >= 0.03]) for (g in setdiff(groups, k)) {
+    v <- is.na(data[[k]])
+    n <- tapply(v, data[[g]], length)
+    m <- tapply(v, data[[g]], mean)[n >= 10]
+    if (length(m) > 1 && max(m) - min(m) >= 0.2) {
+      holes <- rbind(holes, data.frame(gap = max(m) - min(m), text = sprintf(
+        L("%s is missing in %s of the rows of %s, and in %s of those of %s.", "Falta %s en el %s de las filas de %s y en el %s de las de %s."),
+        k, pct(max(m)), names(m)[which.max(m)], pct(min(m)), names(m)[which.min(m)]), column = k, stringsAsFactors = FALSE))
+    }
+  }
+  if (!is.null(holes)) {
+    holes <- holes[order(-holes$gap), ]
+    holes <- utils::head(holes[!duplicated(holes$column), ], 3)
+    say("coverage", c(holes$text, L("The gaps may not be spread by chance.", "Puede que los huecos no se repartan al azar.")), "look")
+  }
+  if (length(groups)) say("coverage", paste0(L("Groups that can be compared with the real population: ", "Grupos que se pueden comparar con la poblaci\u00f3n real: "), some(groups, 4), "."))
+
+  # Errors and gaps
+  gaps <- which(about$missing > 0)
+  if (length(gaps)) {
+    o <- gaps[order(-about$share_missing[gaps])]
+    say("quality", paste0(L("Missing values: ", "Datos que faltan: "), some(vapply(o, function(j) paste0(nm[j], " (", pct(about$share_missing[j]), ")"), "")), "."), "look")
+  } else say("quality", L("No cell is empty.", "Ninguna celda est\u00e1 vac\u00eda."))
+  twice <- sum(duplicated(data))
+  if (twice) say("quality", sprintf(L("Repeated rows: %s.", "Filas repetidas: %s."), N(twice)), "look")
+  for (k in n_num) {
+    z <- .dr_disguised(data[[k]])
+    if (!is.null(z)) say("quality", sprintf(L("In %s, the value %s appears %s times, far from the rest: it may mean \"no data\".",
+      "En %s, el valor %s aparece %s veces, lejos de los dem\u00e1s: puede querer decir \u00absin dato\u00bb."), k, format(z$value, scientific = FALSE), N(z$n)), "look")
+  }
+  far <- which(!is.na(about$outliers) & about$outliers > 0)
+  if (length(far)) say("quality", paste0(L("Values far from the rest: ", "Valores lejos de los dem\u00e1s: "), some(paste0(nm[far], " (", N(about$outliers[far]), ")")), "."), "look")
+  log <- attr(data, "dr_log")
+  if (!is.null(log) && any(log$step == "left_as_text")) {
+    say("quality", paste0(L("Columns that mix numbers or dates with other things: ", "Columnas que mezclan n\u00fameros o fechas con otras cosas: "), some(unique(log$column[log$step == "left_as_text"])), "."), "look")
+  }
+
+  # Comparability
+  jumps <- if (length(time)) lapply(utils::head(n_num, 20), function(k) { z <- .dr_jump(data, time[1], k); if (!is.null(z)) c(z, column = k) })
+  jumps <- Filter(Negate(is.null), jumps)
+  jumps <- utils::head(jumps[order(-vapply(jumps, function(z) z$size, 1))], 3)
+  for (z in jumps) say("comparable", sprintf(if (z$share > 0) L("The mean of %s rises %s between %s and %s.", "La media de %s sube un %s entre %s y %s.") else
+    L("The mean of %s falls %s between %s and %s.", "La media de %s baja un %s entre %s y %s."), z$column, pct(abs(z$share)), z$from, z$to), "look")
+  if (length(jumps)) say("comparable", L("Something happened, or it was counted in another way: find out which.", "O pas\u00f3 algo, o se cont\u00f3 de otra forma: averigua cu\u00e1l de las dos.")) else
+    say("comparable", if (length(time)) L("No sudden jump was found between periods.", "No se ha encontrado ning\u00fan salto brusco entre periodos.") else
+      L("There are no dates or years to look for jumps.", "No hay fechas ni a\u00f1os en los que buscar saltos."))
+
+  # People
+  mark <- which(vapply(seq_along(data), function(j) .dr_personal(data[[j]], nm[j]), "") != "")
+  if (length(mark)) say("people", paste0(L("Signs of personal data in: ", "Indicios de datos personales en: "), some(nm[mark]), "."),
+                        if (any(c("share", "change", "combine") %in% uses)) "stop" else "look")
+  if (identical(people, FALSE)) say("people", L("You say that the rows are not people.", "Dices que las filas no son personas.")) else {
+    z <- .dr_alone(data, type)
+    if (!is.null(z)) say("people", sprintf(if (is.na(people)) L("If each row is a person, %s of %s can be singled out with only %s.",
+      "Si cada fila es una persona, %s de %s se distinguen solo con %s.") else L("%s of %s people can be singled out with only %s.",
+      "%s de %s personas se distinguen solo con %s."), N(z$n), N(nrow(data)), paste(z$columns, collapse = ", ")),
+      if (z$n > 0) "look") else say("people", L("No combination of columns was found that singles people out.", "No se ha encontrado una combinaci\u00f3n de columnas que distinga a las personas."))
+  }
+
+  # Traceability
+  if (!is.null(s)) say("trace", if (!is.na(s$doi)) paste0("DOI: ", s$doi, ".") else
+    if (is.na(s$url)) L("There is no address from which to obtain the data again.", "No consta ninguna direcci\u00f3n de la que volver a obtener los datos.") else
+      paste0(L("There is no DOI, only an address, which may change: ", "No hay DOI, solo una direcci\u00f3n, que puede cambiar: "), s$url, "."), if (is.na(s$doi)) "look") else
+      say("trace", L("There is no address from which to obtain the data again.", "No consta ninguna direcci\u00f3n de la que volver a obtener los datos."), "look")
+  if (!is.null(log)) say("trace", sprintf(L("Changes written down when reading the data: %s.", "Cambios apuntados al leer los datos: %s."), N(nrow(log))))
+
+  mine <- if (length(answers)) unname(answers[names(w)]) else rep("", length(w))
+  mine[is.na(mine)] <- ""
+  out <- data.frame(criterion = names(w), name = vapply(w, `[`, "", 1), state = unname(state),
+                    evidence = vapply(found, paste, "", collapse = " "), question = vapply(w, `[`, "", 2),
+                    where = vapply(w, `[`, "", 3), answer = trimws(mine), stringsAsFactors = FALSE, row.names = NULL)
+  pending <- .dr_assess_pending(out, question, decision, reasons, lang)
+  uses_w <- stats::setNames(if (lang == "es") c("analizarlos y publicar los resultados", "difundir una copia", "cambiarlos y publicar la versi\u00f3n nueva", "combinarlos con otros y publicar el resultado", "ganar dinero con ellos") else
+    c("analyse them and publish the results", "share a copy", "change them and publish the new version", "combine them with others and publish the result", "earn money with them"), all)
+  attributes(out)[c("question", "uses", "decision", "reasons", "pending", "lang")] <- list(trimws(question), unname(uses_w[unique(uses)]), decision, trimws(reasons), as.character(pending), lang)
+  attr(out, "source") <- if (!is.null(s)) unname(dr_cite(source, lang = lang))
+  class(out) <- c("dr_assess", "data.frame")
+  if (!is.null(file)) .dr_assess_file(out, file, lang)
+  if (is.null(file)) out else invisible(out)
+}
+
+.dr_assess_state <- function(x, lang) unname((if (lang == "es") c(stop = "Lo impide", look = "Hay que explicarlo", ask = "Por responder") else
+  c(stop = "Prevents it", look = "To be explained", ask = "To be answered"))[x])
+
+.dr_assess_file <- function(a, file, lang) {
+  L <- function(en, es) if (lang == "es") es else en
+  space <- "................................................................"
+  or <- function(v) if (length(v) && nzchar(v)) v else space
+  x <- stats::setNames(list(character(0)), L("Assessment of data for reuse", "Valoraci\u00f3n de unos datos para reutilizarlos"))
+  put <- function(title, v) x <<- c(x, stats::setNames(list(v), title))
+  put(L("Data, question and use", "Datos, pregunta y uso"), c(paste0(L("Data: ", "Datos: "), or(attr(a, "source"))),
+    paste0(L("Question: ", "Pregunta: "), or(attr(a, "question"))),
+    paste0(L("Use: ", "Uso: "), paste(attr(a, "uses"), collapse = "; "), ".")))
+  for (i in seq_len(nrow(a))) put(paste0(i, ". ", a$name[i]), c(
+    paste0(L("What the data show: ", "Lo que muestran los datos: "), a$evidence[i]),
+    paste0(a$question[i], " ", L("Where to look: ", "D\u00f3nde mirar: "), a$where[i]),
+    paste0(L("Answer: ", "Respuesta: "), or(a$answer[i]))))
+  d <- attr(a, "decision")
+  put(L("Decision", "Decisi\u00f3n"), c(if (is.null(d)) space else switch(d, yes = L("The data can be reused for this purpose.", "Los datos se pueden reutilizar para este fin."),
+    limits = L("The data can be reused for this purpose, with limits.", "Los datos se pueden reutilizar para este fin, con l\u00edmites."),
+    no = L("The data should not be reused for this purpose.", "Los datos no se deber\u00edan reutilizar para este fin.")),
+    paste0(L("Reasons and limits: ", "Razones y l\u00edmites: "), or(attr(a, "reasons")))))
+  if (length(attr(a, "pending"))) put(L("Still pending", "Queda pendiente"), attr(a, "pending"))
+  dr_export(x, file, lang = lang, note = L("Prepared with datareuseR. It is guidance, not legal advice.", "Preparada con datareuseR. Es orientaci\u00f3n, no asesoramiento jur\u00eddico."))
+}
+
+#' @export
+print.dr_assess <- function(x, ...) {
+  if (!all(c("name", "state", "evidence", "question") %in% names(x)) || is.null(attr(x, "lang"))) {
+    return(print(as.data.frame(unclass(x), stringsAsFactors = FALSE)))
+  }
+  lang <- attr(x, "lang")
+  wrap <- function(...) cat(strwrap(paste0(...), width = 88, indent = 2, exdent = 2), sep = "\n")
+  for (i in seq_len(nrow(x))) {
+    cat(x$name[i], " (", tolower(.dr_assess_state(x$state[i], lang)), ")\n", sep = "")
+    wrap(x$evidence[i])
+    wrap(if (nzchar(x$answer[i])) x$answer[i] else x$question[i])
+  }
+  if (length(attr(x, "pending"))) cat("", attr(x, "pending"), sep = "\n")
+  invisible(x)
+}
