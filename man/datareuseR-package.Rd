@@ -7,20 +7,16 @@
 \title{datareuseR: Learn to Reuse Public Data and Documents}
 \description{
 With this package you can open, clean, combine, understand and cite public
-data, or any other table. Everything works with files of your own and without
-the internet, which is only used to open links and persistent identifiers.
-It does not search for data, fit statistical models or upload anything.
+data, or any other table. It works with the files that you give it: it does not
+use the internet, and it does not search for data, fit statistical models or upload anything.
 }
 \details{
 \itemize{
-\item \strong{Open} - \code{\link[=dr_read]{dr_read()}} for files, \code{\link[=dr_locate]{dr_locate()}} for web addresses and
-persistent identifiers, \code{\link[=dr_source]{dr_source()}} to describe data by hand, and
-\code{\link[=dr_download]{dr_download()}}.
+\item \strong{Open} - \code{\link[=dr_read]{dr_read()}} and \code{\link[=dr_tables]{dr_tables()}} for files, and \code{\link[=dr_source]{dr_source()}} to say where they come from.
 \item \strong{Adapt} - \code{\link[=dr_adapt]{dr_adapt()}} corrects values, sorts, keeps some columns and renames
 them, and writes down every change.
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems
-in CSV files; \code{\link[=dr_validate]{dr_validate()}} checks your own rules, and \code{\link[=dr_verify]{dr_verify()}} tells
-whether the data changed.
+in CSV files; \code{\link[=dr_validate]{dr_validate()}} checks your own rules.
 \item \strong{Connect} - \code{\link[=dr_connections]{dr_connections()}} and \code{\link[=dr_plot_connections]{dr_plot_connections()}} show what
 goes together in one or more datasets; \code{\link[=dr_combine]{dr_combine()}} puts several
 together at once, \code{\link[=dr_join]{dr_join()}} and \code{\link[=dr_stack]{dr_stack()}} two or more in one way, and

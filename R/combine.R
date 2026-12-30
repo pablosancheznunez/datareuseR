@@ -1,8 +1,7 @@
 #' Compare two versions of a dataset
 #'
 #' Lists what changed between two editions of the same data: columns, rows
-#' and, with a key, each modified value. It complements [dr_verify()], which
-#' only tells that a file has changed.
+#' and, with a key, each modified value.
 #'
 #' @param old,new Data frames.
 #' @param key Columns that identify each row. Without them, whole rows are

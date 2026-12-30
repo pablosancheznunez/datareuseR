@@ -1,13 +1,12 @@
 #' Use the package without writing code
 #'
-#' Opens an application in the browser to work with a file, or with the dataset
-#' behind a link or a persistent identifier: review and clean it, combine it
-#' with others, draw charts, test differences and save the results. These are
+#' Opens an application in the browser to work with your files: review and clean them, combine
+#' them, draw charts, test differences and save the results. These are
 #' the clean data, tables for Word or Excel, charts, a report, the citation and
 #' the R code that repeats the work.
 #'
-#' It runs on your computer: your files are not sent anywhere. It needs the
-#' package 'shiny'.
+#' It runs on your computer: it does not use the internet and your files are not
+#' sent anywhere. It needs the package 'shiny'.
 #'
 #' @param lang Initial language, `"en"` or `"es"`; it can be changed in the
 #'   application.

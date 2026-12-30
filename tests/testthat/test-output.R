@@ -28,18 +28,16 @@ test_that("a join is printed with what did not match", {
   expect_match(x, "Not used from y: Z", fixed = TRUE)
 })
 
-test_that("a dataset opened in one step is printed with its licence and citation", {
+test_that("a file opened in one step is printed with its licence and citation", {
   dir <- tempfile("reuse")
   on.exit(unlink(dir, recursive = TRUE))
   own <- dr_reuse(dr_example("loans_csv"), dir)
-  expect_match(shown(own), "cite its source with dr_source()", fixed = TRUE)
+  expect_match(shown(own), "describe it with dr_source()", fixed = TRUE)
   s <- dr_source("Survey", "Institute", "https://example.org/s", licence = "CC-BY-4.0")
-  r <- dr_reuse(s, dir, file = dr_example("loans_csv"))
+  r <- dr_reuse(dr_example("loans_csv"), dir, source = s)
   expect_match(shown(r), "Licence: Creative Commons Attribution 4.0", fixed = TRUE)
   expect_match(shown(r), "Cite as: Institute", fixed = TRUE)
   expect_equal(unname(file.exists(r$files)), rep(TRUE, 3))
-  expect_error(dr_reuse(s, dir), "")
-  expect_error(dr_reuse(dr_example("loans_csv"), dir, file = 1), "only for datasets")
 })
 
 test_that("a LibreOffice sheet keeps the type of each value", {
@@ -66,21 +64,6 @@ test_that("a histogram can have a single value", {
   expect_match(dr_caption(p), "with 1 values from 5 to 5", fixed = TRUE)
   p <- dr_plot(data.frame(n = c(NA, -3e6)), "n", type = "histogram", file = f, dpi = 50)
   expect_equal(sum(p$rows), 1)
-})
-
-test_that("the kind of a file is guessed from its first bytes", {
-  guess <- function(bytes) {
-    f <- tempfile()
-    on.exit(unlink(f))
-    writeBin(bytes, f)
-    datareuseR:::.dr_guess(f)
-  }
-  expect_equal(guess(as.raw(c(0x50, 0x4B, 3, 4, 0))), "ZIP")
-  expect_equal(guess(as.raw(c(0xD0, 0xCF, 0x11, 0xE0, 0))), "XLS")
-  expect_equal(guess(charToRaw("%PDF-1.7")), "PDF")
-  expect_equal(guess(charToRaw("\n [{\"a\": 1}]")), "JSON")
-  expect_equal(guess(charToRaw("a;b\n1;2")), "CSV")
-  expect_match(datareuseR:::.dr_agent(), "^datareuseR/[0-9.]+$")
 })
 
 test_that("titles and notes do not enter the data, nor take rows away", {

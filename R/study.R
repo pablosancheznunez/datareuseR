@@ -50,45 +50,81 @@ dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c
   invisible(out)
 }
 
-#' Describe a dataset by hand
+#' Say where the data come from
 #'
-#' For data without a DOI, or whose page does not say who publishes them or with
-#' which licence. This function describes a dataset, so that [dr_cite()],
-#' [dr_download()], [dr_reuse()] and [dr_replication()] work with it.
+#' Keeps together who publishes the data, where, when and with which licence.
+#' Nothing is looked up: you copy it from the page where you got the file. With it,
+#' [dr_cite()] writes the citation, [dr_read()] and [dr_reuse()] credit the source in charts and
+#' reports, [dr_assess()] checks the licence against what you want to do, and
+#' [dr_replication()] adds the references of the study.
 #'
-#' @param title,publisher Title of the dataset and who publishes it.
-#' @param url Web page of the dataset.
-#' @param file_url Optional address of the file.
-#' @param licence Licence identifier of [dr_licences()] or its address.
+#' @param title Title of the dataset.
+#' @param publisher Person or institution that publishes it.
+#' @param url Address of its page.
+#' @param licence Licence, as an identifier of [dr_licences()], its name or its address.
 #' @param date Date or year of publication or last update.
-#' @param doi Optional DOI, with or without `https://doi.org/`.
-#' @param format Format of the file; by default, from its extension.
-#' @param description,id Optional.
-#' @return A list with `datasets` and `distributions`, as in [dr_locate()].
+#' @param doi DOI, with or without `https://doi.org/`.
+#' @return A data frame with class `dr_source` and one row: `title`, `publisher`, `date`, `licence_id`
+#'   (`NA` when it is not recognised), `licence_declared`, `doi` and `url`.
 #' @export
 #' @examples
 #' s <- dr_source("Library survey", "Example Institute", "https://example.org/survey",
 #'                licence = "CC-BY-4.0", date = 2025, doi = "10.1234/abcd")
-#' cat(dr_cite(s, accessed = "2026-12-24"))
-dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, date = NULL, doi = NULL, format = NULL,
-                      description = NULL, id = NULL) {
-  if (!is.null(doi)) {
-    doi <- sub("^(https?://(dx\\.)?doi\\.org/|doi: ?)", "", trimws(doi), ignore.case = TRUE)
-    if (!grepl("^10\\.[0-9]{4,}/[^[:space:]]+$", doi)) stop("This is not a DOI: ", doi, call. = FALSE)
+#' s
+#' d <- dr_read(dr_example("loans_csv"), source = s)
+dr_source <- function(title, publisher = NULL, url = NULL, licence = NULL, date = NULL, doi = NULL) {
+  one <- function(x, name) {
+    if (is.null(x) || length(x) == 1 && (is.na(x) || !nzchar(trimws(x)))) return(NA_character_)
+    if (length(x) != 1) stop("`", name, "` must be one text.", call. = FALSE)
+    trimws(as.character(x))
   }
-  if (is.null(id)) id <- .dr_simple_names(substr(paste(publisher, title), 1, 80))
-  one <- list(description = description, publisher = publisher, date = if (!is.null(date)) as.character(date),
-              licence = licence, doi = doi,
-              files = list(list(access_url = if (is.null(file_url)) url else file_url, download_url = file_url,
-                                format = format)))
-  .dr_tables(one, id, title, url)
+  title <- one(title, "title")
+  if (is.na(title)) stop("Give the title of the dataset.", call. = FALSE)
+  doi <- sub("^(https?://(dx\\.)?doi\\.org/|doi: ?)", "", one(doi, "doi"), ignore.case = TRUE)
+  if (!is.na(doi) && !grepl("^10\\.[0-9]{4,}/[^[:space:]]+$", doi)) stop("This is not a DOI: ", doi, call. = FALSE)
+  licence <- one(licence, "licence")
+  structure(data.frame(title = title, publisher = one(publisher, "publisher"), date = one(date, "date"),
+                       licence_id = dr_licence_normalise(licence)$licence_id, licence_declared = licence, doi = doi,
+                       url = one(url, "url"), stringsAsFactors = FALSE), class = c("dr_source", "data.frame"))
+}
+
+#' @export
+print.dr_source <- function(x, ...) {
+  say <- function(k, v) if (!is.na(v)) cat(k, ": ", v, "\n", sep = "")
+  cat(x$title, "\n", sep = "")
+  say("By", x$publisher)
+  say("Date", x$date)
+  say("Page", .dr_address(x))
+  l <- dr_licences()
+  cat("Licence: ", if (!is.na(x$licence_id)) l$name[match(x$licence_id, l$licence_id)] else
+    if (is.na(x$licence_declared)) "not stated" else paste0(x$licence_declared, " (not recognised: read its terms)"), "\n", sep = "")
+  invisible(x)
+}
+
+# Page of a dataset: its DOI or its address.
+.dr_address <- function(s) ifelse(is.na(s$doi), s$url, paste0("https://doi.org/", s$doi))
+
+# One or several sources, from dr_source(), dr_reuse() or a list of them, in one table.
+.dr_sources <- function(x) {
+  if (is.null(x)) return(NULL)
+  if (inherits(x, "dr_reuse")) x <- x$source
+  if (is.null(x) || inherits(x, "dr_source")) return(x)
+  if (!is.list(x) || is.data.frame(x)) stop("The source must come from dr_source() or dr_reuse().", call. = FALSE)
+  do.call(rbind, lapply(x, .dr_sources))
+}
+
+# SHA-256 where R has it (4.5.0 or later), MD5 otherwise.
+.dr_hashes <- function(path) {
+  sha <- get0("sha256sum", envir = asNamespace("tools"), mode = "function")
+  data.frame(file = basename(path), bytes = file.size(path), algorithm = if (is.null(sha)) "md5" else "sha256",
+             hash = unname((if (is.null(sha)) tools::md5sum else sha)(path)))
 }
 
 #' Folder to share or deposit a study
 #'
 #' Prepares what others need to check or repeat the work with the data, ready
 #' to deposit in a repository such as Zenodo: original files with their
-#' provenance, clean data, data dictionary, code, citations, licences,
+#' hashes, clean data, data dictionary, code, citations, licences,
 #' machine-readable metadata and a README that explains it all.
 #'
 #' It does not upload anything. It warns about licences that do not allow
@@ -99,10 +135,10 @@ dr_source <- function(title, publisher, url, file_url = NULL, licence = NULL, da
 #' @param data A data frame, or a named list of them: the data used in the
 #'   study.
 #' @param title,authors Title of the study and names of the authors.
-#' @param sources Optional output of [dr_locate()],
-#'   [dr_source()] or [dr_reuse()], or a list of them, to cite and check their
-#'   licences.
-#' @param originals Optional folder of [dr_download()] with the original files.
+#' @param sources Optional output of [dr_source()] or [dr_reuse()], or a list of them, to cite and
+#'   check their licences.
+#' @param originals Optional paths of the files as you got them. A table with their hashes is
+#'   added, so that others can check that they have the same files.
 #' @param code Optional paths of the scripts.
 #' @param labels,units Meaning and units of variables, as in [dr_codebook()].
 #' @param licence Licence for your data, one of [dr_licences()].
@@ -132,8 +168,9 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
   if (length(code) && !all(file.exists(code))) {
     stop("Not found: ", paste(code[!file.exists(code)], collapse = ", "), call. = FALSE)
   }
-  if (!is.null(sources) && (is.data.frame(sources$datasets) || inherits(sources, "dr_reuse"))) sources <- list(sources)
-  sources <- lapply(sources, function(s) if (inherits(s, "dr_reuse")) s$source else s)
+  for (f in originals) .dr_need_file(f)
+  if (anyDuplicated(basename(as.character(originals)))) stop("Two original files have the same name.", call. = FALSE)
+  sources <- .dr_sources(sources)
   # Everything is checked before writing.
   notes <- .dr_replication_notes(data, sources, licence, lang == "es")
   sub <- function(...) {
@@ -153,18 +190,17 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
     dr_codebook(data[[i]], if (length(labels)) has(labels), if (length(units)) has(units),
                 sub("data", paste0(safe[i], "_dictionary.csv")), lang)
   }
-  if (!is.null(originals)) {
-    p <- .dr_read_provenance(originals)
-    if (is.null(p)) stop("There is no ", .dr_prov_file, " in ", originals, ".", call. = FALSE)
-    file.copy(file.path(originals, c(.dr_prov_file, p$file)), dirname(sub("original", "x")))
+  if (length(originals)) {
+    file.copy(originals, dirname(sub("original", "x")))
+    dr_export(.dr_hashes(originals), sub("original_files.csv"))
   }
   if (length(code)) file.copy(code, dirname(sub("code", "x")))
-  cites <- unlist(lapply(sources, dr_cite, lang = lang, changed = TRUE))
-  bib <- unlist(lapply(sources, dr_cite, lang = lang, style = "bibtex", changed = TRUE))
+  cites <- if (!is.null(sources)) dr_cite(sources, lang = lang, changed = TRUE)
+  bib <- if (!is.null(sources)) dr_cite(sources, lang = lang, style = "bibtex", changed = TRUE)
   if (length(bib)) put(bib, sub("sources.bib"))
   put(utils::capture.output(print(utils::sessionInfo())), sub("session.txt"))
   lic <- if (!is.null(licence)) l[l$licence_id == licence, ]
-  put(.dr_replication_readme(title, authors, description, safe, !is.null(originals), code, cites, lic, lang == "es"),
+  put(.dr_replication_readme(title, authors, description, safe, length(originals) > 0, code, cites, lic, lang == "es"),
       sub("README.md"))
   put(.dr_replication_meta(title, authors, description, lic, sources), sub("metadata.jsonld"))
   files <- list.files(dir, recursive = TRUE)
@@ -186,11 +222,8 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
     found <- paste0(n, ": ", paste(names(data[[n]])[p], collapse = ", "), ".")
     if (length(p)) say(paste("Possible personal data in", found), paste("Posibles datos personales en", found))
   }
-  if (length(sources)) {
-    ids <- unique(unlist(lapply(sources, function(s) {
-      l <- s$distributions$licence_id
-      if (!length(l)) NA else unique(l)
-    })))
+  if (!is.null(sources)) {
+    ids <- unique(sources$licence_id)
     # The licence of the result is checked together with those of the sources.
     comp <- dr_licence_compatible(ids)
     if (!isTRUE(comp$compatible)) {
@@ -217,8 +250,8 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
     paste0("- `data/", tables, ".csv`: ", B("data of the study; dictionary in",
                                             "datos del estudio; el diccionario est\u00e1 en"),
            " `", tables, "_dictionary.csv`"),
-    if (originals) B("- `original/`: original files, with address, date and hash in `provenance.csv`",
-                     "- `original/`: archivos originales, con su procedencia, fecha y huella en `provenance.csv`"),
+    if (originals) B("- `original/`: files as they were obtained; their hashes are in `original_files.csv`",
+                     "- `original/`: archivos tal como se obtuvieron; sus huellas est\u00e1n en `original_files.csv`"),
     if (length(code)) paste0("- `code/`: ", paste(basename(code), collapse = ", ")),
     if (length(cites)) B("- `sources.bib`: references of the sources", "- `sources.bib`: referencias de las fuentes"),
     B("- `session.txt`: versions of R and packages", "- `session.txt`: versiones de R y de los paquetes"), "",
@@ -239,6 +272,6 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
     description = if (is.null(description)) title else description,
     creator = lapply(authors, function(a) list("@type" = "Person", name = a)), dateCreated = format(Sys.Date()),
     license = if (!is.null(lic) && !is.na(lic$url)) lic$url,
-    isBasedOn = unname(unlist(lapply(sources, function(s) .dr_url_datasets(s$datasets)))))
+    isBasedOn = if (!is.null(sources) && any(!is.na(.dr_address(sources)))) stats::na.omit(.dr_address(sources)))
   jsonlite::toJSON(meta[!vapply(meta, is.null, NA)], auto_unbox = TRUE, pretty = TRUE)
 }

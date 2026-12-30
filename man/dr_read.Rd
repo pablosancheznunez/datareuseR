@@ -10,11 +10,12 @@ dr_read(
   sheet = NULL,
   inside = NULL,
   date_order = c("auto", "dmy", "mdy"),
+  source = NULL,
   ...
 )
 }
 \arguments{
-\item{path}{Path to the file, e.g. from \code{\link[=dr_download]{dr_download()}}.}
+\item{path}{Path of the file.}
 
 \item{format}{Format code of \code{\link[=dr_formats]{dr_formats()}}; by default, from the
 extension of the file.}
@@ -29,13 +30,15 @@ largest CSV or, without any, the largest file of the next format.}
 and year) or \code{"mdy"} (month, day and year). With \code{"auto"}, it is the first
 one, with a warning, unless some date is only possible in the other.}
 
+\item{source}{Optional: where the file comes from, made with \code{\link[=dr_source]{dr_source()}}. Charts and reports
+made with the data will credit it.}
+
 \item{...}{For CSV and Excel files and documents, arguments of \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as
 \code{decimal}.}
 }
 \value{
 A data frame. The attribute \code{dr_log} keeps the changes made, and
-\code{dr_source} the address, date and licence, when the file was obtained
-with \code{\link[=dr_download]{dr_download()}}.
+\code{dr_source} the source, if it was given.
 }
 \description{
 Reads CSV, TSV, Excel, JSON and GeoJSON files, and the tables of documents, into a

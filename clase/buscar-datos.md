@@ -54,8 +54,8 @@ Contesta con lo que diga la página, sin suponer. Si no lo dice, apunta «no con
 3. Elige tres candidatos y contesta las siete preguntas de cada uno.
 4. Quédate con uno y explica por qué descartas los otros.
 5. Valóralo, con pruebas, en la [hoja de verificación](https://pablosancheznunez.com/datareuseR/#checklist).
-6. Ábrelo en la [aplicación](https://pablosancheznunez.com/datareuseR/app/) con su enlace, su DOI o
-   el archivo descargado. En «Resumen», «Reglas» y «Verificación», comprueba si es lo que prometía la página.
+6. Descarga el archivo y ábrelo en la [aplicación](https://pablosancheznunez.com/datareuseR/app/).
+   En «Resumen», «Reglas» y «Verificación», comprueba si es lo que prometía la página.
 
 **Se entrega:** la pregunta, la tabla con los tres candidatos y la cita del elegido.
 

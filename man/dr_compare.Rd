@@ -20,8 +20,7 @@ and \code{new}, or \code{NULL} without key) and \code{n} (rows of each version).
 }
 \description{
 Lists what changed between two editions of the same data: columns, rows
-and, with a key, each modified value. It complements \code{\link[=dr_verify]{dr_verify()}}, which
-only tells that a file has changed.
+and, with a key, each modified value.
 }
 \examples{
 old <- dr_read(dr_example("loans_csv"))

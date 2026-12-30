@@ -85,10 +85,10 @@ test_that("the application asks for the order of the dates", {
 })
 
 test_that("dr_reuse() and the examples say what they expect", {
-  expect_error(dr_reuse(data.frame(a = 1), tempfile()), "already in R, use dr_explore")
-  expect_error(dr_reuse(5, tempfile()), "must be the path of a file")
-  expect_error(dr_reuse(NULL, tempfile()), "must be the path of a file")
-  expect_error(dr_reuse(character(0), tempfile()), "must be the path of a file")
+  expect_error(dr_reuse(data.frame(a = 1), tempfile()), "already in R: to study them, use dr_explore")
+  expect_error(dr_reuse(5, tempfile()), "path of one file")
+  expect_error(dr_reuse(NULL, tempfile()), "path of one file")
+  expect_error(dr_reuse(character(0), tempfile()), "path of one file")
   expect_error(dr_example(c("loans_csv", "towns_csv")), "Unknown example")
 })
 

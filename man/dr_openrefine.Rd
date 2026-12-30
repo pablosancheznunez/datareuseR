@@ -21,7 +21,7 @@ dr_from_openrefine(project, server = "http://127.0.0.1:3333", ...)
 
 \item{open}{Open the project in the browser?}
 
-\item{server}{Address of OpenRefine.}
+\item{server}{Address of OpenRefine in your computer.}
 
 \item{project}{The output of \code{dr_openrefine()}, or the number of a project,
 which is at the end of its address.}
@@ -41,7 +41,7 @@ which must be running on your computer. After working on it there,
 made, which joins the record of \code{\link[=dr_read]{dr_read()}}.
 }
 \details{
-The data go only to the address in \code{server}, by default your own computer.
+The data do not leave your computer: \code{server} can only be an address of it.
 They use the commands of the web page of OpenRefine, which its authors can change
 in new versions. If they fail, save the table with \code{\link[=dr_export]{dr_export()}} and open it in OpenRefine, and
 read with \code{\link[=dr_read]{dr_read()}} the file that OpenRefine exports. Both need the package

@@ -67,9 +67,6 @@ test_that("charts are taken to other tools", {
   expect_equal(v$mark$type, "line")
   expect_equal(length(v$data$values), nrow(l))
   expect_equal(v$encoding$color$field, "municipality")
-  f <- tempfile(fileext = ".html")
-  dr_chart_export(p, f, "vegalite")
-  expect_match(paste(readLines(f, warn = FALSE), collapse = ""), "vegaEmbed", fixed = TRUE)
   expect_error(dr_chart_export(data.frame(a = 1)), "output of dr_plot")
   d <- data.frame(`a.b` = c("x", "y"), n = 1:2, check.names = FALSE)
   g <- tempfile(fileext = ".png")
@@ -106,6 +103,7 @@ test_that("OpenRefine is asked in its own terms", {
   expect_match(attr(d, "dr_operations"), "core/text-transform", fixed = TRUE)
   expect_error(dr_from_openrefine("x"), "number of a project")
   expect_error(dr_openrefine(data.frame(a = 1), server = "http://127.0.0.1:9", open = FALSE), "does not answer")
+  expect_error(dr_openrefine(data.frame(a = 1), server = "https://example.org", open = FALSE), "address of this computer")
 })
 
 test_that("documents of LibreOffice Writer have tables, texts and pictures", {
@@ -120,12 +118,6 @@ test_that("documents of LibreOffice Writer have tables, texts and pictures", {
   x <- paste(readLines(file.path(d, "content.xml"), warn = FALSE), collapse = "")
   for (z in c("A &lt; B &amp; C", "<svg:desc>Bars</svg:desc>", "Getafe", "Source: test", "Pictures/image1.png")) expect_match(x, z, fixed = TRUE)
   expect_error(dr_export(list("text"), tempfile(fileext = ".ods")), "data frame")
-})
-
-test_that("links to Google Sheets become files", {
-  id <- strrep("a", 44)
-  u <- paste0("https://docs.google.com/spreadsheets/d/", id, "/edit?usp=sharing#gid=12")
-  expect_equal(datareuseR:::.dr_direct(u), paste0("https://docs.google.com/spreadsheets/d/", id, "/export?format=csv&gid=12"))
 })
 
 test_that("connections between columns are found, drawn and explained", {

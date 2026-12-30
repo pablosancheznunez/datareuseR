@@ -102,21 +102,17 @@ print.dr_compatibility <- function(x, ...) {
   invisible(x)
 }
 
-# Page of each dataset: its DOI or its address.
-.dr_url_datasets <- function(d) ifelse(is.na(d$doi), d$url, paste0("https://doi.org/", d$doi))
-
 #' Cite datasets
 #'
 #' Writes the attribution that most open licences require: publisher, year,
 #' title, address, licence and date of access.
 #'
-#' @param x The output of [dr_locate()] or [dr_source()].
-#' @param id Identifiers of the datasets to cite; all by default.
+#' @param x The output of [dr_source()] or [dr_reuse()], or a list of them.
 #' @param style `"text"` or `"bibtex"`.
 #' @param lang `"en"` or `"es"`, for the fixed words of the citation.
 #' @param accessed Date of access.
 #' @param changed Add that the data were changed? Many licences require it.
-#' @return A character vector named by dataset identifier. A missing
+#' @return A character vector, with one citation for each dataset. A missing
 #'   licence is stated in the text, since it means that reuse terms must be
 #'   checked.
 #' @export
@@ -126,17 +122,12 @@ print.dr_compatibility <- function(x, ...) {
 #' cat(dr_cite(s, accessed = "2026-11-24"))
 #' cat(dr_cite(s, lang = "es", accessed = "2026-11-24", changed = TRUE))
 #' cat(dr_cite(s, style = "bibtex", accessed = "2026-11-24"))
-dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "es"), accessed = Sys.Date(),
+dr_cite <- function(x, style = c("text", "bibtex"), lang = c("en", "es"), accessed = Sys.Date(),
                     changed = FALSE) {
   style <- .dr_pick(style)
   lang <- .dr_pick(lang)
-  ds <- if (is.list(x)) x$datasets
-  if (!is.data.frame(ds)) stop("`x` must come from dr_source(), dr_locate() or dr_reuse()$source.", call. = FALSE)
-  if (!is.null(id)) {
-    if (!all(id %in% ds$id)) stop("Not in `x`: ", paste(setdiff(id, ds$id), collapse = ", "), call. = FALSE)
-    ds <- ds[match(id, ds$id), ]
-  }
-  if (!nrow(ds)) return(character(0))
+  ds <- .dr_sources(x)
+  if (is.null(ds)) return(character(0))
   w <- if (lang == "es") {
     c(nd = "s. f.", data = "Conjunto de datos", lic = "Licencia", none = "no declarada o no reconocida",
       acc = "Consultado el", chg = "Datos modificados respecto al original.", np = "Publicador no indicado")
@@ -152,24 +143,19 @@ dr_cite <- function(x, id = NULL, style = c("text", "bibtex"), lang = c("en", "e
     year <- if (is.na(date)) w[["nd"]] else substr(date, 1, 4)
     pub <- if (is.na(d$publisher)) w[["np"]] else d$publisher
     title <- sub("\\.$", "", trimws(d$title))
-    ids <- if (is.na(d$licences)) character(0) else strsplit(d$licences, "; ", fixed = TRUE)[[1]]
-    l <- tab[match(ids, tab$licence_id), ]
-    lic <- if (!length(ids)) w[["none"]] else
-      paste(ifelse(is.na(l$url), l$name, paste0(l$name, " (", l$url, ")")), collapse = "; ")
-    url <- .dr_url_datasets(d)
-    # A dataset with DOI names its repository too.
-    at <- if (length(d$doi) && !is.na(d$doi) && !is.na(d$repository)) paste0(d$repository, ". ") else ""
+    l <- tab[match(d$licence_id, tab$licence_id), ]
+    lic <- if (is.na(d$licence_id)) w[["none"]] else if (is.na(l$url)) l$name else paste0(l$name, " (", l$url, ")")
+    url <- .dr_address(d)
     if (style == "text") {
-      return(paste0(pub, " (", year, "). ", title, " [", w[["data"]], "]. ", at, url, ". ", w[["lic"]], ": ", lic, ". ",
+      return(paste0(pub, " (", year, "). ", title, " [", w[["data"]], "]. ", if (!is.na(url)) paste0(url, ". "), w[["lic"]], ": ", lic, ". ",
                     w[["acc"]], " ", accessed, ".", if (changed) paste0(" ", w[["chg"]])))
     }
     b <- function(s) gsub("([&%$#_])", "\\\\\\1", gsub("[{}\\\\]", "", s))
     key <- paste0(gsub("[^A-Za-z0-9]", "", .dr_simple_names(substr(pub, 1, 20))), gsub("[^0-9]", "", year), "_", i)
     paste0("@misc{", key, ",\n  author = {{", b(pub), "}},\n  title = {", b(title), "},\n",
            if (!is.na(date)) paste0("  year = {", year, "},\n"), "  howpublished = {", w[["data"]], "},\n",
-           "  url = {", url, "},\n  urldate = {", accessed, "},\n  note = {", w[["lic"]], ": ", b(lic), ".",
+           if (!is.na(url)) paste0("  url = {", url, "},\n"), "  urldate = {", accessed, "},\n  note = {", w[["lic"]], ": ", b(lic), ".",
            if (changed) paste0(" ", w[["chg"]]), "}\n}")
   }, character(1))
-  names(out) <- ds$id
-  out
+  unname(out)
 }

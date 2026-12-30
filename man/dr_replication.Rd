@@ -28,11 +28,11 @@ study.}
 
 \item{title, authors}{Title of the study and names of the authors.}
 
-\item{sources}{Optional output of \code{\link[=dr_locate]{dr_locate()}},
-\code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_reuse]{dr_reuse()}}, or a list of them, to cite and check their
-licences.}
+\item{sources}{Optional output of \code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_reuse]{dr_reuse()}}, or a list of them, to cite and
+check their licences.}
 
-\item{originals}{Optional folder of \code{\link[=dr_download]{dr_download()}} with the original files.}
+\item{originals}{Optional paths of the files as you got them. A table with their hashes is
+added, so that others can check that they have the same files.}
 
 \item{code}{Optional paths of the scripts.}
 
@@ -52,7 +52,7 @@ The paths of the files, invisibly.
 \description{
 Prepares what others need to check or repeat the work with the data, ready
 to deposit in a repository such as Zenodo: original files with their
-provenance, clean data, data dictionary, code, citations, licences,
+hashes, clean data, data dictionary, code, citations, licences,
 machine-readable metadata and a README that explains it all.
 }
 \details{

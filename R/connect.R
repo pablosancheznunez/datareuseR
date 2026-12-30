@@ -109,8 +109,7 @@ dr_ggplot <- function(p) {
 #'   point.
 #' * `"rawgraphs"`: a CSV file with one row for each mark.
 #' * `"vegalite"`: a JSON file with the chart and its data, which the Vega
-#'   editor, Observable, Jupyter and Altair open. With a file ending in `.html`, a web page with
-#'   the interactive chart, which needs the internet to show it.
+#'   editor, Observable, Jupyter and Altair open.
 #'
 #' Nothing is sent: you upload the file in the page of the tool.
 #'
@@ -134,14 +133,6 @@ dr_chart_export <- function(p, file = NULL, tool = c("flourish", "datawrapper", 
   if (tool == "vegalite") {
     out <- .dr_vegalite(p, m, d)
     if (is.null(file)) return(out)
-    if (grepl("[.]html?$", file, ignore.case = TRUE)) {
-      cdn <- "https://cdn.jsdelivr.net/npm/"
-      out <- c("<!DOCTYPE html>", paste0("<html lang=\"", m$lang, "\"><head><meta charset=\"utf-8\"><title>",
-                                         .dr_esc(if (is.null(m$title)) m$x else m$title), "</title>"),
-               paste0("<script src=\"", cdn, c("vega@5", "vega-lite@5", "vega-embed@6"), "\"></script>"),
-               "</head><body><div id=\"chart\" style=\"width:100%\"></div><script>",
-               paste0("vegaEmbed('#chart', ", gsub("</", "<\\/", out, fixed = TRUE), ");"), "</script></body></html>")
-    }
     con <- base::file(file, open = "wb")
     on.exit(close(con), add = TRUE)
     writeLines(enc2utf8(out), con, useBytes = TRUE)
@@ -203,7 +194,7 @@ dr_chart_export <- function(p, file = NULL, tool = c("flourish", "datawrapper", 
 #' `dr_from_openrefine()` brings it back, together with the list of the changes
 #' made, which joins the record of [dr_read()].
 #'
-#' The data go only to the address in `server`, by default your own computer.
+#' The data do not leave your computer: `server` can only be an address of it.
 #' They use the commands of the web page of OpenRefine, which its authors can change
 #' in new versions. If they fail, save the table with [dr_export()] and open it in OpenRefine, and
 #' read with [dr_read()] the file that OpenRefine exports. Both need the package
@@ -212,7 +203,7 @@ dr_chart_export <- function(p, file = NULL, tool = c("flourish", "datawrapper", 
 #' @param data A data frame.
 #' @param name Name of the project.
 #' @param open Open the project in the browser?
-#' @param server Address of OpenRefine.
+#' @param server Address of OpenRefine in your computer.
 #' @param project The output of `dr_openrefine()`, or the number of a project,
 #'   which is at the end of its address.
 #' @param ... Arguments for [dr_read()], such as `decimal`.
@@ -238,10 +229,10 @@ dr_openrefine <- function(data, name = "datareuseR", open = interactive(), serve
   curl::handle_setform(h, `project-file` = curl::form_file(f, "text/csv"), `project-name` = name,
                        format = "text/line-based/*sv",
                        options = "{\"separator\":\",\",\"encoding\":\"UTF-8\",\"headerLines\":1,\"storeBlankCellsAsNulls\":true,\"guessCellValueTypes\":true,\"processQuotes\":true}")
-  r <- .dr_refine_ask(paste0(server, "/command/core/create-project-from-upload?csrf_token=", .dr_enc(token)), h)
+  r <- .dr_refine_ask(paste0(server, "/command/core/create-project-from-upload?csrf_token=", utils::URLencode(token, reserved = TRUE)), h)
   to <- grep("^location:", curl::parse_headers(r$headers), ignore.case = TRUE, value = TRUE)
-  id <- if (length(to)) .dr_part(to[1], "[?&]project=([0-9]+)")
-  if (is.null(id)) stop("OpenRefine did not create the project. Save the table with dr_export() and open it there.",
+  id <- if (length(to)) sub("^.*[?&]project=([0-9]+).*$", "\\1", grep("[?&]project=[0-9]", to[1], value = TRUE))
+  if (!length(id)) stop("OpenRefine did not create the project. Save the table with dr_export() and open it there.",
                         call. = FALSE)
   out <- structure(list(id = id, name = name, url = paste0(server, "/project?project=", id), server = server),
                    class = "dr_openrefine")
@@ -259,7 +250,7 @@ dr_from_openrefine <- function(project, server = "http://127.0.0.1:3333", ...) {
   token <- .dr_refine_token(server)
   h <- curl::new_handle()
   curl::handle_setform(h, project = project, format = "csv", engine = "{\"facets\":[],\"mode\":\"row-based\"}")
-  r <- .dr_refine_ask(paste0(server, "/command/core/export-rows/data.csv?csrf_token=", .dr_enc(token)), h)
+  r <- .dr_refine_ask(paste0(server, "/command/core/export-rows/data.csv?csrf_token=", utils::URLencode(token, reserved = TRUE)), h)
   if (r$status_code != 200 || !length(r$content)) stop("OpenRefine has no project ", project, ".", call. = FALSE)
   f <- tempfile(fileext = ".csv")
   on.exit(unlink(f), add = TRUE)
@@ -286,10 +277,15 @@ print.dr_openrefine <- function(x, ...) {
 }
 
 .dr_refine_ask <- function(url, h) tryCatch(curl::curl_fetch_memory(url, h), error = function(e) {
-  stop("OpenRefine does not answer at ", .dr_root(url), ". Start it and try again.", call. = FALSE)
+  stop("OpenRefine does not answer at ", sub("^(https?://[^/?#]+).*$", "\\1", url), ". Start it and try again.", call. = FALSE)
 })
 
+.dr_chr <- function(x) if (is.null(x) || !length(x)) NA_character_ else as.character(x[[1]])
+
 .dr_refine_token <- function(server) {
+  if (!grepl("^http://(127[.]0[.]0[.]1|localhost)(:[0-9]+)?$", server)) {
+    stop("`server` must be an address of this computer, such as http://127.0.0.1:3333.", call. = FALSE)
+  }
   if (!requireNamespace("curl", quietly = TRUE)) {
     stop("This needs the package 'curl': install.packages(\"curl\").", call. = FALSE)
   }

@@ -33,6 +33,6 @@ test_that("paths are checked before using them", {
   no <- file.path(tempdir(), "not_here", "a.csv")
   expect_error(dr_export(d, no), "The folder does not exist")
   expect_error(dr_plot(d, "a", file = sub("csv$", "png", no)), "The folder does not exist")
-  expect_error(dr_verify(d), "one folder")
+  expect_error(dr_read("https://example.org/a.csv"), "does not download anything")
   expect_error(dr_cite(d), "must come from")
 })

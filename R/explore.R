@@ -215,133 +215,48 @@ dr_explore <- function(data, file, title = NULL, citation = NULL, charts = 6, la
     "telephone numbers" = "tel\u00e9fonos", "data about people" = "datos de personas")[[p]]
 }
 
-#' From a dataset to a report, in one step
+#' From a file to a report, in one step
 #'
-#' Takes a file of yours, or any dataset by its address or persistent
-#' identifier, and does the whole journey: chooses the
-#' file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
-#' record of its origin, cleans it, writes a clean copy, explores it in a web
+#' Takes a file and does the whole journey: cleans it, writes a clean copy, explores it in a web
 #' page, describes its licence and writes the citation.
 #'
-#' If a file cannot be obtained or read, it tries the next one, up to five.
-#'
-#' @param x Path of a file; address, DOI or other persistent identifier of any
-#'   dataset, as in [dr_locate()]; or the output of [dr_locate()] or
-#'   [dr_source()].
-#' @param dir Directory for the files.
+#' @param file Path of the file, as in [dr_read()].
+#' @param dir Folder for the results.
+#' @param source Where the file comes from, made with [dr_source()]. Without it there is no citation.
 #' @param lang `"en"` or `"es"`, for the report and the citation.
-#' @param file Optional: which file, by its position or title in
-#'   `distributions`, or the path of the file if you downloaded it yourself,
-#'   which is needed when a repository does not let programs read its files.
 #' @param ... Arguments for [dr_read()], such as `decimal`.
 #' @return A list with class `dr_reuse`: `data`, `title`, `licence` (one row of
-#'   [dr_licences()], or `NULL` when it is not recognised), `citation`,
-#'   `source` (metadata of the dataset, for [dr_replication()]),
-#'   `files` (paths: `original`, `clean`, `report`) and `tried` (files that
-#'   failed and why).
+#'   [dr_licences()], or `NULL` when it is not known), `citation`, `source` and
+#'   `files` (paths: `original`, `clean` and `report`).
 #' @export
 #' @examples
 #' dir <- file.path(tempdir(), "loans")
-#' r <- dr_reuse(dr_example("loans_csv"), dir)
+#' s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
+#'                licence = "CC-BY-4.0", date = 2025)
+#' r <- dr_reuse(dr_example("loans_csv"), dir, source = s)
 #' r
 #' unlink(dir, recursive = TRUE)
-#' if (interactive()) {
-#' # From the web, with its licence and citation
-#' r <- dr_reuse("https://doi.org/10.5281/zenodo.23123025", dir)
-#' browseURL(r$files[["report"]])
-#' }
-dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
+dr_reuse <- function(file, dir, source = NULL, lang = c("en", "es"), ...) {
   lang <- .dr_pick(lang)
-  local <- function(p) is.character(p) && length(p) == 1 && !is.na(p) && file.exists(p) && !dir.exists(p)
-  one <- NULL
-  if (local(x)) {
-    if (!is.null(file)) stop("`file` is only for datasets with several files or without files to download.",
-                             call. = FALSE)
-    file <- x
-  } else {
-    if (is.character(x) && length(x)) x <- dr_locate(x[1])
-    if (!is.list(x) || !is.data.frame(x$datasets) || !is.data.frame(x$distributions)) {
-      stop("`x` must be the path of a file, an address, a DOI, or the output of dr_locate() or dr_source().",
-           if (is.data.frame(x)) " It is a table: to study data that are already in R, use dr_explore().",
-           call. = FALSE)
-    }
-    if (!nrow(x$datasets)) stop("There is no dataset.", call. = FALSE)
-    one <- x
-    one$datasets <- x$datasets[1, ]
-    one$distributions <- x$distributions[x$distributions$dataset_id %in% one$datasets$id, , drop = FALSE]
-  }
-  dist <- one$distributions
-  # A file that the person already has: from the web only its citation is needed.
-  if (local(file)) {
-    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-    data <- dr_read(file, ...)
-    if (!nrow(data)) stop("The file has no rows.", call. = FALSE)
-    ids <- if (is.null(one) || is.na(one$datasets$licences)) character(0) else
-      strsplit(one$datasets$licences, "; ", fixed = TRUE)[[1]]
-    return(.dr_reused(data, file, dir, one, ids, lang))
-  }
-  if (!is.null(file)) {
-    i <- if (is.numeric(file)) file else match(file, dist$title)
-    if (length(i) != 1 || is.na(i) || !i %in% seq_len(nrow(dist))) {
-      stop("`file` must be the path of a file, or the position or title of one of the dataset: ",
-           paste(utils::head(ifelse(is.na(dist$title), .dr_url_of(dist), dist$title), 10), collapse = ", "),
-           call. = FALSE)
-    }
-    dist <- dist[i, , drop = FALSE]
-  }
-  if (!nrow(dist) && length(one$note)) stop(one$note, call. = FALSE)
-  rank <- match(dist$format, .dr_readable)
-  dist <- utils::head(dist[order(rank), , drop = FALSE][!is.na(sort(rank, na.last = TRUE)), , drop = FALSE], 5)
-  if (!nrow(dist)) {
-    stop("The dataset has no table that can be read (CSV, Excel, JSON and others, see dr_read()). Formats: ",
-         if (is.na(one$datasets$formats)) "not stated" else one$datasets$formats, ".", call. = FALSE)
-  }
-  tried <- data.frame(url = character(), problem = character())
-  data <- NULL
-  for (i in seq_len(nrow(dist))) {
-    why <- new.env(parent = emptyenv())
-    data <- tryCatch({
-      path <- withCallingHandlers(dr_download(dist[i, ], dir), warning = function(w) {
-        why$text <- conditionMessage(w)
-        invokeRestart("muffleWarning")
-      })
-      if (is.na(path)) stop(if (is.null(why$text)) "no address" else why$text)
-      if (.dr_is_html(path)) stop("The address gives a web page, not a data file.")
-      d <- dr_read(path, format = dist$format[i], ...)
-      if (!nrow(d)) stop("The file has no rows.")
-      d
-    }, error = function(e) {
-      why$text <- conditionMessage(e)
-      NULL
-    })
-    if (!is.null(data)) break
-    tried <- rbind(tried, data.frame(url = .dr_url_of(dist[i, ]), problem = why$text))
-  }
-  if (is.null(data)) {
-    stop("No file of the dataset could be read:\n", paste0("  ", tried$url, ": ", tried$problem, collapse = "\n"),
-         "\nDownload it from ", .dr_url_datasets(one$datasets), " and give its path in `file`.",
-         if (any(grepl("docs.google.com", tried$url, fixed = TRUE)))
-           "\nThe sheet must be shared with anyone who has the link.", call. = FALSE)
-  }
-  .dr_reused(data, path, dir, one, dist$licence_id[i], lang, tried, dist$format[i])
-}
-
-# Clean copy, web page, licence and citation of data already read.
-.dr_reused <- function(data, path, dir, one, licence, lang,
-                       tried = data.frame(url = character(), problem = character()), format = NULL) {
-  stem <- sub("\\.[^.]*$", "", basename(path))
+  if (is.data.frame(file)) stop("These data are already in R: to study them, use dr_explore().", call. = FALSE)
+  .dr_need_file(file)
+  .dr_need_folder(dir)
+  data <- dr_read(file, source = source, ...)
+  if (!nrow(data)) stop("The file has no rows.", call. = FALSE)
+  source <- .dr_sources(source)
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  stem <- sub("\\.[^.]*$", "", basename(file))
   clean <- file.path(dir, paste0(stem, "_clean.csv"))
   report <- file.path(dir, paste0(stem, "_report.html"))
   con <- base::file(clean, open = "wb")
   tryCatch(writeLines(enc2utf8(.dr_csv_lines(data)), con, useBytes = TRUE), finally = close(con))
-  cite <- if (!is.null(one)) unname(dr_cite(one, lang = lang, changed = TRUE))
-  title <- if (is.null(one)) basename(path) else one$datasets$title
+  cite <- if (!is.null(source)) dr_cite(source, lang = lang, changed = TRUE)
+  title <- if (is.null(source)) basename(file) else source$title
   dr_explore(data, report, title = title, citation = cite, lang = lang)
   l <- dr_licences()
-  l <- l[l$licence_id %in% licence, ]
-  structure(list(data = data, title = title, licence = if (nrow(l) == 1) l, citation = cite, source = one,
-                 files = c(original = path, clean = clean, report = report), tried = tried, format = format),
-                 class = c("dr_reuse", "list"))
+  l <- if (!is.null(source)) l[l$licence_id %in% source$licence_id, ]
+  structure(list(data = data, title = title, licence = if (!is.null(l) && nrow(l)) l, citation = cite, source = source,
+                 files = c(original = file, clean = clean, report = report)), class = c("dr_reuse", "list"))
 }
 
 .dr_is_html <- function(path) {
@@ -354,12 +269,11 @@ dr_reuse <- function(x, dir, lang = c("en", "es"), file = NULL, ...) {
 #' @export
 print.dr_reuse <- function(x, ...) {
   cat(x$title, "\n", sprintf("%d rows, %d columns\n", nrow(x$data), ncol(x$data)), sep = "")
-  if (is.null(x$source)) cat("Your own file: cite its source with dr_source()\n") else
-    cat("Licence: ", if (is.null(x$licence)) "not recognised; ask the publisher before reusing" else
+  if (is.null(x$source)) cat("Source not stated: describe it with dr_source() to have its citation\n") else
+    cat("Licence: ", if (is.null(x$licence)) "not known; ask the publisher before reusing" else
     paste0(x$licence$name, if (is.na(x$licence$open)) " (read its terms)" else if (!x$licence$open) " (not open)"),
     "\n", sep = "")
   cat(paste0(names(x$files), ": ", x$files), sep = "\n")
-  if (nrow(x$tried)) cat(nrow(x$tried), "other file(s) could not be read; see $tried\n")
   if (length(x$citation)) cat("Cite as: ", x$citation, "\n", sep = "")
   invisible(x)
 }

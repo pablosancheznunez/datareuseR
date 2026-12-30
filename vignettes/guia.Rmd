@@ -13,9 +13,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ::: {lang="es"}
 
-Con `datareuseR` puedes aprender a reutilizar datos públicos, o los de cualquier otra tabla. Los
-datos pueden estar en un archivo o en internet, con un enlace, un DOI u otro identificador
-persistente. El paquete ayuda en todos los pasos: abrir los datos, limpiarlos, combinarlos,
+Con `datareuseR` puedes aprender a reutilizar datos públicos, o los de cualquier otra tabla. Descarga
+el archivo que quieras reutilizar y ábrelo. El paquete ayuda en todos los pasos: abrir los datos, limpiarlos, combinarlos,
 analizarlos y citarlos. Esta guía sigue un caso completo.
 
 ## Sin escribir código
@@ -25,13 +24,12 @@ library(datareuseR)
 dr_app("es")
 ```
 
-Se abre una aplicación en el navegador. Abre un archivo tuyo, pega un enlace o un DOI,
-o empieza con los datos de ejemplo. Si una web no deja que la aplicación
-descargue sus archivos, descárgalos tú y ábrelos desde tu ordenador. Arriba están siempre los cuatro pasos: Revisar, Preparar,
+Se abre una aplicación en el navegador. Arrastra tus archivos, elígelos en tu ordenador
+o empieza con los datos de ejemplo. Arriba están siempre los cuatro pasos: Revisar, Preparar,
 Explorar y Guardar. En «Resumen», pulsa el nombre de una columna para ver su gráfico. En «Combinar»
 puedes traer todos los conjuntos de datos que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
 Cada gráfico o tabla se puede añadir a un informe, que se guarda para Word con tus
-comentarios. En «Cita y código» está el código de R que repite lo que has hecho, útil
+comentarios. En «Cita y código» rellenas de dónde viene el archivo, para tener su cita, y está el código de R que repite lo que has hecho, útil
 para aprender y para que tu trabajo sea reproducible. Los archivos no salen de tu
 ordenador.
 
@@ -49,20 +47,20 @@ library(datareuseR)
 d <- dr_read("mi_archivo.xlsx")                              # CSV, Excel, ODS, JSON, SPSS, Stata...
 dr_tables("informe.docx")                                    # las tablas que hay dentro de un documento
 d <- dr_read("informe.docx", sheet = 2)                      # la segunda
-r <- dr_reuse("10.5281/zenodo.23123025", "datos", lang = "es")   # un enlace o un DOI, todo en un paso
-dr_locate("10.5281/zenodo.23123025")                         # qué es y qué archivos tiene
 ```
 
-Hay repositorios que no dejan que un programa lea sus archivos. En ese caso
-`dr_locate()` da el título, la autoría, la licencia y la página. Descarga el archivo
-desde ahí y di dónde está: la cita se conserva.
+Si dices de dónde viene, los gráficos y los informes lo citarán. `dr_reuse()` lo hace todo en un paso: una
+copia limpia, un informe y la cita.
 
 ```{r, eval = FALSE}
-r <- dr_reuse("10.4232/1.13560", "datos", file = "Descargas/encuesta.sav", lang = "es")
+f <- dr_source("Encuesta de bibliotecas", "Instituto de Ejemplo", "https://example.org/encuesta", licence = "CC-BY-4.0")
+r <- dr_reuse("encuesta.xlsx", "resultados", source = f, lang = "es")
+r$citation
+browseURL(r$files[["report"]])
 ```
 
-El resto de la guía no necesita conexión. Usa tres conjuntos de datos inventados que vienen con
-el paquete: préstamos de seis bibliotecas, habitantes de sus municipios y personal.
+El paquete no usa internet: no busca datos ni los descarga. Esta guía usa tres conjuntos de datos
+inventados que vienen con él: préstamos de seis bibliotecas, habitantes de sus municipios y personal.
 
 ```{r}
 prestamos <- dr_read(dr_example("loans_csv"))
@@ -222,7 +220,6 @@ de alto contraste, oscuro para diapositivas y azul. Y pueden seguir en otros pro
 p <- dr_plot(d, "year", "loans", style = "journal", lang = "es", file = "figura.tiff")
 dr_ggplot(p)                                       # para seguir con ggplot2
 dr_chart_export(p, "grafico.csv", "flourish")      # también datawrapper, rawgraphs y vegalite
-dr_chart_export(p, "grafico.html", "vegalite")     # página con los valores bajo el puntero
 ```
 
 Los datos se guardan en 19 formatos, según el nombre del archivo, y van y vuelven de
@@ -236,8 +233,8 @@ d2 <- dr_from_openrefine(o)
 
 ## 6. Citar
 
-`dr_reuse()` escribe la cita de lo que abre (`r$citation`). Si son datos tuyos, o su página
-no dice quién los publica o con qué licencia, describe la fuente con `dr_source()`:
+La página donde conseguiste el archivo dice quién lo publica, cuándo y con qué licencia. Cópialo una
+vez en `dr_source()`, y `dr_cite()` escribe la cita:
 
 ```{r}
 fuente <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://example.org/prestamos",
@@ -251,12 +248,13 @@ Con `style = "bibtex"` sirve para Zotero, Mendeley o LaTeX.
 
 `dr_codebook()` escribe el diccionario de datos, y `dr_replication()` prepara
 una carpeta con todo lo necesario para comprobar o repetir el estudio, lista
-para depositarla en un repositorio como Zenodo:
+para depositarla en un repositorio como Zenodo. En `original_files.csv` está la huella de cada archivo
+tal como lo conseguiste: con ella, otra persona puede comprobar que tiene el mismo:
 
 ```{r}
 estudio <- file.path(dir, "estudio")
 dr_replication(estudio, d, title = "Préstamos y tamaño de las bibliotecas", authors = "A. Autora",
-               sources = fuente, licence = "CC-BY-4.0", lang = "es",
+               sources = fuente, originals = dr_example("loans_csv"), licence = "CC-BY-4.0", lang = "es",
                labels = c(loans = "Préstamos en el año", users = "Usuarios activos"),
                units = c(area_m2 = "metros cuadrados"))
 list.files(estudio, recursive = TRUE)

@@ -1,7 +1,4 @@
-# A dataset as dr_locate() describes it, without asking the internet.
-res <- .dr_tables(list(publisher = "Town Council", date = "2025-03-01", licence = "CC-BY-4.0", doi = "10.1234/abc", place = "Archive",
-                       files = list(list(title = "loans.csv", download_url = "https://example.org/loans.csv", format = "CSV"))),
-                  "10.1234/abc", "Library loans", "https://doi.org/10.1234/abc")
+res <- dr_source("Library loans", "Town Council", "https://example.org/loans", "CC-BY-4.0", "2025-03-01", "10.1234/abc")
 
 test_that("licences are normalised", {
   l <- dr_licence_normalise(c(
@@ -66,15 +63,6 @@ test_that("empty and UTF-16 files are told apart", {
   writeBin(as.raw(c(0xff, 0xfe, 0x61, 0x00, 0x0a, 0x00, 0x62, 0x00)), f)
   chk <- dr_check_csv(f)
   expect_false(chk$pass[chk$check == "encoding_utf8"])
-})
-
-test_that("failed downloads are handled", {
-  dir <- tempfile()
-  on.exit(unlink(dir, recursive = TRUE))
-  d <- data.frame(access_url = paste0("file:///", tempfile(), ".csv"), download_url = NA, format = "CSV")
-  expect_warning(p <- dr_download(d, dir), "Could not download")
-  expect_true(is.na(p))
-  expect_equal(length(list.files(dir)), 0)
 })
 
 csv_file <- function(...) {
@@ -145,44 +133,20 @@ test_that("licence compatibility follows the conditions", {
 })
 
 test_that("citations carry what licences require", {
-  id <- res$datasets$id[1]
-  en <- dr_cite(res, id, accessed = "2026-11-24")
+  en <- dr_cite(res, accessed = "2026-11-24")
   expect_match(en, "Accessed 2026-11-24")
   expect_match(en, "creativecommons.org/licenses/by/4.0")
-  expect_match(en, "Town Council (2025). Library loans [Data set]. Archive. https://doi.org/10.1234/abc.", fixed = TRUE)
-  expect_match(dr_cite(res, id, lang = "es", changed = TRUE), "Datos modificados")
-  expect_match(dr_cite(res, id, style = "bibtex"), "^@misc\\{")
-  expect_error(dr_cite(res, "nope"), "Not in")
-})
-
-test_that("downloads are recorded and changes detected", {
-  dir <- tempfile()
-  src <- c(tempfile(), tempfile())
-  on.exit(unlink(c(dir, src), recursive = TRUE))
-  for (s in src) dir.create(s)
-  f <- file.path(src, "datos.csv")
-  writeLines("a", f[1])
-  writeLines("b", f[2])
-  url <- paste0("file:///", sub("^/", "", normalizePath(f, "/")))
-  d <- data.frame(access_url = url, download_url = NA, format = "CSV")
-  p <- dr_download(d, dir)
-  expect_equal(basename(p), c("datos.csv", "datos_2.csv"))
-  expect_equal(readLines(p[2]), "b")
-  expect_equal(dr_download(d, dir), p)
-  v <- dr_verify(dir, remote = TRUE)
-  expect_equal(v$local, rep("unchanged", 2))
-  expect_equal(v$publisher, rep("unchanged", 2))
-  writeLines("changed", p[1])
-  writeLines("new", f[2])
-  v <- dr_verify(dir, remote = TRUE)
-  expect_equal(v$local, c("modified", "unchanged"))
-  expect_equal(v$publisher, c("unchanged", "changed"))
-  dr_download(d, dir, overwrite = TRUE)
-  expect_equal(dr_verify(dir)$local, rep("unchanged", 2))
-  expect_equal(readLines(p[2]), "new")
-  unlink(p[1])
-  expect_equal(dr_verify(dir)$local[1], "missing")
-  expect_error(dr_verify(src[1]), "provenance.csv")
+  expect_match(en, "Town Council (2025). Library loans [Data set]. https://doi.org/10.1234/abc.", fixed = TRUE)
+  expect_match(dr_cite(res, lang = "es", changed = TRUE), "Datos modificados")
+  expect_match(dr_cite(res, style = "bibtex"), "^@misc\\{")
+  expect_length(dr_cite(list(res, dr_source("Other"))), 2)
+  # What is not known is said, not made up.
+  none <- dr_cite(dr_source("Other"), accessed = "2026-11-24")
+  expect_equal(none, "Publisher not stated (n.d.). Other [Data set]. Licence: not declared or not recognised. Accessed 2026-11-24.")
+  expect_no_match(dr_cite(dr_source("Other"), style = "bibtex"), "NA")
+  expect_error(dr_source(""), "title")
+  expect_error(dr_source("a", c("b", "c")), "one text")
+  expect_output(print(dr_source("a", licence = "House rules")), "House rules (not recognised", fixed = TRUE)
 })
 
 loans <- dr_read(dr_example("loans_csv"))
@@ -316,27 +280,20 @@ test_that("the data report is complete and hides personal data", {
   if (any(capabilities(c("png", "cairo")))) expect_match(h, "data:image/png;base64,")
 })
 
-test_that("the whole journey works offline, skipping unreadable files", {
+test_that("the whole journey is done with a file and its source", {
   dir <- tempfile()
   on.exit(unlink(dir, recursive = TRUE))
-  web <- tempfile(fileext = ".csv")
-  writeLines("<!DOCTYPE html><html></html>", web)
-  url <- paste0("file:///", sub("^/", "", normalizePath(c(web, dr_example("loans_csv")), "/")))
-  one <- list(datasets = res$datasets[1, ], distributions = res$distributions[c(1, 1), ])
-  one$distributions$dataset_id <- one$datasets$id
-  one$distributions$download_url <- url
-  one$distributions$format <- "CSV"
-  r <- dr_reuse(one, dir)
+  r <- dr_reuse(dr_example("loans_csv"), dir, source = res)
   expect_equal(nrow(r$data), 60)
-  expect_match(r$tried$problem, "web page")
-  # A file downloaded by hand keeps the citation of the dataset.
-  h <- dr_reuse(one, dir, file = dr_example("loans_csv"))
-  expect_equal(nrow(h$data), 60)
-  expect_equal(h$citation, r$citation)
+  expect_match(r$citation, "Library loans", fixed = TRUE)
+  expect_equal(r$licence$licence_id, "CC-BY-4.0")
   expect_true(all(file.exists(r$files)))
   expect_equal(dr_read(r$files[["clean"]])$loans, loans$loans)
-  one$distributions$format <- "PDF"
-  expect_error(dr_reuse(one, dir), "no table")
+  # The source goes with the data to the charts, also after adapting them, and to the assessment.
+  d <- dr_adapt(r$data, sort = "loans")
+  expect_match(.dr_source_text(d, NULL, .dr_words("en")), "Source: Town Council, Library loans, 2025 (CC-BY-4.0)", fixed = TRUE)
+  expect_match(dr_assess(r)$evidence[1], "Attribution 4.0", fixed = TRUE)
+  expect_error(dr_read(dr_example("loans_csv"), source = "Town Council"), "dr_source")
 })
 
 test_that("simple names are readable", {
@@ -473,6 +430,13 @@ test_that("a study is prepared to be shared", {
   expect_true(any(grepl("Survey", readLines(file.path(dir, "README.md"), encoding = "UTF-8"))))
   expect_equal(nrow(utils::unzip(paste0(dir, ".zip"), list = TRUE)), 7)
   expect_error(dr_replication(dir, d, "T", "A"), "not empty")
+  # The files as they were obtained, with their hashes.
+  own <- tempfile("own")
+  expect_silent(dr_replication(own, d, "T", "A", sources = list(s, s), originals = dr_example("loans_csv"), licence = "CC-BY-4.0"))
+  h <- dr_read(file.path(own, "original_files.csv"))
+  expect_equal(h$hash, .dr_hashes(dr_example("loans_csv"))$hash)
+  expect_equal(h$bytes, file.size(list.files(file.path(own, "original"), full.names = TRUE)))
+  expect_error(dr_replication(tempfile(), d, "T", "A", originals = "nothing.csv"), "File not found")
   d$email <- "a@b.es"
   s2 <- dr_source("S", "I", "https://example.org/s", licence = "CC-BY-NC-4.0")
   expect_warning(dr_replication(tempfile(), d, "T", "A", sources = s2, licence = "CC0-1.0"), "personal data.*email")

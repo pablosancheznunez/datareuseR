@@ -2,50 +2,35 @@
 % Please edit documentation in R/explore.R
 \name{dr_reuse}
 \alias{dr_reuse}
-\title{From a dataset to a report, in one step}
+\title{From a file to a report, in one step}
 \usage{
-dr_reuse(x, dir, lang = c("en", "es"), file = NULL, ...)
+dr_reuse(file, dir, source = NULL, lang = c("en", "es"), ...)
 }
 \arguments{
-\item{x}{Path of a file; address, DOI or other persistent identifier of any
-dataset, as in \code{\link[=dr_locate]{dr_locate()}}; or the output of \code{\link[=dr_locate]{dr_locate()}} or
-\code{\link[=dr_source]{dr_source()}}.}
+\item{file}{Path of the file, as in \code{\link[=dr_read]{dr_read()}}.}
 
-\item{dir}{Directory for the files.}
+\item{dir}{Folder for the results.}
+
+\item{source}{Where the file comes from, made with \code{\link[=dr_source]{dr_source()}}. Without it there is no citation.}
 
 \item{lang}{\code{"en"} or \code{"es"}, for the report and the citation.}
-
-\item{file}{Optional: which file, by its position or title in
-\code{distributions}, or the path of the file if you downloaded it yourself,
-which is needed when a repository does not let programs read its files.}
 
 \item{...}{Arguments for \code{\link[=dr_read]{dr_read()}}, such as \code{decimal}.}
 }
 \value{
 A list with class \code{dr_reuse}: \code{data}, \code{title}, \code{licence} (one row of
-\code{\link[=dr_licences]{dr_licences()}}, or \code{NULL} when it is not recognised), \code{citation},
-\code{source} (metadata of the dataset, for \code{\link[=dr_replication]{dr_replication()}}),
-\code{files} (paths: \code{original}, \code{clean}, \code{report}) and \code{tried} (files that
-failed and why).
+\code{\link[=dr_licences]{dr_licences()}}, or \code{NULL} when it is not known), \code{citation}, \code{source} and
+\code{files} (paths: \code{original}, \code{clean} and \code{report}).
 }
 \description{
-Takes a file of yours, or any dataset by its address or persistent
-identifier, and does the whole journey: chooses the
-file easiest to reuse (CSV, TSV, Excel, GeoJSON or JSON), downloads it with a
-record of its origin, cleans it, writes a clean copy, explores it in a web
+Takes a file and does the whole journey: cleans it, writes a clean copy, explores it in a web
 page, describes its licence and writes the citation.
-}
-\details{
-If a file cannot be obtained or read, it tries the next one, up to five.
 }
 \examples{
 dir <- file.path(tempdir(), "loans")
-r <- dr_reuse(dr_example("loans_csv"), dir)
+s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
+               licence = "CC-BY-4.0", date = 2025)
+r <- dr_reuse(dr_example("loans_csv"), dir, source = s)
 r
 unlink(dir, recursive = TRUE)
-if (interactive()) {
-# From the web, with its licence and citation
-r <- dr_reuse("https://doi.org/10.5281/zenodo.23123025", dir)
-browseURL(r$files[["report"]])
-}
 }

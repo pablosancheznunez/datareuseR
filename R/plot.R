@@ -211,8 +211,9 @@
   if (is.null(source)) {
     s <- attr(data, "dr_source")
     if (is.null(s)) return("")
-    lic <- if (is.na(s$licence_id)) "" else paste0(" (", s$licence_id, ")")
-    source <- paste0(sub("^https?://(www\\.)?([^/]+).*$", "\\2", s$url), lic, ", ", substr(s$downloaded_at, 1, 10))
+    of <- c(s$publisher, s$title)
+    source <- paste0(paste(of[!is.na(of)], collapse = ", "), if (!is.na(s$date)) paste0(", ", substr(s$date, 1, 4)),
+                     if (!is.na(s$licence_id)) paste0(" (", s$licence_id, ")"))
   }
   if (nzchar(source)) paste0(w[["source"]], ": ", source) else ""
 }
@@ -244,7 +245,7 @@
 #' @param unit Period for dates, as in [dr_trend()].
 #' @param top Maximum number of bars.
 #' @param title,source Texts; by default, made from the columns and from the
-#'   provenance of the file. Use `""` for none.
+#'   source given to [dr_read()]. Use `""` for none.
 #' @param lang `"en"` or `"es"`, for the fixed words and number format.
 #' @param file Optional file: `.svg`, `.pdf` or `.eps`, which can be enlarged and
 #'   edited, or `.png`, `.jpg`, `.tiff` or `.bmp`. Without it, the chart is drawn on

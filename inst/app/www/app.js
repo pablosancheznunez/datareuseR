@@ -244,26 +244,13 @@
       // Those who use the keyboard or a screen reader go on from the new page.
       if (moved) { main.focus({ preventScroll: true }); setTimeout(name_page, 400); }
     });
-// Enter opens the link, in the home and when combining.
-    $(document).on("keydown", "#q, #link2", function (e) {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      var go = this.id === "q" ? "#go" : "#link2_go";
-      $(this).trigger("change");
-      setTimeout(function () { $(go).trigger("click"); }, 50);
-    });
-    // What a link leads to may be below the screen, above all on a phone.
-    $(document).on("shiny:value", "#found, #found2, #message", function () {
-      var o = this;
-      setTimeout(function () { var k = o.firstElementChild; if (k) k.scrollIntoView({ block: o.id === "message" ? "nearest" : k.offsetHeight > window.innerHeight * 0.6 ? "start" : "nearest" }); }, 60);
-    });
     // The curves of the connections open the chart of their two columns.
     function pair(e) { var k = e.target.closest && e.target.closest("[data-pair]"); if (k) { e.preventDefault(); window.dr.set("pair", +k.dataset.pair); } }
     document.addEventListener("click", pair);
     document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") pair(e); });
     // A file can be dropped anywhere on the page, not only on its box.
     function files(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0; }
-    function target() { return ["got", "own", "own2", "file"].map(function (k) { return document.getElementById(k); }).filter(function (o) { return o && o.offsetParent !== null || o && o.closest(".shiny-input-container") && o.closest(".shiny-input-container").offsetParent !== null; })[0]; }
+    function target() { return ["own", "own2"].map(function (k) { return document.getElementById(k); }).filter(function (o) { return o && o.offsetParent !== null || o && o.closest(".shiny-input-container") && o.closest(".shiny-input-container").offsetParent !== null; })[0]; }
     document.addEventListener("dragover", function (e) { if (files(e) && target()) { e.preventDefault(); document.body.classList.add("drag"); } });
     document.addEventListener("dragleave", function (e) { if (!e.relatedTarget) document.body.classList.remove("drag"); });
     document.addEventListener("drop", function (e) {

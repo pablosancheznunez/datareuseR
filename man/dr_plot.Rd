@@ -44,7 +44,7 @@ dr_plot(
 \item{top}{Maximum number of bars.}
 
 \item{title, source}{Texts; by default, made from the columns and from the
-provenance of the file. Use \code{""} for none.}
+source given to \code{\link[=dr_read]{dr_read()}}. Use \code{""} for none.}
 
 \item{lang}{\code{"en"} or \code{"es"}, for the fixed words and number format.}
 

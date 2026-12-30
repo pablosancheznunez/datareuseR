@@ -21,13 +21,10 @@ this one joins them for someone who has to decide on a reuse and explain why.
 
 ## Notes
 
-* Examples, tests and vignettes do not need the internet. It is only used when
-  the user gives an address or a persistent identifier; if the service does not
-  answer, functions stop with an informative message. Those examples run only in
-  interactive sessions.
+* The package does not use the internet.
 * The longest tests, those of the 'shiny' application, are skipped on CRAN; they
   run on GitHub Actions on Windows, macOS and Linux.
 * No usage data are collected or sent.
-* `dr_openrefine()` sends data only to the address given by the user, by
-  default a program on their own computer.
+* `dr_openrefine()` talks to a program that runs on the computer of the user, and
+  refuses any other address. Its example runs only in interactive sessions.
 * Functions write only to the paths given by the user.

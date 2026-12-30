@@ -26,7 +26,8 @@ dr_assess(
 \code{"share"} a copy, \code{"change"} them and publish the new version, \code{"combine"} them with others and
 publish the result, or \code{"earn"} money with them. One or several.}
 
-\item{source}{Where the data come from, made with \code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_locate]{dr_locate()}}.}
+\item{source}{Where the data come from, made with \code{\link[=dr_source]{dr_source()}}; by default,
+the one given to \code{\link[=dr_read]{dr_read()}}.}
 
 \item{people}{Is each row a person? \code{NA} if it is not known.}
 

@@ -2,48 +2,44 @@
 % Please edit documentation in R/study.R
 \name{dr_source}
 \alias{dr_source}
-\title{Describe a dataset by hand}
+\title{Say where the data come from}
 \usage{
 dr_source(
   title,
-  publisher,
-  url,
-  file_url = NULL,
+  publisher = NULL,
+  url = NULL,
   licence = NULL,
   date = NULL,
-  doi = NULL,
-  format = NULL,
-  description = NULL,
-  id = NULL
+  doi = NULL
 )
 }
 \arguments{
-\item{title, publisher}{Title of the dataset and who publishes it.}
+\item{title}{Title of the dataset.}
 
-\item{url}{Web page of the dataset.}
+\item{publisher}{Person or institution that publishes it.}
 
-\item{file_url}{Optional address of the file.}
+\item{url}{Address of its page.}
 
-\item{licence}{Licence identifier of \code{\link[=dr_licences]{dr_licences()}} or its address.}
+\item{licence}{Licence, as an identifier of \code{\link[=dr_licences]{dr_licences()}}, its name or its address.}
 
 \item{date}{Date or year of publication or last update.}
 
-\item{doi}{Optional DOI, with or without \verb{https://doi.org/}.}
-
-\item{format}{Format of the file; by default, from its extension.}
-
-\item{description, id}{Optional.}
+\item{doi}{DOI, with or without \verb{https://doi.org/}.}
 }
 \value{
-A list with \code{datasets} and \code{distributions}, as in \code{\link[=dr_locate]{dr_locate()}}.
+A data frame with class \code{dr_source} and one row: \code{title}, \code{publisher}, \code{date}, \code{licence_id}
+(\code{NA} when it is not recognised), \code{licence_declared}, \code{doi} and \code{url}.
 }
 \description{
-For data without a DOI, or whose page does not say who publishes them or with
-which licence. This function describes a dataset, so that \code{\link[=dr_cite]{dr_cite()}},
-\code{\link[=dr_download]{dr_download()}}, \code{\link[=dr_reuse]{dr_reuse()}} and \code{\link[=dr_replication]{dr_replication()}} work with it.
+Keeps together who publishes the data, where, when and with which licence.
+Nothing is looked up: you copy it from the page where you got the file. With it,
+\code{\link[=dr_cite]{dr_cite()}} writes the citation, \code{\link[=dr_read]{dr_read()}} and \code{\link[=dr_reuse]{dr_reuse()}} credit the source in charts and
+reports, \code{\link[=dr_assess]{dr_assess()}} checks the licence against what you want to do, and
+\code{\link[=dr_replication]{dr_replication()}} adds the references of the study.
 }
 \examples{
 s <- dr_source("Library survey", "Example Institute", "https://example.org/survey",
                licence = "CC-BY-4.0", date = 2025, doi = "10.1234/abcd")
-cat(dr_cite(s, accessed = "2026-12-24"))
+s
+d <- dr_read(dr_example("loans_csv"), source = s)
 }

@@ -16,7 +16,7 @@ test_that("the application combines, filters and writes code that repeats the wo
   shiny::testServer(shiny::shinyAppDir(dir), {
     session$setInputs(lang = "en", sample = 1)
     expect_equal(nrow(dat()), 60)
-    second(data.frame(municipality = c("Getafe", "Parla"), people = c(10, 20)), "people.csv", NULL, function(i) paste0("d", i, " <- people"))
+    second(data.frame(municipality = c("Getafe", "Parla"), people = c(10, 20)), "people.csv", function(i) paste0("d", i, " <- people"))
     session$setInputs(how_1 = "cols", ka1_1 = "municipality", kb1_1 = "municipality", ka2_1 = "-", kb2_1 = "-", combine_go = 1)
     expect_true("people" %in% names(dat()))
     session$setInputs(f_col = "municipality", f_set = "Getafe", f_add = 1)
@@ -65,7 +65,6 @@ test_that("the application adapts the data, and its code repeats every change", 
     session$setInputs(f_what = "value", f_col = "loans", a_old = "1", a_new = "2", f_add = 8)
     expect_match(f_error(), "not in the column")
     expect_length(st$filters, 6)
-    expect_match(paste(unlist(output$page), collapse = " "), "example data", fixed = TRUE)
     # Without the new name, what depended on it goes too.
     session$setInputs(f_del = 2)
     expect_true("library" %in% names(dat()))
@@ -73,35 +72,61 @@ test_that("the application adapts the data, and its code repeats every change", 
     session$setInputs(f_clear = 1)
     expect_equal(dim(dat()), c(60, 7))
     # The licence says what may be done.
-    st$own <- st$sample <- FALSE
-    st$source <- list(licence = list(licence_id = "CC-BY-ND-4.0"))
-    expect_match(paste(unlist(rights_ui()), collapse = " "), "not publish a changed version")
-    st$source <- list(licence = list(licence_id = NA_character_))
-    expect_match(paste(unlist(rights_ui()), collapse = " "), "not recognised")
+    expect_match(output$rights$html, "made up to practise")
+    session$setInputs(as_licence_id = "CC-BY-ND-4.0")
+    expect_match(output$rights$html, "not publish a changed version")
+    session$setInputs(as_licence_id = "")
+    st$sample <- FALSE
+    session$flushReact()
+    expect_match(output$rights$html, "Look for the licence")
   })
 })
 
-test_that("a dataset that cannot be read from the web keeps its citation", {
+test_that("the home only takes files, and what is said of their origin becomes the citation", {
+  skip_on_cran()
   skip_if_not_installed("shiny")
-  ns <- asNamespace("datareuseR")
   shiny::testServer(shiny::shinyAppDir(system.file("app", package = "datareuseR")), {
     session$setInputs(lang = "en")
-    expect_equal(cur(), "home")
-    session$setInputs(q = "libraries", go = 1)
-    expect_match(st$message, "not a link")
-    one <- list(publisher = "Doe, A.", date = "2020", licence = "CC-BY-4.0", doi = "10.1234/abc", place = "Archive", note = "The repository does not let programs read its files.",
-                related = data.frame(relation = c("IsCitedBy", "IsVersionOf"), id = c("10.1/a", "https://doi.org/10.1/b")))
-    st$found <- list(source = ns$.dr_tables(one, "10.1234/abc", "Loans", "https://doi.org/10.1234/abc"), link = "10.1234/abc", slot = "d", files = integer(0), why = one$note)
-    session$flushReact()
-    card <- paste(unlist(output$found), collapse = " ")
-    expect_match(card, "https://doi.org/10.1234/abc", fixed = TRUE)
-    expect_match(card, "Two steps", fixed = TRUE)
-    expect_match(card, "https://doi.org/10.1/a", fixed = TRUE)
-    session$setInputs(got = list(datapath = dr_example("loans_csv"), name = "mine.csv"))
-    expect_equal(nrow(dat()), 60)
-    expect_true(is.null(st$found))
-    expect_match(cited(), "Doe, A. (2020). Loans", fixed = TRUE)
-    expect_match(code(), "file = \"mine.csv\"", fixed = TRUE)
+    home <- output$page$html
+    expect_equal(lengths(regmatches(home, gregexpr("<input", home))), 2)
+    expect_equal(lengths(regmatches(home, gregexpr("type=\"file\"", home, fixed = TRUE))), 1)
+    # The first file is opened and the second one waits to be combined.
+    files <- c(dr_example("loans_csv"), dr_example("towns_csv"))
+    session$setInputs(own = data.frame(name = c("mine.csv", "towns.csv"), datapath = files))
+    expect_equal(st$name, "mine.csv")
+    expect_equal(cur(), "combine")
+    expect_length(st$sets, 1)
+    expect_length(cite(), 0)
+    session$setInputs(nav = "code")
+    expect_match(output$cite_now$html, "Fill in where the file comes from")
+    session$setInputs(as_publisher = "Doe, A.", as_url = "https://doi.org/10.1234/abc", as_year = "2020", as_licence_id = "CC-BY-4.0")
+    expect_match(cited(), "Doe, A. (2020). mine [Data set]. https://doi.org/10.1234/abc. Licence: Creative Commons", fixed = TRUE)
+    expect_match(code(), "doi = \"https://doi.org/10.1234/abc\"", fixed = TRUE)
+    # Without its licence, nothing is promised about the result. With it, both are compared and cited.
+    i <- st$sets[[1]]$id
+    keys <- setNames(list("cols", "municipality", "town", "year", "year"), paste0(c("how_", "ka1_", "kb1_", "ka2_", "kb2_"), i))
+    do.call(session$setInputs, c(keys, list(combine_go = 1)))
+    expect_null(st$error2)
+    expect_match(paste(st$note, collapse = " "), "licence of some of these files is not stated")
+    session$setInputs(undo = 1)
+    session$setInputs(own2 = data.frame(name = "towns.csv", datapath = files[2]))
+    i <- st$sets[[1]]$id
+    names(keys) <- paste0(c("how_", "ka1_", "kb1_", "ka2_", "kb2_"), i)
+    do.call(session$setInputs, c(keys, setNames(list("Census", "CC-BY-SA-4.0"), paste0("s", i, c("_publisher", "_licence_id"))), list(combine_go = 2)))
+    expect_match(paste(st$note, collapse = " "), "CC-BY-SA-4.0", fixed = TRUE)
+    expect_length(cite(), 2)
+    expect_match(cited(), "Census (n.d.). towns [Data set]", fixed = TRUE)
+    old <- setwd(tempdir())
+    on.exit(setwd(old))
+    file.copy(files, c("mine.csv", "towns.csv"), overwrite = TRUE)
+    env <- new.env(parent = globalenv())
+    pdf(NULL)
+    on.exit(dev.off(), add = TRUE)
+    eval(parse(text = code()), env)
+    expect_equal(dim(env$d), dim(dat()))
+    # Another file starts without the origin of the previous one.
+    session$setInputs(sample = 1)
+    expect_length(cite(), 0)
   })
 })
 

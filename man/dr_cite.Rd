@@ -6,7 +6,6 @@
 \usage{
 dr_cite(
   x,
-  id = NULL,
   style = c("text", "bibtex"),
   lang = c("en", "es"),
   accessed = Sys.Date(),
@@ -14,9 +13,7 @@ dr_cite(
 )
 }
 \arguments{
-\item{x}{The output of \code{\link[=dr_locate]{dr_locate()}} or \code{\link[=dr_source]{dr_source()}}.}
-
-\item{id}{Identifiers of the datasets to cite; all by default.}
+\item{x}{The output of \code{\link[=dr_source]{dr_source()}} or \code{\link[=dr_reuse]{dr_reuse()}}, or a list of them.}
 
 \item{style}{\code{"text"} or \code{"bibtex"}.}
 
@@ -27,7 +24,7 @@ dr_cite(
 \item{changed}{Add that the data were changed? Many licences require it.}
 }
 \value{
-A character vector named by dataset identifier. A missing
+A character vector, with one citation for each dataset. A missing
 licence is stated in the text, since it means that reuse terms must be
 checked.
 }

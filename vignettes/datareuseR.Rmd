@@ -12,7 +12,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
 This guide follows some data from the moment they are opened until they are cited, with
-a folder to repeat the study. Repeat each step with other data: a file, a link or a DOI. `dr_app()`
+a folder to repeat the study. Repeat each step with a file of your own. `dr_app()`
 does the same without writing code.
 
 ```{r}
@@ -21,33 +21,24 @@ library(datareuseR)
 
 ## 1. Open
 
-A file of yours, or a dataset on the web, by its address or persistent
-identifier (DOI, Handle, ARK, URN or PURL):
+Download the file that you want to reuse, and give its path. CSV, Excel, LibreOffice, JSON, SPSS, Stata,
+SAS and Parquet files can be read. If you say where it comes from, charts and reports will credit it:
 
 ```{r, eval = FALSE}
-d <- dr_read("my_file.xlsx")                         # CSV, Excel, ODS, JSON, SPSS, Stata...
-r <- dr_reuse("10.5281/zenodo.23123025", "data")     # downloads, cleans, explores and cites
-r$data
+s <- dr_source("Library survey", "Example Institute", "https://example.org/survey", licence = "CC-BY-4.0")
+d <- dr_read("survey.xlsx", source = s)
+```
+
+`dr_reuse()` does the whole journey in one step: it writes a clean copy, a report and the citation:
+
+```{r, eval = FALSE}
+r <- dr_reuse("survey.xlsx", "results", source = s)
 r$citation
+browseURL(r$files[["report"]])
 ```
 
-`dr_locate()` shows what a dataset is, and which files it has, before downloading any:
-
-```{r, eval = FALSE}
-dr_locate("10.5281/zenodo.23123025")
-r <- dr_reuse("10.5281/zenodo.23123025", "data", file = "data.csv")
-```
-
-Some repositories do not let programs read their files. Then `dr_locate()` gives
-the title, the authors, the licence and the page. Download the file from
-there and give its path, and the citation is kept:
-
-```{r, eval = FALSE}
-r <- dr_reuse("10.4232/1.13560", "data", file = "Downloads/survey.sav")
-```
-
-The rest of the guide needs no connection. It uses three invented datasets that
-come with the package: loans of six libraries, inhabitants of their towns, and staff.
+The package does not use the internet: it does not search for data or download them. This guide
+uses three invented datasets that come with it: loans of six libraries, inhabitants of their towns, and staff.
 
 ```{r}
 loans <- dr_read(dr_example("loans_csv"))
@@ -111,9 +102,6 @@ mine <- dr_adapt(loans, sort = "loans", decreasing = TRUE,
                  columns = c("library", "year", "loans"), rename = c(library = "branch"))
 head(mine, 3)
 ```
-
-`dr_reuse()` and `dr_download()` keep a record of where each file came from, when, and its
-hash. `dr_verify("data", remote = TRUE)` uses it to find out whether the data have changed.
 
 ## 3. Connect
 
@@ -204,7 +192,6 @@ Charts have styles, and can go on in other programs:
 p <- dr_plot(d, "year", "loans", by = "municipality", style = "journal", file = "loans.tiff")
 dr_ggplot(p) + ggplot2::labs(caption = "Invented data")
 dr_chart_export(p, "loans.csv", "flourish")     # also datawrapper, rawgraphs and vegalite
-dr_chart_export(p, "loans.html", "vegalite")    # a page with the values under the pointer
 ```
 
 The data too: `dr_export()` chooses the format by the name of the file, and
@@ -220,7 +207,8 @@ attr(d2, "dr_log")
 
 ## 5. Cite and repeat
 
-`dr_reuse()` writes the citation of what it opens. For other data, describe the source once:
+The page where you got the file says who publishes it, when and with which licence. Copy it once in
+`dr_source()`, and `dr_cite()` writes the citation:
 
 ```{r}
 s <- dr_source("Library loans", "Example Institute", "https://example.org/loans",
@@ -229,12 +217,14 @@ cat(dr_cite(s, accessed = "2026-12-24", changed = TRUE))
 ```
 
 `dr_codebook()` writes the dictionary of the data, and `dr_replication()` a folder with
-everything needed to repeat the study, ready to deposit:
+everything needed to repeat the study, ready to deposit. `original_files.csv` has the hash of each
+file as you got it: with it, another person can check that they have the same one:
 
 ```{r}
 dir <- file.path(tempdir(), "study")
 dr_replication(dir, d, title = "Loans and size of the libraries", authors = "A. Author",
-               sources = s, licence = "CC-BY-4.0", labels = c(loans = "Loans in the year"))
+               sources = s, originals = dr_example("loans_csv"), licence = "CC-BY-4.0",
+               labels = c(loans = "Loans in the year"))
 list.files(dir, recursive = TRUE)
 ```
 

@@ -120,7 +120,8 @@
 #' @param uses What you are going to do: `"analyse"` them and publish the results,
 #'   `"share"` a copy, `"change"` them and publish the new version, `"combine"` them with others and
 #'   publish the result, or `"earn"` money with them. One or several.
-#' @param source Where the data come from, made with [dr_source()] or [dr_locate()].
+#' @param source Where the data come from, made with [dr_source()]; by default,
+#'   the one given to [dr_read()].
 #' @param people Is each row a person? `NA` if it is not known.
 #' @param answers Your answers, in a character vector or a list with the names of the criteria:
 #'   `licence`, `origin`, `meaning`, `coverage`, `quality`, `comparable`, `people` and `trace`.
@@ -158,11 +159,10 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
   if (!is.null(file) && !grepl("[.](docx|odt|html)$", file, ignore.case = TRUE)) {
     stop("`file` must end in .docx, .odt or .html.", call. = FALSE)
   }
-  if (inherits(data, "dr_reuse")) {
-    if (is.null(source)) source <- data$source
-    data <- data$data
-  }
-  if (!is.null(source) && is.null(source$datasets)) stop("`source` must come from dr_source() or dr_locate().", call. = FALSE)
+  if (inherits(data, "dr_reuse")) data <- data$data
+  if (is.null(source)) source <- attr(data, "dr_source")
+  source <- .dr_sources(source)
+  if (!is.null(source) && nrow(source) > 1) stop("Give one source.", call. = FALSE)
   data <- .dr_prepare(data)
   if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
   w <- .dr_assess_words(lang)
@@ -182,12 +182,11 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
   }
   about <- dr_describe(data)
   type <- about$type
-  s <- if (!is.null(source)) source$datasets[1, ]
-  if (!is.null(s)) for (k in c("publisher", "url", "doi", "date")) if (!nzchar(paste(s[[k]]))) s[[k]] <- NA
+  s <- source
 
   # Permission
   lic <- dr_licences()
-  l <- lic[match(if (is.null(s)) NA else strsplit(paste(s$licences), "; ", fixed = TRUE)[[1]][1], lic$licence_id), ]
+  l <- lic[match(if (is.null(s)) NA else s$licence_id, lic$licence_id), ]
   if (is.na(l$licence_id) || is.na(l$no_derivatives)) {
     say("licence", if (is.na(l$licence_id)) L("No licence is known. Being able to download data is not permission to publish them.",
                      "No consta ninguna licencia. Poder descargar unos datos no es tener permiso para publicarlos.") else

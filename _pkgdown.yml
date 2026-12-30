@@ -57,8 +57,8 @@ reference:
   - title: Without writing code
     contents: [dr_app, dr_reuse]
   - title: Open
-    desc: Files, addresses and persistent identifiers.
-    contents: [dr_read, dr_tables, dr_locate, dr_download, dr_source, dr_verify]
+    desc: Files, and where they come from.
+    contents: [dr_read, dr_tables, dr_source]
   - title: Decide whether the data are suitable
     contents: [dr_assess]
   - title: Prepare

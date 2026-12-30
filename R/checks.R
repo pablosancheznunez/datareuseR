@@ -20,6 +20,9 @@
   if (!is.character(path) || length(path) != 1 || is.na(path)) {
     stop("Give the path of one file, between quotes.", call. = FALSE)
   }
+  if (grepl("^(https?|ftp)://", path)) {
+    stop("datareuseR does not download anything: save the file in your computer and give its path.", call. = FALSE)
+  }
   if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
   if (dir.exists(path)) stop("This is a folder, not a file: ", path, call. = FALSE)
 }

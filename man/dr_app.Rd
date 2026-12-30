@@ -16,15 +16,14 @@ application.}
 No return value: it is called to open the application, and runs until it is closed.
 }
 \description{
-Opens an application in the browser to work with a file, or with the dataset
-behind a link or a persistent identifier: review and clean it, combine it
-with others, draw charts, test differences and save the results. These are
+Opens an application in the browser to work with your files: review and clean them, combine
+them, draw charts, test differences and save the results. These are
 the clean data, tables for Word or Excel, charts, a report, the citation and
 the R code that repeats the work.
 }
 \details{
-It runs on your computer: your files are not sent anywhere. It needs the
-package 'shiny'.
+It runs on your computer: it does not use the internet and your files are not
+sent anywhere. It needs the package 'shiny'.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

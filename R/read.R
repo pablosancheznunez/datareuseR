@@ -157,7 +157,7 @@
 #' From GeoJSON, the attributes are read, with the columns `longitude` and
 #' `latitude` when the geometries are points.
 #'
-#' @param path Path to the file, e.g. from [dr_download()].
+#' @param path Path of the file.
 #' @param format Format code of [dr_formats()]; by default, from the
 #'   extension of the file.
 #' @param sheet Name or number of the Excel sheet; by default, the first one
@@ -167,16 +167,18 @@
 #' @param date_order Order of dates such as `"03/04/2025"`: `"dmy"` (day, month
 #'   and year) or `"mdy"` (month, day and year). With `"auto"`, it is the first
 #'   one, with a warning, unless some date is only possible in the other.
+#' @param source Optional: where the file comes from, made with [dr_source()]. Charts and reports
+#'   made with the data will credit it.
 #' @param ... For CSV and Excel files and documents, arguments of [dr_clean_csv()], such as
 #'   `decimal`.
 #' @return A data frame. The attribute `dr_log` keeps the changes made, and
-#'   `dr_source` the address, date and licence, when the file was obtained
-#'   with [dr_download()].
+#'   `dr_source` the source, if it was given.
 #' @export
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))
 #' str(d)
-dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order = c("auto", "dmy", "mdy"), ...) {
+dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order = c("auto", "dmy", "mdy"),
+                    source = NULL, ...) {
   date_order <- .dr_pick(date_order)
   .dr_need_file(path)
   if (is.null(format)) format <- dr_format_normalise(NA, url = path)
@@ -189,7 +191,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     on.exit(unlink(zip$tmp, recursive = TRUE), add = TRUE)
   }
   .dr_refuse(path)
-  if (format != "HTML" && .dr_is_html(path)) stop("This is a web page, not a data file. The address may have expired or ask for an account.", call. = FALSE)
+  if (format != "HTML" && .dr_is_html(path)) stop("This is a web page, not a data file. Go back to where you got it and download the file with the data.", call. = FALSE)
   log <- NULL
   if (format %in% c("CSV", "TSV", "TXT") && !is.na(found <- .dr_json_kind(path))) {
     log <- data.frame(step = "format", column = NA_character_, n = NA_integer_,
@@ -257,10 +259,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
             paste(utils::head(doubt, 10), collapse = ", "), ". If the month goes first, say it with date_order = \"mdy\".", call. = FALSE)
   }
   data <- .dr_prepare(data)
-  p <- .dr_read_provenance(dirname(original))
-  p <- p[p$file %in% basename(original), ]
-  if (length(p) && nrow(p)) attr(data, "dr_source") <- as.list(p[1,
-    c("dataset_id", "url", "licence_id", "downloaded_at")])
+  attr(data, "dr_source") <- .dr_sources(source)
   attr(data, "dr_log") <- rbind(zip$log, log)
   data
 }

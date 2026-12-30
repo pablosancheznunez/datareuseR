@@ -32,8 +32,7 @@ ready to upload to their web pages. Points and maps have one row for each
 point.
 \item \code{"rawgraphs"}: a CSV file with one row for each mark.
 \item \code{"vegalite"}: a JSON file with the chart and its data, which the Vega
-editor, Observable, Jupyter and Altair open. With a file ending in \code{.html}, a web page with
-the interactive chart, which needs the internet to show it.
+editor, Observable, Jupyter and Altair open.
 }
 
 Nothing is sent: you upload the file in the page of the tool.

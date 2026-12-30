@@ -38,14 +38,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav-b i{font-style:normal;font-weight:800;margin-left:6px;background:var(--blue);color:#fff;padding:0 6px}
 .onward{border-top:3px solid var(--deep);padding-top:18px;margin-top:40px}
 
-/* Home: a link or a file, and what can be done with them. */
+/* Home: the files, and what can be done with them. */
 .sea{padding:clamp(28px,6vh,64px) 32px 56px;max-width:1240px;margin:auto}
 .claim{font-size:clamp(2rem,4.6vw,3.25rem);line-height:1.04;letter-spacing:-.035em;margin:0 0 clamp(24px,5vh,44px);max-width:19ch;text-wrap:balance}
-.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;align-items:start}
-.sea .ways{border-top:3px solid var(--deep);padding-top:22px;gap:0}.sea .way+.way{border-left:1px solid var(--line);padding-left:32px}.sea .way:first-child{padding-right:32px}
-.way h2{font-size:1.375rem}.way>p{color:var(--soft);margin-bottom:16px}
-.ask{display:flex;gap:10px;align-items:flex-end}.ask .fill{flex:1;min-width:0}.ask .form-group{margin:0;width:100%!important}
-.ask input.form-control,.ask .btn-key{height:48px;font-size:1.0625rem}.ask input.form-control{border-color:var(--deep)}.ask .btn-key{padding:0 24px}
 .drop{border:2px dashed var(--deep);padding:16px}.drop .form-group{margin:0}.drop .input-group .form-control{border:0;color:var(--soft);padding-left:14px}
 .drop .btn-file{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}.drop .btn-file:hover{background:var(--deep);border-color:var(--deep)}
 .drag .drop{border-color:var(--blue);background:var(--mark)}.drag .shiny-input-container:has(input[type=file]){outline:3px dashed var(--blue);outline-offset:4px}.drag .drop .shiny-input-container{outline:0!important}
@@ -55,14 +50,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .does{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--deep);border-bottom:1px solid var(--deep);margin:0 0 16px}
 .does>div{padding:14px 18px 18px;border-left:1px solid var(--line)}.does>div:first-child{border:0;padding-left:0}.does dt{font-weight:800;font-size:1.0625rem}.does dd{margin:4px 0 0;color:var(--soft)}
 .sea .note{margin-top:24px}
+.drop.big{padding:clamp(28px,6vh,60px) clamp(18px,4vw,48px);border-width:3px;border-color:var(--blue)}.drop.big h2{font-size:clamp(1.375rem,2.6vw,2rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 22px;max-width:24ch;text-wrap:balance}
+.drop.big .input-group,.drop.big .input-group-btn{display:block;width:auto}.drop.big .input-group .form-control{display:none}.drop.big .btn-file{height:auto;padding:14px 30px;font-size:1.125rem}.drop.big p{color:var(--soft);max-width:66ch;margin:22px 0 0}.drop.big .progress{margin:16px 0 0;max-width:420px}
 
-/* What a link or identifier leads to. */
-.found{margin-top:28px;background:var(--mist);padding:24px 28px;border-top:3px solid var(--blue)}
-.found h2{font-size:1.5rem;margin:0 0 6px;overflow-wrap:anywhere}.found .who{color:var(--soft)}.found .btn{border-color:var(--deep);color:var(--deep)}.found .btn:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
-.found .btn-key{background:var(--blue);border-color:var(--blue);color:#fff}.found .files{list-style:none;margin:12px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:46vh;overflow:auto}
-.found .files button{width:100%;height:100%;border:2px solid var(--deep);background:none;padding:8px 12px;text-align:left;overflow-wrap:anywhere}.found .files button:hover{background:var(--deep);color:#fff}.found .files small{display:block;font-size:.875rem}
-.found .steps{padding-left:22px;margin:14px 0}.found .steps li{margin-bottom:16px;padding-left:6px}.found .steps .form-group{max-width:460px}
-.found details{margin:6px 0 14px}.found summary{display:list-item;cursor:pointer;font-weight:800}.found details ul{margin:6px 0 14px;padding-left:20px;columns:20rem;overflow-wrap:anywhere}.found details b{display:block;margin-top:12px}
 .quiet{border:0;background:none;padding:0;text-decoration:underline}
 
 /* Connections: columns joined by curves, wider when stronger. */
@@ -71,7 +61,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .connect path[data-pair]{cursor:pointer}.connect path[data-pair]:hover,.connect path[data-pair]:focus{stroke:var(--c2);stroke-opacity:1;outline:0!important}
 .connect circle{stroke:var(--deep);stroke-width:2}.connect circle.on{fill:var(--deep)}.connect circle.off{fill:#fff}
 .connect .behind{fill:var(--mist)}.connect text.on{font-weight:800}.connect text.off{fill:var(--soft)}.set summary{display:list-item;cursor:pointer;margin-top:14px}.acts.last{margin:20px 0}.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr));gap:28px 48px;margin-top:28px}.set{min-width:0;border-top:3px solid var(--deep);padding-top:16px;margin:0}.set .bar{margin-top:12px}.set .head{align-items:flex-start;margin:0}.set h3{margin:0;overflow-wrap:anywhere}
-.ways.two{gap:20px 40px;margin-bottom:18px}
 
 .work{padding:28px 32px 60px;max-width:1480px;margin:auto}
 
@@ -147,9 +136,9 @@ textarea.form-control{resize:vertical}
 .top,.band,.steps-b{padding-left:16px;padding-right:16px}.sea,.work{padding-left:16px;padding-right:16px}.top{gap:0 10px}
 .band{padding-top:12px;padding-bottom:10px}.band h1{font-size:1.25rem}
 .steps-b{padding:0}.step{padding:8px 4px;text-align:center}.step b{font-size:1rem}.step span{display:none}#nav .group{padding:0 7px;flex-wrap:wrap}.nav-b{height:42px}.studio>:last-child{order:-1;min-width:0}.ideas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ideas>*{flex:none}
-.sea .ways,.ways,.crit>li,.does,.saves{grid-template-columns:minmax(0,1fr)}.sea .way+.way{border-left:0;border-top:1px solid var(--line);padding:22px 0 0;margin-top:26px}.sea .way:first-child{padding-right:0}
+.crit>li,.does,.saves{grid-template-columns:minmax(0,1fr)}
 .does>div,.does>div:first-child{border-left:0;padding:12px 0}.does>div+div{border-top:1px solid var(--line)}
-.saves{gap:8px}.saves .acts{margin-bottom:16px}.found{padding:18px 16px}.meter{min-width:56px}.checks li{grid-template-columns:86px minmax(0,1fr)}.alerts .note{margin:12px 16px}
+.saves{gap:8px}.saves .acts{margin-bottom:16px}.meter{min-width:56px}.checks li{grid-template-columns:86px minmax(0,1fr)}.alerts .note{margin:12px 16px}
 .head>div:first-child{flex-basis:100%}.bar .w1,.bar .w2,.bar .fill{width:100%;min-width:0;flex:1 1 100%}.item{grid-template-columns:minmax(0,1fr)}.item .acts{flex-direction:row}
 .form-control,select.form-control{height:46px;font-size:1rem}textarea.form-control{height:auto}.btn{min-height:44px}.input-group .btn-file{height:46px;line-height:28px}.onward .btn{width:100%}.radio,.checkbox{padding:5px 0;margin:0}}
 @media(max-width:480px){.site-l{display:none}}
