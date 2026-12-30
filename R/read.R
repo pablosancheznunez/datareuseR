@@ -147,8 +147,8 @@
 #'
 #' Excel files need the package 'readxl'. Titles and notes above the table are
 #' skipped: the table starts at the first row that is filled almost to its
-#' full width. Tables with headers in several rows need to be prepared by
-#' hand.
+#' full width. Names written in two rows, such as a year over "men" and "women", are
+#' joined when there is no doubt; other complex headings need to be prepared by hand.
 #'
 #' From GeoJSON, the attributes are read, with the columns `longitude` and
 #' `latitude` when the geometries are points.
@@ -368,12 +368,17 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   note <- function(step, detail, column = NA_character_, n = NA_integer_) log$note(step, column, n, detail)
   if (length(sheets) > 1) note("sheet", sprintf("Read '%s'; the file has %d sheets.",
                                                 if (is.numeric(s)) sheets[s] else s, length(sheets)))
-  above <- raw[seq_len(start - 1), ]
-  if (start > 1) note("rows_above", paste("Skipped above the table:",
-                                          paste(utils::head(stats::na.omit(unlist(as.data.frame(t(above)))), 5),
-                                                collapse = " | ")))
-  head <- vapply(raw[start, ], as.character, character(1))
-  head[is.na(head)] <- ""
+  cells <- as.matrix(raw)
+  cells[is.na(cells)] <- ""
+  dimnames(cells) <- list(NULL, paste0("V", seq_len(ncol(cells))))
+  top <- as.data.frame(cells[start:nrow(cells), , drop = FALSE], stringsAsFactors = FALSE)
+  one <- .dr_two_headers(top, if (start > 1) cells[start - 1, ], log$note)
+  head <- unlist(one[1, ], use.names = FALSE)
+  used <- start > 1 && !identical(head, unlist(top[1, ], use.names = FALSE)) && nrow(one) >= nrow(top)
+  above <- as.vector(t(cells[seq_len(start - 1 - used), , drop = FALSE]))
+  if (any(nzchar(above))) note("rows_above", paste("Skipped above the table:",
+                                                   paste(utils::head(above[nzchar(above)], 5), collapse = " | ")))
+  start <- start + nrow(top) - nrow(one)
   if (start == nrow(raw)) stop("The Excel sheet has a header but no rows.", call. = FALSE)
   from <- readxl::cell_rows(c(start + 1, NA))
   body <- get(s, range = from, guess_max = 1048576)

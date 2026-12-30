@@ -17,8 +17,8 @@ library(datareuseR)
 s <- params$soluciones
 ```
 
-Seis prácticas para aprender a elegir, limpiar, analizar, conectar, citar y
-compartir datos. No necesitan conexión a internet, salvo los apartados
+Siete prácticas para aprender a elegir, limpiar, adaptar, analizar, conectar y citar
+datos. No necesitan conexión a internet, salvo los apartados
 *Para ampliar*. Los datos son inventados.
 
 **Antes de empezar:**
@@ -30,7 +30,7 @@ library(datareuseR)
 ```
 
 Descarga la carpeta `datos` y ponla en tu carpeta de trabajo. Las prácticas 2,
-3 y 4 también se pueden hacer sin código, con `dr_app("es")`.
+3, 4 y 5 también se pueden hacer sin código, con `dr_app("es")`.
 
 # 1. Elegir datos y saber si se pueden usar
 
@@ -112,7 +112,54 @@ columna como texto, avisaría, y habría que decidir con `decimal = ","`. En la 
 dato de visitas: que incumpla la regla no autoriza a inventarlo.
 ```
 
-# 3. Analizar y dibujar
+# 3. Adaptar unos datos y respetar su licencia
+
+*45 minutos. Aprenderás a cambiar una tabla sin estropearla, a contar qué has cambiado y a
+saber si puedes publicar el resultado.*
+
+```{r, include = TRUE, echo = TRUE, eval = TRUE}
+d <- dr_read(dr_example("loans_csv"))
+```
+
+1. Ordena los préstamos de mayor a menor en una hoja de cálculo, pero seleccionando solo
+   esa columna. ¿Qué les ha pasado a las demás?
+2. Haz lo mismo con `dr_adapt()` y quédate solo con la biblioteca, el año y los préstamos.
+   ¿Dónde queda la fila que no tiene dato?
+3. La biblioteca «Sur» ha cambiado de nombre y ahora se llama «Mirador». Corrígelo y pon
+   los nombres de las columnas en español.
+4. ¿Qué cambios has hecho? Míralos en el atributo `dr_log` y cuéntalos en una frase, como
+   la escribirías en un trabajo.
+5. Quieres publicar tu tabla. ¿Podrías si los datos originales fueran CC BY 4.0? ¿Y
+   CC BY-ND 4.0? ¿Y CC BY-SA 4.0? Busca las tres en `dr_licences()`.
+
+```{r}
+# 2
+a <- dr_adapt(d, sort = "loans", decreasing = TRUE, columns = c("library", "year", "loans"))
+head(a, 3)
+tail(a, 2)
+# 3
+a <- dr_adapt(a, replace = list(library = c(Sur = "Mirador")),
+              rename = c(library = "biblioteca", year = "anio", loans = "prestamos"))
+table(a$biblioteca)
+# 4
+attr(a, "dr_log")[, c("step", "column", "n", "detail")]
+# 5
+lic <- dr_licences()
+lic[lic$licence_id %in% c("CC-BY-4.0", "CC-BY-ND-4.0", "CC-BY-SA-4.0"),
+    c("licence_id", "attribution", "share_alike", "no_derivatives")]
+```
+
+```{asis, echo = s}
+**Para comentar.** En la 1, cada biblioteca se queda con los préstamos de otra, y nada
+avisa del error: es uno de los más frecuentes y más difíciles de ver después. En la 2, la fila sin dato va al
+final; ponerla la última no significa que sea la menor. En la 4, por ejemplo: «Se han
+seleccionado tres columnas, ordenado las filas por préstamos y actualizado el nombre de una
+biblioteca». En la 5, con CC BY sí, si se cita la fuente y se dice que hay cambios. Con CC BY-ND
+se pueden analizar los datos, pero no publicar una versión modificada. Con CC BY-SA sí, y el
+resultado debe llevar la misma licencia.
+```
+
+# 4. Analizar y dibujar
 
 *60 minutos. Aprenderás a describir datos, elegir un resumen y hacer un gráfico
 que no engañe.*
@@ -161,7 +208,7 @@ sin `id`, 59 filas parecen 59 casos y p es minúscula; con `id` quedan cuatro bi
 consigo misma. La prueba no dice que la causa fuera la pandemia.
 ```
 
-# 4. Buscar conexiones entre conjuntos de datos {#buscar-conexiones-entre-conjuntos}
+# 5. Buscar conexiones entre conjuntos de datos {#buscar-conexiones-entre-conjuntos}
 
 *60 minutos. Aprenderás a descubrir qué une a varios conjuntos de datos, a combinarlos y
 a convertir una conexión en una pregunta de investigación.*
@@ -206,7 +253,7 @@ que se contrate donde ya se presta más, o que los dos dependan del tamaño del 
 Separarlo pide otros datos, como qué pasó antes y después de una contratación.
 ```
 
-# 5. Unir fuentes y vigilar cambios
+# 6. Unir fuentes y vigilar cambios
 
 *45 minutos. Aprenderás a cruzar datos de distintos publicadores y a saber qué
 cambió en una nueva versión.*
@@ -239,7 +286,7 @@ cifra corregida (3208 a 3280): sin la copia original, el cambio pasaría
 desapercibido y el análisis no se podría repetir.
 ```
 
-# 6. Citar y compartir
+# 7. Citar y compartir
 
 *45 minutos. Aprenderás a dejar un trabajo que otra persona pueda comprobar.*
 

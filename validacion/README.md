@@ -93,7 +93,10 @@ equivoca en algún archivo, como uno austriaco cuyo separador no reconoce, y cue
 que un teléfono se deje como texto. Esos errores no se han descontado.
 
 Después se corrigieron esas letras en la versión 1.2.5, que lee bien 134 de los 142. Esa
-cifra ya no es a ciegas: la que vale para comparar es 124. Los archivos, con su dirección, están en
+cifra ya no es a ciegas: la que vale para comparar es 124. De los ocho restantes se han vuelto
+a mirar siete a mano. En cinco el paquete lee lo que hay y quien se equivoca es el programa que comprueba, o el
+archivo trae letras ya estropeadas de origen. Los otros dos tienen los nombres en dos filas: la versión 2.1.0 une los
+de uno, y el otro, con una sola fila de datos, sigue mal. Los archivos, con su dirección, están en
 [files_new.csv](files_new.csv), y los resultados, en [files_new_result.csv](files_new_result.csv) y
 [files_new_result_expert.csv](files_new_result_expert.csv).
 

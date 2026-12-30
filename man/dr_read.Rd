@@ -57,8 +57,8 @@ their labels.
 
 Excel files need the package 'readxl'. Titles and notes above the table are
 skipped: the table starts at the first row that is filled almost to its
-full width. Tables with headers in several rows need to be prepared by
-hand.
+full width. Names written in two rows, such as a year over "men" and "women", are
+joined when there is no doubt; other complex headings need to be prepared by hand.
 
 From GeoJSON, the attributes are read, with the columns \code{longitude} and
 \code{latitude} when the geometries are points.

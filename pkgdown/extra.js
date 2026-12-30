@@ -62,6 +62,19 @@ document.addEventListener("DOMContentLoaded", function () {
         pile(big ? 81 : 12, 30, 96, 14); pile(big ? 119 : 18, 490, 96, 14); rest(i);
       }
     },
+    // The same loans in a table: sorting one column breaks the rows.
+    adapt: function (a) {
+      var v = [2111, 2084, null, 2036, 1032, 1499, 1865, 1905, 1783, 1778], i = 0, rows = [], sorted;
+      v.forEach(function (x, j) { rows.push({ y: 2016 + j, x: x }); });
+      sorted = rows.slice().sort(function (p, q) { return (q.x === null ? -1 : q.x) - (p.x === null ? -1 : p.x); });
+      v.forEach(function (_, j) {
+        var s = (a === undefined ? rows : sorted)[j], wrong = a === 0 && s.y !== rows[j].y, y = 36 + j * 42, n = Math.round((s.x === null ? 1788 : s.x) / 100);
+        write(14, y + 8, a === 1 ? s.y : rows[j].y, "big" + (wrong ? "" : a === undefined ? "" : " yel"));
+        for (var q = 0; q < n; q++, i++) put(i, 118 + q * 29, y, 23, 22, wrong ? "#ff9db0" : YEL, s.x === null);
+        write(118 + n * 29, y + 8, s.x === null ? "?" : t(s.x.toLocaleString("en"), String(s.x)), "big");
+      });
+      rest(i);
+    },
     // 60 rows of loans and 50 of towns: joined by both columns, 60; only by town, 600.
     combine: function (a) {
       var i = 0, x;
@@ -129,6 +142,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var seen = {
     open: function (a) { return t("Bars of the loans of the Sur library, from 2016 to 2025. ", "Barras con los préstamos de la biblioteca Sur, de 2016 a 2025. ") + (a === 0 ? t("2018 is zero and the mean is 1,609.", "2018 vale cero y la media es 1609.") : a === 2 ? t("2018 looks like any other year, with 1,788.", "2018 parece un año más, con 1788.") : t("2018 is hollow.", "2018 está hueco.")); },
     clean: function (a) { return a === undefined ? "12.450, 18.300" : a === 2 ? t("With 18,5 in the column, 12.450 is 12,450. With 3.5, it is 12.45.", "Con 18,5 en la columna, 12.450 es 12450. Con 3.5, es 12,45.") : a === 0 ? t("Two large piles: 12,450 and 18,300.", "Dos montones grandes: 12450 y 18300.") : t("Two small piles: 12.45 and 18.3.", "Dos montones pequeños: 12,45 y 18,3."); },
+    adapt: function (a) { return a === undefined ? t("A table with the loans of the Sur library, one row for each year from 2016 to 2025.", "Una tabla con los préstamos de la biblioteca Sur, una fila por año de 2016 a 2025.") : a === 0 ? t("The loans go from highest to lowest, but the years have not moved: most rows are now wrong.", "Los préstamos van de mayor a menor, pero los años no se han movido: casi todas las filas están mal.") : t("The rows go from the year with most loans, 2016, to the year with fewest, 2020. The year 2018, without data, is last.", "Las filas van del año con más préstamos, 2016, al que menos tiene, 2020. El año 2018, sin dato, va al final."); },
     combine: function (a) { return a === undefined ? t("Two tables: loans, with library, town, year and loans, 60 rows; towns, with town, year and inhabitants, 50 rows.", "Dos tablas: préstamos, con biblioteca, municipio, año y préstamos, 60 filas; municipios, con municipio, año y habitantes, 50 filas.") : a === 0 ? t("A table of 600 rows.", "Una tabla de 600 filas.") : t("A table of 60 rows, each with its inhabitants.", "Una tabla de 60 filas, cada una con sus habitantes."); },
     understand: function () { return t("Bars of the loans of the six libraries by year. They grow from 43,244 in 2016 to 47,119 in 2019, fall to 26,630 in 2020 and reach 55,380 in 2025.", "Barras con los préstamos de las seis bibliotecas por año. Suben de 43.244 en 2016 a 47.119 en 2019, caen a 26.630 en 2020 y llegan a 55.380 en 2025."); },
     cite: function () { return t("A citation with author, year, title and DOI.", "Una cita con autor, año, título y DOI."); }

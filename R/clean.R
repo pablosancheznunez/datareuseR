@@ -134,7 +134,7 @@
 #' Fixes the problems that [dr_check_csv()] reports and records what was
 #' done, so that the cleaning can be explained and repeated: converts the
 #' text to UTF-8, detects the separator, simplifies and completes column
-#' names, skips titles above the table and notes under it, removes empty rows and columns,
+#' names, joins names written in two rows, skips titles above the table and notes under it, removes empty rows and columns,
 #' removes a final row of totals, spaces between thousands and `%` signs,
 #' turns codes for missing data into `NA` in numeric columns, and converts
 #' numbers written with thousands separators or decimal commas.
@@ -210,16 +210,24 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   # Titles and notes above the table: rows much narrower than the others.
   n <- rowSums(as.matrix(tab) != "")
   typical <- stats::median(n[n > 0])
+  group <- above <- NULL
   if (nrow(tab) > 3 && typical > 1 && n[1] < 0.5 * typical) {
     start <- which(utils::head(n, 60) >= 0.8 * typical)[1]
     if (!is.na(start) && start < nrow(tab)) {
-      above <- unlist(lapply(seq_len(start - 1), function(i) paste(tab[i, tab[i, ] != ""], collapse = " ")))
-      note("rows_above", n = start - 1, detail = paste("Skipped above the table:",
-                                                       substr(paste(above, collapse = " | "), 1, 300)))
+      above <- vapply(seq_len(start - 1), function(i) paste(tab[i, tab[i, ] != ""], collapse = " "), "")
+      group <- unlist(tab[start - 1, ], use.names = FALSE)
       tab <- tab[-seq_len(start - 1), , drop = FALSE]
     }
   }
 
+  names1 <- unlist(tab[1, ], use.names = FALSE)
+  tab <- .dr_two_headers(tab, group, note)
+  # A row used for the names has not been skipped.
+  if (!is.null(group) && !identical(names1, unlist(tab[1, ], use.names = FALSE))) above <- utils::head(above, -1)
+  if (length(above)) {
+    note("rows_above", n = length(above), detail = paste("Skipped above the table:",
+                                                         substr(paste(above, collapse = " | "), 1, 300)))
+  }
   blank_lines <- sum(!nzchar(trimws(lines[seq_len(max(which(nzchar(trimws(lines)))))])))
   res <- .dr_clean_table(tab, decimal, na, simple_names, drop_totals, blank_lines, log$all())
   tab <- res$data
@@ -231,6 +239,47 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   }
   out <- structure(list(data = tab, log = log), class = c("dr_clean", "list"))
   if (is.null(file)) out else invisible(out)
+}
+
+# A heading in two rows, such as 2023 over "men" and "women", becomes one. `group`
+# is the row above the names, when it was taken for a title. Only when there is
+# no doubt: names that repeat, or cells without a name that the next row fills.
+.dr_two_headers <- function(tab, group, note) {
+  head <- unlist(tab[1, ], use.names = FALSE)
+  full <- function(x) !is.na(x) & nzchar(x)
+  spread <- function(g) c("", g[full(g)])[cumsum(full(g)) + 1L]
+  join <- function(new, rows) {
+    if (anyDuplicated(tolower(new[full(new)]))) return(tab)
+    i <- which(new != head & full(new))[1]
+    note("header_rows", n = 2L, detail = paste0("The names were in two rows and have been joined, e.g. '", new[i], "'."))
+    tab[1, ] <- as.list(new)
+    if (rows == 2) tab[-2, , drop = FALSE] else tab
+  }
+  if (sum(full(group)) > 1 && all(full(head[full(group)]))) {
+    again <- full(head) & (duplicated(head) | duplicated(head, fromLast = TRUE))
+    # Each group starts over a name that repeats.
+    if (any(again) && sum(full(group) & again) > 1) {
+      return(join(ifelse(again, trimws(paste(spread(group), head)), head), 1))
+    }
+  }
+  # The first of the two rows, if it was taken for a title.
+  if (sum(full(group)) > 1 && full(group[1]) && !full(head[1])) {
+    all <- rbind(as.list(group), tab)
+    two <- .dr_two_headers(all, NULL, note)
+    return(if (nrow(two) < nrow(all)) two else tab)
+  }
+  if (nrow(tab) < 3 || sum(!full(head)) < 2 || !full(head[1])) return(tab)
+  sub <- unlist(tab[2, ], use.names = FALSE)
+  used <- vapply(tab[-1, , drop = FALSE], function(v) any(full(v)), NA)
+  below <- tab[3:min(nrow(tab), 22), full(sub), drop = FALSE]
+  number <- "^[-+]?[0-9][0-9., \u00a0]*%?$"
+  numbers <- vapply(below, function(v) any(full(v)) && mean(grepl(number, v[full(v)])) > 0.8, NA)
+  years <- !full(sub[1]) && all(grepl("^(19|20)[0-9]{2}$", sub[full(sub)])) && anyDuplicated(sub[full(sub)])
+  if (!any(full(sub)) || !all(full(sub[!full(head) & used])) || mean(numbers) < 0.5 ||
+      (any(grepl(number, sub[full(sub)])) && !years)) return(tab)
+  # The name of the first column is not a group.
+  over <- if (full(sub[1])) head else c("", head[-1])
+  join(ifelse(full(sub), trimws(paste(spread(over), sub)), head), 2)
 }
 
 # Clean a table of text whose first row holds the names. `typed` marks the
@@ -274,6 +323,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 # Empty rows, notes under the table and a last row of totals.
 .dr_clean_rows <- function(tab, drop_totals, blank_lines, note) {
   blank <- if (nrow(tab)) rowSums(as.matrix(tab) != "") == 0 else logical(0)
+  gap <- cumsum(blank)[!blank]
   n_blank <- sum(blank) + blank_lines
   if (n_blank) note("empty_rows", n = n_blank, detail = "Removed.")
   tab <- tab[!blank, , drop = FALSE]
@@ -285,8 +335,12 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     tail <- if (last > 0) seq_len(nrow(tab))[-seq_len(last)] else integer(0)
     cell <- vapply(tail, function(i) paste(unlist(tab[i, ]), collapse = ""), character(1))
     is_note <- .dr_is_note(cell)
+    # In a table that starts with years or codes, a line of text is not a row.
+    first <- tab[seq_len(last), 1]
+    if (any(is_note) && all(grepl("^[0-9][0-9./-]*$", first[nzchar(first)]))) is_note <- is_note | !grepl("^[0-9]", cell)
     if (any(is_note)) {
-      out <- tail[which(is_note)[1]:length(tail)]
+      # Or all of them, if an empty row separates them from the table.
+      out <- if (gap[tail[1]] > gap[last]) tail else tail[which(is_note)[1]:length(tail)]
       removed <- substr(paste(cell[match(out, tail)], collapse = " | "), 1, 300)
       note("rows_below", n = length(out), detail = paste("Removed under the table:", removed))
       tab <- tab[-out, , drop = FALSE]

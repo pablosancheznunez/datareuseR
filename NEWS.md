@@ -1,3 +1,13 @@
+# datareuseR 2.1.0
+
+* `dr_read()` and `dr_clean_csv()` join the names of the columns when they are in two rows,
+  such as a year over "men" and "women", in CSV and Excel files. Before, the upper row was
+  lost and the columns were called `men`, `women`, `men_1` and `women_1`. They are joined only
+  when there is no doubt, and the change is written down with the others.
+* Notes under a table that starts with years or codes are taken out also when an empty row or
+  their text shows that they are not part of it.
+* New exercise for the classroom: adapting data and respecting their licence.
+
 # datareuseR 2.0.0
 
 * The package is now only about reusing data. The part to share data of your own, with the

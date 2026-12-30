@@ -127,3 +127,41 @@ test_that("a comma in the title is not taken as the separator", {
                sprintf("%d;%d;17,%d;%d;7,%d", 2000:2009, 100:109, 0:9, 50:59, 0:9), "\"\"", "Source: register")
   expect_equal(ncol(dr_read(f)), 5)
 })
+
+test_that("names in two rows are joined, and only when there is no doubt", {
+  # The upper row holds the groups, and the lower one repeats the names.
+  d <- dr_read(file_of("Bev\u00f6lkerung;;;;", "\"\";2023;;2024;", "Town;Men;Women;Men;Women", "Getafe;1;2;3;4", "Parla;5;6;7;8", "Pinto;9;1;2;3"))
+  expect_equal(names(d), c("town", "x2023_men", "x2023_women", "x2024_men", "x2024_women"))
+  expect_equal(nrow(d), 3)
+  expect_true("header_rows" %in% attr(d, "dr_log")$step)
+  # The names of the first row leave gaps that the second one fills.
+  d <- dr_read(file_of("Town;Loans;;;Users;;", ";books;films;total;adults;children;total", "Getafe;1;2;3;4;5;9", "Parla;5;6;11;8;9;17"))
+  expect_equal(names(d), c("town", "loans_books", "loans_films", "loans_total", "users_adults", "users_children", "users_total"))
+  expect_equal(d$loans_books, c(1, 5))
+  d <- dr_read(file_of("Town;Loans;;Users;", ";2023;2024;2023;2024", "Getafe;10;20;30;40", "Parla;50;60;70;80"))
+  expect_equal(names(d), c("town", "loans_2023", "loans_2024", "users_2023", "users_2024"))
+  # The name of the first column does not go to the next one.
+  d <- dr_read(file_of("Town;;Age;", ";All;0-14;15-64", "Getafe;9;4;5", "Parla;8;3;5"))
+  expect_equal(names(d), c("town", "all", "age_0_14", "age_15_64"))
+  # Columns without a name, repeated names and rows of text are left as they are.
+  d <- dr_read(file_of("town;n;;", "Getafe;1;a;b", "Parla;2;c;d", "Pinto;3;e;f"))
+  expect_equal(nrow(d), 3)
+  d <- dr_read(file_of("town;n;n;m", "Getafe;1;2;3", "Parla;2;3;4"))
+  expect_equal(names(d), c("town", "n", "n_1", "m"))
+  d <- dr_read(file_of("town;loans;;", ";;;", "Getafe;a;b;c", "Parla;d;e;f"))
+  expect_equal(nrow(d), 2)
+  # Notes after an empty row go out, also the first one.
+  d <- dr_read(file_of("year;a;b", "2020;1;2", "2021;3;4", "\"\"", "Statistics of the town;;", "Source: Town hall;;"))
+  expect_equal(d$year, 2020:2021)
+})
+
+test_that("names in two rows of an Excel sheet are joined", {
+  skip_if_not_installed("readxl")
+  f <- tempfile(fileext = ".xlsx")
+  x <- data.frame(Town = c(NA, "Getafe", "Parla"), Loans = c("books", "1", "5"), b = c("films", "2", "6"), c = c("total", "3", "11"))
+  names(x)[3:4] <- c(" ", "  ")
+  dr_export(x, f)
+  d <- dr_read(f)
+  expect_equal(names(d), c("town", "loans_books", "loans_films", "loans_total"))
+  expect_equal(nrow(d), 2)
+})
