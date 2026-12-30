@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var out = pending(), say = $("c-say"), b = document.createElement("strong");
     say.textContent = "";
     say.className = "v-verdict" + (out.length ? "" : " yes");
-    b.textContent = out.length ? t("Still pending", "Queda pendiente") : t("The assessment is complete", "La valoración está completa");
+    b.textContent = out.length ? t("Still pending", "Queda pendiente") : t("The assessment is complete", "La verificación está completa");
     say.appendChild(b);
     var box = document.createElement(out.length ? "ul" : "p");
     if (out.length) out.forEach(function (s) { box.appendChild(document.createElement("li")).textContent = s; });
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
     label(t("What is to be found out", "Qué se quiere averiguar"), val("c-question"));
     var uses = all("[id^=c-u-]").filter(function (b) { return blank || b.checked; }).map(function (b) { return own(b.parentNode, "span"); }), doing = t("What is going to be done with them", "Qué se va a hacer con ellos");
     if (blank) { text(doing, 9, true, grey); y -= 3; boxes(uses); y -= 4; } else label(doing, uses.join("; "));
-    if (blank || val("c-by")) label(t("Assessed by", "Quién los valora"), val("c-by"));
+    if (blank || val("c-by")) label(t("Assessed by", "Quién hace la verificación"), val("c-by"));
     label(t("Date", "Fecha"), blank ? "" : new Date().toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" }));
     points.forEach(function (li, i) {
       var k = li.dataset.k, says = chosen("c-j-" + k);

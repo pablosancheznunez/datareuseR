@@ -66,10 +66,10 @@ You can do all of it in the application, without code, or in R.
 
 ## In more detail
 
-**Any dataset.** Files on your computer (CSV, Excel, ODS, JSON, GeoJSON, SPSS, Stata, SAS,
-Parquet, ZIP), or a link or persistent identifier (DOI, Handle, ARK, URN, PURL) of any
-repository, a public Google Sheet, a file on GitHub or any website. If a repository does not give
-its files to programs, download the file yourself: with its DOI, the citation is kept.
+**From a file or a link.** Files on your computer (CSV, Excel, ODS, JSON, GeoJSON, SPSS, Stata, SAS,
+Parquet, ZIP, and the tables of Word documents), the address of a file, a public Google Sheet, or a
+persistent identifier (DOI, Handle, ARK, URN, PURL). Some websites and repositories do not give
+their files to programs. Then download the file yourself and open it: with its DOI, the citation is kept.
 
 **Look for connections.** Which columns go together, and what two, three or more
 datasets have in common, even if one says `LEGANES` and the other `Leganés`. Then combine
@@ -145,7 +145,7 @@ browseURL(r$files[["report"]])
 
 | Step | Functions |
 |---|---|
-| Open | `dr_read()`: files of many formats, cleaned; `dr_tables()`: the tables inside a document; `dr_locate()` and `dr_reuse()`: any dataset, by its address or persistent identifier; `dr_download()`, `dr_source()`; `dr_verify()`: data that changed after the download |
+| Open | `dr_read()`: files of many formats, cleaned; `dr_tables()`: the tables inside a document; `dr_locate()` and `dr_reuse()`: a dataset by its address or persistent identifier, if its website lets programs download it; `dr_download()`, `dr_source()`; `dr_verify()`: data that changed after the download |
 | Assess | `dr_assess()`: whether the data are suitable for a purpose, with evidence, questions and a reasoned decision |
 | Adapt | `dr_adapt()`: correct values, sort, keep some columns and rename them, with a log of every change |
 | Prepare | `dr_check_csv()` and `dr_clean_csv()`: find and fix problems, with a log of every change; `dr_openrefine()` and `dr_from_openrefine()`: clean in OpenRefine and bring back the data and the changes |

@@ -26,8 +26,9 @@ dr_app("es")
 ```
 
 Se abre una aplicación en el navegador. Abre un archivo tuyo, pega un enlace o un DOI,
-o empieza con los datos de ejemplo. Arriba están siempre los cuatro pasos: Revisar, Preparar,
-Explorar y Llevar. En «Resumen», pulsa el nombre de una columna para ver su gráfico. En «Combinar»
+o empieza con los datos de ejemplo. Si una web no deja que la aplicación
+descargue sus archivos, descárgalos tú y ábrelos desde tu ordenador. Arriba están siempre los cuatro pasos: Revisar, Preparar,
+Explorar y Guardar. En «Resumen», pulsa el nombre de una columna para ver su gráfico. En «Combinar»
 puedes traer todos los conjuntos de datos que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
 Cada gráfico o tabla se puede añadir a un informe, que se guarda para Word con tus
 comentarios. En «Cita y código» está el código de R que repite lo que has hecho, útil
@@ -84,7 +85,7 @@ a <- dr_assess(prestamos, "¿Se recuperaron los préstamos después de 2020?", u
 a[a$state != "ask", c("name", "evidence")]
 ```
 
-Con tus respuestas, la decisión y sus razones, `file = "valoracion.docx"` escribe el documento
+Con tus respuestas, la decisión y sus razones, `file = "verificacion.docx"` escribe el documento
 para entregarlo o adjuntarlo a un estudio.
 
 ## 2. Limpiar

@@ -2,38 +2,38 @@
 .dr_assess_words <- function(lang) {
   en <- list(
     licence = c("Permission", "Does the licence allow what you want to do? Quote the sentence that says so.",
-                "The licence, the legal notice of the website and the conditions of each file, which may differ."),
-    origin = c("Origin and method", "Who collected the data, for what purpose and how? What does that leave out?",
-               "The methodology of the publisher. A register counts what is registered, not everything that happens."),
-    meaning = c("Meaning", "Do these columns measure what your question asks, or only something close to it?",
-                "The data dictionary: unit, definition and codes. Loans are not readings, and complaints are not problems."),
-    coverage = c("Who and what is missing", "Which people, places or periods are not there, and how could that change your conclusion?",
-                 "The population described by the publisher, compared with the one of your question."),
-    quality = c("Errors and gaps", "Which errors affect your question, and what will you do with them?",
-                "Totals published elsewhere, impossible values and notes of the publisher about revisions."),
-    comparable = c("Comparability", "Were things counted in the same way in every year, place or group that you compare?",
-                   "Changes of definition, of boundaries, of form or of coverage."),
-    people = c("People", "Could someone be recognised or harmed by your use, even without names?",
-               "Small groups, rare combinations and other data that could be crossed with these."),
-    trace = c("Traceability", "Could another person obtain this same version and repeat what you have done?",
-              "DOI, version, date of download, original file and list of changes."))
+                "The licence, the legal notice of the website and the conditions of the file. Sometimes they do not agree."),
+    origin = c("Origin and method", "Who collected the data, for what purpose and how? Which cases are left out by collecting them in that way?",
+               "The methodology published by the source. For example, crime statistics count only the crimes that somebody reports."),
+    meaning = c("Meaning", "Do the columns measure what you ask, or only something similar?",
+                "The data dictionary, which explains each column, its unit and its codes. For example, a book that is borrowed is not always read."),
+    coverage = c("What is missing", "Are there people, places or years missing? Could that change your conclusion?",
+                 "Whom the data include, according to the source, and whom your question is about."),
+    quality = c("Errors and gaps", "Are there errors or empty cells that affect your question? What will you do with them?",
+                "Impossible values, totals that differ from the published ones and notices of the source about corrections."),
+    comparable = c("Comparability", "Was it measured in the same way in all the years, places or groups that you compare?",
+                   "Changes in the definitions, in the forms, in the boundaries of the towns or in who is included."),
+    people = c("People", "Could someone be recognised or harmed, even without names?",
+               "Very small groups, unusual combinations, such as age and village, and other data that can be crossed with these."),
+    trace = c("Traceability", "Could another person get these same data and repeat your work?",
+              "The DOI, the version, the date of download, the original file and the list of your changes."))
   es <- list(
-    licence = c("Permiso", "\u00bfLa licencia permite lo que quieres hacer? Copia la frase que lo dice.",
-                "La licencia, el aviso legal de la web y las condiciones de cada archivo, que pueden ser distintas."),
-    origin = c("Origen y m\u00e9todo", "\u00bfQui\u00e9n recogi\u00f3 los datos, para qu\u00e9 y c\u00f3mo? \u00bfQu\u00e9 deja fuera eso?",
-               "La metodolog\u00eda de quien los publica. Un registro cuenta lo que se registra, no todo lo que ocurre."),
-    meaning = c("Significado", "\u00bfEstas columnas miden lo que pregunta tu estudio, o solo algo parecido?",
-                "El diccionario de datos: unidad, definici\u00f3n y c\u00f3digos. Los pr\u00e9stamos no son lecturas, ni las quejas son problemas."),
-    coverage = c("Qui\u00e9n y qu\u00e9 falta", "\u00bfQu\u00e9 personas, lugares o periodos no est\u00e1n, y c\u00f3mo podr\u00eda cambiar eso tu conclusi\u00f3n?",
-                 "La poblaci\u00f3n que describe quien los publica, comparada con la de tu pregunta."),
-    quality = c("Errores y huecos", "\u00bfQu\u00e9 errores afectan a tu pregunta y qu\u00e9 vas a hacer con ellos?",
-                "Totales publicados en otro sitio, valores imposibles y notas de quien los publica sobre revisiones."),
-    comparable = c("Comparabilidad", "\u00bfSe cont\u00f3 igual en todos los a\u00f1os, lugares o grupos que comparas?",
-                   "Cambios de definici\u00f3n, de l\u00edmites, de formulario o de cobertura."),
-    people = c("Personas", "\u00bfSe podr\u00eda reconocer o perjudicar a alguien con tu uso, aunque no haya nombres?",
-               "Grupos peque\u00f1os, combinaciones raras y otros datos que se podr\u00edan cruzar con estos."),
-    trace = c("Trazabilidad", "\u00bfOtra persona podr\u00eda obtener esta misma versi\u00f3n y repetir lo que has hecho?",
-              "DOI, versi\u00f3n, fecha de descarga, archivo original y lista de cambios."))
+    licence = c("Permiso", "\u00bfLa licencia te permite hacer lo que quieres? Copia la frase que lo dice.",
+                "La licencia, el aviso legal de la p\u00e1gina y las condiciones del archivo. A veces no coinciden."),
+    origin = c("Origen y m\u00e9todo", "\u00bfQui\u00e9n recogi\u00f3 los datos, para qu\u00e9 y de qu\u00e9 manera? \u00bfQu\u00e9 casos se quedan fuera al recogerlos as\u00ed?",
+               "La metodolog\u00eda que publica la fuente. Por ejemplo, un registro de denuncias solo cuenta lo que alguien denuncia."),
+    meaning = c("Significado", "\u00bfLas columnas miden lo que preguntas, o solo algo parecido?",
+                "El diccionario de datos, que explica cada columna, su unidad y sus c\u00f3digos. Por ejemplo, un libro prestado no siempre es un libro le\u00eddo."),
+    coverage = c("Qu\u00e9 falta", "\u00bfFaltan personas, lugares o a\u00f1os? \u00bfPodr\u00eda eso cambiar tu conclusi\u00f3n?",
+                 "A qui\u00e9n incluyen los datos, seg\u00fan la fuente, y a qui\u00e9n se refiere tu pregunta."),
+    quality = c("Errores y huecos", "\u00bfHay errores o casillas vac\u00edas que afecten a tu pregunta? \u00bfQu\u00e9 vas a hacer con ellos?",
+                "Valores imposibles, totales que no coinciden con los publicados y avisos de la fuente sobre correcciones."),
+    comparable = c("Comparabilidad", "\u00bfSe midi\u00f3 igual en todos los a\u00f1os, lugares o grupos que comparas?",
+                   "Cambios en las definiciones, en los formularios, en los l\u00edmites de los municipios o en qui\u00e9n se incluye."),
+    people = c("Personas", "\u00bfSe podr\u00eda reconocer o perjudicar a alguien, aunque no haya nombres?",
+               "Grupos muy peque\u00f1os, combinaciones poco frecuentes, como edad y pueblo, y otros datos que se puedan cruzar con estos."),
+    trace = c("Trazabilidad", "\u00bfPodr\u00eda otra persona conseguir estos mismos datos y repetir tu trabajo?",
+              "El DOI, la versi\u00f3n, la fecha de descarga, el archivo original y la lista de tus cambios."))
   if (lang == "es") es else en
 }
 
@@ -279,7 +279,7 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
   jumps <- utils::head(jumps[order(-vapply(jumps, function(z) z$size, 1))], 3)
   for (z in jumps) say("comparable", sprintf(if (z$share > 0) L("The mean of %s rises %s between %s and %s.", "La media de %s sube un %s entre %s y %s.") else
     L("The mean of %s falls %s between %s and %s.", "La media de %s baja un %s entre %s y %s."), z$column, pct(abs(z$share)), z$from, z$to), "look")
-  if (length(jumps)) say("comparable", L("Something happened, or it was counted in another way: find out which.", "O pas\u00f3 algo, o se cont\u00f3 de otra forma: averigua cu\u00e1l de las dos.")) else
+  if (length(jumps)) say("comparable", L("Perhaps something happened, or perhaps it was measured in another way. Find out which.", "Puede que ocurriera algo o que se midiera de otra forma. Averigua cu\u00e1l de las dos cosas fue.")) else
     say("comparable", if (length(time)) L("No sudden jump was found between periods.", "No se ha encontrado ning\u00fan salto brusco entre periodos.") else
       L("There are no dates or years to look for jumps.", "No hay fechas ni a\u00f1os en los que buscar saltos."))
 
@@ -324,7 +324,7 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
   L <- function(en, es) if (lang == "es") es else en
   space <- "................................................................"
   or <- function(v) if (length(v) && nzchar(v)) v else space
-  x <- stats::setNames(list(character(0)), L("Assessment of data for reuse", "Valoraci\u00f3n de unos datos para reutilizarlos"))
+  x <- stats::setNames(list(character(0)), L("Assessment of data for reuse", "Verificaci\u00f3n de unos datos para reutilizarlos"))
   put <- function(title, v) x <<- c(x, stats::setNames(list(v), title))
   put(L("Data, question and use", "Datos, pregunta y uso"), c(paste0(L("Data: ", "Datos: "), or(attr(a, "source"))),
     paste0(L("Question: ", "Pregunta: "), or(attr(a, "question"))),

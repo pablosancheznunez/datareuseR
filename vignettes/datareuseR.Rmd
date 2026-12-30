@@ -21,7 +21,7 @@ library(datareuseR)
 
 ## 1. Open
 
-A file of yours, or any dataset on the web, by its address or persistent
+A file of yours, or a dataset on the web, by its address or persistent
 identifier (DOI, Handle, ARK, URN or PURL):
 
 ```{r, eval = FALSE}

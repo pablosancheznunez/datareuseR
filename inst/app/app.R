@@ -263,7 +263,7 @@ server <- function(input, output, session) {
       div(class = "ways",
         div(class = "way", h2(w("way_link")), p(w("way_link_h")),
           div(class = "ask", div(class = "fill", textInput("q", sr(w("link")), isolate(input$q),
-                                                           placeholder = "10.5281/zenodo...")),
+                                                           placeholder = "10.5281/zenodo..., https://...")),
                                                            actionButton("go", w("use"), class = "btn-key"))),
         div(class = "way", h2(w("way_file")), p(w("own_h")),
           div(class = "drop", fileInput("own", NULL, buttonLabel = w("browse"), placeholder = w("drop"), accept = opens)))),
@@ -276,7 +276,10 @@ server <- function(input, output, session) {
                    target = "_blank", rel = "noopener", w("guide")),
             tags$a(href = paste0(site, "clase/"), target = "_blank", rel = "noopener", w("practise")))),
       h2(class = "does-t", w("does")), tags$dl(class = "does", lapply(names(menu), function(g) div(tags$dt(w(g)), tags$dd(w(paste0(g, "_does")))))),
-      p(class = "doesnt", tags$b(w("doesnt")), " ", w("doesnt_h"))))
+      h2(class = "does-t", w("doesnt")), tags$dl(class = "does", {
+        z <- matrix(strsplit(w("doesnt_h"), "|", fixed = TRUE)[[1]], 2)
+        lapply(seq_len(ncol(z)), function(i) div(tags$dt(z[1, i]), tags$dd(z[2, i])))
+      })))
   observeEvent(input$go, {
     q <- if (is.null(input$q)) "" else trimws(input$q)
     st$found <- NULL
@@ -517,7 +520,7 @@ server <- function(input, output, session) {
       uiOutput("error2"),
       div(class = "pane", h3(w(if (length(st$sets)) "one_more" else "bring")), p(w("second_h")), div(class = "ways two",
           div(div(class = "bar", div(class = "fill", textInput("link2", w("way_link"), "",
-            placeholder = "10.5281/zenodo...")), actionButton("link2_go", w("use")))),
+            placeholder = "10.5281/zenodo..., https://...")), actionButton("link2_go", w("use")))),
           div(fileInput("own2", w("way_files"), multiple = TRUE, buttonLabel = w("browse_n"), placeholder = w("drop"),
                         accept = opens))),
         if (isTRUE(st$sample) && length(samples)) div(class = "acts", tags$span(w("sample2_h")),
@@ -1027,7 +1030,7 @@ server <- function(input, output, session) {
               fixed = TRUE)) return("No se ha podido abrir la hoja de Google. Tiene que estar compartida con \u00abCualquier persona con el enlace\u00bb.")
     m <- gsub(": [^ ]*[/\\\\][^ /\\\\]*[/\\\\][^\n]*$", ".",
               sub("^(No file of the dataset could be read):\n(.*?): .*$", "\\1: \\2", m), perl = TRUE)
-    if (lang() != "es") return(m)
+    if (lang() != "es") return(sub("^Could not open ([^ ]+): .*$", "The application could not open \\1. Check that the link is right. If it is, go to that page, download the file and open it from your computer.", m))
     for (k in names(errors_es)) if (startsWith(m, k)) m <- paste0(errors_es[[k]],
       if (grepl(":$", errors_es[[k]])) substring(m, nchar(k) + 1))
     m <- sub("^Column '(.*)' is not numeric[.]$", "La columna \u00ab\\1\u00bb no tiene n\u00fameros.", m)
@@ -1050,12 +1053,12 @@ server <- function(input, output, session) {
     m <- sub("^There is nothing to draw[.]$", "No hay valores que dibujar.", m)
     m <- sub("^`y` must be a numeric column[.]$", "El eje vertical necesita una columna con n\u00fameros.", m)
     m <- sub("^No data file was found at (.*)[.] Download it from that page and open it with dr_read\\(\\)[.]$",
-             "No se ha encontrado ning\u00fan archivo de datos en \\1. Desc\u00e1rgalo en esa p\u00e1gina y \u00e1brelo aqu\u00ed.", m)
+             "No se ha encontrado ning\u00fan archivo de datos en \\1. Desc\u00e1rgalo en esa p\u00e1gina y \u00e1brelo desde tu ordenador.", m)
     m <- sub("^This is not a DOI: ", "Esto no es un DOI: ", m)
     m <- sub("^This DOI does not exist: (.*)[.] Check that it is complete[.]$",
              "Este DOI no existe: \\1. Comprueba que est\u00e1 completo.", m)
     m <- sub("^Could not open ([^ ]+): .*$",
-             "No se ha podido abrir \\1. Comprueba el enlace, o descarga el archivo y \u00e1brelo aqu\u00ed.", m)
+             "La aplicaci\u00f3n no ha podido abrir \\1. Comprueba que el enlace est\u00e1 bien. Si lo est\u00e1, entra en esa p\u00e1gina, descarga el archivo y \u00e1brelo desde tu ordenador.", m)
     m <- sub("^On this computer, SVG files need the package svglite: (.*)[.] PNG and PDF work without it[.]$",
              "En este ordenador, los archivos SVG necesitan el paquete svglite: \\1. PNG y PDF funcionan sin \u00e9l.",
              m)
