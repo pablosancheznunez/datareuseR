@@ -165,3 +165,35 @@ test_that("names in two rows of an Excel sheet are joined", {
   expect_equal(names(d), c("town", "loans_books", "loans_films", "loans_total"))
   expect_equal(nrow(d), 2)
 })
+
+test_that("JSON with the name of a CSV file is read as JSON", {
+  d <- dr_read(file_of("[{\"town\":\"Getafe\",\"n\":1},", "{\"town\":\"Parla\",\"n\":2}]"))
+  expect_equal(d$n, 1:2)
+  expect_match(attr(d, "dr_log")$detail, "The file is JSON")
+  d <- dr_read(file_of(paste0("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"town\":\"Getafe\"},",
+                              "\"geometry\":{\"type\":\"Point\",\"coordinates\":[-3.7,40.3]}}]}")))
+  expect_equal(names(d), c("town", "longitude", "latitude"))
+  d <- dr_read(file_of("{\"town\":\"Getafe\",\"n\":1}", "{\"town\":\"Parla\",\"n\":2}"))
+  expect_equal(d$town, c("Getafe", "Parla"))
+  # A table whose names have brackets is still a table.
+  expect_equal(dr_read(file_of("[a];b", "1;2"))$b, 2)
+})
+
+test_that("a file with too many columns stops at once, and a wide one is read", {
+  expect_error(dr_read(file_of(strrep("a,", 17000), strrep("1,", 17000))), "does not look like a table")
+  d <- dr_read(file_of(paste0("v", 1:1500, collapse = ";"), paste(rep("1,5", 1500), collapse = ";")))
+  expect_equal(dim(d), c(1L, 1500L))
+  expect_true(all(unlist(d) == 1.5))
+})
+
+test_that("numbers are written with the digits that they need", {
+  x <- c(0, -0, 1, -1234567, 0.1 + 0.2, 1 / 3, 1e5, 1e14, 123456789012345, 1e15, 1e20, 1.5e-7, 1e-4, 99999.5, -2.25, NA)
+  expect_equal(.dr_digits(x)[1:15], vapply(x[1:15] + 0, format, "", digits = 15, scientific = FALSE))
+})
+
+test_that("spaces and codes for missing data are found as before", {
+  v <- c(" a", "b\t", "c", "", " ", "a b", "\u00e1 ", "x\n")
+  expect_equal(.dr_trim(v), trimws(v))
+  expect_equal(.dr_coded(c("N.D.", "nd", "5", "", "x", "9A"), c("n.d.", "ND")), c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE))
+  expect_equal(.dr_coded(c("999", "9a", "5"), c("999", "9A")), c(TRUE, TRUE, FALSE))
+})

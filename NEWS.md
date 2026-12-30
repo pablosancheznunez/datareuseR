@@ -1,3 +1,12 @@
+# datareuseR 2.1.1
+
+* `dr_read()` takes about half the time with a CSV file of 50,000 rows, and writing a CSV file,
+  about a fifth. The data are read as before.
+* JSON, GeoJSON and JSON Lines files with the name of a CSV file, as some portals serve them,
+  are read as what they are. Before, they became a table with thousands of columns, and reading
+  them could take minutes.
+* A file that would have more than 16,384 columns, the maximum of Excel, stops with a message.
+
 # datareuseR 2.1.0
 
 * `dr_read()` and `dr_clean_csv()` join the names of the columns when they are in two rows,

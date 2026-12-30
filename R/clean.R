@@ -33,8 +33,8 @@
   # Some repositories, such as PANGAEA, write a description between marks first.
   if (grepl("^[[:space:]]*/[*]", txt)) txt <- sub("(?s)^\\s*/\\*.*?\\*/[ \\t]*\\r?\\n", "", txt, perl = TRUE)
   # Excel writes "sep=;" above the table to say its separator.
-  txt <- sub("^sep=[^\r\n]\r?\n", "", txt, ignore.case = TRUE)
-  if (!nzchar(trimws(txt))) stop("The file has no content: ", path, call. = FALSE)
+  if (grepl("^sep=", substr(txt, 1, 4), ignore.case = TRUE)) txt <- sub("^sep=[^\r\n]\r?\n", "", txt, ignore.case = TRUE)
+  if (!.dr_not_blank(txt)) stop("The file has no content: ", path, call. = FALSE)
   list(text = txt, utf8 = utf8, bom = bom, from = from)
 }
 
@@ -46,7 +46,24 @@
   whole <- sprintf("(?<![^%s\r\n])[ ]*+\"(?:[^\"]++|\"\")*+\"[ ]*+(?=[%s\r\n]|\\z)(*SKIP)(*FAIL)|\"", sep, sep)
   gsub(whole, "\001", txt, perl = TRUE)
 }
-.dr_show_quotes <- function(v) gsub("\001", "\"", v, fixed = TRUE)
+.dr_show_quotes <- function(v) if (any(grepl("\001", v, fixed = TRUE))) gsub("\001", "\"", v, fixed = TRUE) else v
+
+# trimws(), but only where there is something to remove: most cells have nothing.
+.dr_trim <- function(v) {
+  i <- which(grepl("^[ \t\r\n]|[ \t\r\n]\\z", v, perl = TRUE))
+  if (length(i)) v[i] <- trimws(v[i])
+  v
+}
+.dr_not_blank <- function(v) grepl("[^ \t\r\n]", v, perl = TRUE)
+
+# Which values are codes for missing data, ignoring case?
+.dr_coded <- function(v, na) {
+  na <- tolower(na)
+  out <- v %in% na
+  i <- if (any(grepl("^[0-9]", na))) which(!out) else which(!out & !grepl("^[0-9]", v, perl = TRUE))
+  out[i] <- tolower(v[i]) %in% na
+  out
+}
 
 # `line` may be several. The first one decides, unless it is a title: then,
 # the separator that appears as many times in most lines. The comma goes
@@ -117,9 +134,9 @@
 # proves it, "either" when no value has a mark, "ambiguous" when values
 # such as "1.234" can be read both ways, "mixed" when they contradict.
 .dr_decimal_mark <- function(v) {
-  if (!any(grepl("[.,]", v))) return("either")
-  eu <- all(grepl(.dr_eu, v)) && !any(grepl("^-?0[0-9]*\\.", v))
-  en <- all(grepl(.dr_en, v)) && !any(grepl("^-?0[0-9]*,", v))
+  if (!any(grepl("[.,]", v, perl = TRUE))) return("either")
+  eu <- all(grepl(.dr_eu, v, perl = TRUE)) && !any(grepl("^-?0[0-9]*\\.", v, perl = TRUE))
+  en <- all(grepl(.dr_en, v, perl = TRUE)) && !any(grepl("^-?0[0-9]*,", v, perl = TRUE))
   if (eu && en) "ambiguous" else if (eu) "," else if (en) "." else "mixed"
 }
 
@@ -183,18 +200,24 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   note <- log$note
   if (!src$utf8) note("encoding", detail = sprintf("Converted from %s to UTF-8.", src$from))
   if (src$bom) note("byte_order_mark", detail = "Removed.")
-  lines <- strsplit(src$text, "\r?\n")[[1]]
-  sep <- .dr_csv_sep(utils::head(lines[nzchar(trimws(lines))], 50))
+  lines <- strsplit(gsub("\r\n", "\n", src$text, fixed = TRUE), "\n", fixed = TRUE)[[1]]
+  written <- .dr_not_blank(lines)
+  sep <- .dr_csv_sep(utils::head(lines[written], 50))
   if (sep != ",") note("separator", detail = sprintf("'%s' read as separator.", if (sep == "\t") "\\t" else sep))
   text <- .dr_hide_quotes(src$text, sep)
   con <- textConnection(text, encoding = "UTF-8")
   on.exit(close(con), add = TRUE)
   nf <- utils::count.fields(con, sep = sep, quote = "\"", comment.char = "")
   width <- max(nf, na.rm = TRUE)
+  # The maximum of Excel: with more, R takes minutes and the file is hardly ever a table.
+  if (width > 16384) {
+    stop("This file would have ", width, " columns, so it does not look like a table. It may be cut or have another format.",
+         call. = FALSE)
+  }
   tab <- utils::read.table(text = text, sep = sep, quote = "\"", colClasses = "character", header = FALSE,
                            fill = TRUE, comment.char = "", strip.white = TRUE, na.strings = character(),
                            col.names = paste0("V", seq_len(width)), encoding = "UTF-8")
-  tab[] <- lapply(tab, function(v) { v <- .dr_show_quotes(enc2utf8(trimws(v))); v[is.na(v)] <- ""; v })
+  tab[] <- lapply(tab, function(v) { v <- .dr_show_quotes(.dr_trim(enc2utf8(v))); v[is.na(v)] <- ""; v })
 
   nf <- nf[!is.na(nf)]
   extra <- .dr_two_columns(tab, if (length(nf) == nrow(tab)) nf == 1 else rep(FALSE, nrow(tab)))
@@ -228,7 +251,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     note("rows_above", n = length(above), detail = paste("Skipped above the table:",
                                                          substr(paste(above, collapse = " | "), 1, 300)))
   }
-  blank_lines <- sum(!nzchar(trimws(lines[seq_len(max(which(nzchar(trimws(lines)))))])))
+  blank_lines <- sum(!written[seq_len(max(which(written)))])
   res <- .dr_clean_table(tab, decimal, na, simple_names, drop_totals, blank_lines, log$all())
   tab <- res$data
   log <- res$log
@@ -286,13 +309,20 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 # columns that are already numbers or dates written as text by this package.
 # Collects the changes: `note()` adds one and `all()` returns them.
 .dr_log <- function(steps = list()) {
+  force(steps)
   e <- new.env(parent = emptyenv())
-  e$steps <- steps
+  e$steps <- list()
   note <- function(step, column = NA_character_, n = NA_integer_, detail = "") {
-    e$steps[[length(e$steps) + 1L]] <- data.frame(step = step, column = column, n = as.integer(n),
-                                                  detail = detail, stringsAsFactors = FALSE)
+    e$steps[[length(e$steps) + 1L]] <- list(step, column, as.integer(n), detail)
   }
-  list(note = note, all = function() e$steps)
+  # One table for all of them: a table for each one is very slow with many columns.
+  all <- function() {
+    if (!length(e$steps)) return(steps)
+    get <- function(i, type) vapply(e$steps, `[[`, type, i)
+    c(steps, list(data.frame(step = get(1, ""), column = get(2, ""), n = get(3, 1L), detail = get(4, ""),
+                             stringsAsFactors = FALSE)))
+  }
+  list(note = note, all = all)
 }
 
 .dr_clean_table <- function(tab, decimal, na, simple_names, drop_totals, blank_lines, log, typed = FALSE) {
@@ -307,11 +337,14 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   names(tab) <- make.unique(new, sep = "_")
   tab <- .dr_clean_rows(tab, drop_totals, blank_lines, note)
   s <- .dr_clean_columns(tab, old, typed, note)
+  # In a list, because changing one column of a data frame copies the others.
+  cols <- as.list(s$tab)
   for (j in which(!s$typed)) {
-    v <- .dr_clean_figures(s$tab[[j]], names(s$tab)[j], na, note)
-    s$tab[[j]] <- v$x
+    v <- .dr_clean_figures(cols[[j]], names(cols)[j], na, note)
+    cols[[j]] <- v$x
     s$typed[j] <- v$typed
   }
+  s$tab[] <- cols
   tab <- .dr_clean_numbers(s$tab, s$typed, decimal, na, note)
   rownames(tab) <- NULL
   steps <- log$all()
@@ -376,7 +409,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 .dr_scientific <- function(x) {
   for (mark in c(".", ",")) {
     form <- sprintf("^-?[0-9]+([%s][0-9]+)?([eE][-+]?[0-9]{1,3})?$", mark)
-    if (all(grepl(form, x)) && any(grepl(sprintf("[eE][-+]|[%s][0-9]+[eE]", mark), x)) && !any(grepl("^-?0[0-9]", x))) {
+    if (all(grepl(form, x, perl = TRUE)) && any(grepl(sprintf("[eE][-+]|[%s][0-9]+[eE]", mark), x)) && !any(grepl("^-?0[0-9]", x))) {
       return(sub(mark, ".", x, fixed = TRUE))
     }
   }
@@ -386,8 +419,8 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
 # Spaces between thousands, and one unit repeated in all the values.
 .dr_clean_figures <- function(v, name, na, note) {
   as_is <- list(x = v, typed = FALSE)
-  ok <- v != "" & !tolower(v) %in% tolower(na)
-  minus <- ok & grepl("^\u2212[0-9]", v)
+  ok <- v != "" & !.dr_coded(v, na)
+  minus <- ok & grepl("^\u2212[0-9]", v, perl = TRUE)
   if (any(minus) && all(grepl("^[-\u2212]?[0-9][0-9., \u00a0\u202f]*[%\u20ac]?$", v[ok]))) {
     note("number_format", name, sum(minus), sprintf("Minus sign written with another character, e.g. '%s'.", v[minus][1]))
     v[minus] <- sub("^\u2212", "-", v[minus])
@@ -411,14 +444,13 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   unit <- c("%", "\u20ac")
   unit <- unit[vapply(unit, function(u) all(endsWith(x, u)), logical(1))]
   if (length(unit)) x <- trimws(substr(x, 1, nchar(x) - 1), whitespace = "[ \u00a0\u202f]")
-  gap <- grepl("^-?[0-9]{1,3}([ \u00a0\u202f][0-9]{3})+([.,][0-9]+)?$", x)
-  digits <- nchar(gsub("[^0-9]", "", x))
+  gap <- grepl("^-?[0-9]{1,3}([ \u00a0\u202f][0-9]{3})+([.,][0-9]+)?$", x, perl = TRUE)
   # Telephone numbers have the same shape, but always the same length.
   phone <- grepl("tel|phone|fax|movil|mobil", name) ||
-    (all(gap) && length(x) > 1 && all(digits == digits[1]) && digits[1] >= 9)
+    (all(gap) && length(x) > 1 && { digits <- nchar(gsub("[^0-9]", "", x)); all(digits == digits[1]) && digits[1] >= 9 })
   if (any(gap) && !phone) x[gap] <- gsub("[ \u00a0\u202f]", "", x[gap]) else gap[] <- FALSE
   if (!length(unit) && !any(gap)) return(as_is)
-  if (!all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) return(as_is)
+  if (!all(grepl("^-?[0-9]+([.,][0-9]+)*$", x, perl = TRUE))) return(as_is)
   if (length(unit)) note("unit", name, length(x), sprintf("'%s' removed from the values.", unit))
   typed <- FALSE
   if (any(gap)) {
@@ -438,23 +470,25 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   num <- lapply(seq_along(tab), function(j) {
     if (typed[j]) return(NULL)
     v <- tab[[j]]
-    miss <- v == "" | tolower(v) %in% tolower(na)
+    miss <- v == "" | .dr_coded(v, na)
     x <- v[!miss]
-    if (!length(x) || !all(grepl("^-?[0-9]+([.,][0-9]+)*$", x))) return(NULL)
+    if (!length(x) || !all(grepl("^-?[0-9]+([.,][0-9]+)*$", x, perl = TRUE))) return(NULL)
     list(miss = miss, mark = .dr_decimal_mark(x),
-         code = any(grepl("^-?0[0-9]", x)) || any(grepl("^-?[0-9]{16,}$", x)))
+         code = any(grepl("^-?0[0-9]|^-?[0-9]{16,}$", x, perl = TRUE)))
   })
   proof <- unique(unlist(lapply(num, function(n) if (!is.null(n) && !n$code && n$mark %in% c(",", ".")) n$mark)))
   file_mark <- if (decimal != "auto") decimal else if (length(proof) == 1) proof else NA
-  for (j in seq_along(tab)) {
-    v <- tab[[j]]
+  cols <- as.list(tab)
+  for (j in seq_along(cols)) {
+    v <- cols[[j]]
     if (typed[j]) {
       x <- suppressWarnings(as.numeric(v))
-      if (!anyNA(x[v != ""])) tab[[j]] <- x else tab[[j]][v == ""] <- NA
+      if (!anyNA(x[v != ""])) cols[[j]] <- x else cols[[j]][v == ""] <- NA
     } else {
-      tab[[j]] <- .dr_clean_number(v, num[[j]], names(tab)[j], decimal, file_mark, note)
+      cols[[j]] <- .dr_clean_number(v, num[[j]], names(cols)[j], decimal, file_mark, note)
     }
   }
+  tab[] <- cols
   tab
 }
 
@@ -464,7 +498,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   text[v == ""] <- NA
   if (is.null(n)) {
     some <- v[v != ""]
-    is_num <- grepl("^-?[0-9]+([.,][0-9]+)*$", some)
+    is_num <- grepl("^-?[0-9]+([.,][0-9]+)*$", some, perl = TRUE)
     if (length(some) && mean(is_num) >= 0.5) {
       odd <- paste(utils::head(unique(some[!is_num]), 5), collapse = ", ")
       note("left_as_text", name, sum(!is_num), paste("Mixes numbers with:", odd))
@@ -493,7 +527,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   }
   out <- rep(NA_real_, length(v))
   out[!n$miss] <- .dr_to_number(v[!n$miss], if (mark == "either") "." else mark)
-  changed <- !n$miss & grepl(if (mark == ",") "[.,]" else ",", v)
+  changed <- !n$miss & grepl(if (mark == ",") "[.,]" else ",", v, perl = TRUE)
   if (any(changed)) {
     i <- which(changed)[1]
     note("number_format", name, sum(changed),
@@ -510,9 +544,18 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     "\u03c3\u03cd\u03bd\u03bf\u03bb\u03bf", "\u03c3\u03c5\u03bd\u03bf\u03bb\u03bf")
 }
 
+# Each number with the digits it needs, up to 15, and without exponent.
+.dr_digits <- function(v) {
+  v <- as.numeric(v) + 0
+  s <- sprintf("%.15g", v)
+  odd <- which(is.finite(v) & v != 0 & (abs(v) < 1e-4 | abs(v) >= 1e15))
+  s[odd] <- vapply(v[odd], format, "", digits = 15, scientific = FALSE)
+  s
+}
+
 .dr_csv_lines <- function(d) {
   q <- function(v) {
-    s <- if (is.numeric(v)) vapply(v, format, character(1), digits = 15, scientific = FALSE) else as.character(v)
+    s <- if (is.numeric(v)) .dr_digits(v) else as.character(v)
     quote <- !is.na(v) & grepl("[\",\r\n]", s)
     s[quote] <- paste0("\"", gsub("\"", "\"\"", s[quote], fixed = TRUE), "\"")
     s[is.na(v)] <- ""

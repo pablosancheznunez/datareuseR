@@ -915,6 +915,7 @@ server <- function(input, output, session) {
     "The files have no column" = "Los dos conjuntos no tienen ninguna columna en com\u00fan.",
     "The two versions have no column" = "Las dos versiones no tienen ninguna columna en com\u00fan.",
     "The key does not identify" = "Esa columna no distingue cada fila. Elige otra.",
+    "This file would have" = "Tiene demasiadas columnas para ser una tabla. Puede estar cortado o tener otro formato.",
     "The file is empty" = "El archivo est\u00e1 vac\u00edo.",
                  "The file has no content" = "El archivo est\u00e1 vac\u00edo.",
     "The file contains null bytes" = "No es un archivo de texto. Gu\u00e1rdalo como CSV UTF-8 y vuelve a abrirlo.",

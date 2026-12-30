@@ -186,6 +186,11 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   }
   if (.dr_is_html(path)) stop("This is a web page, not a data file. The address may have expired or ask for an account.", call. = FALSE)
   log <- NULL
+  if (format %in% c("CSV", "TSV", "TXT") && !is.na(found <- .dr_json_kind(path))) {
+    log <- data.frame(step = "format", column = NA_character_, n = NA_integer_,
+                      detail = paste("The file is", found, "whatever its name says."), stringsAsFactors = FALSE)
+    format <- found
+  }
   if (format %in% c("CSV", "TSV", "TXT")) {
     x <- dr_clean_csv(path, ...)
     data <- x$data
@@ -249,6 +254,17 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     c("dataset_id", "url", "licence_id", "downloaded_at")])
   attr(data, "dr_log") <- rbind(zip$log, log)
   data
+}
+
+# JSON with the name of a CSV file, as some portals serve it: which kind?
+.dr_json_kind <- function(path) {
+  s <- readBin(path, "raw", 1024)
+  s <- rawToChar(s[s != as.raw(0)])
+  if (!grepl("^(\xef\xbb\xbf)?[ \t\r\n]*([{][ \t\r\n]*\"|\\[[ \t\r\n]*[{[])", s, useBytes = TRUE)) return(NA_character_)
+  txt <- tryCatch(.dr_csv_text(path)$text, error = function(e) "")
+  valid <- function(x) isTRUE(as.logical(jsonlite::validate(x)))
+  if (valid(txt)) return(if (grepl("\"FeatureCollection\"", txt, fixed = TRUE)) "GEOJSON" else "JSON")
+  if (valid(sub("\r?\n.*$", "", sub("^[ \t\r\n]+", "", txt)))) "JSONL" else NA_character_
 }
 
 # Portals often serve ZIP files under other names, and Excel files are ZIP
@@ -388,7 +404,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   as_text <- function(v) {
     v <- if (inherits(v, "POSIXt")) .dr_moment(v) else
       if (is.numeric(v)) formatC(v, digits = 15, format = "g", width = 1) else
-      trimws(as.character(v))
+      .dr_trim(as.character(v))
     v[is.na(v) | v == "NA"] <- ""
     v
   }

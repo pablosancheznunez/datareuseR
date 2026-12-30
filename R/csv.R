@@ -36,11 +36,11 @@ dr_check_csv <- function(path, max_lines = 10000L) {
   lines <- strsplit(txt, "\r?\n")[[1]]
   lines <- utils::head(lines, max_lines)
   txt <- paste(lines, collapse = "\n")
-  sep <- .dr_csv_sep(utils::head(lines[nzchar(trimws(lines))], 50))
+  sep <- .dr_csv_sep(utils::head(lines[.dr_not_blank(lines)], 50))
   add("comma_separator", sep == ",", "warning",
       sprintf("Detected separator: '%s'.%s", ifelse(sep == "\t", "\\t", sep),
               if (sep != ",") " RFC 4180 CSV uses commas." else ""))
-  empty <- !nzchar(trimws(lines))
+  empty <- !.dr_not_blank(lines)
   if (length(empty) && utils::tail(empty, 1)) empty[length(empty)] <- FALSE
   add("no_empty_rows", !any(empty), "warning",
       if (any(empty)) sprintf("%d empty row(s), e.g. line %d.", sum(empty), which(empty)[1]) else "No empty rows.")

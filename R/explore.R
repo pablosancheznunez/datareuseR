@@ -76,7 +76,7 @@
           column_name = "nombre de columna", missing_codes = "c\u00f3digos de dato ausente",
           number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla",
           rows_below = "filas bajo la tabla", zip = "archivo ZIP",
-          sheet = "hoja", header_rows = "encabezado en dos filas", value = "valor corregido", sorted = "filas ordenadas", columns = "columnas", left_as_text = "se deja como texto", dates = "fechas")
+          sheet = "hoja", format = "formato", header_rows = "encabezado en dos filas", value = "valor corregido", sorted = "filas ordenadas", columns = "columnas", left_as_text = "se deja como texto", dates = "fechas")
   tr <- c("Converted from " = "Convertido de ", "UTF-8 with broken letters" = "UTF-8 con letras rotas", " to UTF-8." = " a UTF-8.",
           "removed from the values." = "quitado de los valores.",
           "Spaces between thousands removed, e.g." = "Quitados los espacios de los millares, p. ej.",
@@ -84,7 +84,10 @@
           "Skipped above the table:" = "Se salta lo que hay sobre la tabla:", "from the ZIP file." = "del archivo ZIP.",
           "Also inside:" = "Tambi\u00e9n contiene:", "Choose with `inside`." = "Elige con `inside`.",
           "the file has" = "el archivo tiene", " sheets." = " hojas.",
-          "Removed (original name:" = "Quitada (nombre original:", "The names were in two rows and have been joined, e.g." = "Los nombres estaban en dos filas y se han unido, p. ej.", "Removed:" = "Quitado:", " (decreasing)" = " (de mayor a menor)", "Removed." = "Quitado.",
+          "Removed (original name:" = "Quitada (nombre original:", "The file is GEOJSON whatever its name says." = "El archivo es GeoJSON, diga lo que diga su nombre.",
+          "The file is JSONL whatever its name says." = "El archivo es JSON Lines, diga lo que diga su nombre.",
+          "The file is JSON whatever its name says." = "El archivo es JSON, diga lo que diga su nombre.",
+          "The names were in two rows and have been joined, e.g." = "Los nombres estaban en dos filas y se han unido, p. ej.", "Removed:" = "Quitado:", " (decreasing)" = " (de mayor a menor)", "Removed." = "Quitado.",
           "read as separator." = "le\u00eddo como separador.", "Original name:" = "Nombre original:",
           "The cells may come from misplaced separators; check them." =
             "Las celdas pueden venir de separadores mal puestos; rev\u00edsalas.",
