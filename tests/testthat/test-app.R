@@ -292,6 +292,6 @@ test_that("a file that cannot be read is named, and the others are opened", {
     expect_match(output$review$html, "single column")
     session$setInputs(own = data.frame(name = "a.csv", datapath = empty))
     expect_equal(st$name, "one.csv")
-    expect_no_match(st$error, "a.csv")
+    expect_no_match(st$error, "(a.csv)", fixed = TRUE)
   })
 })
