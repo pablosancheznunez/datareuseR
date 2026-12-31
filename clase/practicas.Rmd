@@ -118,15 +118,15 @@ dato de visitas: que incumpla la regla no autoriza a inventarlo.
 saber si puedes publicar el resultado.*
 
 ```{r, include = TRUE, echo = TRUE, eval = TRUE}
-d <- dr_read(dr_example("loans_csv"))
+d <- dr_read(dr_example("prestamos_csv"))
 ```
 
 1. Ordena los préstamos de mayor a menor en una hoja de cálculo, pero seleccionando solo
    esa columna. ¿Qué les ha pasado a las demás?
 2. Haz lo mismo con `dr_adapt()` y quédate solo con la biblioteca, el año y los préstamos.
    ¿Dónde queda la fila que no tiene dato?
-3. La biblioteca «Sur» ha cambiado de nombre y ahora se llama «Mirador». Corrígelo y pon
-   los nombres de las columnas en español.
+3. La biblioteca «Sur» ha cambiado de nombre y ahora se llama «Mirador». Corrígelo y cambia
+   el nombre de la columna `prestamos` por `prestamos_anuales`.
 4. ¿Qué cambios has hecho? Míralos en el atributo `dr_log` y cuéntalos en una frase, como
    la escribirías en un trabajo.
 5. Quieres publicar tu tabla. ¿Podrías si los datos originales fueran CC BY 4.0? ¿Y
@@ -134,12 +134,12 @@ d <- dr_read(dr_example("loans_csv"))
 
 ```{r}
 # 2
-a <- dr_adapt(d, sort = "loans", decreasing = TRUE, columns = c("library", "year", "loans"))
+a <- dr_adapt(d, sort = "prestamos", decreasing = TRUE, columns = c("biblioteca", "anio", "prestamos"))
 head(a, 3)
 tail(a, 2)
 # 3
-a <- dr_adapt(a, replace = list(library = c(Sur = "Mirador")),
-              rename = c(library = "biblioteca", year = "anio", loans = "prestamos"))
+a <- dr_adapt(a, replace = list(biblioteca = c(Sur = "Mirador")),
+              rename = c(prestamos = "prestamos_anuales"))
 table(a$biblioteca)
 # 4
 attr(a, "dr_log")[, c("step", "column", "n", "detail")]
@@ -165,7 +165,7 @@ resultado debe llevar la misma licencia.
 que no engañe.*
 
 ```{r, include = TRUE, echo = TRUE, eval = TRUE}
-d <- dr_read(dr_example("loans_csv"))
+d <- dr_read(dr_example("prestamos_csv"))
 ```
 
 1. ¿Qué tipo tiene cada columna? ¿Falta algún dato?
@@ -175,26 +175,26 @@ d <- dr_read(dr_example("loans_csv"))
 5. `dr_relations(d)` dice que préstamos y superficie están muy asociados.
    ¿Significa que ampliar una biblioteca aumenta los préstamos?
 6. ¿Cambian los préstamos según el municipio? Usa `dr_test()` sin `id` y después con
-   `id = "library"`. ¿Por qué cambia tanto la conclusión?
+   `id = "biblioteca"`. ¿Por qué cambia tanto la conclusión?
 7. ¿Bajaron de verdad los préstamos de 2019 a 2020? Escríbelo como en un artículo.
 
 ```{r}
 # 1
 dr_describe(d)[, c("column", "type", "missing")]
 # 2
-dr_aggregate(d, "municipality", "loans", "sum")
-dr_aggregate(d, "municipality", "loans", "mean")
+dr_aggregate(d, "municipio", "prestamos", "sum")
+dr_aggregate(d, "municipio", "prestamos", "mean")
 # 3
-dr_plot(d, "year", "loans", fun = "sum", lang = "es")
+dr_plot(d, "anio", "prestamos", fun = "sum", lang = "es")
 # 4
-dr_plot(d, "year", "loans", by = "library", fun = "sum", lang = "es", file = tempfile(fileext = ".png"))
+dr_plot(d, "anio", "prestamos", by = "biblioteca", fun = "sum", lang = "es", file = tempfile(fileext = ".png"))
 # 5
 head(dr_relations(d), 3)
 # 6
-dr_test(d, "loans", "municipality", lang = "es")$text
-dr_test(d, "loans", "municipality", id = "library", lang = "es")$text
+dr_test(d, "prestamos", "municipio", lang = "es")$text
+dr_test(d, "prestamos", "municipio", id = "biblioteca", lang = "es")$text
 # 7
-dr_test(d, "loans", "year", id = "library", groups = c(2019, 2020), lang = "es")
+dr_test(d, "prestamos", "anio", id = "biblioteca", groups = c(2019, 2020), lang = "es")
 ```
 
 ```{asis, echo = s}
@@ -214,9 +214,9 @@ consigo misma. La prueba no dice que la causa fuera la pandemia.
 a convertir una conexión en una pregunta de investigación.*
 
 ```{r, include = TRUE, echo = TRUE, eval = TRUE}
-prestamos <- dr_read(dr_example("loans_csv"))
-municipios <- dr_read(dr_example("towns_csv"))
-personal <- dr_read(dr_example("staff_csv"))
+prestamos <- dr_read(dr_example("prestamos_csv"))
+municipios <- dr_read(dr_example("municipios_csv"))
+personal <- dr_read(dr_example("personal_csv"))
 ```
 
 1. Sin usar ninguna función, mira las primeras filas de los tres. ¿Por qué columnas se
@@ -237,16 +237,16 @@ dr_plot_connections(k, lang = "es")
 todo <- dr_combine(prestamos, municipios, personal)
 todo
 # 4
-d25 <- subset(todo$data, year == 2025)
-m <- aggregate(loans ~ municipality + inhabitants, d25, sum)
-m$por_habitante <- round(m$loans / m$inhabitants, 3)
+d25 <- subset(todo$data, anio == 2025)
+m <- aggregate(prestamos ~ municipio + habitantes, d25, sum)
+m$por_habitante <- round(m$prestamos / m$habitantes, 3)
 m
 # 5
 dr_plot_connections(dr_connections(todo$data, min_strength = 0.5), lang = "es")
 ```
 
 ```{asis, echo = s}
-**Para comentar.** En la 1 no basta con el nombre: `municipality` y `town` son lo mismo, y
+**Para comentar.** En la 1 no basta con el nombre: `municipio` y `localidad` son lo mismo, y
 «GETAFE» y «Getafe» también. En la 4, un municipio con dos bibliotecas tiene dos filas, y
 sus habitantes se contarían dos veces. En la 5, personal y préstamos van juntos, pero puede
 que se contrate donde ya se presta más, o que los dos dependan del tamaño del municipio.
@@ -305,9 +305,9 @@ f <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://exa
 cat(dr_cite(f, lang = "es"))
 cat(dr_cite(f, style = "bibtex", lang = "es"))
 # 2
-d <- dr_read(dr_example("loans_csv"))
-sig <- c(loans = "Préstamos en el año", users = "Usuarios activos", area_m2 = "Superficie")
-uni <- c(loans = "préstamos", users = "personas", area_m2 = "metros cuadrados")
+d <- dr_read(dr_example("prestamos_csv"))
+sig <- c(prestamos = "Préstamos en el año", usuarios = "Usuarios activos", superficie_m2 = "Superficie")
+uni <- c(prestamos = "préstamos", usuarios = "personas", superficie_m2 = "metros cuadrados")
 dr_codebook(d, sig, uni)
 # 3
 dir <- file.path(tempdir(), "estudio")

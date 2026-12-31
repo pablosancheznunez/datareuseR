@@ -11,24 +11,23 @@ results, explains the method behind each step and keeps a record of the changes 
 It is meant for students, teachers and researchers. The application needs no code and is available in
 English and Spanish.
 
-**[Open the application](https://pablosancheznunez.com/datareuseR/app/)** (nothing to install) |
+**[Español](#en-español)** | **[Open the application](https://pablosancheznunez.com/datareuseR/app/)** (nothing to install) |
 [Website](https://pablosancheznunez.com/datareuseR/) |
 [A complete example](https://pablosancheznunez.com/datareuseR/articles/datareuseR.html) |
 [Un caso completo, en español](https://pablosancheznunez.com/datareuseR/articles/guia.html)
 
-![Three datasets linked by the columns with the same values, ready to be combined](pkgdown/assets/img/combine.jpg)
+![The application with some data open: four steps, Check, Prepare, Explore and Save, and a chart of the mean loans by year](pkgdown/assets/img/app.png)
 
 ## What it does
 
-| | |
+The application, the website and the functions follow the same four steps.
+
+| Step | What it includes |
 |---|---|
-| **Open data** | CSV, Excel, ODS, JSON, SPSS, Stata, SAS and Parquet files, and the tables inside Word, ODT and HTML documents |
-| **Read documents** | The text of PDF, Word, ODT, HTML and plain text files, by paragraphs, with their page and section |
-| **Assess** | A reasoned assessment, with eight criteria, of whether a file is suitable for a purpose |
-| **Correct** | Format errors found and corrected, with a record of every change |
-| **Combine** | Tables joined by the columns they share, documents brought together, and licences compared |
-| **Analyse** | Summaries, charts and statistical tests explained in words; search and word frequencies in documents |
-| **Document** | The citation, a data dictionary, a report, and a folder to reproduce the study |
+| **Check** | Reads data in CSV, Excel, ODS, JSON, SPSS, Stata, SAS and Parquet, and records the corrections it applies. Reads the text of PDF, Word, ODT and HTML documents. Prepares a reasoned assessment, with eight criteria, of whether a file is suitable for a purpose |
+| **Prepare** | Selects, sorts, renames and corrects. Joins tables by the columns they share, brings documents together and compares licences |
+| **Explore** | Charts, comparisons and statistical tests, explained in words. In documents, searches and word frequencies |
+| **Save** | The result, a report, the citation, a data dictionary, and the code or the folder that reproduce the study |
 
 ## What it does not do
 
@@ -71,7 +70,7 @@ r <- dr_text(dr_example("report"))                    # a document, by paragraph
 dr_find(r, "loans")                                   # each passage with its section
 ```
 
-The [list of functions](https://pablosancheznunez.com/datareuseR/reference/) follows the same steps.
+The [list of functions](https://pablosancheznunez.com/datareuseR/reference/) is arranged by these four steps.
 
 ## Does it read files correctly?
 
@@ -84,6 +83,20 @@ limits](validacion/README.md) (in Spanish) include a comparison with other packa
 There are [exercises with solutions](https://pablosancheznunez.com/datareuseR/clase/), an
 [assessment sheet](https://pablosancheznunez.com/datareuseR/#checklist) with a guide to mark it, and
 [class material](clase/README.md). The exercises and the class material are in Spanish.
+
+## En español
+
+datareuseR es una aplicación y un paquete de R para evaluar, preparar, analizar y citar información publicada
+por administraciones, centros de investigación y otras instituciones. Guía el proceso completo en cuatro pasos
+(Revisar, Preparar, Explorar y Guardar), explica el método de cada uno y registra los cambios realizados. Está
+pensado para estudiantes, docentes e investigadores.
+
+* [Abrir la aplicación](https://pablosancheznunez.com/datareuseR/app/?lang=es), sin instalar nada
+* [Un caso completo](https://pablosancheznunez.com/datareuseR/articles/guia.html)
+* [Ejercicios con soluciones](https://pablosancheznunez.com/datareuseR/clase/) y [material de clase](clase/README.md)
+* [Hoja de verificación](https://pablosancheznunez.com/datareuseR/#checklist) para datos y documentos
+
+En R, `dr_app("es")` abre la aplicación en español.
 
 ## Help
 

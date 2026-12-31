@@ -407,9 +407,13 @@ server <- function(input, output, session) {
   })
   # With several files, the message has to say which one could not be read.
   failure <- function(name) paste0("(", name, ") ", tr(st$error))
-  observeEvent(input$sample, own(dr_example("loans_csv"), "example_loans.csv", TRUE))
-  observeEvent(input$sample_doc, own(dr_example(doc_sample()), paste0("example_", doc_sample(), ".docx"), TRUE))
-  doc_sample <- function() if (lang() == "es") "informe" else "report"
+  # The example files, with their columns in the language of the page.
+  samples <- function() if (lang() == "es") c(loans = "prestamos_csv", towns = "municipios_csv", staff = "personal_csv", text = "informe") else
+    c(loans = "loans_csv", towns = "towns_csv", staff = "staff_csv", text = "report")
+  sample_name <- function(k) basename(dr_example(samples()[[k]]))
+  open_sample <- function(k) if (isTRUE(own(dr_example(samples()[[k]]), sample_name(k), TRUE))) st$example <- samples()[[k]]
+  observeEvent(input$sample, open_sample("loans"))
+  observeEvent(input$sample_doc, open_sample("text"))
   # The line of code that opens a file.
   read_code <- function(what, more = "") paste0(if (isTRUE(st$text)) "dr_text(" else "dr_read(", what, more, ")")
 
@@ -427,8 +431,11 @@ server <- function(input, output, session) {
     go("combine")
   }
   lapply(c("towns", "staff"), function(k) observeEvent(input[[paste0("sample_", k)]],
-    second(dr_read(dr_example(paste0(k, "_csv"))), paste0("example_", k, ".csv"),
-           function(i) sprintf("d%d <- dr_read(dr_example(\"%s_csv\"))", i, k))))
+{
+    # Read now: the code is written later, when the language may be another.
+    f <- samples()[[k]]
+    second(dr_read(dr_example(f)), sample_name(k), function(i) sprintf("d%d <- dr_read(dr_example(\"%s\"))", i, f))
+  }))
   bring <- function(f, bad = NULL) {
     keep <- c(st$doubt, st$dates)
     for (j in seq_len(nrow(f))) local({
@@ -488,15 +495,14 @@ server <- function(input, output, session) {
     k <- if (length(st$sets)) both()
     shared <- if (is.null(k)) NULL else k[k$kind == "values", ]
     have <- vapply(st$sets, `[[`, "", "name")
-    samples <- setdiff(c("towns", "staff"), sub("^example_(.*)[.]csv$", "\\1",
-                                                c(have, strsplit(st$name, " + ", fixed = TRUE)[[1]])))
+    left <- Filter(function(z) !sample_name(z) %in% c(have, strsplit(st$name, " + ", fixed = TRUE)[[1]]), c("towns", "staff"))
     tagList(head_ui("combine"), if (length(st$note)) div(class = "note", role = "status", lapply(st$note, p),
                                                          actionButton("undo", w("undo"))),
       uiOutput("error2"),
       div(class = "pane", h3(w(if (length(st$sets)) "one_more" else "bring")), p(w("second_h")), div(class = "drop",
           fileInput("own2", sr(w("way_files")), multiple = TRUE, buttonLabel = w("browse_n"), placeholder = w("drop"), accept = opens)),
-        if (isTRUE(st$sample) && !isTRUE(st$text) && length(samples)) div(class = "acts", tags$span(w("sample2_h")),
-          lapply(samples, function(z) actionButton(paste0("sample_", z), w(paste0("sample_", z)))))),
+        if (isTRUE(st$sample) && !isTRUE(st$text) && length(left)) div(class = "acts", tags$span(w("sample2_h")),
+          lapply(left, function(z) actionButton(paste0("sample_", z), w(paste0("sample_", z)))))),
       if (length(st$sets)) tagList(
         if (!isTRUE(st$text) && length(shared) && nrow(shared)) div(class = "pane conn", h3(w("in_common")), conn_svg(k, FALSE)),
         div(class = "acts last", actionButton("combine_go", sprintf(w("do_combine"), length(st$sets) + 1),
@@ -1255,7 +1261,7 @@ server <- function(input, output, session) {
     dec <- if (st$decimal != "auto") paste0(", decimal = ", quoted(st$decimal)) else ""
     if (st$order != "auto") dec <- paste0(dec, ", date_order = ", quoted(st$order))
     if (isTRUE(st$text)) dec <- "" else if (!is.null(st$sheet) && st$sheet != "all") dec <- paste0(dec, ", sheet = ", if (st$parts$table) st$sheet else quoted(st$sheet))
-    c(paste0("d <- ", read_code(if (st$sample) paste0("dr_example(", quoted(if (grepl("docx$", st$origin)) sub("^example_(.*)[.]docx$", "\\1", st$origin) else "loans_csv"), ")") else quoted(st$origin), dec)),
+    c(paste0("d <- ", read_code(if (st$sample) paste0("dr_example(", quoted(st$example), ")") else quoted(st$origin), dec)),
       st$extra$lines, vapply(st$filters, step_code, ""))
   })
   add_item <- function(title, content, text, code, show = 1:2) {

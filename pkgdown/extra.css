@@ -26,12 +26,12 @@ html:not([data-l=es]) .template-home main [lang=es]:not(button),html[data-l=es] 
 .key{display:inline-block;background:var(--blue);border:1px solid var(--blue);color:#fff;font-weight:800;padding:12px 22px;text-decoration:none}.key:hover,.key:focus{background:var(--ink);border-color:var(--ink);color:#fff}
 .key.two{background:#fff;border-color:var(--ink);color:var(--ink)}.key.two:hover{background:var(--mark)}
 
-/* One table that goes through the six steps. */
+/* One table that goes through the four steps. */
 .hero{padding:clamp(88px,12vh,120px) var(--side) 40px}
 .intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 56px;align-items:end;margin-bottom:34px}
 .hero h1{font-size:clamp(2rem,4.6vw,3.25rem);line-height:1.04;letter-spacing:-.035em;margin:0;max-width:19ch;text-wrap:balance}
 .v-lead{font-size:1.125rem;line-height:1.45;margin:0 0 18px;max-width:46ch}.acts{display:flex;flex-wrap:wrap;gap:10px}
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:3px solid var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:3px solid var(--ink)}
 .v-b{min-height:58px;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);text-align:left;font-weight:800;font-size:1.125rem;padding:0 8px 0 14px}.v-b:hover{color:var(--blue)}.v-b[aria-pressed=true]{background:var(--blue);color:#fff}
 .v-cap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 56px;padding-top:26px;min-height:25rem;align-items:start}.v-cap[hidden],.v-cap [hidden]{display:none!important}
 .d-tw{overflow-x:auto}.d-tw table{display:table!important;overflow:visible;width:100%;border-collapse:collapse;margin:0 0 18px;font-variant-numeric:tabular-nums;font-size:1.0625rem}
@@ -66,6 +66,9 @@ fieldset.c-f label{display:flex;gap:10px;align-items:baseline;font-weight:500;pa
 .c-teach{margin-top:34px;border-top:1px solid var(--ink);padding-top:14px}.c-teach .d-tw{margin-top:14px}.c-teach td:first-child{white-space:nowrap;font-weight:800;width:4rem}
 @media(max-width:991px){.v-lang{order:0;margin-left:0;margin-right:10px}.navbar .version,.navbar small.nav-text{display:none}.navbar .navbar-brand{margin-right:auto!important}.navbar-toggler{order:1}#navbar{order:2}}
 @media(max-width:900px){:root{--side:18px}body:has(.template-home) .navbar>.container{padding-left:18px;padding-right:18px}
-.intro,.v-cap,.v-can,.v-3,.v-end,.c-form,.crit>li,.c-end{grid-template-columns:minmax(0,1fr)}.hero{padding-top:84px;padding-bottom:28px}.v-cap{min-height:0}.v-s{padding-top:40px;padding-bottom:40px}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.v-b{min-height:50px;font-size:1rem;padding-left:10px}.acts .key{flex:1 1 auto;text-align:center}.v-next,.go{min-height:44px;display:inline-flex;align-items:center}}
+.intro,.v-cap,.v-can,.v-3,.v-end,.c-form,.crit>li,.c-end{grid-template-columns:minmax(0,1fr)}.hero{padding-top:84px;padding-bottom:28px}.v-cap{min-height:0}.v-s{padding-top:40px;padding-bottom:40px}.v-b{min-height:50px;font-size:1rem;padding:0 4px 0 8px}.acts .key{flex:1 1 auto;text-align:center}.v-next,.go{min-height:44px;display:inline-flex;align-items:center}}
 @media(max-width:600px){table.d{font-size:1rem}.d-raw{font-size:.8125rem;padding:12px}.d th,.d td{padding-right:10px}}
 @media print{body:has(.v-check) :is(.navbar,.hero,footer,aside,.v-s:not(.v-check),.v-do,.c-note,.c-teach){display:none!important}.v-check{padding:0;border:0}.crit>li{break-inside:avoid;padding:10px 0}}
+/* The sheet has the words for data or those for a document. */
+.k-doc,.doc .k-data{display:none}.doc .k-doc{display:block}
+@media(max-width:600px){.v-show .d{font-size:.875rem}.v-show .d :is(th,td){padding-left:0;padding-right:6px}}

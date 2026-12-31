@@ -371,8 +371,8 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
                     evidence = vapply(found, paste, "", collapse = " "), question = vapply(w, `[`, "", 2),
                     where = vapply(w, `[`, "", 3), answer = trimws(mine), stringsAsFactors = FALSE, row.names = NULL)
   pending <- .dr_assess_pending(out, question, decision, reasons, lang)
-  uses_w <- stats::setNames(if (lang == "es") c("analizarlos y publicar los resultados", "difundir una copia", "cambiarlos y publicar la versi\u00f3n nueva", "combinarlos con otros y publicar el resultado", "darles un uso comercial") else
-    c("analyse them and publish the results", "share a copy", "change them and publish the new version", "combine them with others and publish the result", "make commercial use of them"), all)
+  uses_w <- stats::setNames(if (lang == "es") c("an\u00e1lisis y publicaci\u00f3n de los resultados", "difusi\u00f3n de una copia", "modificaci\u00f3n y publicaci\u00f3n de la versi\u00f3n nueva", "combinaci\u00f3n con otras fuentes y publicaci\u00f3n del resultado", "uso comercial") else
+    c("analysis and publication of the results", "sharing of a copy", "modification and publication of the new version", "combination with other sources and publication of the result", "commercial use"), all)
   attributes(out)[c("written", "question", "uses", "decision", "reasons", "pending", "lang")] <- list(written, trimws(question), unname(uses_w[unique(uses)]), decision, trimws(reasons), as.character(pending), lang)
   attr(out, "source") <- if (!is.null(s)) unname(dr_cite(source, lang = lang))
   class(out) <- c("dr_assess", "data.frame")

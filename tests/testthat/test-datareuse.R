@@ -443,3 +443,11 @@ test_that("a study is prepared to be shared", {
   expect_warning(dr_replication(tempfile(), d["loans"], "T", "A"), "no licence")
 })
 
+test_that("the example data are the same in both languages", {
+  for (k in list(c("loans_csv", "prestamos_csv"), c("towns_csv", "municipios_csv"), c("staff_csv", "personal_csv"))) {
+    en <- dr_read(dr_example(k[1]))
+    es <- dr_read(dr_example(k[2]))
+    expect_equal(unname(as.list(en)), unname(as.list(es)), ignore_attr = TRUE)
+    expect_equal(dr_describe(en)$type, dr_describe(es)$type)
+  }
+})

@@ -1,3 +1,10 @@
+# datareuseR 3.2.0
+
+* The example data are also in Spanish: `dr_example("prestamos_csv")`, `"municipios_csv"` and `"personal_csv"`.
+  The application opens them when it is in Spanish.
+* The website has the same four steps as the application: check, prepare, explore and save.
+* The assessment sheet of the website has its own criteria for documents, as the application does.
+
 # datareuseR 3.1.1
 
 * The texts of the application, the assessment and the guides are more precise, in English and Spanish.

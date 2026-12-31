@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   var hero = document.getElementById("verbs");
   if (!hero) return;
-  var root = document.documentElement, lang = "en", now = "open", said = {}, start = false;
+  var root = document.documentElement, lang = "en", now = "check", said = {}, start = false;
   function $(k) { return document.getElementById(k); }
   function all(q, box) { return Array.from((box || document).querySelectorAll(q)); }
   function t(en, es) { return lang === "es" ? es : en; }
@@ -37,8 +37,6 @@ document.addEventListener("DOMContentLoaded", function () {
     var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n;
     while ((n = walk.nextNode())) { var k = n.nodeValue.trim(); if (words[k]) items.push([n, n.nodeValue, n.nodeValue.replace(k, words[k])]); }
   });
-  var search = document.getElementById("search-input"), langs = document.querySelector(".v-lang"), nav = document.querySelector(".navbar>.container");
-  if (nav) nav.appendChild(langs);
   var search = $("search-input"), langs = document.querySelector(".v-lang"), nav = document.querySelector(".navbar>.container");
   if (nav) nav.appendChild(langs);
   function speak(l) {
@@ -56,29 +54,33 @@ document.addEventListener("DOMContentLoaded", function () {
   // The sheet. What is written stays in this browser.
   var fields = all(".v-check :is(input,textarea,select)"), points = all(".crit>li");
   function val(id) { return $(id).value.trim(); }
+  function doc() { return $("c-kind").value === "doc"; }
+  // The words of a criterion: those of the data or those of a document.
+  function part(li) { return li.querySelector(doc() ? ".k-doc" : ".k-data") || li; }
   function read() {
-    return points.map(function (li) { var k = li.dataset.k; return { k: k, name: own(li, "h3"), text: val("c-a-" + k), says: $("c-j-" + k).value }; });
+    return points.map(function (li) { var k = li.dataset.k; return { k: k, name: own(part(li), "h3"), text: val("c-a-" + k), says: $("c-j-" + k).value }; });
   }
   // What does not fit: answers without evidence, or a decision against them.
   function pending() {
     var p = read(), d = $("c-decision").value, out = [];
     function names(f) { return p.filter(f).map(function (z) { return z.name; }).join(", "); }
     function add(en, es, list) { if (list === undefined || list) out.push(t(en, es) + (list ? ": " + list + "." : "")); }
-    if (!val("c-question")) add("Write the question first: whether data are suitable depends on it.", "Formula primero la pregunta: la adecuación de los datos depende de ella.");
-    if (!all("[id^=c-u-]").some(function (b) { return b.checked; })) add("Say what you are going to do with the data.", "Indica qué uso vas a dar a los datos.");
+    if (!val("c-question")) add("Write the question first: whether the information is suitable depends on it.", "Formula primero la pregunta: la adecuación de la información depende de ella.");
+    if (!all("[id^=c-u-]").some(function (b) { return b.checked; })) add("State the intended use.", "Indica el uso previsto.");
     add("Not judged yet", "Sin valorar", names(function (z) { return !z.says; }));
     add("Judged without evidence", "Valorados sin pruebas", names(function (z) { return z.says && z.says !== "gone" && !z.text; }));
     if (!d) add("The decision is missing.", "Falta la decisión.");
     if (d && d !== "no") {
-      add("You decide to reuse the data, but you have marked as not suitable", "Has decidido reutilizar los datos, pero has marcado como no adecuados", names(function (z) { return z.says === "no"; }));
-      add("Ask whoever publishes the data before going on, because it is not stated", "Pregunta a quien publica los datos antes de seguir, porque no consta", names(function (z) { return z.says === "gone" && (z.k === "licence" || z.k === "people"); }));
+      add("You decide to reuse the information, but you have marked as not suitable", "Has decidido reutilizar la información, pero has marcado como no adecuado", names(function (z) { return z.says === "no"; }));
+      add("Ask the publisher before going on, because it is not stated", "Pregunta a quien publica la información antes de seguir, porque no consta", names(function (z) { return z.says === "gone" && (z.k === "licence" || z.k === "people"); }));
     }
     if (d === "yes") add("You see no limits, but there are conditions or things not stated in", "No has indicado límites, pero hay condiciones o información que no consta en", names(function (z) { return z.says === "if" || z.says === "gone"; }));
-    if (d === "no" && !p.some(function (z) { return z.says && z.says !== "yes"; })) add("You decide not to reuse the data, but no point explains it.", "Decides no reutilizar los datos, pero ningún punto lo explica.");
+    if (d === "no" && !p.some(function (z) { return z.says && z.says !== "yes"; })) add("You decide not to reuse the information, but no criterion explains it.", "Has decidido no reutilizar la información, pero ningún criterio lo explica.");
     if (d && !val("c-reasons")) add("The decision has no reasons.", "La decisión no está justificada.");
     return out;
   }
   function judge() {
+    document.querySelector(".v-check").classList.toggle("doc", doc());
     var out = pending(), say = $("c-say"), b = document.createElement("strong");
     say.textContent = "";
     say.className = "v-verdict" + (out.length ? "" : " yes");
@@ -136,13 +138,14 @@ document.addEventListener("DOMContentLoaded", function () {
       y -= 17;
     }
     function options(id) { return all("option", $(id)).slice(1).map(function (o) { return o.textContent; }); }
-    var blank = !fields.some(function (f) { return f.type === "checkbox" ? f.checked : f.value.trim(); });
+    var blank = !fields.some(function (f) { return f.id === "c-kind" ? false : f.type === "checkbox" ? f.checked : f.value.trim(); });
+    var title = doc() ? t("Assessment of a document for reuse", "Verificación de un documento para su reutilización") : t("Assessment of data for reuse", "Verificación de datos para su reutilización");
     page();
-    text(t("Assessment of data for reuse", "Verificación de datos para su reutilización"), 20, true);
+    text(title, 20, true);
     y += 6; rule(2.5); y -= 20;
-    label(t("Data", "Datos"), val("c-data"));
-    label(t("What is to be found out", "Qué se quiere averiguar"), val("c-question"));
-    var uses = all("[id^=c-u-]").filter(function (b) { return blank || b.checked; }).map(function (b) { return own(b.parentNode, "span"); }), doing = t("What is going to be done with them", "Qué se va a hacer con ellos");
+    label(doc() ? t("Document", "Documento") : t("Data", "Datos"), val("c-data"));
+    label(t("Question", "Pregunta que se quiere responder"), val("c-question"));
+    var uses = all("[id^=c-u-]").filter(function (b) { return blank || b.checked; }).map(function (b) { return own(b.parentNode, "span"); }), doing = t("Intended use", "Uso previsto");
     if (blank) { text(doing, 9, true, grey); y -= 3; boxes(uses); y -= 4; } else label(doing, uses.join("; "));
     if (blank || val("c-by")) label(t("Assessed by", "Quién hace la verificación"), val("c-by"));
     label(t("Date", "Fecha"), blank ? "" : new Date().toLocaleDateString(lang === "es" ? "es-ES" : "en-GB", { day: "numeric", month: "long", year: "numeric" }));
@@ -150,9 +153,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var k = li.dataset.k, says = chosen("c-j-" + k);
       room(blank ? 168 : 105);
       y -= 4; rule(0.75); y -= 19;
-      text((i + 1) + ". " + own(li, "h3"), 13, true);
-      text(own(li, "p:not(.where)"), 9.5, false, grey);
-      if (blank) text(own(li, ".where"), 9, false, grey);
+      text((i + 1) + ". " + own(part(li), "h3"), 13, true);
+      text(own(part(li), "p:not(.where)"), 9.5, false, grey);
+      if (blank) text(own(part(li), ".where"), 9, false, grey);
       y -= 4;
       answer(val("c-a-" + k), blank ? 4 : 1);
       y -= 2;
@@ -164,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
     room(120);
     y -= 4; rule(2.5); y -= 22;
     text(t("Decision", "Decisión"), 14, true);
-    text(t("Can these data be reused for this purpose? ", "¿Se pueden reutilizar estos datos para este fin? ") + (blank ? "" : chosen("c-decision") || t("Not decided", "Sin decidir")), 10.5, !blank);
+    text(t("Can it be reused for this purpose? ", "¿Se puede reutilizar para este fin? ") + (blank ? "" : chosen("c-decision") || t("Not decided", "Sin decidir")), 10.5, !blank);
     if (blank) { y -= 3; boxes(options("c-decision")); }
     y -= 4;
     label(t("Reasons and limits", "Razones y límites"), val("c-reasons"));
@@ -176,7 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var n = pages.length, parts = ["<</Type/Catalog/Pages 2 0 R/Lang(" + lang + ")/ViewerPreferences<</DisplayDocTitle true>>>>",
       "<</Type/Pages/Kids[" + pages.map(function (o, i) { return (6 + 2 * i) + " 0 R"; }).join(" ") + "]/Count " + n + ">>",
       "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>", "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>",
-      "<</Title(" + esc(t("Assessment of data for reuse", "Verificación de datos para su reutilización")) + ")>>"], file = "%PDF-1.4\n", at = [];
+      "<</Title(" + esc(title) + ")>>"], file = "%PDF-1.4\n", at = [];
     pages.forEach(function (o, i) {
       var body = o.join("\n");
       parts.push("<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents " + (7 + 2 * i) + " 0 R>>", "<</Length " + body.length + ">>\nstream\n" + body + "\nendstream");
@@ -190,7 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
   $("c-pdf").onclick = function () {
     var a = document.createElement("a");
     a.href = URL.createObjectURL(sheet());
-    a.download = t("data-assessment.pdf", "hoja-de-verificacion.pdf");
+    a.download = t("reuse-assessment.pdf", "hoja-de-verificacion.pdf");
     document.body.appendChild(a);
     a.click();
     a.remove();

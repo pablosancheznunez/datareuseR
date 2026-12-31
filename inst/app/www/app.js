@@ -225,6 +225,13 @@
     document.title = (now ? (now.firstChild.nodeValue || now.textContent) + " - " : "") + "datareuseR";
     document.documentElement.lang = document.getElementById("lang").value;
   }
+  // The upload bar writes only in English.
+  var bar = { "Upload complete": "Archivo recibido", "Upload error": "No se ha podido subir", "Maximum upload size exceeded": "El archivo es demasiado grande" };
+  function translate_bar() {
+    if (document.getElementById("lang").value === "es") document.querySelectorAll(".shiny-file-input-progress .progress-bar").forEach(function (b) {
+      if (bar[b.textContent]) b.textContent = bar[b.textContent];
+    });
+  }
   var wait;
   function later() { clearTimeout(wait); wait = setTimeout(function () {
     name_page();
@@ -237,6 +244,7 @@
   }, 80); }
   $(function () {
     visit(true);
+    new MutationObserver(translate_bar).observe(document.body, { childList: true, subtree: true, characterData: true });
     window.Shiny.addCustomMessageHandler("chart", function (m) { chart = m; draw(); });
     window.Shiny.addCustomMessageHandler("top", function (m) {
       var moved = page !== m.page, main = document.getElementById("main");

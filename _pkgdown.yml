@@ -56,25 +56,25 @@ articles:
 reference:
   - title: Without writing code
     contents: [dr_app, dr_reuse]
-  - title: Open
+  - title: "Check: open data"
     desc: Files, and where they come from.
     contents: [dr_read, dr_tables, dr_source]
-  - title: Read documents
+  - title: "Check: read documents"
     desc: The text of a PDF, a Word document or a web page, by paragraphs.
     contents: [dr_text, dr_find, dr_words]
-  - title: Decide whether they are suitable
+  - title: "Check: assess"
     contents: [dr_assess]
-  - title: Prepare
+  - title: "Prepare: correct and adapt"
     contents: [dr_adapt, dr_check_csv, dr_clean_csv, dr_validate]
-  - title: Connect and combine
+  - title: "Prepare: connect and combine"
     desc: What goes together in one or more datasets.
     contents: [dr_connections, dr_plot_connections, dr_combine, dr_join, dr_stack, dr_compare, dr_licence_compatible]
-  - title: Analyse and draw
+  - title: "Explore: analyse and draw"
     contents: [dr_describe, dr_aggregate, dr_trend, dr_relations, dr_test, dr_plot, dr_caption, dr_explore]
-  - title: Export to other tools
+  - title: "Save: export to other tools"
     desc: Many formats, ggplot2, Flourish, Datawrapper, RAWGraphs, Vega-Lite and OpenRefine.
     contents: [dr_export, dr_ggplot, dr_chart_export, dr_openrefine]
-  - title: Cite and reproduce
+  - title: "Save: cite and reproduce"
     contents: [dr_cite, dr_codebook, dr_replication]
   - title: Licences, formats and examples
     contents: [dr_licences, dr_licence_normalise, dr_formats, dr_format_normalise, dr_example]

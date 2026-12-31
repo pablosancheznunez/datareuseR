@@ -64,9 +64,9 @@ El paquete no usa internet: no busca datos ni los descarga. Esta guía usa tres 
 inventados que vienen con él: préstamos de seis bibliotecas, habitantes de sus municipios y personal.
 
 ```{r}
-prestamos <- dr_read(dr_example("loans_csv"))
-municipios <- dr_read(dr_example("towns_csv"))
-personal <- dr_read(dr_example("staff_csv"))
+prestamos <- dr_read(dr_example("prestamos_csv"))
+municipios <- dr_read(dr_example("municipios_csv"))
+personal <- dr_read(dr_example("personal_csv"))
 head(prestamos, 3)
 ```
 
@@ -106,9 +106,9 @@ algunas columnas y les cambia el nombre. El archivo original no se toca, y cada 
 anotado:
 
 ```{r}
-mio <- dr_adapt(prestamos, sort = "loans", decreasing = TRUE,
-                columns = c("library", "year", "loans"),
-                rename = c(library = "biblioteca", year = "anio", loans = "prestamos"))
+mio <- dr_adapt(prestamos, sort = "prestamos", decreasing = TRUE,
+                columns = c("biblioteca", "anio", "prestamos"),
+                rename = c(prestamos = "prestamos_anuales"))
 head(mio, 3)
 ```
 
@@ -135,7 +135,7 @@ Avisa de que los habitantes de un municipio se repiten en cada una de sus biblio
 si los sumas, cuentas dos veces a las mismas personas. Con `by` decides tú las columnas:
 
 ```{r, eval = FALSE}
-dr_combine(prestamos, municipios, by = list(municipios = c(municipality = "town", year = "year")))
+dr_combine(prestamos, municipios, by = list(municipios = c(municipio = "localidad", anio = "anio")))
 ```
 
 Para archivos con las mismas columnas, como uno por año, `dr_combine()` junta sus filas.
@@ -155,12 +155,12 @@ dr_licence_compatible(c("CC-BY-SA-4.0", "ODbL-1.0"))$compatible
 
 ```{r}
 dr_describe(d)[, c("column", "type", "missing", "median", "top")]
-dr_aggregate(d, "municipality", "loans", "sum")
-dr_trend(d, "year", "loans", "sum")
+dr_aggregate(d, "municipio", "prestamos", "sum")
+dr_trend(d, "anio", "prestamos", "sum")
 ```
 
 ```{r, fig.width = 7, fig.height = 4.2}
-dr_plot(d, "year", "loans", by = "municipality", fun = "sum", lang = "es",
+dr_plot(d, "anio", "prestamos", by = "municipio", fun = "sum", lang = "es",
         title = "Préstamos por municipio", source = "Fuente: datos de ejemplo")
 ```
 
@@ -181,7 +181,7 @@ Los préstamos bajaron en 2020. `dr_test()` elige la prueba estadística, compru
 puede confiar en ella y explica el resultado:
 
 ```{r}
-dr_test(prestamos, "loans", "year", id = "library", groups = c(2019, 2020), lang = "es")
+dr_test(prestamos, "prestamos", "anio", id = "biblioteca", groups = c(2019, 2020), lang = "es")
 ```
 
 Con `id` se dice qué se repite: así cada biblioteca se compara consigo misma. Si no lo
@@ -192,8 +192,8 @@ pregunta y elige la prueba (`method`) antes de mirar los resultados.
 texto alternativo. Dice qué muestran los datos; el porqué lo pones tú.
 
 ```{r, fig.show = "hide"}
-p <- dr_plot(d, "year", "loans", fun = "sum", lang = "es")
-dr_caption(p, labels = c(loans = "préstamos"))
+p <- dr_plot(d, "anio", "prestamos", fun = "sum", lang = "es")
+dr_caption(p, labels = c(prestamos = "préstamos"))
 ```
 
 ## 5. Presentar los resultados
@@ -203,8 +203,8 @@ Gráficos a 300 ppp, o en PDF, y tablas para Word, Excel o LaTeX:
 ```{r}
 dir <- file.path(tempdir(), "guia")
 dir.create(dir)
-dr_plot(d, "year", "loans", fun = "sum", lang = "es", file = file.path(dir, "figura1.png"))
-tabla <- dr_aggregate(d, "municipality", "loans", "sum")
+dr_plot(d, "anio", "prestamos", fun = "sum", lang = "es", file = file.path(dir, "figura1.png"))
+tabla <- dr_aggregate(d, "municipio", "prestamos", "sum")
 names(tabla) <- c("Municipio", "Filas", "Sin dato", "Préstamos")
 dr_export(tabla, file.path(dir, "tabla1.docx"), title = "Tabla 1. Préstamos por municipio",
           note = "Fuente: elaboración propia.", lang = "es")
@@ -217,7 +217,7 @@ Los gráficos tienen seis estilos (`style`): clásico, para revistas en grises, 
 de alto contraste, oscuro para diapositivas y azul. Y pueden seguir en otros programas:
 
 ```{r, eval = FALSE}
-p <- dr_plot(d, "year", "loans", style = "journal", lang = "es", file = "figura.tiff")
+p <- dr_plot(d, "anio", "prestamos", style = "journal", lang = "es", file = "figura.tiff")
 dr_ggplot(p)                                       # para seguir con ggplot2
 dr_chart_export(p, "grafico.csv", "flourish")      # también datawrapper, rawgraphs y vegalite
 ```
@@ -254,9 +254,9 @@ tal como lo conseguiste: con ella, otra persona puede comprobar que tiene el mis
 ```{r}
 estudio <- file.path(dir, "estudio")
 dr_replication(estudio, d, title = "Préstamos y tamaño de las bibliotecas", authors = "A. Autora",
-               sources = fuente, originals = dr_example("loans_csv"), licence = "CC-BY-4.0", lang = "es",
-               labels = c(loans = "Préstamos en el año", users = "Usuarios activos"),
-               units = c(area_m2 = "metros cuadrados"))
+               sources = fuente, originals = dr_example("prestamos_csv"), licence = "CC-BY-4.0", lang = "es",
+               labels = c(prestamos = "Préstamos en el año", usuarios = "Usuarios activos"),
+               units = c(superficie_m2 = "metros cuadrados"))
 list.files(estudio, recursive = TRUE)
 ```
 
