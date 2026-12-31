@@ -11,8 +11,9 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-This guide follows some data from the moment they are opened until they are cited, with
-a folder to repeat the study. The last section does the same with a document. Repeat each step with a file of your own. `dr_app()`
+This guide covers the whole process of reusing some data: reading, assessment, cleaning, combination,
+analysis, citation and a folder to reproduce the study. The last section applies the process to a document.
+Each step can be repeated with a file of your own. `dr_app()`
 does the same without writing code.
 
 ```{r}
@@ -59,8 +60,8 @@ dr_read(f, sheet = 2)
 
 ### Are they suitable?
 
-Data are not good or bad: they are suitable, or not, for a question. `dr_assess()` measures what it
-can and asks the rest. Here, the licence does not allow one of the uses, and there is a jump
+Whether data are suitable depends on the question. `dr_assess()` provides the signs that can be measured
+and raises the questions that need a personal judgement. Here, the licence does not allow one of the uses, and there is a jump
 that has to be explained:
 
 ```{r}
@@ -248,7 +249,7 @@ dr_find(report, c("figure", "source"))[, c("section", "passage")]
 dr_words(report, 5)
 ```
 
-That a word appears often does not say what is stated with it: read the passages. Before using the document,
+The frequency of a word does not show what is stated with it: read the passages. Before using the document,
 `dr_assess()` asks questions meant for a text, and `dr_source(type = "document")` cites it as a document:
 
 ```{r}
@@ -258,6 +259,6 @@ a[a$state == "look", c("name", "evidence")]
 cat(dr_cite(origin))
 ```
 
-A PDF only keeps letters at positions on a page. Its paragraphs and headings are put together and may be wrong:
-compare what you quote with the original. The tables of a PDF cannot be told apart from its text, and scanned
+A PDF does not keep the structure of the text. Its paragraphs and headings are reconstructed and may contain
+errors: compare your quotations with the original. The tables of a PDF cannot be told apart from its text, and scanned
 pages are images, so they are not read.

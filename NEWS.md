@@ -1,3 +1,7 @@
+# datareuseR 3.1.1
+
+* The texts of the application, the assessment and the guides are more precise, in English and Spanish.
+
 # datareuseR 3.1.0
 
 * `dr_text()` reads the text of a document, by paragraphs, with the page and the section of each one.

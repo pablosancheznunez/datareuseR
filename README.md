@@ -3,12 +3,13 @@
 [![R-CMD-check](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pablosancheznunez/datareuseR/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1c27c4)](LICENSE.md)
 
-**Learn to reuse public data and documents.** Open a file, find out whether it is suitable for your
-question, prepare it, understand what it says and cite it well, knowing what its licence lets you do.
-Each result comes with an explanation of how to read it and how it is done.
+**Learn to reuse public data and documents.** datareuseR is an R package and an application for assessing,
+preparing, analysing and citing information published by public bodies, research centres and other
+institutions. It guides the whole process, from checking provenance and licence to presenting the
+results, explains the method behind each step and keeps a record of the changes made.
 
-It is an R package and an application that needs no code, in English and Spanish, for students,
-teachers and researchers.
+It is meant for students, teachers and researchers. The application needs no code and is available in
+English and Spanish.
 
 **[Open the application](https://pablosancheznunez.com/datareuseR/app/)** (nothing to install) |
 [Website](https://pablosancheznunez.com/datareuseR/) |
@@ -23,17 +24,17 @@ teachers and researchers.
 |---|---|
 | **Open data** | CSV, Excel, ODS, JSON, SPSS, Stata, SAS and Parquet files, and the tables inside Word, ODT and HTML documents |
 | **Read documents** | The text of PDF, Word, ODT, HTML and plain text files, by paragraphs, with their page and section |
-| **Assess** | Decide, with evidence, whether a file is suitable: licence, origin, gaps, errors, people |
-| **Correct** | Find what is wrong, fix it and keep a list of every change |
-| **Combine** | See which columns join two or more tables, put them together and compare their licences. Put several documents together |
-| **Understand** | Summaries, charts and tests explained in words. In documents, search for words and count the most used ones |
-| **Cite** | The citation, a data dictionary, a report, and a folder to repeat the study |
+| **Assess** | A reasoned assessment, with eight criteria, of whether a file is suitable for a purpose |
+| **Correct** | Format errors found and corrected, with a record of every change |
+| **Combine** | Tables joined by the columns they share, documents brought together, and licences compared |
+| **Analyse** | Summaries, charts and statistical tests explained in words; search and word frequencies in documents |
+| **Document** | The citation, a data dictionary, a report, and a folder to reproduce the study |
 
 ## What it does not do
 
-* It does not use the internet: you download the file and open it. Your files stay on your computer.
-* It does not take the tables out of a PDF, nor read scanned pages, which are images without text.
-* It does not know whether what a file says is true, and what it says about licences is not legal advice.
+* It does not search for files or download them. The package does not use the internet, and your files stay on your computer.
+* It does not extract the tables of a PDF, only its text, nor recognise scanned text.
+* It does not certify that the information is true, and what it says about licences does not replace legal advice.
 * It has no statistical models beyond common tests. The data are ordinary data frames, ready for other packages.
 
 ## Install

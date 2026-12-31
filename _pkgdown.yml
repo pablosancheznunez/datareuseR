@@ -19,8 +19,8 @@ template:
 home:
   title: "datareuseR: learn to reuse public data and documents"
   description: >
-    Open data or a document, check whether they are suitable, prepare them, understand them and cite them
-    well, knowing what their licence lets you do. R package and application, in English and Spanish.
+    An R package and an application, in English and Spanish, for assessing, preparing, analysing and citing
+    public data and documents, with an explanation of each step.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
@@ -71,10 +71,10 @@ reference:
     contents: [dr_connections, dr_plot_connections, dr_combine, dr_join, dr_stack, dr_compare, dr_licence_compatible]
   - title: Analyse and draw
     contents: [dr_describe, dr_aggregate, dr_trend, dr_relations, dr_test, dr_plot, dr_caption, dr_explore]
-  - title: Take it to other tools
+  - title: Export to other tools
     desc: Many formats, ggplot2, Flourish, Datawrapper, RAWGraphs, Vega-Lite and OpenRefine.
     contents: [dr_export, dr_ggplot, dr_chart_export, dr_openrefine]
-  - title: Cite and repeat
+  - title: Cite and reproduce
     contents: [dr_cite, dr_codebook, dr_replication]
   - title: Licences, formats and examples
     contents: [dr_licences, dr_licence_normalise, dr_formats, dr_format_normalise, dr_example]

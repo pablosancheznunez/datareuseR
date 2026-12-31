@@ -13,8 +13,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ::: {lang="es"}
 
-Esta guía sigue unos datos desde que se abren hasta que se citan, con una carpeta para repetir el
-estudio. Al final hace lo mismo con un documento. Repite cada paso con un archivo tuyo.
+Esta guía recorre el proceso completo de reutilización de unos datos: lectura, evaluación, limpieza,
+combinación, análisis, cita y preparación de una carpeta para reproducir el estudio. El último apartado
+aplica el proceso a un documento. Cada paso se puede repetir con un archivo propio.
 
 ## Sin escribir código
 
@@ -69,10 +70,10 @@ personal <- dr_read(dr_example("staff_csv"))
 head(prestamos, 3)
 ```
 
-### ¿Sirven para tu pregunta?
+### Evaluar si son adecuados
 
-Los datos no son buenos ni malos: sirven, o no, para una pregunta. `dr_assess()` mide lo que se
-puede medir y pregunta el resto:
+La adecuación de unos datos depende de la pregunta. `dr_assess()` aporta los indicios que se pueden medir
+y plantea las cuestiones que requieren una valoración personal:
 
 ```{r}
 fuente <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://example.org/prestamos",
@@ -163,7 +164,7 @@ dr_plot(d, "year", "loans", by = "municipality", fun = "sum", lang = "es",
         title = "Préstamos por municipio", source = "Fuente: datos de ejemplo")
 ```
 
-Elige bien el resumen: los préstamos se suman, los porcentajes no.
+El resumen depende de la variable: los préstamos se pueden sumar; los porcentajes, no.
 
 Al combinar hay más columnas y, con ellas, más conexiones que mirar:
 
@@ -195,7 +196,7 @@ p <- dr_plot(d, "year", "loans", fun = "sum", lang = "es")
 dr_caption(p, labels = c(loans = "préstamos"))
 ```
 
-## 5. Llevarlo a un texto
+## 5. Presentar los resultados
 
 Gráficos a 300 ppp, o en PDF, y tablas para Word, Excel o LaTeX:
 
@@ -210,7 +211,7 @@ dr_export(tabla, file.path(dir, "tabla1.docx"), title = "Tabla 1. Préstamos por
 list.files(dir)
 ```
 
-## Seguir en otras herramientas
+## Continuar en otras herramientas
 
 Los gráficos tienen seis estilos (`style`): clásico, para revistas en grises, mínimo,
 de alto contraste, oscuro para diapositivas y azul. Y pueden seguir en otros programas:
@@ -283,7 +284,7 @@ dr_find(memoria, c("dato", "licencia"))[, c("section", "passage")]
 dr_words(memoria, 5)
 ```
 
-Que una palabra aparezca mucho no dice qué se afirma con ella: lee los pasajes. Antes de usar el documento,
+La frecuencia de una palabra no indica lo que se afirma con ella: conviene leer los pasajes. Antes de usar el documento,
 `dr_assess()` hace preguntas pensadas para un texto, y `dr_source(type = "document")` lo cita como documento:
 
 ```{r}
@@ -293,8 +294,8 @@ a[a$state == "look", c("name", "evidence")]
 cat(dr_cite(origen, lang = "es"))
 ```
 
-Un PDF solo guarda letras colocadas en una página. Los párrafos y los títulos se recomponen y pueden tener
-fallos: compara lo que cites con el original. Las tablas de un PDF no se pueden separar del texto, y las
+Un PDF no guarda la estructura del texto. Los párrafos y los títulos se reconstruyen y pueden contener
+errores: coteja las citas con el original. Las tablas de un PDF no se pueden separar del texto, y las
 páginas escaneadas son imágenes, así que no se leen.
 
 :::

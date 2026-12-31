@@ -1,62 +1,62 @@
 # Criteria of dr_assess(): name, what to answer and where to look for it.
 .dr_assess_words <- function(lang, written = FALSE) {
   en <- list(
-    licence = c("Permission", "Does the licence allow what you want to do? Quote the sentence that says so.",
-                "The licence, the legal notice of the website and the conditions of the file. Sometimes they do not agree."),
-    origin = c("Origin and method", "Who collected the data, for what purpose and how? Which cases are left out by collecting them in that way?",
+    licence = c("Permission", "Does the licence allow the intended use? Quote the clause that says so.",
+                "The licence, the legal notice of the website and the conditions of the file, which do not always agree."),
+    origin = c("Origin and method", "Who collected the data, for what purpose and how? Which cases does that method leave out?",
                "The methodology published by the source. For example, crime statistics count only the crimes that somebody reports."),
-    meaning = c("Meaning", "Do the columns measure what you ask, or only something similar?",
-                "The data dictionary, which explains each column, its unit and its codes. For example, a book that is borrowed is not always read."),
-    coverage = c("What is missing", "Are there people, places or years missing? Could that change your conclusion?",
-                 "Whom the data include, according to the source, and whom your question is about."),
-    quality = c("Errors and gaps", "Are there errors or empty cells that affect your question? What will you do with them?",
+    meaning = c("Meaning", "Do the columns measure the concept in your question, or only an approximation?",
+                "The data dictionary, which explains each column, its unit and its codes. For example, a loan does not prove that the book was read."),
+    coverage = c("What is missing", "Are people, places or periods missing? Could their absence change the conclusion?",
+                 "The population that the data cover, according to the source, and the population your question is about."),
+    quality = c("Errors and gaps", "Are there errors or empty cells that affect your question? How will you deal with them?",
                 "Impossible values, totals that differ from the published ones and notices of the source about corrections."),
-    comparable = c("Comparability", "Was it measured in the same way in all the years, places or groups that you compare?",
-                   "Changes in the definitions, in the forms, in the boundaries of the towns or in who is included."),
-    people = c("People", "Could someone be recognised or harmed, even without names?",
-               "Very small groups, unusual combinations, such as age and village, and other data that can be crossed with these."),
-    trace = c("Traceability", "Could another person get these same data and repeat your work?",
-              "The DOI, the version, the date of download, the original file and the list of your changes."))
+    comparable = c("Comparability", "Was the same method applied in all the periods, places or groups that you compare?",
+                   "Changes in the definitions, in the forms, in territorial boundaries or in the population included."),
+    people = c("People", "Could anyone be identified or harmed, even without names?",
+               "Very small groups, unusual combinations, such as age and town, and other sources that can be linked with them."),
+    trace = c("Traceability", "Could another person obtain these same data and reproduce your work?",
+              "The DOI, the version, the date of download, the original file and the record of changes."))
   es <- list(
-    licence = c("Permiso", "\u00bfLa licencia te permite hacer lo que quieres? Copia la frase que lo dice.",
-                "La licencia, el aviso legal de la p\u00e1gina y las condiciones del archivo. A veces no coinciden."),
-    origin = c("Origen y m\u00e9todo", "\u00bfQui\u00e9n recogi\u00f3 los datos, para qu\u00e9 y de qu\u00e9 manera? \u00bfQu\u00e9 casos se quedan fuera al recogerlos as\u00ed?",
-               "La metodolog\u00eda que publica la fuente. Por ejemplo, un registro de denuncias solo cuenta lo que alguien denuncia."),
-    meaning = c("Significado", "\u00bfLas columnas miden lo que preguntas, o solo algo parecido?",
-                "El diccionario de datos, que explica cada columna, su unidad y sus c\u00f3digos. Por ejemplo, un libro prestado no siempre es un libro le\u00eddo."),
-    coverage = c("Qu\u00e9 falta", "\u00bfFaltan personas, lugares o a\u00f1os? \u00bfPodr\u00eda eso cambiar tu conclusi\u00f3n?",
-                 "A qui\u00e9n incluyen los datos, seg\u00fan la fuente, y a qui\u00e9n se refiere tu pregunta."),
-    quality = c("Errores y huecos", "\u00bfHay errores o casillas vac\u00edas que afecten a tu pregunta? \u00bfQu\u00e9 vas a hacer con ellos?",
+    licence = c("Permiso", "\u00bfPermite la licencia el uso previsto? Cita la cl\u00e1usula que lo establece.",
+                "La licencia, el aviso legal de la p\u00e1gina y las condiciones del archivo, que no siempre coinciden."),
+    origin = c("Origen y m\u00e9todo", "\u00bfQui\u00e9n recogi\u00f3 los datos, con qu\u00e9 finalidad y con qu\u00e9 m\u00e9todo? \u00bfQu\u00e9 casos quedan excluidos por ese m\u00e9todo?",
+               "La metodolog\u00eda que publica la fuente. Por ejemplo, un registro de denuncias solo recoge los hechos denunciados."),
+    meaning = c("Significado", "\u00bfLas columnas miden el concepto de tu pregunta o solo una aproximaci\u00f3n?",
+                "El diccionario de datos, que explica cada columna, su unidad y sus c\u00f3digos. Por ejemplo, un pr\u00e9stamo no demuestra que el libro se haya le\u00eddo."),
+    coverage = c("Qu\u00e9 falta", "\u00bfFaltan personas, lugares o periodos? \u00bfPodr\u00eda esa ausencia modificar la conclusi\u00f3n?",
+                 "La poblaci\u00f3n que cubren los datos, seg\u00fan la fuente, y la poblaci\u00f3n a la que se refiere tu pregunta."),
+    quality = c("Errores y huecos", "\u00bfHay errores o celdas vac\u00edas que afecten a tu pregunta? \u00bfC\u00f3mo los vas a tratar?",
                 "Valores imposibles, totales que no coinciden con los publicados y avisos de la fuente sobre correcciones."),
-    comparable = c("Comparabilidad", "\u00bfSe midi\u00f3 igual en todos los a\u00f1os, lugares o grupos que comparas?",
-                   "Cambios en las definiciones, en los formularios, en los l\u00edmites de los municipios o en qui\u00e9n se incluye."),
-    people = c("Personas", "\u00bfSe podr\u00eda reconocer o perjudicar a alguien, aunque no haya nombres?",
-               "Grupos muy peque\u00f1os, combinaciones poco frecuentes, como edad y pueblo, y otros datos que se puedan cruzar con estos."),
-    trace = c("Trazabilidad", "\u00bfPodr\u00eda otra persona conseguir estos mismos datos y repetir tu trabajo?",
-              "El DOI, la versi\u00f3n, la fecha de descarga, el archivo original y la lista de tus cambios."))
+    comparable = c("Comparabilidad", "\u00bfSe aplic\u00f3 el mismo m\u00e9todo en todos los periodos, lugares o grupos que comparas?",
+                   "Cambios en las definiciones, en los formularios, en los l\u00edmites territoriales o en la poblaci\u00f3n incluida."),
+    people = c("Personas", "\u00bfSe podr\u00eda identificar o perjudicar a alguna persona, aunque no figuren nombres?",
+               "Grupos muy peque\u00f1os, combinaciones poco frecuentes, como edad y municipio, y otras fuentes con las que se puedan cruzar."),
+    trace = c("Trazabilidad", "\u00bfPodr\u00eda otra persona obtener estos mismos datos y reproducir tu trabajo?",
+              "El DOI, la versi\u00f3n, la fecha de descarga, el archivo original y el registro de cambios."))
   if (written) {
     en[c("origin", "meaning", "coverage", "quality", "comparable", "people", "trace")] <- list(
-      c("Origin and purpose", "Who wrote the document, for whom and why? What could they gain or lose with what it says?",
+      c("Origin and purpose", "Who wrote the document, for whom and for what purpose? What interests could influence its content?",
         "The signature, the date, the introduction and the page of the institution."),
-      c("Meaning", "Does it use the words in the same sense as you?",
+      c("Meaning", "Does it use the terms with the same meaning as your question?",
         "The definitions, which are usually at the beginning or in an annex, and the laws it quotes."),
-      c("What is missing", "What does the document not say? Is it the full text, or a summary or a part?",
+      c("What is missing", "Which aspects does the document not cover? Is it the full text, a summary or an extract?",
         "The index, the annexes, the tables and the notes, and other documents about the same matter."),
-      c("Errors in the text", "Has the text been read well? Have you compared what you quote with the original?",
+      c("Errors in the text", "Was the text extracted correctly? Have you compared your quotations with the original?",
         "The original file, above all the columns, the figures, the notes and the words cut at the end of a line."),
       c("Validity and comparability", "Is it the version in force? If you compare several documents, are they of the same kind?",
         "Later corrections and versions, and who wrote each document, when and for whom."),
-      c("People", "Does it name anybody, or say something by which they could be recognised?",
+      c("People", "Does it name anyone, or contain information that could identify them?",
         "Names, signatures, addresses and posts. That a document is public does not mean that its personal data can be spread."),
       c("Traceability", "Could another person find this same document and the paragraphs that you quote?",
         "The DOI or the address, the version, the date of download, and the page or section of each quotation."))
     es[c("origin", "meaning", "coverage", "quality", "comparable", "people", "trace")] <- list(
-      c("Origen y prop\u00f3sito", "\u00bfQui\u00e9n escribi\u00f3 el documento, para qui\u00e9n y por qu\u00e9? \u00bfQu\u00e9 pod\u00eda ganar o perder con lo que dice?", "La firma, la fecha, la introducci\u00f3n y la p\u00e1gina de la instituci\u00f3n."),
-      c("Significado", "\u00bfUsa las palabras en el mismo sentido que t\u00fa?", "Las definiciones, que suelen estar al principio o en un anexo, y las leyes que cita."),
-      c("Qu\u00e9 falta", "\u00bfQu\u00e9 no dice el documento? \u00bfEs el texto completo, o un resumen o una parte?", "El \u00edndice, los anexos, las tablas y las notas, y otros documentos sobre el mismo asunto."),
-      c("Errores en el texto", "\u00bfSe ha le\u00eddo bien el texto? \u00bfHas comparado lo que citas con el original?", "El archivo original, sobre todo las columnas, las cifras, las notas y las palabras partidas al final de una l\u00ednea."),
+      c("Origen y prop\u00f3sito", "\u00bfQui\u00e9n elabor\u00f3 el documento, para qui\u00e9n y con qu\u00e9 finalidad? \u00bfQu\u00e9 intereses pod\u00edan influir en su contenido?", "La firma, la fecha, la introducci\u00f3n y la p\u00e1gina de la instituci\u00f3n."),
+      c("Significado", "\u00bfEmplea los t\u00e9rminos con el mismo significado que tu pregunta?", "Las definiciones, que suelen estar al principio o en un anexo, y las leyes que cita."),
+      c("Qu\u00e9 falta", "\u00bfQu\u00e9 aspectos no trata el documento? \u00bfEs el texto \u00edntegro, un resumen o un extracto?", "El \u00edndice, los anexos, las tablas y las notas, y otros documentos sobre el mismo asunto."),
+      c("Errores en el texto", "\u00bfSe ha extra\u00eddo bien el texto? \u00bfHas cotejado las citas con el original?", "El archivo original, sobre todo las columnas, las cifras, las notas y las palabras partidas al final de una l\u00ednea."),
       c("Vigencia y comparabilidad", "\u00bfEs la versi\u00f3n vigente? Si comparas varios documentos, \u00bfson del mismo tipo?", "Correcciones y versiones posteriores, y qui\u00e9n escribi\u00f3 cada documento, cu\u00e1ndo y para qui\u00e9n."),
-      c("Personas", "\u00bfNombra a alguien, o dice algo por lo que se le podr\u00eda reconocer?", "Nombres, firmas, direcciones y cargos. Que un documento sea p\u00fablico no significa que se puedan difundir sus datos personales."),
+      c("Personas", "\u00bfNombra a alguna persona o contiene informaci\u00f3n que permita identificarla?", "Nombres, firmas, direcciones y cargos. Que un documento sea p\u00fablico no significa que se puedan difundir sus datos personales."),
       c("Trazabilidad", "\u00bfPodr\u00eda otra persona encontrar este mismo documento y los p\u00e1rrafos que citas?", "El DOI o la direcci\u00f3n, la versi\u00f3n, la fecha de descarga, y la p\u00e1gina o el apartado de cada cita."))
   }
   if (lang == "es") es else en
@@ -73,8 +73,8 @@
   left <- function(k) sum(log$n[log$step == k])
   if (left("tables")) say("coverage", sprintf(L("Tables that are not in the text: %s.", "Tablas que no est\u00e1n en el texto: %s."), N(left("tables"))), "look")
   if (left("pages")) say("coverage", sprintf(L("Pages without text, which may be images: %s.", "P\u00e1ginas sin texto, que pueden ser im\u00e1genes: %s."), N(left("pages"))), "look")
-  if (!is.null(d$page)) say("quality", L("A PDF keeps letters at positions: the paragraphs and the headings have been put together and may be wrong.",
-    "Un PDF guarda letras en posiciones: los p\u00e1rrafos y los t\u00edtulos se han recompuesto y pueden tener fallos."), "look")
+  if (!is.null(d$page)) say("quality", L("A PDF does not keep the structure of the text: paragraphs and headings have been reconstructed and may contain errors.",
+    "Un PDF no guarda la estructura del texto: los p\u00e1rrafos y los t\u00edtulos se han reconstruido y pueden contener errores."), "look")
   again <- sum(duplicated(t) & d$words[!is.na(d$text)] > 5)
   say("quality", if (again) sprintf(L("Repeated paragraphs: %s.", "P\u00e1rrafos repetidos: %s."), N(again)) else
     L("No paragraph is repeated.", "Ning\u00fan p\u00e1rrafo se repite."), if (again) "look")
@@ -88,7 +88,7 @@
   what <- L(c("e-mail addresses", "identity numbers", "telephone numbers"), c("correos electr\u00f3nicos", "n\u00fameros de identidad", "tel\u00e9fonos"))
   if (any(n > 0)) say("people", paste0(L("Signs of personal data: ", "Indicios de datos personales: "), paste(paste0(what, " (", n, ")")[n > 0], collapse = ", "), "."), if (spread) "stop" else "look") else
     say("people", L("No e-mail addresses, identity numbers or telephone numbers were found.", "No se han encontrado correos, n\u00fameros de identidad ni tel\u00e9fonos."))
-  say("people", L("Names are not looked for: you have to do it.", "Los nombres no se buscan: tienes que hacerlo t\u00fa."))
+  say("people", L("Names of people are not detected: check them in the text.", "La detecci\u00f3n no incluye los nombres de personas: rev\u00edsalos en el texto."))
 }
 
 # Numbers that may be gaps in disguise: a 999 or a 0 repeated far from the rest.
@@ -140,11 +140,11 @@
   L <- function(en, es) if (lang == "es") es else en
   blank <- !nzchar(out$answer)
   as.character(c(
-    if (!nzchar(trimws(question))) L("Write the question first: data are suitable for a question, not in general.", "Escribe primero la pregunta: unos datos sirven para una pregunta, no en general."),
+    if (!nzchar(trimws(question))) L("Write the question first: whether data are suitable depends on it.", "Formula primero la pregunta: la adecuaci\u00f3n de los datos depende de ella."),
     if (any(blank)) paste0(L("Without an answer: ", "Sin respuesta: "), paste(out$name[blank], collapse = ", "), "."),
     if (is.null(decision)) L("The decision is missing.", "Falta la decisi\u00f3n.") else c(
-      if (decision != "no" && any(out$state == "stop")) paste0(L("You decide to reuse the data, but something prevents it: ", "Decides reutilizar los datos, pero algo lo impide: "), paste(out$name[out$state == "stop"], collapse = ", "), "."),
-      if (decision == "yes" && any(out$state == "look")) paste0(L("You see no limits, but there is something to explain in: ", "No ves l\u00edmites, pero hay algo que explicar en: "), paste(out$name[out$state == "look"], collapse = ", "), "."),
+      if (decision != "no" && any(out$state == "stop")) paste0(L("You decide to reuse the data, but something prevents it: ", "Has decidido reutilizar los datos, pero algo lo impide: "), paste(out$name[out$state == "stop"], collapse = ", "), "."),
+      if (decision == "yes" && any(out$state == "look")) paste0(L("You see no limits, but there is something to explain in: ", "No has indicado l\u00edmites, pero hay aspectos que explicar en: "), paste(out$name[out$state == "look"], collapse = ", "), "."),
       if (!nzchar(trimws(reasons))) L("The decision has no reasons.", "La decisi\u00f3n no est\u00e1 justificada."))))
 }
 
@@ -258,7 +258,7 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
     if (l$no_derivatives && any(c("change", "combine") %in% uses)) {
       say("licence", L("It does not allow publishing a changed or combined version.", "No permite publicar una versi\u00f3n cambiada o combinada."), "stop")
     }
-    if (l$non_commercial && "earn" %in% uses) say("licence", L("It does not allow earning money with it.", "No permite usarlo para ganar dinero."), "stop")
+    if (l$non_commercial && "earn" %in% uses) say("licence", L("It does not allow commercial use.", "No permite el uso comercial."), "stop")
     if (l$share_alike && any(c("change", "combine") %in% uses)) {
       say("licence", L("The new version must have the same licence.", "La versi\u00f3n nueva debe llevar la misma licencia."), "look")
     }
@@ -371,8 +371,8 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
                     evidence = vapply(found, paste, "", collapse = " "), question = vapply(w, `[`, "", 2),
                     where = vapply(w, `[`, "", 3), answer = trimws(mine), stringsAsFactors = FALSE, row.names = NULL)
   pending <- .dr_assess_pending(out, question, decision, reasons, lang)
-  uses_w <- stats::setNames(if (lang == "es") c("analizarlos y publicar los resultados", "difundir una copia", "cambiarlos y publicar la versi\u00f3n nueva", "combinarlos con otros y publicar el resultado", "ganar dinero con ellos") else
-    c("analyse them and publish the results", "share a copy", "change them and publish the new version", "combine them with others and publish the result", "earn money with them"), all)
+  uses_w <- stats::setNames(if (lang == "es") c("analizarlos y publicar los resultados", "difundir una copia", "cambiarlos y publicar la versi\u00f3n nueva", "combinarlos con otros y publicar el resultado", "darles un uso comercial") else
+    c("analyse them and publish the results", "share a copy", "change them and publish the new version", "combine them with others and publish the result", "make commercial use of them"), all)
   attributes(out)[c("written", "question", "uses", "decision", "reasons", "pending", "lang")] <- list(written, trimws(question), unname(uses_w[unique(uses)]), decision, trimws(reasons), as.character(pending), lang)
   attr(out, "source") <- if (!is.null(s)) unname(dr_cite(source, lang = lang))
   class(out) <- c("dr_assess", "data.frame")
@@ -387,7 +387,7 @@ dr_assess <- function(data, question = "", uses = "analyse", source = NULL, peop
   L <- function(en, es) if (lang == "es") es else en
   space <- "................................................................"
   or <- function(v) if (length(v) && nzchar(v)) v else space
-  x <- stats::setNames(list(character(0)), L("Assessment of data for reuse", "Verificaci\u00f3n de unos datos para reutilizarlos"))
+  x <- stats::setNames(list(character(0)), L("Assessment of data for reuse", "Verificaci\u00f3n de datos para su reutilizaci\u00f3n"))
   put <- function(title, v) x <<- c(x, stats::setNames(list(v), title))
   put(L("Data, question and use", "Datos, pregunta y uso"), c(paste0(if (isTRUE(attr(a, "written"))) L("Document: ", "Documento: ") else L("Data: ", "Datos: "), or(attr(a, "source"))),
     paste0(L("Question: ", "Pregunta: "), or(attr(a, "question"))),
