@@ -92,7 +92,7 @@ while the first time. It is only of the web: it is not part of the package. -->
     if (t > 90) $("ws").textContent = T.slow;
     var f = document.querySelector("iframe"), d = null;
     try { d = f && f.contentDocument; } catch (e) { d = null; }
-    if (!d || !d.querySelector("#go")) return;
+    if (!d || !d.querySelector("#own")) return;
     ready = true;
     var l = d.getElementById("lang");
     if (l && l.value !== L) { l.value = L; l.dispatchEvent(new d.defaultView.Event("change", { bubbles: true })); }

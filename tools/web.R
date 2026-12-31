@@ -41,5 +41,10 @@ invisible(file.copy(c("inst/app/words.R", "inst/app/www"), out, recursive = TRUE
 count <- trimws(paste(readLines("tools/web_count.txt", warn = FALSE), collapse = ""))
 if (nzchar(count) && !grepl("^https://[A-Za-z0-9./-]+$", count)) stop("tools/web_count.txt must have one address.")
 page <- swap("@COUNT@", count, readLines("tools/web_page.html", encoding = "UTF-8"))
+# The page waits for these parts of the application: without them it would cover it for ever.
+for (id in c("own", "lang", "sample")) {
+  if (!any(grepl(sprintf("(Input|Button)\\(\"%s\"", id), app))) stop("tools/web_page.html waits for a part that the application no longer has: ", id, call. = FALSE)
+  if (!any(grepl(paste0("(#|getElementById\\(\")", id, "\""), page))) stop("tools/web_page.html no longer uses: ", id, call. = FALSE)
+}
 site <- commandArgs(TRUE)[2]
 if (!is.na(site)) shinylive::export(out, site, template_params = list(title = "datareuseR", include_before_body = paste(page, collapse = "\n")))
