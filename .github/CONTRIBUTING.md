@@ -20,7 +20,7 @@ file. Do not attach personal data.
 
 ## What the package is, and what it is not
 
-datareuseR takes a person from a dataset to a result that can be repeated and
+datareuseR takes a person from some data or a document to a result that can be repeated and
 cited, and explains each step. Proposals are judged by these rules:
 
 * **It does not use the internet.** It works with files, so nothing breaks when a website changes.

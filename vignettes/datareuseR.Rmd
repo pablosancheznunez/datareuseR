@@ -12,7 +12,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
 This guide follows some data from the moment they are opened until they are cited, with
-a folder to repeat the study. Repeat each step with a file of your own. `dr_app()`
+a folder to repeat the study. The last section does the same with a document. Repeat each step with a file of your own. `dr_app()`
 does the same without writing code.
 
 ```{r}
@@ -21,7 +21,7 @@ library(datareuseR)
 
 ## 1. Open
 
-Download the file that you want to reuse, and give its path. CSV, Excel, LibreOffice, JSON, SPSS, Stata,
+Download the file that you want to reuse, and give its path. CSV, Excel, ODS, JSON, SPSS, Stata,
 SAS and Parquet files can be read. If you say where it comes from, charts and reports will credit it:
 
 ```{r, eval = FALSE}
@@ -46,7 +46,7 @@ towns <- dr_read(dr_example("towns_csv"))
 staff <- dr_read(dr_example("staff_csv"))
 ```
 
-The tables inside a Word document, a LibreOffice text or a saved web page are read too.
+The tables inside a Word document, an ODT or a saved web page are read too.
 `dr_tables()` lists them, and `sheet` chooses one:
 
 ```{r}
@@ -230,3 +230,34 @@ list.files(dir, recursive = TRUE)
 ```{r, include = FALSE}
 unlink(dir, recursive = TRUE)
 ```
+
+## With a document
+
+A report, a law or some minutes are reused too. `dr_text()` reads a PDF, a Word document, an ODT, a saved web
+page or plain text, and turns it into a table with one row for each paragraph:
+
+```{r}
+report <- dr_text(dr_example("report"))
+report[1:4, c("section", "words")]
+```
+
+`dr_find()` looks for words and gives each passage with its place, so that it can be quoted:
+
+```{r}
+dr_find(report, c("figure", "source"))[, c("section", "passage")]
+dr_words(report, 5)
+```
+
+That a word appears often does not say what is stated with it: read the passages. Before using the document,
+`dr_assess()` asks questions meant for a text, and `dr_source(type = "document")` cites it as a document:
+
+```{r}
+origin <- dr_source("Annual report", "Example Library Network", licence = "CC-BY-4.0", date = 2026, type = "document")
+a <- dr_assess(report, "Why did loans fall in 2020?", source = origin)
+a[a$state == "look", c("name", "evidence")]
+cat(dr_cite(origin))
+```
+
+A PDF only keeps letters at positions on a page. Its paragraphs and headings are put together and may be wrong:
+compare what you quote with the original. The tables of a PDF cannot be told apart from its text, and scanned
+pages are images, so they are not read.

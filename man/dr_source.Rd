@@ -10,11 +10,12 @@ dr_source(
   url = NULL,
   licence = NULL,
   date = NULL,
-  doi = NULL
+  doi = NULL,
+  type = c("data", "document")
 )
 }
 \arguments{
-\item{title}{Title of the dataset.}
+\item{title}{Title of the data or the document.}
 
 \item{publisher}{Person or institution that publishes it.}
 
@@ -25,10 +26,12 @@ dr_source(
 \item{date}{Date or year of publication or last update.}
 
 \item{doi}{DOI, with or without \verb{https://doi.org/}.}
+
+\item{type}{\code{"data"} or \code{"document"}, for the citation.}
 }
 \value{
 A data frame with class \code{dr_source} and one row: \code{title}, \code{publisher}, \code{date}, \code{licence_id}
-(\code{NA} when it is not recognised), \code{licence_declared}, \code{doi} and \code{url}.
+(\code{NA} when it is not recognised), \code{licence_declared}, \code{doi}, \code{url} and \code{type}.
 }
 \description{
 Keeps together who publishes the data, where, when and with which licence.

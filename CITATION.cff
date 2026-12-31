@@ -2,7 +2,6 @@ cff-version: 1.2.0
 message: If you use this software, please cite it.
 type: software
 title: "datareuseR: Learn to Reuse Public Data and Documents"
-version: 3.0.1
 license: MIT
 url: https://pablosancheznunez.com/datareuseR/
 repository-code: https://github.com/pablosancheznunez/datareuseR

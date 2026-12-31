@@ -7,12 +7,15 @@
 \title{datareuseR: Learn to Reuse Public Data and Documents}
 \description{
 With this package you can open, clean, combine, understand and cite public
-data, or any other table. It works with the files that you give it: it does not
+data and documents. It works with the files that you give it: it does not
 use the internet, and it does not search for data, fit statistical models or upload anything.
 }
 \details{
 \itemize{
 \item \strong{Open} - \code{\link[=dr_read]{dr_read()}} and \code{\link[=dr_tables]{dr_tables()}} for files, and \code{\link[=dr_source]{dr_source()}} to say where they come from.
+\item \strong{Read documents} - \code{\link[=dr_text]{dr_text()}} reads a PDF, Word or other document by paragraphs,
+\code{\link[=dr_find]{dr_find()}} looks for words in it and \code{\link[=dr_words]{dr_words()}} counts them.
+\item \strong{Assess} - \code{\link[=dr_assess]{dr_assess()}} helps to decide whether they are suitable for a purpose.
 \item \strong{Adapt} - \code{\link[=dr_adapt]{dr_adapt()}} corrects values, sorts, keeps some columns and renames
 them, and writes down every change.
 \item \strong{Prepare} - \code{\link[=dr_check_csv]{dr_check_csv()}} and \code{\link[=dr_clean_csv]{dr_clean_csv()}} find and fix problems

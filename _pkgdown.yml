@@ -19,8 +19,8 @@ template:
 home:
   title: "datareuseR: learn to reuse public data and documents"
   description: >
-    Open a file, check whether it is suitable, correct it, combine it, understand it and cite it well,
-    knowing what its licence lets you do. R package and application, in English and Spanish.
+    Open data or a document, check whether they are suitable, prepare them, understand them and cite them
+    well, knowing what their licence lets you do. R package and application, in English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
@@ -59,7 +59,10 @@ reference:
   - title: Open
     desc: Files, and where they come from.
     contents: [dr_read, dr_tables, dr_source]
-  - title: Decide whether the data are suitable
+  - title: Read documents
+    desc: The text of a PDF, a Word document or a web page, by paragraphs.
+    contents: [dr_text, dr_find, dr_words]
+  - title: Decide whether they are suitable
     contents: [dr_assess]
   - title: Prepare
     contents: [dr_adapt, dr_check_csv, dr_clean_csv, dr_validate]

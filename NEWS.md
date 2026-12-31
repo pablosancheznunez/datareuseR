@@ -1,3 +1,16 @@
+# datareuseR 3.1.0
+
+* `dr_text()` reads the text of a document, by paragraphs, with the page and the section of each one.
+  It reads PDF files (with the package 'pdftools'), Word, ODT, HTML and plain text. In a PDF it puts
+  paragraphs and columns together, and takes out what is repeated at the edges of the pages.
+* `dr_find()` looks for words in a document and gives each passage with its place. `dr_words()` counts
+  the words that are used most.
+* The application opens documents: you can read them, search them, choose sections, combine several,
+  assess them and cite them. If a document has text and tables, you choose what to open.
+* `dr_assess()` has its own questions and measures for documents, and `dr_source()` has `type`, so that
+  `dr_cite()` cites a document as such.
+* `dr_example("report")` and `dr_example("informe")` are two invented documents to practise with.
+
 # datareuseR 3.0.1
 
 * The application no longer leaves out a file in silence. If you open several and one cannot be read,

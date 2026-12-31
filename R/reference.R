@@ -48,6 +48,8 @@ dr_formats <- function() .dr_read("formats.csv")
 #'   practise analysis;
 #' * `"towns_csv"`: inhabitants and spending of the towns of those libraries, by
 #'   year, to practise how to connect and join datasets;
+#' * `"report"` and `"informe"`: an invented annual report of those libraries, in English and in
+#'   Spanish, to practise with documents;
 #' * `"good_csv"` and `"bad_csv"`: two small CSV files, one well formed and
 #'   one with typical problems.
 #'
@@ -59,7 +61,7 @@ dr_formats <- function() .dr_read("formats.csv")
 #' head(dr_read(dr_example("towns_csv")))
 dr_example <- function(name = NULL) {
   files <- c(loans_csv = "example_loans.csv", towns_csv = "example_towns.csv", staff_csv = "example_staff.csv",
-             good_csv = "example_good.csv", bad_csv = "example_bad.csv")
+             report = "example_report.docx", informe = "example_informe.docx", good_csv = "example_good.csv", bad_csv = "example_bad.csv")
   if (is.null(name)) return(names(files))
   if (!is.character(name) || length(name) != 1 || !name %in% names(files)) stop("Unknown example. Available: ",
                                     paste(names(files), collapse = ", "), call. = FALSE)

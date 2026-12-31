@@ -2,7 +2,7 @@
 % Please edit documentation in R/licence.R
 \name{dr_cite}
 \alias{dr_cite}
-\title{Cite datasets}
+\title{Cite data and documents}
 \usage{
 dr_cite(
   x,
@@ -24,7 +24,7 @@ dr_cite(
 \item{changed}{Add that the data were changed? Many licences require it.}
 }
 \value{
-A character vector, with one citation for each dataset. A missing
+A character vector, with one citation for each source. A missing
 licence is stated in the text, since it means that reuse terms must be
 checked.
 }

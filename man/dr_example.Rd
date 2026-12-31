@@ -19,6 +19,8 @@ Files to learn with, without the internet:
 practise analysis;
 \item \code{"towns_csv"}: inhabitants and spending of the towns of those libraries, by
 year, to practise how to connect and join datasets;
+\item \code{"report"} and \code{"informe"}: an invented annual report of those libraries, in English and in
+Spanish, to practise with documents;
 \item \code{"good_csv"} and \code{"bad_csv"}: two small CSV files, one well formed and
 one with typical problems.
 }

@@ -187,9 +187,9 @@
 #' [dr_read()]. Tables of one row or of one column, which are often
 #' used only to place things on the page, are not listed.
 #'
-#' Nothing is read from the text around the tables, nor from images. A PDF file has
-#' letters at positions, not tables, and reading it would mean guessing: open
-#' it with Word, save it as `.docx` and check the figures against the original.
+#' The text around the tables is read with [dr_text()]. A PDF file has letters at positions, not tables,
+#' and reading them would mean guessing: open it with Word, save it as `.docx` and check the figures
+#' against the original.
 #'
 #' @param path Path to the document.
 #' @return A data frame with one row for each table: its number, to be used as `sheet` in
@@ -224,8 +224,8 @@ dr_tables <- function(path) {
 .dr_refuse <- function(path) {
   head <- readBin(path, "raw", 8)
   if (length(head) > 3 && identical(head[1:4], charToRaw("%PDF"))) {
-    stop("A PDF has letters at positions, not tables. Look for the same data in CSV or Excel where they were published. ",
-         "If there is none, open the PDF with Word, save it as .docx, check the figures and open that file.", call. = FALSE)
+    stop("A PDF has letters at positions, not tables. Read its text with dr_text(). For its tables, look for the same data in CSV or Excel ",
+         "where they were published, or open the PDF with Word, save it as .docx and check the figures.", call. = FALSE)
   }
   if (grepl("[.](doc|rtf)$", path, ignore.case = TRUE)) {
     stop("This is an old document. Open it with Word or LibreOffice, save it as .docx and open that file.", call. = FALSE)
@@ -236,7 +236,7 @@ dr_tables <- function(path) {
                               simple_names = TRUE, drop_totals = TRUE) {
   decimal <- .dr_pick(decimal, c("auto", ",", "."))
   all <- .dr_document_tables(path, format)
-  if (!length(all)) stop("The document has no table. Only the tables of a document can be read, not its text or its images.", call. = FALSE)
+  if (!length(all)) stop("The document has no table. Read its text with dr_text().", call. = FALSE)
   filled <- vapply(all, function(m) sum(m != ""), 1)
   i <- if (is.null(sheet)) which.max(filled) else suppressWarnings(as.integer(sheet))
   if (length(i) != 1 || is.na(i) || i < 1 || i > length(all)) {

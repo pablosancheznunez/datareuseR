@@ -1,10 +1,13 @@
 #' datareuseR: Learn to Reuse Public Data and Documents
 #'
 #' With this package you can open, clean, combine, understand and cite public
-#' data, or any other table. It works with the files that you give it: it does not
+#' data and documents. It works with the files that you give it: it does not
 #' use the internet, and it does not search for data, fit statistical models or upload anything.
 #'
 #' * **Open** - [dr_read()] and [dr_tables()] for files, and [dr_source()] to say where they come from.
+#' * **Read documents** - [dr_text()] reads a PDF, Word or other document by paragraphs,
+#'   [dr_find()] looks for words in it and [dr_words()] counts them.
+#' * **Assess** - [dr_assess()] helps to decide whether they are suitable for a purpose.
 #' * **Adapt** - [dr_adapt()] corrects values, sorts, keeps some columns and renames
 #'   them, and writes down every change.
 #' * **Prepare** - [dr_check_csv()] and [dr_clean_csv()] find and fix problems

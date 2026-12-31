@@ -102,7 +102,7 @@ print.dr_compatibility <- function(x, ...) {
   invisible(x)
 }
 
-#' Cite datasets
+#' Cite data and documents
 #'
 #' Writes the attribution that most open licences require: publisher, year,
 #' title, address, licence and date of access.
@@ -112,7 +112,7 @@ print.dr_compatibility <- function(x, ...) {
 #' @param lang `"en"` or `"es"`, for the fixed words of the citation.
 #' @param accessed Date of access.
 #' @param changed Add that the data were changed? Many licences require it.
-#' @return A character vector, with one citation for each dataset. A missing
+#' @return A character vector, with one citation for each source. A missing
 #'   licence is stated in the text, since it means that reuse terms must be
 #'   checked.
 #' @export
@@ -130,15 +130,18 @@ dr_cite <- function(x, style = c("text", "bibtex"), lang = c("en", "es"), access
   if (is.null(ds)) return(character(0))
   w <- if (lang == "es") {
     c(nd = "s. f.", data = "Conjunto de datos", lic = "Licencia", none = "no declarada o no reconocida",
-      acc = "Consultado el", chg = "Datos modificados respecto al original.", np = "Publicador no indicado")
+      acc = "Consultado el", chg = "Datos modificados respecto al original.",
+      text = "Documento", chg_text = "Documento modificado respecto al original.", np = "Publicador no indicado")
   } else {
     c(nd = "n.d.", data = "Data set", lic = "Licence", none = "not declared or not recognised", acc = "Accessed",
-      chg = "Changes were made to the original data.", np = "Publisher not stated")
+      chg = "Changes were made to the original data.",
+      text = "Document", chg_text = "Changes were made to the original document.", np = "Publisher not stated")
   }
   tab <- dr_licences()
   accessed <- format(as.Date(accessed), "%Y-%m-%d")
   out <- vapply(seq_len(nrow(ds)), function(i) {
     d <- ds[i, ]
+    if (identical(d$type, "document")) w[c("data", "chg")] <- w[c("text", "chg_text")]
     date <- d$date
     year <- if (is.na(date)) w[["nd"]] else substr(date, 1, 4)
     pub <- if (is.na(d$publisher)) w[["np"]] else d$publisher

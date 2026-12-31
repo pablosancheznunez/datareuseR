@@ -22,6 +22,7 @@ this one joins them for someone who has to decide on a reuse and explain why.
 ## Notes
 
 * The package does not use the internet.
+* PDF files are read with 'pdftools', in Suggests: without it, a message says what is needed.
 * The longest tests, those of the 'shiny' application, are skipped on CRAN; they
   run on GitHub Actions on Windows, macOS and Linux.
 * No usage data are collected or sent.

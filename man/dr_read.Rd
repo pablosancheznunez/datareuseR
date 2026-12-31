@@ -54,7 +54,7 @@ text with a warning, unless another value of the file settles the doubt or
 
 From a Word document (\code{.docx}), a LibreOffice text (\code{.odt}) or a web page saved as a file
 (\code{.html}), one table is read: the one with most cells, or the one chosen with \code{sheet} among those
-that \code{\link[=dr_tables]{dr_tables()}} lists. Their text is not read, nor are PDF files.
+that \code{\link[=dr_tables]{dr_tables()}} lists. Their text, and that of PDF files, is read with \code{\link[=dr_text]{dr_text()}}.
 
 ZIP files are opened, also when they have another extension.
 

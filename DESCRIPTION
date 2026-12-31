@@ -1,19 +1,20 @@
 Package: datareuseR
 Type: Package
 Title: Learn to Reuse Public Data and Documents
-Version: 3.0.1
+Version: 3.1.0
 Authors@R: 
     c(person("Pablo", "Sánchez-Núñez", , "psancheznunez@outlook.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7845-9506")),
     person("The Red Hat Project Authors", role = "cph",
            comment = "Font in inst/app/www, SIL Open Font License 1.1; see inst/COPYRIGHTS"))
-Description: Helps to learn how to reuse the data that institutions, repositories and
-    researchers publish, or any other table. It reads files in common formats, and
-    the tables inside documents, and logs every change made when cleaning them. It
-    also adapts them, by sorting, choosing, renaming or correcting, combines datasets
+Description: Helps to learn how to reuse the data and documents that institutions,
+    repositories and researchers publish. It reads tables in common formats, and
+    logs every change made when cleaning them. It reads the text of documents by
+    paragraphs, searches it with the place of each passage, and counts its words. It
+    also adapts data, by sorting, choosing, renaming or correcting, combines datasets
     by what they have in common, compares their licences, and summarises, draws and
     tests the data, with results explained in words that also say what they do not
-    prove. It prepares a reasoned assessment of whether some data are suitable for a
+    prove. It prepares a reasoned assessment of whether data or a document are suitable for a
     purpose, with the evidence found in them and the questions that only a person can
     answer. It writes the citation, the data dictionary and a folder to repeat the
     study. A 'shiny' application, in English and Spanish, does the same without
@@ -27,7 +28,7 @@ Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)
 Imports: graphics, grDevices, jsonlite, stats, tools, utils
-Suggests: curl, ggplot2, haven, knitr, nanoparquet, readODS, readxl, rmarkdown,
+Suggests: curl, ggplot2, haven, knitr, nanoparquet, pdftools, readODS, readxl, rmarkdown,
     shiny, svglite, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

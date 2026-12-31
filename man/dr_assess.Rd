@@ -2,7 +2,7 @@
 % Please edit documentation in R/assess.R
 \name{dr_assess}
 \alias{dr_assess}
-\title{Assess whether data can be reused for a purpose}
+\title{Assess whether data or a document can be reused for a purpose}
 \usage{
 dr_assess(
   data,
@@ -18,7 +18,7 @@ dr_assess(
 )
 }
 \arguments{
-\item{data}{A data frame, or the result of \code{\link[=dr_reuse]{dr_reuse()}}, which brings its source.}
+\item{data}{A data frame, a document read with \code{\link[=dr_text]{dr_text()}}, or the result of \code{\link[=dr_reuse]{dr_reuse()}}, which brings its source.}
 
 \item{question}{What you want to find out with the data.}
 
@@ -64,6 +64,10 @@ as a 0 or a 999 far from the rest; sudden jumps in a series, which may be a chan
 way of counting; signs of personal data; and how many rows are the only ones with
 their combination of up to three columns, which is what allows people to be recognised
 without names.
+
+With a document read with \code{\link[=dr_text]{dr_text()}}, the questions are about the text, and it measures other
+things: the years it mentions, the tables and pages that are not in the text, repeated paragraphs,
+and e-mail addresses, identity numbers and telephone numbers.
 
 It never says that data are good. A criterion has one of these states: \code{"stop"} (something
 prevents the use), \code{"look"} (something found in the data has to be explained) or

@@ -20,9 +20,9 @@ or of a web page saved as a file (\code{.html}), so that one can be chosen and r
 used only to place things on the page, are not listed.
 }
 \details{
-Nothing is read from the text around the tables, nor from images. A PDF file has
-letters at positions, not tables, and reading it would mean guessing: open
-it with Word, save it as \code{.docx} and check the figures against the original.
+The text around the tables is read with \code{\link[=dr_text]{dr_text()}}. A PDF file has letters at positions, not tables,
+and reading them would mean guessing: open it with Word, save it as \code{.docx} and check the figures
+against the original.
 }
 \examples{
 f <- tempfile(fileext = ".docx")

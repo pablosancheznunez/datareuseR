@@ -8,8 +8,10 @@ source("words.R", local = TRUE, encoding = "UTF-8")
 looks <- c("classic", "journal", "minimal", "contrast", "dark", "field")
 menu <- list(g_look = c("review", "table", "rules", "assess"), g_prep = c("filter", "combine"), g_ana = c("chart", "groups", "trend", "rel", "test"),
              g_out = c("saves", "report", "code"))
+# A document is read, not calculated.
+menu_text <- list(g_look = c("read", "assess"), g_prep = c("filter", "combine"), g_ana = "words", g_out = c("saves", "report", "code"))
 opens <- c(".csv", ".tsv", ".txt", ".xlsx", ".xls", ".ods", ".json", ".jsonl", ".ndjson", ".geojson", ".parquet",
-           ".sav", ".por", ".dta", ".sas7bdat", ".xpt", ".zip", ".docx", ".odt", ".html", ".htm")
+           ".sav", ".por", ".dta", ".sas7bdat", ".xpt", ".zip", ".pdf", ".docx", ".odt", ".html", ".htm", ".md")
 criteria <- c("licence", "origin", "meaning", "coverage", "quality", "comparable", "people", "trace")
 kinds <- c("auto", "line", "bar", "histogram", "scatter", "map")
 funs <- c("mean", "sum", "median", "min", "max")
@@ -81,10 +83,37 @@ rules_code <- function(rules) {
 
 # What each line of the code does, in the order in which they are looked for.
 steps <- c(n_draw = "dr_plot", n_conn = "dr_connections(", n_caption = "dr_caption(",
-           n_read = "dr_read(",
+           n_read = "dr_read(", n_text = "dr_text(", n_find = "dr_find(", n_words = "dr_words(",
            n_stack = "dr_combine(", n_group = "dr_aggregate(", n_rel = "dr_relations(", n_describe = "dr_describe(",
            n_validate = "dr_validate(", n_trend = "dr_trend(", n_keep_d = "d[", n_adapt = "dr_adapt(", n_test = "dr_test(",
            n_source = "dr_source(", n_cite = "dr_cite(", n_assess = "dr_assess(")
+# Is this .txt file a text, and not a table? In a table, most lines have the same number of separators.
+is_prose <- function(path) {
+  x <- tryCatch(suppressWarnings(readLines(path, n = 200, warn = FALSE)), error = function(e) character(0))
+  x <- x[grepl("[^[:space:]]", x, useBytes = TRUE)]
+  if (!length(x)) return(FALSE)
+  !any(vapply(c("\t", ";", "|", ","), function(s) {
+    n <- lengths(regmatches(x, gregexpr(s, x, fixed = TRUE, useBytes = TRUE)))
+    t <- table(n[n > 0])
+    length(t) && max(t) >= 0.8 * length(x)
+  }, NA)) && mean(lengths(strsplit(x, "[[:space:]]+", useBytes = TRUE))) >= 4
+}
+# Opens a file as a text or as a table: list(data, text, parts). A document can have both.
+open_any <- function(path, name, text = NA) {
+  kind <- tolower(sub("^.*[.]", "", name))
+  if (isTRUE(text)) return(list(data = dr_text(path), text = TRUE))
+  mixed <- kind %in% c("docx", "odt", "html", "htm")
+  if (!mixed && !kind %in% c("pdf", "md", "txt") || identical(text, FALSE)) return(list(data = dr_read(path), text = FALSE))
+  if (kind == "txt" && is.na(text) && !is_prose(path)) return(list(data = dr_read(path), text = FALSE))
+  d <- tryCatch(dr_text(path), error = identity)
+  t <- if (mixed) tryCatch(dr_tables(path), error = function(e) NULL)
+  bad <- inherits(d, "error")
+  # Most of what is written is in its tables.
+  tables <- !is.null(t) && (bad || sum(t$rows * t$columns) > sum(d$words))
+  if (is.na(text) && tables) return(list(data = dr_read(path), text = FALSE, words = !bad))
+  if (bad) stop(d)
+  list(data = d, text = TRUE, words = TRUE)
+}
 site <- "https://pablosancheznunez.com/datareuseR/"
 # Only for screen readers.
 sr <- function(x) tags$span(class = "sr", x)
@@ -116,7 +145,8 @@ server <- function(input, output, session) {
   session$onSessionEnded(function() unlink(dir, recursive = TRUE))
   lang <- reactive(if (is.null(input$lang)) getOption("datareuseR.app_lang", "en") else
                    if (identical(input$lang, "es")) "es" else "en")
-  w <- function(k) unname(words[[lang()]][k])
+  # Some words change when a document is open.
+  w <- function(k) { a <- words[[lang()]]; z <- if (isTRUE(isolate(st$text))) a[paste0(k, "_doc")] else NA; unname(if (is.na(z)) a[k] else z) }
   split_w <- function(k) strsplit(w(k), "|", fixed = TRUE)[[1]]
   num <- function(z, k = 4) {
     es <- lang() == "es"
@@ -124,7 +154,7 @@ server <- function(input, output, session) {
            "",
            decimal.mark = if (es) "," else ".", scientific = FALSE, trim = TRUE)
   }
-  size_of <- function(d) { z <- split_w("t_size"); paste(sprintf(z[1 + (nrow(d) == 1)], num(nrow(d))), sprintf(z[3 + (ncol(d) == 1)], ncol(d)), sep = ", ") }
+  size_of <- function(d) if (isTRUE(st$text) && !is.null(d$words)) sprintf(w("t_words"), num(nrow(d)), num(sum(d$words))) else { z <- split_w("t_size"); paste(sprintf(z[1 + (nrow(d) == 1)], num(nrow(d))), sprintf(z[3 + (ncol(d) == 1)], ncol(d)), sep = ", ") }
   pick <- function(k) setNames(k, vapply(k, w, ""))
   v <- function(k) { x <- input[[k]]; if (is.null(x) || !length(x) || is.na(x[1]) || !nzchar(x[1])) NULL else x }
   # Value that a control had, if it is still valid.
@@ -136,9 +166,10 @@ server <- function(input, output, session) {
   cur <- reactiveVal("home")
   # The browser keeps the pages visited, for its Back button.
   go <- function(k) { cur(k); if (k != "home") st$last[[step_of(k)]] <- k; session$sendCustomMessage("top", list(page = k)) }
+  pages <- reactive(if (isTRUE(st$text)) menu_text else menu)
   # Pages that can be used now: those of the data need a dataset.
   can <- function(k) !is.null(st$data) || (k == "report" && length(st$items) > 0)
-  observeEvent(input$nav, if (input$nav == "home" || input$nav %in% unlist(menu) && can(input$nav)) { st$error <- NULL; go(input$nav) })
+  observeEvent(input$nav, if (input$nav == "home" || input$nav %in% unlist(pages()) && can(input$nav)) { st$error <- NULL; go(input$nav) })
 
   dat <- reactive({
     d <- st$data
@@ -173,6 +204,7 @@ server <- function(input, output, session) {
     if (!any(lengths(a) > 0)) return(NULL)
     if (is.null(a$title)) a$title <- sub("[.][A-Za-z0-9]+$", "", name)
     a <- lapply(Filter(length, a), trimws)
+    if (isTRUE(st$text)) a$type <- "document"
     if (!is.null(a$url) && grepl("^(doi: ?|https?://(dx[.])?doi[.]org/)?10[.][0-9]{4,}/[^[:space:]]+$", a$url, ignore.case = TRUE)) names(a)[names(a) == "url"] <- "doi"
     a
   }
@@ -182,17 +214,18 @@ server <- function(input, output, session) {
   # Before leaving the page with a file of the person open, the browser asks.
   observe(if (!is.null(st$data) && !isTRUE(st$sample)) session$sendCustomMessage("work", TRUE))
   # Four steps that are always in view, and below them the sections of the present one.
-  step_of <- function(k) names(menu)[vapply(menu, function(z) k %in% z, NA)]
+  step_of <- function(k) { m <- pages(); names(m)[vapply(m, function(z) k %in% z, NA)] }
   output$back <- renderUI(tags$button(type = "button", class = "back-b", onclick = "history.back()", title = w("prior"), `aria-label` = w("prior"),
     HTML("<svg width='18' height='18' viewBox='0 0 18 18' aria-hidden='true'><path d='M11.5 3 5.5 9l6 6' fill='none' stroke='currentColor' stroke-width='2.5'/></svg>")))
   output$nav <- renderUI({
     if (is.null(st$data) || cur() == "home") return(NULL)
     now <- step_of(cur())
+    req(length(now))
     n <- length(st$items)
     tags$nav(`aria-label` = w("jump"),
-      div(class = "steps-b", lapply(names(menu), function(g) tags$button(type = "button", class = "step", onclick = send("step", quoted_js(g)),
+      div(class = "steps-b", lapply(names(pages()), function(g) tags$button(type = "button", class = "step", onclick = send("step", quoted_js(g)),
         `aria-current` = if (g == now) "step", tags$b(w(g)), tags$span(w(paste0(g, "_h")))))),
-      div(class = "group", role = "group", `aria-label` = w(now), lapply(menu[[now]], function(k) tags$button(type = "button", class = "nav-b",
+      div(class = "group", role = "group", `aria-label` = w(now), lapply(pages()[[now]], function(k) tags$button(type = "button", class = "nav-b",
         onclick = send("nav", quoted_js(k)), `aria-current` = if (cur() == k) "page", w(k), if (k == "report" && n) tags$i(n)))))
   })
   # Each step opens where it was left.
@@ -200,7 +233,7 @@ server <- function(input, output, session) {
     req(st$data, input$step %in% names(menu))
     k <- st$last[[input$step]]
     st$error <- NULL
-    go(if (is.null(k)) menu[[input$step]][1] else k)
+    go(if (is.null(k)) pages()[[input$step]][1] else k)
   })
   output$band <- renderUI({
     if (is.null(st$data) || cur() == "home") return(NULL)
@@ -254,11 +287,11 @@ server <- function(input, output, session) {
     k <- cur()
     lang()
     st$version
-    out <- isolate(switch(k, home = home_ui(), combine = combine_ui(), review = uiOutput("review"),
+    out <- isolate(switch(k, home = home_ui(), combine = combine_ui(), review = uiOutput("review"), read = read_ui(), words = words_ui(),
                           table = table_page(), rules = rules_ui(), assess = assess_ui(), filter = filter_ui(), chart = chart_ui(),
                    groups = groups_ui(), trend = trend_ui(), rel = rel_ui(), test = test_ui(), report = report_ui(),
                    saves = saves_ui(), code = code_ui()))
-    after <- c(unlist(menu, use.names = FALSE), NA)[match(k, unlist(menu)) + 1]
+    after <- isolate(c(unlist(pages(), use.names = FALSE), NA)[match(k, unlist(pages())) + 1])
     if (k == "home") out else div(class = "work", out, if (!is.na(after)) div(class = "onward",
       tags$button(type = "button", class = "btn", onclick = send("nav", quoted_js(after)), sprintf(w("onward"), w(after)))))
   })
@@ -297,8 +330,8 @@ server <- function(input, output, session) {
         p(w("own_h"))),
       div(class = "resume",
         if (!is.null(st$data)) div(tags$span(w("resume")), tags$button(type = "button",
-          onclick = send("nav", "'review'"), st$name)),
-        div(tags$span(w("first")), actionButton("sample", w("sample")),
+          onclick = send("nav", quoted_js(pages()[[1]][1])), st$name)),
+        div(tags$span(w("first")), actionButton("sample", w("sample")), actionButton("sample_doc", w("sample_text")),
             tags$a(href = paste0(site, if (lang() == "es") "articles/guia.html" else "articles/datareuseR.html"),
                    target = "_blank", rel = "noopener", w("guide")),
             tags$a(href = paste0(site, "clase/"), target = "_blank", rel = "noopener", w("practise")))),
@@ -329,24 +362,32 @@ server <- function(input, output, session) {
     st$sets <- st$before <- st$note <- st$extra <- st$first <- st$second_name <- NULL
     st$filters <- st$rules <- st$last <- st$as <- list()
     st$sheet <- NULL
-    st$parts <- parts_of(st$path)
+    st$parts <- parts_of(st$path, name)
     changed()
-    go("review")
+    go(pages()[[1]][1])
   }
-  # Sheets of an Excel file or tables of a document, when there are several.
-  parts_of <- function(path) {
+  # Sheets of an Excel file, or the text and the tables of a document, when there are several.
+  parts_of <- function(path, name) {
+    if (grepl("[.]txt$", name, ignore.case = TRUE)) return(if (isTRUE(st$text) || ncol(st$data) == 1)
+      list(all = setNames(c("text", "all"), c(w("part_text"), w("part_all"))), table = FALSE, txt = TRUE))
     p <- tryCatch({ t <- dr_tables(path); setNames(as.character(t$table), paste0(t$table, ". ", t$first_row)) },
                   error = function(e) tryCatch({ s <- readxl::excel_sheets(path); setNames(s, s) }, error = function(e) NULL))
-    if (length(p) > 1) list(all = p, table = !identical(names(p), unname(p)))
+    table <- !identical(names(p), unname(p))
+    if (isTRUE(st$words)) p <- c(setNames("text", w("part_text")), p)
+    if (length(p) > 1) list(all = p, table = table)
   }
   part_now <- function() {
+    if (isTRUE(st$text)) return("text")
     if (!is.null(st$sheet)) return(st$sheet)
+    if (isTRUE(st$parts$txt)) return("all")
     z <- paste(attr(st$data, "dr_log")$detail, collapse = " ")
     if (st$parts$table) sub("^.*Read table ([0-9]+);.*$", "\\1", z) else sub("^.*Read '(.*)'; the file has.*$", "\\1", z)
   }
   own <- function(path, name, sample = FALSE) {
-    d <- load(dr_read(path))
-    if (is.null(d)) return()
+    r <- load(open_any(path, name))
+    if (is.null(r)) return()
+    d <- r$data
+    if (nrow(d)) { st$text <- r$text; st$words <- r$words }
     st$path <- path
     st$sample <- sample
     st$decimal <- st$order <- "auto"
@@ -367,6 +408,10 @@ server <- function(input, output, session) {
   # With several files, the message has to say which one could not be read.
   failure <- function(name) paste0("(", name, ") ", tr(st$error))
   observeEvent(input$sample, own(dr_example("loans_csv"), "example_loans.csv", TRUE))
+  observeEvent(input$sample_doc, own(dr_example(doc_sample()), paste0("example_", doc_sample(), ".docx"), TRUE))
+  doc_sample <- function() if (lang() == "es") "informe" else "report"
+  # The line of code that opens a file.
+  read_code <- function(what, more = "") paste0(if (isTRUE(st$text)) "dr_text(" else "dr_read(", what, more, ")")
 
   # Combine
   # `code` writes the lines that open it, given its number.
@@ -388,9 +433,10 @@ server <- function(input, output, session) {
     keep <- c(st$doubt, st$dates)
     for (j in seq_len(nrow(f))) local({
       name <- f$name[j]
-      d <- load(dr_read(f$datapath[j]))
+      d <- load(open_any(f$datapath[j], name, isTRUE(st$text))$data)
       if (is.null(d)) bad <<- c(bad, failure(name))
-      second(d, name, function(i) paste0("d", i, " <- dr_read(", quoted(name), ")"))
+      line <- read_code(quoted(name))
+      second(d, name, function(i) paste0("d", i, " <- ", line))
     })
     st$doubt <- keep[1]
     st$dates <- keep[2]
@@ -432,10 +478,9 @@ server <- function(input, output, session) {
                                                     p(class = "soft", size_of(s$data))),
         tags$button(type = "button", class = "btn btn-default", onclick = send("drop_set", s$id), w("remove"),
                     tags$span(class = "sr-only", s$name))),
-      if (is.null(auto)) p(w("shared_no")),
-      radioButtons(how, NULL, setNames(c("rows", "cols"), c(w("rows_m"), w("cols_m"))),
+      if (!isTRUE(st$text)) tagList(if (is.null(auto)) p(w("shared_no")), radioButtons(how, NULL, setNames(c("rows", "cols"), c(w("rows_m"), w("cols_m"))),
                    pick(how, c("rows", "cols"), if (rows) "rows" else "cols")),
-      conditionalPanel(sprintf("input.%s == 'cols'", how), key(1), key(2)),
+      conditionalPanel(sprintf("input.%s == 'cols'", how), key(1), key(2))),
       tags$details(tags$summary(w("first_rows")), table_ui(utils::head(s$data, 6))),
       tags$details(tags$summary(w("as_from")), from_ui(paste0("s", s$id, "_"), function(k) isolate(v(paste0("s", s$id, "_", k))))))
   }
@@ -450,10 +495,10 @@ server <- function(input, output, session) {
       uiOutput("error2"),
       div(class = "pane", h3(w(if (length(st$sets)) "one_more" else "bring")), p(w("second_h")), div(class = "drop",
           fileInput("own2", sr(w("way_files")), multiple = TRUE, buttonLabel = w("browse_n"), placeholder = w("drop"), accept = opens)),
-        if (isTRUE(st$sample) && length(samples)) div(class = "acts", tags$span(w("sample2_h")),
+        if (isTRUE(st$sample) && !isTRUE(st$text) && length(samples)) div(class = "acts", tags$span(w("sample2_h")),
           lapply(samples, function(z) actionButton(paste0("sample_", z), w(paste0("sample_", z)))))),
       if (length(st$sets)) tagList(
-        if (length(shared) && nrow(shared)) div(class = "pane conn", h3(w("in_common")), conn_svg(k, FALSE)),
+        if (!isTRUE(st$text) && length(shared) && nrow(shared)) div(class = "pane conn", h3(w("in_common")), conn_svg(k, FALSE)),
         div(class = "acts last", actionButton("combine_go", sprintf(w("do_combine"), length(st$sets) + 1),
                                               class = "btn-key"), actionButton("cancel2", w("cancel"))),
         div(class = "sets", lapply(st$sets, set_ui))))
@@ -479,7 +524,7 @@ server <- function(input, output, session) {
                 filters = st$filters, note = st$note)
     r <- tryCatch({
       by <- lapply(sets, function(s) {
-        if (input[[paste0("how_", s$id)]] == "rows") return("rows")
+        if (isTRUE(st$text) || input[[paste0("how_", s$id)]] == "rows") return("rows")
         k <- vapply(c("ka1_", "kb1_", "ka2_", "kb2_"), function(z) input[[paste0(z, s$id)]], "")
         if (!nzchar(k[1]) || !nzchar(k[2])) stop(sprintf(w("need_key"), s$name), call. = FALSE)
         two <- !any(k[3:4] %in% c("", "-")) && k[3] != k[1] && k[4] != k[2]
@@ -501,7 +546,7 @@ server <- function(input, output, session) {
       q <- z$parts$rows
       if (!is.null(q)) {
         part <- q$columns$column[nzchar(q$columns$missing_from)]
-        say <- c(say, if (length(part)) sprintf(w("partial"), few(part)),
+        say <- c(say, if (length(part) && !isTRUE(st$text)) sprintf(w("partial"), few(part)),
                  if (q$repeated) sprintf(w("dup"), num(q$repeated)))
       }
       tick <- function(z) ifelse(make.names(z) == z, z, encodeString(z, quote = "`"))
@@ -541,9 +586,11 @@ server <- function(input, output, session) {
   # Review
   reopen <- function(decimal, order, sheet = st$sheet) {
     keep <- c(st$doubt, st$dates)
-    d <- load(dr_read(st$path, decimal = decimal, date_order = order,
-                      sheet = if (!is.null(sheet) && st$parts$table) as.integer(sheet) else sheet))
+    text <- identical(sheet, "text")
+    d <- load(if (text) dr_text(st$path) else dr_read(st$path, decimal = decimal, date_order = order,
+      sheet = if (!is.null(sheet) && sheet != "all") if (st$parts$table) as.integer(sheet) else sheet))
     if (is.null(d)) return()
+    st$text <- text
     if (!identical(sheet, st$sheet)) { st$filters <- st$rules <- list(); st$sheet <- sheet; keep <- c(st$doubt, st$dates) }
     # The other question goes on without an answer.
     if (decimal == "auto") st$doubt <- keep[1]
@@ -552,6 +599,7 @@ server <- function(input, output, session) {
     st$order <- order
     st$data <- d
     changed()
+    if (!cur() %in% unlist(pages())) { st$last <- list(); go(pages()[[1]][1]) }
   }
   observeEvent(input$decimal, {
     if (!nzchar(input$decimal) || identical(input$decimal, st$decimal)) return()
@@ -559,6 +607,9 @@ server <- function(input, output, session) {
   })
   observeEvent(input$order, if (!identical(input$order, st$order)) reopen(st$decimal, input$order))
   observeEvent(input$part, if (!is.null(st$parts) && input$part %in% st$parts$all && !identical(input$part, part_now())) reopen(st$decimal, st$order, input$part))
+  part_ui <- function() if (is.null(st$extra) && !is.null(st$parts)) div(class = "note",
+    selectInput("part", if ("text" %in% st$parts$all) w("part_d") else sprintf(w(if (st$parts$table) "part_t" else "part_s"), length(st$parts$all)),
+                st$parts$all, part_now(), selectize = FALSE))
   output$review <- renderUI({
     req(st$data)
     d <- dat()
@@ -575,15 +626,14 @@ server <- function(input, output, session) {
     tagList(div(class = "head", div(h2(w("review")), p(class = "facts",
         tags$span(sprintf(w("miss"), num(gaps), num(100 * gaps / max(1, length(d) * nrow(d)), 2))),
         if (rep) tags$span(sprintf(w("dup"), num(rep)))))),
-      if (is.null(st$extra) && !is.null(st$parts)) div(class = "note", selectInput("part", sprintf(w(if (st$parts$table) "part_t" else "part_s"),
-        length(st$parts$all)), st$parts$all, part_now(), selectize = FALSE)),
+      part_ui(),
       if (is.null(st$extra) && (st$doubt || st$decimal != "auto")) div(class = "note", p(w("decimal_h")),
         radioButtons("decimal", NULL, setNames(c(",", "."), c(w("comma"), w("point"))),
                      if (st$decimal == "auto") character(0) else st$decimal)),
       if (is.null(st$extra) && (st$dates || st$order != "auto")) div(class = "note", p(w("order_h")),
         radioButtons("order", NULL, setNames(c("dmy", "mdy"), c(w("dmy"), w("mdy"))),
                      if (st$order == "auto") character(0) else st$order)),
-      if (ncol(st$data) == 1) div(class = "note", w("one_col")),
+      if (ncol(st$data) == 1 && is.null(st$parts$txt)) div(class = "note", w("one_col")),
       if (length(pers)) div(class = "note bad", sprintf(w("pers"), paste(names(d)[pers], collapse = ", "))),
       div(class = "pane", h3(w("cols_h")), p(class = "soft", w("cols_say")), table_ui(show, split_w("book_h"), list(
         column = function(i) tags$button(type = "button", class = "col-b", onclick = send("col", i), a$column[i]),
@@ -591,6 +641,89 @@ server <- function(input, output, session) {
       div(class = "pane", h3(w("changes")), if (is.null(log) || !nrow(log)) p(w("no_changes")) else
           table_ui(utils::head(log, 50), split_w("log_h"), tall = TRUE)))
   })
+
+  # Text of a document: to read it, or to look for something in it.
+  read_at <- reactiveVal(1)
+  read_ui <- function() tagList(head_ui("read", uiOutput("found_b", inline = TRUE)), uiOutput("part_text"),
+    div(class = "pane find", div(class = "bar", div(class = "fill", textInput("find_x", w("find_x"), input$find_x)),
+        checkboxInput("find_w", w("find_w"), isTRUE(input$find_w)))), uiOutput("read_t"), uiOutput("left_out"), learn("read"))
+  output$part_text <- renderUI(part_ui())
+  observeEvent(list(input$find_x, input$find_w, st$version), read_at(1))
+  observeEvent(input$leaf, { read_at(max(1, read_at() + input$leaf)); session$sendCustomMessage("top", list(page = "read")) })
+  asked <- reactive(if (is.null(v("find_x")) || !grepl("[^[:space:]]", v("find_x"))) NULL else
+    Filter(nzchar, trimws(strsplit(v("find_x"), ";", fixed = TRUE)[[1]])))
+  found_x <- reactive(if (length(asked())) dr_find(dat(), asked(), whole = isTRUE(input$find_w)))
+  output$found_b <- renderUI(if (!is.null(found_x()) && nrow(found_x())) tagList(save_b("found_xlsx", "Excel"), save_b("found_docx", "Word"),
+    save_b("found_odt", "ODT"), actionButton("add_found", w("add"), class = "btn-key")))
+  found_named <- reactive({ z <- found_x(); k <- names(z); a <- vapply(paste0("h_", k), w, ""); names(z) <- ifelse(is.na(a), k, a); z })
+  leaves <- function(n, by) {
+    last <- max(1, ceiling(n / by))
+    page <- min(read_at(), last)
+    b <- function(k, to, off) tags$button(type = "button", class = "btn", disabled = if (off) NA, onclick = send("leaf", to), w(k))
+    list(rows = seq_len(n)[seq_len(n) > (page - 1) * by & seq_len(n) <= page * by], ui = if (last > 1) div(class = "bar", style = "align-items:center",
+      b("prev", -1, page == 1), b("nxt", 1, page == last), tags$span(class = "soft", sprintf(w("leaf"), num(page), num(last)))))
+  }
+  # The words found, marked in their passage.
+  marked <- function(text, what) {
+    safe <- ns$.dr_esc
+    HTML(gsub(safe(what), paste0("<mark>", safe(what), "</mark>"), safe(text), fixed = TRUE))
+  }
+  output$read_t <- renderUI({
+    d <- dat()
+    req(isTRUE(st$text), d$text)
+    f <- found_x()
+    place <- function(z, i) paste(c(if (!is.null(z$source)) as.character(z$source[i]), if (!is.null(z$page) && !is.na(z$page[i])) sprintf(w("page_n"), z$page[i])), collapse = ", ")
+    if (!is.null(f)) {
+      if (!nrow(f)) return(div(class = "note", role = "status", w("find_no")))
+      l <- leaves(nrow(f), 50)
+      n <- length(unique(paste(f$source, f$paragraph)))
+      return(div(class = "pane text", p(role = "status", tags$b(sprintf(w("find_n"), num(nrow(f)), num(n)))),
+        lapply(l$rows, function(i) div(class = "hit", p(class = "soft", paste(Filter(function(z) !is.na(z) && nzchar(z),
+          c(place(f, i), f$section[i], sprintf(w("par_n"), f$paragraph[i]))), collapse = ", ")),
+          p(marked(f$passage[i], f$found[i])))), l$ui))
+    }
+    l <- leaves(nrow(d), 60)
+    last <- ""
+    div(class = "pane text", lapply(l$rows, function(i) {
+      now <- place(d, i)
+      new <- if (now != last && nzchar(now)) div(class = "leaf", now)
+      last <<- now
+      tagList(new, if (!is.null(d$section) && identical(d$text[i], d$section[i])) h3(d$text[i]) else p(d$text[i]))
+    }), l$ui)
+  })
+  output$left_out <- renderUI({
+    log <- attr(if (is.null(st$first)) st$data else st$first, "dr_log")
+    if (is.null(log) || !nrow(log)) return(NULL)
+    if (lang() == "es") log <- ns$.dr_log_es(log)
+    div(class = "pane", h3(w("changes")), table_ui(setNames(log[c("step", "n", "detail")], split_w("log_h")[c(1, 3, 4)]), tall = TRUE, name = w("changes")))
+  })
+  find_code <- function() paste0("dr_find(d, ", if (length(asked()) > 1) paste0("c(", paste(quoted(asked()), collapse = ", "), ")") else quoted(asked()),
+                                 if (isTRUE(input$find_w)) ", whole = TRUE", ")")
+  observeEvent(input$add_found, { z <- req(found_named()); add_item(paste(asked(), collapse = ", "), z,
+    sprintf(w("find_n"), num(nrow(z)), num(length(unique(paste(found_x()$source, found_x()$paragraph))))), find_code(), show = ncol(z)) })
+
+  # Words that are used most
+  words_ui <- function() tagList(head_ui("words", save_b("words_xlsx", "Excel"), save_b("words_docx", "Word"), save_b("words_odt", "ODT"),
+                                         actionButton("add_words", w("add"), class = "btn-key")),
+    div(class = "pane", div(class = "bar", div(class = "w1", numericInput("words_n", w("words_n"), if (is.null(isolate(input$words_n))) 30 else isolate(input$words_n), 5, 500)),
+      div(class = "fill", textInput("words_o", w("words_o"), isolate(input$words_o)))), uiOutput("words_t")), learn("words"))
+  words_omit <- reactive({ z <- trimws(strsplit(if (is.null(v("words_o"))) "" else v("words_o"), "[;,]")[[1]]); z[nzchar(z)] })
+  words_many <- reactive(if (is.null(v("words_n"))) 30 else max(1, min(500, round(input$words_n))))
+  counted <- reactive({ req(isTRUE(st$text)); dr_words(dat(), words_many(), words_omit()) })
+  counted_named <- reactive(setNames(counted(), split_w("words_h_t")))
+  output$words_t <- renderUI({
+    z <- counted()
+    if (!nrow(z)) return(p(w("words_none")))
+    show <- data.frame(word = z$word, times = z$times, bar = "", paragraphs = z$paragraphs, per = z$per_1000, stringsAsFactors = FALSE)
+    h <- split_w("words_h_t")
+    table_ui(show, c(h[1:2], "", h[3:4]), list(word = function(i) tags$button(type = "button", class = "col-b", onclick = send("word", quoted_js(z$word[i])), z$word[i]),
+                                               bar = function(i) meter(z$times[i], max(z$times))), big = c(2, 4), tall = TRUE)
+  })
+  # A word opens the places where it is.
+  observeEvent(input$word, { go("read"); session$onFlushed(function() { updateTextInput(session, "find_x", value = input_word()); updateCheckboxInput(session, "find_w", value = TRUE) }) })
+  input_word <- function() isolate(input$word)
+  words_code <- function() paste0("dr_words(d, ", words_many(), if (length(words_omit())) paste0(", omit = c(", paste(quoted(words_omit()), collapse = ", "), ")"), ")")
+  observeEvent(input$add_words, add_item(w("words_t_t"), counted_named(), "", words_code()))
 
   # Table
   view <- reactiveValues(page = 1, sort = 0)
@@ -735,11 +868,11 @@ server <- function(input, output, session) {
   assess_ui <- function() {
     had <- function(k, none = "") { z <- isolate(st$as[[k]]); if (is.null(z)) none else z }
     area <- function(k, label, rows = 3) textAreaInput(paste0("as_", k), label, had(k), rows = rows)
-    qs <- ns$.dr_assess_words(lang())
-    tagList(head_ui("assess", save_b("assess_docx", "Word"), save_b("assess_odt", "LibreOffice"), save_b("assess_html", "HTML")),
+    qs <- ns$.dr_assess_words(lang(), isTRUE(st$text))
+    tagList(head_ui("assess", save_b("assess_docx", "Word"), save_b("assess_odt", "ODT"), save_b("assess_html", "HTML")),
       div(class = "pane form-w", area("question", w("as_question"), 2),
         checkboxGroupInput("as_uses", w("as_uses"), setNames(uses, vapply(paste0("as_u_", uses), w, "")), had("uses", "analyse")),
-        radioButtons("as_rows", w("as_people"), setNames(c("yes", "no", "unknown"), c(w("say_yes"), w("say_no"), w("as_unknown"))), had("rows", "unknown"), inline = TRUE),
+        if (!isTRUE(st$text)) radioButtons("as_rows", w("as_people"), setNames(c("yes", "no", "unknown"), c(w("say_yes"), w("say_no"), w("as_unknown"))), had("rows", "unknown"), inline = TRUE),
         h3(w("as_from")), from_ui("as_", function(k) isolate(st$as[[k]]))),
       tags$ol(class = "crit", lapply(criteria, function(k) tags$li(div(h3(qs[[k]][1]), uiOutput(paste0("ev_", k))),
         div(area(k, qs[[k]][2]), p(class = "soft", tags$b(w("as_where")), " ", qs[[k]][3]))))),
@@ -764,14 +897,17 @@ server <- function(input, output, session) {
   # Filters
   filter_ui <- function() tagList(head_ui("filter"), uiOutput("chips"),
                                   div(class = "pane", div(style = "max-width:420px",
-    selectInput("f_what", w("f_what"), what(), was("f_what", what()), selectize = FALSE),
+    if (!isTRUE(st$text)) selectInput("f_what", w("f_what"), what(), was("f_what", what()), selectize = FALSE),
     uiOutput("f_which"),
     uiOutput("f_body"), uiOutput("f_error"), actionButton("f_add", w("f_add"), class = "btn-key"))),
     div(class = "pane", h3(w("f_see")), uiOutput("f_now")), rights_ui(), learn("filter"))
   what <- function() { k <- c("rows", "cols", "sort", "move", "name", "value"); setNames(k, vapply(paste0("a_", k), w, "")) }
-  doing <- function() if (is.null(input$f_what)) "rows" else input$f_what
-  output$f_which <- renderUI(if (doing() != "cols") sel("f_col", w("f_col"), names(dat()), was("f_col", names(dat()))))
-  output$f_now <- renderUI(if (!is.null(st$data)) tagList(table_ui(utils::head(dat(), 6), tall = TRUE, name = w("f_see"), holes = TRUE),
+  # Of a text, only paragraphs are chosen: its other columns have to stay.
+  doing <- function() if (is.null(input$f_what) || isTRUE(st$text)) "rows" else input$f_what
+  heads_of <- function(k) { z <- if (isTRUE(st$text)) vapply(paste0("h_", k), w, "") else k; unname(ifelse(is.na(z), k, z)) }
+  f_cols <- function() { k <- names(dat()); if (isTRUE(st$text)) k <- intersect(c("section", "source", "page", "text", "words", "paragraph"), k); setNames(k, heads_of(k)) }
+  output$f_which <- renderUI(if (doing() != "cols") sel("f_col", w("f_col"), f_cols(), was("f_col", f_cols())))
+  output$f_now <- renderUI(if (!is.null(st$data)) tagList(table_ui(utils::head(dat(), 6), heads_of(names(dat())), tall = TRUE, name = w("f_see"), holes = TRUE),
                                    p(class = "soft", size_of(dat()))))
   f_kind <- reactive({
     req(st$data, input$f_col %in% names(dat()))
@@ -883,7 +1019,7 @@ server <- function(input, output, session) {
   output$chips <- renderUI(if (!length(st$filters)) p(w("f_none")) else
                            div(class = "chips", lapply(seq_along(st$filters), function(i) {
     f <- st$filters[[i]]
-    div(class = "chip", tags$span(tags$b(if (is.null(f$args)) f$col else w(paste0("a_", f$kind))), " ", substr(f$label, 1, 80)),
+    div(class = "chip", tags$span(tags$b(if (is.null(f$args)) heads_of(f$col) else w(paste0("a_", f$kind))), " ", substr(f$label, 1, 80)),
         tags$button(type = "button", `aria-label` = paste(w("remove"), f$label), onclick = send("f_del", i), "\u00d7"))
   }), actionButton("f_clear", w("f_clear"))))
   observeEvent(input$f_del, drop_step(input$f_del))
@@ -906,9 +1042,13 @@ server <- function(input, output, session) {
     "The file is empty" = "El archivo est\u00e1 vac\u00edo.",
                  "The file has no content" = "El archivo est\u00e1 vac\u00edo.",
     "The file contains null bytes" = "No es un archivo de texto. Gu\u00e1rdalo como CSV UTF-8 y vuelve a abrirlo.",
-    "A PDF has letters at positions" = "Un PDF no guarda tablas, solo letras colocadas en una p\u00e1gina. Busca los mismos datos en CSV o Excel donde se publicaron. Si no est\u00e1n, abre el PDF con Word, gu\u00e1rdalo como .docx, comprueba las cifras y abre aqu\u00ed ese archivo.",
+    "A PDF has letters at positions" = "Un PDF no guarda tablas, solo letras colocadas en una p\u00e1gina, y no se puede unir a una tabla. \u00c1brelo solo para leer su texto. Para sus tablas, busca los mismos datos en CSV o Excel donde se publicaron.",
+    "This PDF has no text" = "Este PDF no tiene texto: sus p\u00e1ginas son im\u00e1genes. Antes hace falta un programa que reconozca las letras (OCR).",
+    "The PDF could not be opened" = "No se ha podido abrir el PDF. Puede estar da\u00f1ado o pedir una contrase\u00f1a.",
+    "The document has no text" = "El documento no tiene texto.",
+    "dr_text() reads PDF" = "No es un documento con texto. Para usarlo, \u00e1brelo solo, sin el documento que tienes abierto.",
     "This is an old document" = "Es un documento antiguo. \u00c1brelo con Word o LibreOffice, gu\u00e1rdalo como .docx y abre aqu\u00ed ese archivo.",
-    "The document has no table" = "El documento no tiene ninguna tabla. De un documento solo se leen las tablas, no el texto ni las im\u00e1genes.",
+    "The document has no table" = "El documento no tiene ninguna tabla que unir a la tuya. \u00c1brelo solo para leer su texto.",
     "The table has a header but no rows" = "La tabla tiene cabecera, pero no filas.",
     "The document could not be opened" = "No se ha podido abrir el documento.",
     "This is a web page" =
@@ -1114,8 +1254,8 @@ server <- function(input, output, session) {
   prep <- reactive({
     dec <- if (st$decimal != "auto") paste0(", decimal = ", quoted(st$decimal)) else ""
     if (st$order != "auto") dec <- paste0(dec, ", date_order = ", quoted(st$order))
-    if (!is.null(st$sheet)) dec <- paste0(dec, ", sheet = ", if (st$parts$table) st$sheet else quoted(st$sheet))
-    c(paste0("d <- dr_read(", if (st$sample) "dr_example(\"loans_csv\")" else quoted(st$origin), dec, ")"),
+    if (isTRUE(st$text)) dec <- "" else if (!is.null(st$sheet) && st$sheet != "all") dec <- paste0(dec, ", sheet = ", if (st$parts$table) st$sheet else quoted(st$sheet))
+    c(paste0("d <- ", read_code(if (st$sample) paste0("dr_example(", quoted(if (grepl("docx$", st$origin)) sub("^example_(.*)[.]docx$", "\\1", st$origin) else "loans_csv"), ")") else quoted(st$origin), dec)),
       st$extra$lines, vapply(st$filters, step_code, ""))
   })
   add_item <- function(title, content, text, code, show = 1:2) {
@@ -1187,7 +1327,7 @@ server <- function(input, output, session) {
     if (!length(cat)) return(tagList(head_ui("groups"), div(class = "note", w("no_cat"))))
     n <- cols("number")
     tagList(head_ui("groups", save_b("groups_xlsx", "Excel"), save_b("groups_docx", "Word"),
-                    save_b("groups_odt", "LibreOffice"), actionButton("add_groups", w("add"), class = "btn-key")),
+                    save_b("groups_odt", "ODT"), actionButton("add_groups", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("g1", w("by1"), cat, was("g1", cat))),
                               div(class = "w2", sel("g2", w("by2"), c(setNames("", w("no")), cat),
                                                     was("g2", c("", cat)))),
@@ -1241,7 +1381,7 @@ server <- function(input, output, session) {
     if (!length(time)) return(tagList(head_ui("trend"), div(class = "note", w("no_time"))))
     n <- cols("number")
     units <- c("auto", "year", "quarter", "month", "day")
-    tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), save_b("trend_odt", "LibreOffice"),
+    tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), save_b("trend_odt", "ODT"),
                     actionButton("add_trend", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("tx", w("date"), time, was("tx", time))),
                               div(class = "w2", sel("tv", w("value"), c(setNames("", w("count")), n),
@@ -1286,7 +1426,7 @@ server <- function(input, output, session) {
                                                                 c("0.3", "0.1", "0.5", "0.7"))))), uiOutput("conn")),
     div(class = "pane", if (!is.null(related())) div(class = "head", h3(w("rel_all")),
                                                      div(class = "acts", save_b("rel_xlsx", "Excel"),
-                                                         save_b("rel_docx", "Word"), save_b("rel_odt", "LibreOffice"),
+                                                         save_b("rel_docx", "Word"), save_b("rel_odt", "ODT"),
                                                          actionButton("add_rel", w("add")))), uiOutput("rel_t")),
                                                          learn("rel"))
   least <- reactive(if (is.null(v("least"))) 0.3 else as.numeric(input$least))
@@ -1396,7 +1536,7 @@ server <- function(input, output, session) {
     x1 <- setdiff(c(cols("category"), x), y1)[1]
     who <- cols("category", "identifier", "year")
     how <- c("auto", "means", "ranks")
-    tagList(head_ui("test", save_b("test_xlsx", "Excel"), save_b("test_docx", "Word"), save_b("test_odt", "LibreOffice"),
+    tagList(head_ui("test", save_b("test_xlsx", "Excel"), save_b("test_docx", "Word"), save_b("test_odt", "ODT"),
                     actionButton("add_test", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("qy", w("test_y"), y, was("qy", y, y1))),
                               div(class = "w2", sel("qx", w("test_x"), x, was("qx", x, x1))),
@@ -1523,10 +1663,10 @@ server <- function(input, output, session) {
 
   # Downloads, citation and code
   data_to <- function() {
-    a <- list(c("LibreOffice Calc (ODS)" = "ods", "TSV" = "tsv", JSON = "json", "JSON Lines" = "jsonl",
+    a <- list(c(ODS = "ods", "TSV" = "tsv", JSON = "json", "JSON Lines" = "jsonl",
                 GeoJSON = "geojson", Parquet = "parquet", XML = "xml", SQL = "sql"),
                 c("SPSS" = "sav", "Stata" = "dta", "SAS" = "xpt", "R" = "rds"),
-              c(Word = "docx", "LibreOffice Writer" = "odt", HTML = "html", LaTeX = "tex", Markdown = "md"))
+              c(Word = "docx", ODT = "odt", HTML = "html", LaTeX = "tex", Markdown = "md"))
     names(a) <- c(w("g_work"), w("g_stat"), w("g_read"))
     lapply(a, as.list)
   }
@@ -1559,14 +1699,14 @@ server <- function(input, output, session) {
       div(tags$b(w("s_more")), div(class = "soft", w("s_more_h"))),
       div(class = "acts", div(class = "w2", sel("data_to", sr(w("save_as")), data_to(),
                                                 was("data_to", unlist(data_to())))), save_b("data_any", w("save"))),
-      div(tags$b("OpenRefine"), div(class = "soft", w(if (isTRUE(getOption("datareuseR.web"))) "refine_web" else
+      if (!isTRUE(st$text)) tagList(div(tags$b("OpenRefine"), div(class = "soft", w(if (isTRUE(getOption("datareuseR.web"))) "refine_web" else
                                                       "refine_h"))), div(class = "acts",
         if (!isTRUE(getOption("datareuseR.web"))) tagList(actionButton("refine", w("refine")),
                                                           if (!is.null(st$refine)) actionButton("refined",
                                                             w("refined"), class = "btn-key")) else
           tags$a(class = "btn", href = "https://openrefine.org/download", target = "_blank", rel = "noopener",
                  w("refine_get"))), row("s_dict", "dict", c("docx", "xlsx", "csv")),
-                 row("s_rep", "auto", "html", "s_rep_h")))
+                 row("s_rep", "auto", "html", "s_rep_h"))))
   }
   code <- reactive({
     req(st$data)
@@ -1583,12 +1723,13 @@ server <- function(input, output, session) {
     if (length(my_rules())) out <- c(out, rules_code(my_rules()))
     out <- c(out, source_code(list(from_of(as_v, st$origin)), "s"))
     if (length(as_answers()) || !is.null(as_v("decision")) || !is.null(as_v("question"))) out <- c(out, as_code(FALSE))
-    if (!length(st$items)) out <- c(out, "dr_describe(d)", { a <- tryCatch(args(),
-      error = function(e) NULL); if (length(a)) c(paste0("p <- ", plot_code(a)), "dr_caption(p)") })
+    if (!length(st$items)) out <- c(out, if (isTRUE(st$text)) c(if (length(asked())) find_code(), words_code()) else c("dr_describe(d)", { a <- tryCatch(args(),
+      error = function(e) NULL); if (length(a)) c(paste0("p <- ", plot_code(a)), "dr_caption(p)") }))
     paste(out, collapse = "\n")
   })
-  lapply(c("filter", "rules", "assess", "chart", "groups", "trend", "rel", "test"), function(k) output[[paste0("how_", k)]] <- renderText({
+  lapply(c("filter", "rules", "assess", "chart", "groups", "trend", "rel", "test", "read", "words"), function(k) output[[paste0("how_", k)]] <- renderText({
     lines <- c(prep(), switch(k, rules = { req(length(my_rules())); rules_code(my_rules()) }, assess = as_code(),
+                              read = if (length(asked())) find_code(), words = words_code(),
                               chart = c(paste0("p <- ", plot_code(args())), "dr_caption(p)"),
                               groups = attr(req(grouped()), "code"),
                        trend = { req(trended()); a <- trend_args()
@@ -1660,6 +1801,8 @@ server <- function(input, output, session) {
     saver("groups", e, function(f) dr_export(as.data.frame(named_groups()), f, title = attr(grouped(), "label"),
                                              note = note(), lang = lang()))
     saver("trend", e, function(f) dr_export(trend_table(), f, title = w("trend"), note = note(), lang = lang()))
+    saver("found", e, function(f) dr_export(req(found_named()), f, title = paste(asked(), collapse = ", "), note = note(), lang = lang()), "passages")
+    saver("words", e, function(f) dr_export(counted_named(), f, title = w("words_t_t"), note = note(), lang = lang()))
     saver("rel", e, function(f) dr_export(rel_table(), f, title = w("rel"), note = note(), lang = lang()),
           "connections_list")
   }

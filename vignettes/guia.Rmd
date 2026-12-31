@@ -14,7 +14,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ::: {lang="es"}
 
 Esta guía sigue unos datos desde que se abren hasta que se citan, con una carpeta para repetir el
-estudio. Haz cada paso también con un archivo tuyo.
+estudio. Al final hace lo mismo con un documento. Repite cada paso con un archivo tuyo.
 
 ## Sin escribir código
 
@@ -25,9 +25,10 @@ dr_app("es")
 
 Se abre una aplicación en el navegador. Arrastra tus archivos, elígelos en tu ordenador
 o empieza con los datos de ejemplo. Arriba están siempre los cuatro pasos: Revisar, Preparar,
-Explorar y Guardar. En «Resumen», pulsa el nombre de una columna para ver su gráfico. En «Combinar»
-puedes traer todos los conjuntos de datos que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
-Cada gráfico o tabla se puede añadir a un informe, que se guarda para Word con tus
+Explorar y Guardar. Si abres un documento, puedes leerlo, buscar palabras y ver cuáles se usan más.
+Si abres datos, pulsa en «Resumen» el nombre de una columna para ver su gráfico. En «Combinar»
+puedes traer todos los archivos que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
+Cada gráfico o tabla se puede añadir a un informe, que se guarda en Word, ODT o HTML con tus
 comentarios. En «Cita y código», escribe de dónde viene el archivo y tendrás su cita. Ahí está
 también el código de R que repite lo que has hecho: sirve para aprender y para que otra persona
 pueda comprobar tu trabajo. Los archivos no salen de tu ordenador.
@@ -264,5 +265,36 @@ datos personales: revisa la carpeta antes de publicarla.
 ```{r, include = FALSE}
 unlink(dir, recursive = TRUE)
 ```
+
+## Con un documento
+
+Un informe, una ley o un acta también se reutilizan. `dr_text()` lee un PDF, un Word, un ODT, una página
+web guardada o un texto sin formato, y lo convierte en una tabla con una fila por párrafo:
+
+```{r}
+memoria <- dr_text(dr_example("informe"))
+memoria[1:4, c("section", "words")]
+```
+
+`dr_find()` busca palabras y da cada pasaje con su sitio, para poder citarlo:
+
+```{r}
+dr_find(memoria, c("dato", "licencia"))[, c("section", "passage")]
+dr_words(memoria, 5)
+```
+
+Que una palabra aparezca mucho no dice qué se afirma con ella: lee los pasajes. Antes de usar el documento,
+`dr_assess()` hace preguntas pensadas para un texto, y `dr_source(type = "document")` lo cita como documento:
+
+```{r}
+origen <- dr_source("Memoria anual", "Red de Bibliotecas de Ejemplo", licence = "CC-BY-4.0", date = 2026, type = "document")
+a <- dr_assess(memoria, "¿Por qué bajaron los préstamos en 2020?", source = origen, lang = "es")
+a[a$state == "look", c("name", "evidence")]
+cat(dr_cite(origen, lang = "es"))
+```
+
+Un PDF solo guarda letras colocadas en una página. Los párrafos y los títulos se recomponen y pueden tener
+fallos: compara lo que cites con el original. Las tablas de un PDF no se pueden separar del texto, y las
+páginas escaneadas son imágenes, así que no se leen.
 
 :::

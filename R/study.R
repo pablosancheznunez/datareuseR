@@ -58,34 +58,37 @@ dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c
 #' reports, [dr_assess()] checks the licence against what you want to do, and
 #' [dr_replication()] adds the references of the study.
 #'
-#' @param title Title of the dataset.
+#' @param title Title of the data or the document.
 #' @param publisher Person or institution that publishes it.
 #' @param url Address of its page.
 #' @param licence Licence, as an identifier of [dr_licences()], its name or its address.
 #' @param date Date or year of publication or last update.
 #' @param doi DOI, with or without `https://doi.org/`.
+#' @param type `"data"` or `"document"`, for the citation.
 #' @return A data frame with class `dr_source` and one row: `title`, `publisher`, `date`, `licence_id`
-#'   (`NA` when it is not recognised), `licence_declared`, `doi` and `url`.
+#'   (`NA` when it is not recognised), `licence_declared`, `doi`, `url` and `type`.
 #' @export
 #' @examples
 #' s <- dr_source("Library survey", "Example Institute", "https://example.org/survey",
 #'                licence = "CC-BY-4.0", date = 2025, doi = "10.1234/abcd")
 #' s
 #' d <- dr_read(dr_example("loans_csv"), source = s)
-dr_source <- function(title, publisher = NULL, url = NULL, licence = NULL, date = NULL, doi = NULL) {
+dr_source <- function(title, publisher = NULL, url = NULL, licence = NULL, date = NULL, doi = NULL,
+                      type = c("data", "document")) {
+  type <- .dr_pick(type)
   one <- function(x, name) {
     if (is.null(x) || length(x) == 1 && (is.na(x) || !nzchar(trimws(x)))) return(NA_character_)
     if (length(x) != 1) stop("`", name, "` must be one text.", call. = FALSE)
     trimws(as.character(x))
   }
   title <- one(title, "title")
-  if (is.na(title)) stop("Give the title of the dataset.", call. = FALSE)
+  if (is.na(title)) stop("Give the title of the data or the document.", call. = FALSE)
   doi <- sub("^(https?://(dx\\.)?doi\\.org/|doi: ?)", "", one(doi, "doi"), ignore.case = TRUE)
   if (!is.na(doi) && !grepl("^10\\.[0-9]{4,}/[^[:space:]]+$", doi)) stop("This is not a DOI: ", doi, call. = FALSE)
   licence <- one(licence, "licence")
   structure(data.frame(title = title, publisher = one(publisher, "publisher"), date = one(date, "date"),
                        licence_id = dr_licence_normalise(licence)$licence_id, licence_declared = licence, doi = doi,
-                       url = one(url, "url"), stringsAsFactors = FALSE), class = c("dr_source", "data.frame"))
+                       url = one(url, "url"), type = type, stringsAsFactors = FALSE), class = c("dr_source", "data.frame"))
 }
 
 #' @export

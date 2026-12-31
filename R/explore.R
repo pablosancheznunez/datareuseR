@@ -76,7 +76,7 @@
           column_name = "nombre de columna", missing_codes = "c\u00f3digos de dato ausente",
           number_format = "formato de n\u00famero", unit = "unidad", rows_above = "filas sobre la tabla",
           rows_below = "filas bajo la tabla", zip = "archivo ZIP",
-          sheet = "hoja", table = "tabla", notes = "llamadas a notas", format = "formato", header_rows = "encabezado en dos filas", value = "valor corregido", sorted = "filas ordenadas", columns = "columnas", left_as_text = "se deja como texto", dates = "fechas")
+          sheet = "hoja", table = "tabla", notes = "llamadas a notas", format = "formato", header_rows = "encabezado en dos filas", value = "valor corregido", sorted = "filas ordenadas", columns = "columnas", tables = "tablas", pages = "p\u00e1ginas", page_edges = "bordes de p\u00e1gina", index = "\u00edndice", left_as_text = "se deja como texto", dates = "fechas")
   tr <- c("Converted from " = "Convertido de ", "UTF-8 with broken letters" = "UTF-8 con letras rotas", " to UTF-8." = " a UTF-8.",
           "removed from the values." = "quitado de los valores.",
           "Spaces between thousands removed, e.g." = "Quitados los espacios de los millares, p. ej.",
@@ -91,6 +91,10 @@
           "read as separator." = "le\u00eddo como separador.", "Original name:" = "Nombre original:",
           "The cells may come from misplaced separators; check them." =
             "Las celdas pueden venir de separadores mal puestos; rev\u00edsalas.",
+          "The tables are not part of the text. Open them with dr_read()." = "Las tablas no forman parte del texto. Se abren aparte.",
+          "Repeated at the edges of the pages:" = "Se repite en los bordes de las p\u00e1ginas:",
+          "Pages without text, which may be images:" = "P\u00e1ginas sin texto, que pueden ser im\u00e1genes:",
+          "Lines of the index left out." = "Se quitan las l\u00edneas del \u00edndice.",
           "Read as missing:" = "Le\u00eddo como dato ausente:", "Read '" = "Le\u00eddo '", "E.g. " = "P. ej. ",
           " read as " = " le\u00eddo como ",
           "Mixes numbers with:" = "Mezcla n\u00fameros con:",

@@ -141,7 +141,7 @@
 #'
 #' From a Word document (`.docx`), a LibreOffice text (`.odt`) or a web page saved as a file
 #' (`.html`), one table is read: the one with most cells, or the one chosen with `sheet` among those
-#' that [dr_tables()] lists. Their text is not read, nor are PDF files.
+#' that [dr_tables()] lists. Their text, and that of PDF files, is read with [dr_text()].
 #'
 #' ZIP files are opened, also when they have another extension.
 #'

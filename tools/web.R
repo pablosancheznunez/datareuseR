@@ -16,8 +16,9 @@ code <- swap("utils::packageVersion(\"datareuseR\")", sprintf("\"%s\"", version)
 # when a file needs them. Nothing on this page can reach OpenRefine.
 code <- swap("requireNamespace(pkg, quietly = TRUE)", "web_need(pkg)", code)
 code <- swap("requireNamespace(\"ggplot2\", quietly = TRUE)", "web_need(\"ggplot2\")", code)
+code <- swap("requireNamespace(\"pdftools\", quietly = TRUE)", "web_need(\"pdftools\")", code)
 code <- swap("requireNamespace(\"curl\", quietly = TRUE)", "FALSE", code)
-code <- swap("\\b(haven|nanoparquet|readODS|ggplot2|curl)::([A-Za-z_]+)", "getExportedValue(\"\\1\", \"\\2\")", code, fixed = FALSE)
+code <- swap("\\b(haven|nanoparquet|pdftools|readODS|ggplot2|curl)::([A-Za-z_]+)", "getExportedValue(\"\\1\", \"\\2\")", code, fixed = FALSE)
 code <- c(code, "web_need <- function(p) {", "  has <- function() requireNamespace(p, quietly = TRUE)",
           "  if (!has()) try(getExportedValue(\"webr\", \"install\")(p), silent = TRUE)", "  has()", "}")
 write <- function(x, f) {
