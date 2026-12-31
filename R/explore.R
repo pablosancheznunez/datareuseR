@@ -91,7 +91,7 @@
           "read as separator." = "le\u00eddo como separador.", "Original name:" = "Nombre original:",
           "The cells may come from misplaced separators; check them." =
             "Las celdas pueden venir de separadores mal puestos; rev\u00edsalas.",
-          "Read as NA:" = "Le\u00eddo como dato ausente:", "Read '" = "Le\u00eddo '", "E.g. " = "P. ej. ",
+          "Read as missing:" = "Le\u00eddo como dato ausente:", "Read '" = "Le\u00eddo '", "E.g. " = "P. ej. ",
           " read as " = " le\u00eddo como ",
           "Mixes numbers with:" = "Mezcla n\u00fameros con:",
           "Leading zeros or very long numbers: probably codes." =

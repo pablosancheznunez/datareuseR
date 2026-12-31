@@ -1,3 +1,10 @@
+# datareuseR 3.0.1
+
+* The application no longer leaves out a file in silence. If you open several and one cannot be read,
+  it says which one and why, and opens the others.
+* A file with a single column is opened with a notice, because it may be a text and not a table.
+* The tables of groups and trends separate the thousands, like the rest of the application.
+
 # datareuseR 3.0.0
 
 * The package no longer uses the internet: it works with the files that you give it. The functions to

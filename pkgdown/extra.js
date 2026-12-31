@@ -27,9 +27,9 @@ document.addEventListener("DOMContentLoaded", function () {
   // The words that the site builder writes only in English.
   var words = {
     "Assessment sheet": "Hoja de verificación", "Learn": "Aprender", "Reference": "Funciones",
-    "A complete example": "Un caso completo, en inglés", "Guía en español": "Un caso completo", "Exercises with solutions (Spanish)": "Ejercicios con soluciones", "What changed in each version": "Cambios de cada versión, en inglés",
+    "A complete example": "Un caso completo, en inglés", "Un caso completo (Spanish)": "Un caso completo", "Exercises with solutions (Spanish)": "Ejercicios con soluciones", "What changed in each version": "Cambios de cada versión, en inglés",
     "Links": "Enlaces", "Browse source code": "Ver el código", "Report a bug": "Avisar de un error", "Open the application": "Abrir la aplicación",
-    "License": "Licencia", "Full license": "Licencia completa", "+ file": "+ archivo", "Community": "Comunidad", "Contributing guide": "Cómo colaborar", "Code of conduct": "Código de conducta",
+    "License": "Licencia", "Full license": "Licencia completa", "+ file": "+ archivo", "Community": "Comunidad", "Contributing guide": "Cómo colaborar",
     "Citation": "Cita", "Citing datareuseR": "Cómo citar datareuseR", "Developers": "Autoría", "Author, maintainer, copyright holder": "Autoría, mantenimiento y derechos", "More about authors...": "Más sobre la autoría",
     "Developed by Pablo Sánchez-Núñez.": "Desarrollado por Pablo Sánchez-Núñez.", "Site built with": "Web hecha con"
   }, items = [];

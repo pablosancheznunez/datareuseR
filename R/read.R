@@ -442,7 +442,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
       typed[j] <- any(num) && all(num | t == "" | coded)
       dates <- vapply(v, inherits, logical(1), "POSIXt")
       if ((typed[j] || (any(dates) && all(dates | t == "" | coded))) && any(coded)) {
-        note("missing_codes", paste("Read as NA:", paste(unique(t[coded]), collapse = ", ")),
+        note("missing_codes", paste("Read as missing:", paste(unique(t[coded]), collapse = ", ")),
              make.unique(.dr_simple_names(head), sep = "_")[j], sum(coded))
         t[coded] <- ""
       }

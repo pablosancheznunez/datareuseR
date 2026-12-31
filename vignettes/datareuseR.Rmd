@@ -1,8 +1,8 @@
 ---
-title: "Learn from any dataset with datareuseR"
+title: "A complete example with datareuseR"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Learn from any dataset with datareuseR}
+  %\VignetteIndexEntry{A complete example with datareuseR}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -64,7 +64,6 @@ can and asks the rest. Here, the licence does not allow one of the uses, and the
 that has to be explained:
 
 ```{r}
-loans <- dr_read(dr_example("loans_csv"))
 s <- dr_source("Loans of libraries", "Example Institute", "https://example.org/loans",
                licence = "CC-BY-ND-4.0", date = 2025)
 a <- dr_assess(loans, "Did loans recover after 2020?", uses = c("analyse", "change"),

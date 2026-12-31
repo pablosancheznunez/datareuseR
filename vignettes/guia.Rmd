@@ -1,8 +1,8 @@
 ---
-title: "Guía de datareuseR"
+title: "Un caso completo con datareuseR"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Guía de datareuseR (Spanish)}
+  %\VignetteIndexEntry{Un caso completo con datareuseR (Spanish)}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -13,9 +13,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 ::: {lang="es"}
 
-Con `datareuseR` puedes aprender a reutilizar datos públicos, o los de cualquier otra tabla. Descarga
-el archivo que quieras reutilizar y ábrelo. El paquete ayuda en todos los pasos: abrir los datos, limpiarlos, combinarlos,
-analizarlos y citarlos. Esta guía sigue un caso completo.
+Esta guía sigue unos datos desde que se abren hasta que se citan, con una carpeta para repetir el
+estudio. Haz cada paso también con un archivo tuyo.
 
 ## Sin escribir código
 
@@ -29,9 +28,9 @@ o empieza con los datos de ejemplo. Arriba están siempre los cuatro pasos: Revi
 Explorar y Guardar. En «Resumen», pulsa el nombre de una columna para ver su gráfico. En «Combinar»
 puedes traer todos los conjuntos de datos que quieras y ver qué tienen en común, y en «Conexiones», qué columnas van juntas.
 Cada gráfico o tabla se puede añadir a un informe, que se guarda para Word con tus
-comentarios. En «Cita y código» rellenas de dónde viene el archivo, para tener su cita, y está el código de R que repite lo que has hecho, útil
-para aprender y para que tu trabajo sea reproducible. Los archivos no salen de tu
-ordenador.
+comentarios. En «Cita y código», escribe de dónde viene el archivo y tendrás su cita. Ahí está
+también el código de R que repite lo que has hecho: sirve para aprender y para que otra persona
+pueda comprobar tu trabajo. Los archivos no salen de tu ordenador.
 
 Para probarla sin instalar nada hay una [versión web](https://pablosancheznunez.com/datareuseR/app/).
 
@@ -75,7 +74,6 @@ Los datos no son buenos ni malos: sirven, o no, para una pregunta. `dr_assess()`
 puede medir y pregunta el resto:
 
 ```{r}
-prestamos <- dr_read(dr_example("loans_csv"))
 fuente <- dr_source("Préstamos de bibliotecas", "Instituto de Ejemplo", "https://example.org/prestamos",
                     licence = "CC-BY-ND-4.0", date = 2025)
 a <- dr_assess(prestamos, "¿Se recuperaron los préstamos después de 2020?", uses = c("analyse", "change"),

@@ -430,7 +430,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   x <- v[ok]
   missing <- function() {
     coded <- !ok & v != ""
-    if (any(coded)) note("missing_codes", name, sum(coded), paste("Read as NA:", paste(unique(v[coded]), collapse = ", ")))
+    if (any(coded)) note("missing_codes", name, sum(coded), paste("Read as missing:", paste(unique(v[coded]), collapse = ", ")))
   }
   sci <- .dr_scientific(x)
   if (!is.null(sci)) {
@@ -523,7 +523,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   }
   coded <- n$miss & v != ""
   if (any(coded)) {
-    note("missing_codes", name, sum(coded), paste("Read as NA:", paste(unique(v[coded]), collapse = ", ")))
+    note("missing_codes", name, sum(coded), paste("Read as missing:", paste(unique(v[coded]), collapse = ", ")))
   }
   out <- rep(NA_real_, length(v))
   out[!n$miss] <- .dr_to_number(v[!n$miss], if (mark == "either") "." else mark)

@@ -124,6 +124,7 @@ server <- function(input, output, session) {
            "",
            decimal.mark = if (es) "," else ".", scientific = FALSE, trim = TRUE)
   }
+  size_of <- function(d) { z <- split_w("t_size"); paste(sprintf(z[1 + (nrow(d) == 1)], num(nrow(d))), sprintf(z[3 + (ncol(d) == 1)], ncol(d)), sep = ", ") }
   pick <- function(k) setNames(k, vapply(k, w, ""))
   v <- function(k) { x <- input[[k]]; if (is.null(x) || !length(x) || is.na(x[1]) || !nzchar(x[1])) NULL else x }
   # Value that a control had, if it is still valid.
@@ -137,7 +138,7 @@ server <- function(input, output, session) {
   go <- function(k) { cur(k); if (k != "home") st$last[[step_of(k)]] <- k; session$sendCustomMessage("top", list(page = k)) }
   # Pages that can be used now: those of the data need a dataset.
   can <- function(k) !is.null(st$data) || (k == "report" && length(st$items) > 0)
-  observeEvent(input$nav, if (input$nav == "home" || input$nav %in% unlist(menu) && can(input$nav)) go(input$nav))
+  observeEvent(input$nav, if (input$nav == "home" || input$nav %in% unlist(menu) && can(input$nav)) { st$error <- NULL; go(input$nav) })
 
   dat <- reactive({
     d <- st$data
@@ -198,12 +199,13 @@ server <- function(input, output, session) {
   observeEvent(input$step, {
     req(st$data, input$step %in% names(menu))
     k <- st$last[[input$step]]
+    st$error <- NULL
     go(if (is.null(k)) menu[[input$step]][1] else k)
   })
   output$band <- renderUI({
     if (is.null(st$data) || cur() == "home") return(NULL)
     d <- dat()
-    div(class = "band", tags$h1(st$name), div(class = "facts", tags$span(sprintf(w("t_size"), num(nrow(d)), ncol(d))),
+    div(class = "band", tags$h1(st$name), div(class = "facts", tags$span(size_of(d)),
       if (nrow(d) != nrow(st$data)) tags$button(type = "button", onclick = send("nav", "'filter'"),
                                                 sprintf(w("t_filtered"), num(nrow(d)), num(nrow(st$data))))))
   })
@@ -266,10 +268,14 @@ server <- function(input, output, session) {
     z[is.na(z) | z == "NA"] <- ""
     ifelse(nchar(z) > 120, paste0(substr(z, 1, 120), "\u2026"), z)
   }
-  # `cells` replaces some columns with their own contents, such as meters.
-  table_ui <- function(d, heads = names(d), cells = list(), sort = NULL, tall = FALSE, name = w(isolate(cur())), holes = FALSE) {
+  # Results, unlike the data, have a mark for the thousands.
+  cell_big <- function(z) ifelse(!is.na(z) & abs(z) >= if (lang() == "es") 10000 else 1000, vapply(z, function(x) if (is.na(x)) "" else
+    format(x, digits = 6, big.mark = if (lang() == "es") "." else ",", decimal.mark = if (lang() == "es") "," else ".", scientific = FALSE), ""), cell(z))
+  # `cells` replaces some columns with their own contents, such as meters. `big` has the columns of results.
+  table_ui <- function(d, heads = names(d), cells = list(), big = NULL, sort = NULL, tall = FALSE, name = w(isolate(cur())), holes = FALSE) {
     n <- vapply(d, is.numeric, NA)
     txt <- lapply(d, cell)
+    for (j in big) txt[[j]] <- cell_big(d[[j]])
     th <- lapply(seq_along(d), function(j) tags$th(class = if (n[j]) "n",
                                                    `aria-sort` = if (!is.null(sort) &&
                                                      abs(sort$j) == j) if (sort$j > 0) "ascending" else "descending",
@@ -345,13 +351,21 @@ server <- function(input, output, session) {
     st$sample <- sample
     st$decimal <- st$order <- "auto"
     accept(d, name)
-    TRUE
+    is.null(st$error)
   }
-  # The first file is opened, and the others wait to be combined with it.
+  # The first file that can be read is opened, and the others wait to be combined with it.
   observeEvent(input$own, {
     f <- input$own
-    if (isTRUE(own(f$datapath[1], f$name[1])) && length(f$name) > 1) bring(f[-1, ])
+    bad <- NULL
+    for (j in seq_along(f$name)) {
+      done <- isTRUE(own(f$datapath[j], f$name[j]))
+      if (done) break
+      bad <- c(bad, failure(f$name[j]))
+    }
+    if (done && j < length(f$name)) bring(f[-seq_len(j), ], bad) else if (length(f$name) > 1 && length(bad)) st$error <- paste(bad, collapse = " ")
   })
+  # With several files, the message has to say which one could not be read.
+  failure <- function(name) paste0("(", name, ") ", tr(st$error))
   observeEvent(input$sample, own(dr_example("loans_csv"), "example_loans.csv", TRUE))
 
   # Combine
@@ -370,15 +384,17 @@ server <- function(input, output, session) {
   lapply(c("towns", "staff"), function(k) observeEvent(input[[paste0("sample_", k)]],
     second(dr_read(dr_example(paste0(k, "_csv"))), paste0("example_", k, ".csv"),
            function(i) sprintf("d%d <- dr_read(dr_example(\"%s_csv\"))", i, k))))
-  bring <- function(f) {
+  bring <- function(f, bad = NULL) {
     keep <- c(st$doubt, st$dates)
     for (j in seq_len(nrow(f))) local({
       name <- f$name[j]
       d <- load(dr_read(f$datapath[j]))
+      if (is.null(d)) bad <<- c(bad, failure(name))
       second(d, name, function(i) paste0("d", i, " <- dr_read(", quoted(name), ")"))
     })
     st$doubt <- keep[1]
     st$dates <- keep[2]
+    if (length(bad)) st$error <- paste(bad, collapse = " ")
   }
   observeEvent(input$own2, bring(input$own2))
   observeEvent(input$drop_set, { st$sets <- Filter(function(z) z$id != input$drop_set,
@@ -413,8 +429,7 @@ server <- function(input, output, session) {
     }
     how <- paste0("how_", s$id)
     div(class = "pane set", div(class = "head", div(h3(s$name),
-                                                    p(class = "soft", sprintf(w("t_size"), num(nrow(s$data)),
-                                                      ncol(s$data)))),
+                                                    p(class = "soft", size_of(s$data))),
         tags$button(type = "button", class = "btn btn-default", onclick = send("drop_set", s$id), w("remove"),
                     tags$span(class = "sr-only", s$name))),
       if (is.null(auto)) p(w("shared_no")),
@@ -568,6 +583,7 @@ server <- function(input, output, session) {
       if (is.null(st$extra) && (st$dates || st$order != "auto")) div(class = "note", p(w("order_h")),
         radioButtons("order", NULL, setNames(c("dmy", "mdy"), c(w("dmy"), w("mdy"))),
                      if (st$order == "auto") character(0) else st$order)),
+      if (ncol(st$data) == 1) div(class = "note", w("one_col")),
       if (length(pers)) div(class = "note bad", sprintf(w("pers"), paste(names(d)[pers], collapse = ", "))),
       div(class = "pane", h3(w("cols_h")), p(class = "soft", w("cols_say")), table_ui(show, split_w("book_h"), list(
         column = function(i) tags$button(type = "button", class = "col-b", onclick = send("col", i), a$column[i]),
@@ -756,7 +772,7 @@ server <- function(input, output, session) {
   doing <- function() if (is.null(input$f_what)) "rows" else input$f_what
   output$f_which <- renderUI(if (doing() != "cols") sel("f_col", w("f_col"), names(dat()), was("f_col", names(dat()))))
   output$f_now <- renderUI(if (!is.null(st$data)) tagList(table_ui(utils::head(dat(), 6), tall = TRUE, name = w("f_see"), holes = TRUE),
-                                   p(class = "soft", sprintf(w("t_size"), num(nrow(dat())), ncol(dat())))))
+                                   p(class = "soft", size_of(dat()))))
   f_kind <- reactive({
     req(st$data, input$f_col %in% names(dat()))
     z <- dat()[[input$f_col]]
@@ -1171,7 +1187,7 @@ server <- function(input, output, session) {
     if (!length(cat)) return(tagList(head_ui("groups"), div(class = "note", w("no_cat"))))
     n <- cols("number")
     tagList(head_ui("groups", save_b("groups_xlsx", "Excel"), save_b("groups_docx", "Word"),
-                    save_b("groups_odt", "ODT"), actionButton("add_groups", w("add"), class = "btn-key")),
+                    save_b("groups_odt", "LibreOffice"), actionButton("add_groups", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("g1", w("by1"), cat, was("g1", cat))),
                               div(class = "w2", sel("g2", w("by2"), c(setNames("", w("no")), cat),
                                                     was("g2", c("", cat)))),
@@ -1211,7 +1227,7 @@ server <- function(input, output, session) {
     heads[heads == "bar"] <- ""
     if (!is.null(show$share)) show$share <- round(show$share, 1)
     table_ui(show, heads, list(bar = function(i) if (is.finite(show$value[i]) && top > 0) meter(show$value[i], top)),
-             tall = TRUE)
+             big = "value", tall = TRUE)
   })
   observeEvent(input$add_groups, { g <- named_groups(); add_item(paste(attr(grouped(), "label"),
     paste(unique(c(v("g1"), v("g2"))), collapse = ", "), sep = ", "),
@@ -1225,7 +1241,7 @@ server <- function(input, output, session) {
     if (!length(time)) return(tagList(head_ui("trend"), div(class = "note", w("no_time"))))
     n <- cols("number")
     units <- c("auto", "year", "quarter", "month", "day")
-    tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), save_b("trend_odt", "ODT"),
+    tagList(head_ui("trend", save_b("trend_xlsx", "Excel"), save_b("trend_docx", "Word"), save_b("trend_odt", "LibreOffice"),
                     actionButton("add_trend", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("tx", w("date"), time, was("tx", time))),
                               div(class = "w2", sel("tv", w("value"), c(setNames("", w("count")), n),
@@ -1254,7 +1270,7 @@ server <- function(input, output, session) {
   output$trend_s <- renderUI(if (!is.null(trended())) tagList(p(tags$b(trend_text())), p(class = "soft", w("slope_c"))))
   trend_table <- reactive({ t <- req(trended()); t <- as.data.frame(t)[c("period", "rows", "value", "change",
     "change_pct")]; t$change_pct <- round(t$change_pct, 1); names(t) <- split_w("trend_t"); t })
-  output$trend_t <- renderUI(table_ui(trend_table(), tall = TRUE))
+  output$trend_t <- renderUI(table_ui(trend_table(), big = 3:4, tall = TRUE))
   observeEvent(input$add_trend, { req(trended()); a <- trend_args(); f <- sketch(a); if (!is.character(f)) add_chart(a,
     paste(dr_caption(f, lang = lang()), trend_text())) })
 
@@ -1270,7 +1286,7 @@ server <- function(input, output, session) {
                                                                 c("0.3", "0.1", "0.5", "0.7"))))), uiOutput("conn")),
     div(class = "pane", if (!is.null(related())) div(class = "head", h3(w("rel_all")),
                                                      div(class = "acts", save_b("rel_xlsx", "Excel"),
-                                                         save_b("rel_docx", "Word"), save_b("rel_odt", "ODT"),
+                                                         save_b("rel_docx", "Word"), save_b("rel_odt", "LibreOffice"),
                                                          actionButton("add_rel", w("add")))), uiOutput("rel_t")),
                                                          learn("rel"))
   least <- reactive(if (is.null(v("least"))) 0.3 else as.numeric(input$least))
@@ -1380,7 +1396,7 @@ server <- function(input, output, session) {
     x1 <- setdiff(c(cols("category"), x), y1)[1]
     who <- cols("category", "identifier", "year")
     how <- c("auto", "means", "ranks")
-    tagList(head_ui("test", save_b("test_xlsx", "Excel"), save_b("test_docx", "Word"), save_b("test_odt", "ODT"),
+    tagList(head_ui("test", save_b("test_xlsx", "Excel"), save_b("test_docx", "Word"), save_b("test_odt", "LibreOffice"),
                     actionButton("add_test", w("add"), class = "btn-key")),
       div(class = "pane", div(class = "bar", div(class = "w2", sel("qy", w("test_y"), y, was("qy", y, y1))),
                               div(class = "w2", sel("qx", w("test_x"), x, was("qx", x, x1))),

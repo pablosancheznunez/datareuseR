@@ -12,8 +12,8 @@ teachers and researchers.
 
 **[Open the application](https://pablosancheznunez.com/datareuseR/app/)** (nothing to install) |
 [Website](https://pablosancheznunez.com/datareuseR/) |
-[Guide](https://pablosancheznunez.com/datareuseR/articles/datareuseR.html) |
-[Guía en español](https://pablosancheznunez.com/datareuseR/articles/guia.html)
+[A complete example](https://pablosancheznunez.com/datareuseR/articles/datareuseR.html) |
+[Un caso completo, en español](https://pablosancheznunez.com/datareuseR/articles/guia.html)
 
 ![Three datasets linked by the columns with the same values, ready to be combined](pkgdown/assets/img/combine.jpg)
 

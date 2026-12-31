@@ -17,10 +17,10 @@ template:
       alt: "datareuseR: learn to reuse public data and documents"
 
 home:
-  title: "datareuseR: learn to reuse public data"
+  title: "datareuseR: learn to reuse public data and documents"
   description: >
-    Learn to reuse public data and documents: open their tables, adapt them, combine them,
-    understand what they say and cite them well, knowing what their licence lets you do. In English and Spanish.
+    Open a file, check whether it is suitable, correct it, combine it, understand it and cite it well,
+    knowing what its licence lets you do. R package and application, in English and Spanish.
   links:
     - text: Open the application
       href: https://pablosancheznunez.com/datareuseR/app/
@@ -41,7 +41,7 @@ navbar:
       menu:
         - text: A complete example
           href: articles/datareuseR.html
-        - text: Guía en español
+        - text: Un caso completo (Spanish)
           href: articles/guia.html
         - text: Exercises with solutions (Spanish)
           href: https://pablosancheznunez.com/datareuseR/clase/

@@ -286,7 +286,7 @@ cifra corregida (3208 a 3280): sin la copia original, el cambio pasaría
 desapercibido y el análisis no se podría repetir.
 ```
 
-# 7. Citar y compartir
+# 7. Citar y dejar el trabajo listo para repetirlo
 
 *45 minutos. Aprenderás a dejar un trabajo que otra persona pueda comprobar.*
 

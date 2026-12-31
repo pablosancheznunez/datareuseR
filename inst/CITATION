@@ -2,6 +2,6 @@ bibentry(
   bibtype = "Manual",
   title = "{datareuseR}: Learn to Reuse Public Data and Documents",
   author = person("Pablo", "Sánchez-Núñez", comment = c(ORCID = "0000-0001-7845-9506")),
-  year = "2026",
+  year = if (is.null(meta$Packaged)) "2026" else substr(sub("^[^0-9]*", "", meta$Packaged), 1, 4),
   note = paste("R package version", meta$Version)
 )
