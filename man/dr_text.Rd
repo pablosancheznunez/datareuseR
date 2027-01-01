@@ -29,7 +29,8 @@ text: \code{\link[=dr_tables]{dr_tables()}} lists them and \code{\link[=dr_read]
 apart from its text.
 
 A PDF only keeps letters at positions. Its paragraphs are put together from the distance between lines,
-and the headings are the lines with larger letters, so both can be wrong: compare with the original before quoting.
+and the headings are the short lines with larger or bold letters and the names of the parts of a law, such as "Article 5".
+Both can be wrong: compare with the original before quoting. Text written vertically, such as a stamp in the margin, is left out.
 The headings and page numbers that are repeated at the edges of the pages are taken out, and the words
 cut at the end of a line are joined. A scanned PDF has images and no text, and it is not
 read. PDF files need the package 'pdftools'.

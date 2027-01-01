@@ -12,7 +12,8 @@
 #' apart from its text.
 #'
 #' A PDF only keeps letters at positions. Its paragraphs are put together from the distance between lines,
-#' and the headings are the lines with larger letters, so both can be wrong: compare with the original before quoting.
+#' and the headings are the short lines with larger or bold letters and the names of the parts of a law, such as "Article 5".
+#' Both can be wrong: compare with the original before quoting. Text written vertically, such as a stamp in the margin, is left out.
 #' The headings and page numbers that are repeated at the edges of the pages are taken out, and the words
 #' cut at the end of a line are joined. A scanned PDF has images and no text, and it is not
 #' read. PDF files need the package 'pdftools'.
@@ -54,7 +55,14 @@ dr_text <- function(path, source = NULL) {
   top <- x$level > 0
   out <- data.frame(paragraph = seq_len(nrow(x)))
   if (!is.null(x$page)) out$page <- x$page
-  if (any(top) && mean(top) <= 0.5) out$section <- c(NA, x$text[top])[cumsum(top) + 1L]
+  if (any(top) && mean(top) <= 0.5) {
+    name <- x$text[top]
+    # The name of a part of a law, such as "Article 5", goes with the title that it has under it.
+    alone <- which(diff(which(top)) == 1 & grepl("^[^ ]+ [^ ]+$", name[-length(name)]) & grepl(.dr_law_part, name[-length(name)], perl = TRUE))
+    alone <- alone[!grepl(.dr_law_part, name[alone + 1L], perl = TRUE)]
+    name[alone + 1L] <- paste0(sub("[.:]$", "", name[alone]), ". ", name[alone + 1L])
+    out$section <- c(NA, name)[cumsum(top) + 1L]
+  }
   if (!is.null(out$section)) out$section <- .dr_short(out$section, 120)
   out$words <- lengths(.dr_split_words(x$text))
   out$text <- x$text
@@ -102,16 +110,16 @@ dr_text <- function(path, source = NULL) {
   } else if (format == "DOCX") {
     # Text boxes are written twice, for old versions of Word.
     txt <- gsub("(?s)<mc:Fallback\\b.*?</mc:Fallback>", "", txt, perl = TRUE)
-    want <- "^</?(w:p|w:t|w:tab|w:br|w:cr|w:noBreakHyphen|w:pStyle|w:outlineLvl|w:tbl)(?=[ />])"
+    want <- "^</?(w:p|w:t|w:tab|w:br|w:cr|w:noBreakHyphen|w:pStyle|w:outlineLvl|w:tbl|w:r|w:b)(?=[ />])"
     table <- "w:tbl"
   } else {
     txt <- gsub("(?s)<(office:annotation|text:note|text:tracked-changes|text:table-of-content)\\b.*?</\\1>", "", txt, perl = TRUE)
     want <- "^</?(text:p|text:h|text:s|text:tab|text:line-break|table:table)(?=[ />])"
     table <- "table:table"
   }
-  at <- gregexpr("<[^>]*>", txt, perl = TRUE)
-  tags <- regmatches(txt, at)[[1]]
-  after <- regmatches(txt, at, invert = TRUE)[[1]][-1]
+  marks <- .dr_marks(txt)
+  tags <- marks$tags
+  after <- marks$after
   keep <- grepl(want, tags, perl = TRUE)
   if (!any(keep)) return(data.frame(text = character(0), level = integer(0)))
   # The marks that are not of interest, such as bold, do not cut the text.
@@ -119,6 +127,7 @@ dr_text <- function(path, source = NULL) {
     g <- cumsum(keep)
     after <- vapply(split(after, factor(g, levels = 0:max(g))), paste, "", collapse = "")[-1]
   }
+  odt_bold <- if (format == "ODT" && !any(startsWith(tags, "<text:h"))) .dr_odt_bold(marks, keep) else rep(FALSE, sum(keep))
   tags <- tags[keep]
   close <- startsWith(tags, "</")
   name <- sub("^</?([^ \t\r\n/>]+).*$", "\\1", tags)
@@ -135,18 +144,34 @@ dr_text <- function(path, source = NULL) {
   after[space & !close] <- paste0(" ", after[space & !close])
   after[name == "w:noBreakHyphen"] <- "-"
   top <- rep(0L, length(tags))
+  strong <- rep(FALSE, length(tags))
   if (format == "HTML") top[grepl("^h[1-6]$", name) & !close] <- 1L
   if (format == "ODT") top[name == "text:h" & !close] <- 1L
   if (format == "DOCX") {
     style <- sub("^.*w:val=\"([^\"]*)\".*$", "\\1", tags)
     kinds <- .dr_word_styles(path)
     top[name == "w:pStyle" & style %in% kinds$heading | name == "w:outlineLvl" & style %in% as.character(0:8)] <- 1L
+    # A mark of bold belongs to its piece of text; before the first one, to the mark of the paragraph.
+    run <- cumsum(name == "w:r" & !close)
+    bold <- unique(run[name == "w:b" & !grepl("w:val=\"(0|false|none|off)\"", tags)])
+    strong <- run %in% bold & run > 0 & !(name == "w:p")
     index <- unique(id[name == "w:pStyle" & style %in% kinds$index])
     after[id %in% index] <- ""
   }
+  if (format == "ODT") strong <- odt_bold
   inside <- cumsum(name == table & !close & !single) - cumsum(name == table & close) > 0
-  made <- function(i) data.frame(text = .dr_entities(vapply(split(after[i], id[i]), paste, "", collapse = "")),
-                                 level = vapply(split(top[i], id[i]), max, 1L), stringsAsFactors = FALSE)
+  some <- grepl("[[:alnum:]]", after)
+  made <- function(i) {
+    x <- data.frame(text = .dr_entities(vapply(split(after[i], id[i]), paste, "", collapse = "")),
+                    level = vapply(split(top[i], id[i]), max, 1L), stringsAsFactors = FALSE)
+    # Many documents have no styles: their headings are short paragraphs in bold.
+    if (!any(x$level > 0)) {
+      bold <- vapply(split(strong[i] | !some[i], id[i]), all, NA) & grepl("[[:alpha:]]{3}", x$text) & nchar(x$text) <= 150
+      if (mean(bold[grepl("[[:alnum:]]", x$text)]) <= 0.4) x$level[bold] <- 1L
+      x$level[grepl(.dr_law_part, .dr_trim(gsub("[[:space:]\u00a0]+", " ", x$text)), perl = TRUE)] <- 1L
+    }
+    x
+  }
   out <- made(!inside)
   n <- sum(name == table & !close)
   if (n) {
@@ -156,6 +181,33 @@ dr_text <- function(path, source = NULL) {
     note("tables", n = n, detail = "The tables are not part of the text. Open them with dr_read().")
   }
   out
+}
+
+# In an ODT document, whether all the text after each mark that is kept is in bold: by its own piece or by its paragraph.
+.dr_odt_bold <- function(marks, keep) {
+  tags <- marks$tags
+  get <- function(t, k) ifelse(grepl(k, t, fixed = TRUE), sub(paste0("^.*", k, "=\"([^\"]*)\".*$"), "\\1", t), "")
+  def <- startsWith(tags, "<style:style ")
+  n <- cumsum(def)
+  name <- get(tags[def], "style:name")
+  at <- which(n > 0 & startsWith(tags, "<style:text-properties") & grepl("fo:font-weight=", tags, fixed = TRUE))
+  weight <- get(tags[at], "fo:font-weight")
+  bold <- name[n[at[grepl("^(bold|[6-9]00)$", weight)]]]
+  plain <- name[n[at[weight == "normal"]]]
+  # The last paragraph and the last piece of text that were opened before each mark.
+  last <- function(k) cummax(ifelse(k, seq_along(tags), 0L))
+  p <- last(grepl("^<text:[ph][ >]", tags))
+  span <- startsWith(tags, "<text:span") & !endsWith(tags, "/>")
+  q <- last(span | tags == "</text:span>")
+  style <- rep("", length(tags))
+  use <- span | grepl("^<text:[ph][ >]", tags)
+  style[use] <- get(tags[use], "text:style-name")
+  par <- p > 0 & c("", style)[p + 1L] %in% bold
+  own <- q > p & c(FALSE, span)[q + 1L]
+  state <- ifelse(own & c("", style)[q + 1L] %in% bold, TRUE, ifelse(own & c("", style)[q + 1L] %in% plain, FALSE, par))
+  # Those pieces of text that are not in bold, gathered by the marks that are kept.
+  bad <- !state & grepl("[[:alnum:]]", marks$after)
+  tabulate(cumsum(keep)[bad & cumsum(keep) > 0], sum(keep)) == 0
 }
 
 # Names of the styles of a Word document that are headings, or lines of its index.
@@ -179,12 +231,19 @@ dr_text <- function(path, source = NULL) {
   if (!requireNamespace("pdftools", quietly = TRUE)) {
     stop("Reading PDF files needs the package 'pdftools': install.packages(\"pdftools\").", call. = FALSE)
   }
-  p <- tryCatch(suppressMessages(pdftools::pdf_data(path)), error = function(e) {
+  # The typeface says which letters are bold. Old versions of 'pdftools' do not give it.
+  p <- tryCatch(suppressMessages(pdftools::pdf_data(path, font_info = TRUE)), error = function(e) NULL)
+  if (is.null(p)) p <- tryCatch(suppressMessages(pdftools::pdf_data(path)), error = function(e) {
     stop("The PDF could not be opened. It may be damaged or need a password.", call. = FALSE)
   })
   n <- vapply(p, nrow, 1L)
   if (!sum(n)) stop("This PDF has no text: its pages are images. It needs a program that recognises letters (OCR) first.", call. = FALSE)
-  w <- do.call(rbind, lapply(p[n > 0], function(z) as.data.frame(z)[c("x", "y", "width", "height", "text")]))
+  w <- do.call(rbind, lapply(p[n > 0], function(z) {
+    z <- as.data.frame(z)
+    z$font <- if (is.null(z$font_name)) rep("", nrow(z)) else z$font_name
+    z$size <- if (is.null(z$font_size)) rep(NA_real_, nrow(z)) else z$font_size
+    z[c("x", "y", "width", "height", "text", "font", "size")]
+  }))
   w$page <- rep(seq_along(p), n)
   if (any(n == 0)) attr(w, "images") <- which(n == 0)
   w
@@ -194,6 +253,18 @@ dr_text <- function(path, source = NULL) {
   if (length(attr(w, "images"))) note("pages", n = length(attr(w, "images")), detail =
     paste("Pages without text, which may be images:", paste(utils::head(attr(w, "images"), 20), collapse = ", ")))
   for (k in seq_along(.dr_ligatures)) w$text <- gsub(names(.dr_ligatures)[k], .dr_ligatures[[k]], w$text, fixed = TRUE)
+  if (is.null(w$font)) w$font <- ""
+  if (is.null(w$size)) w$size <- NA_real_
+  side <- .dr_vertical(w)
+  if (any(side)) {
+    note("vertical", n = sum(side), detail = paste("Words written from bottom to top, such as a stamp in the margin, left out:",
+                                                   .dr_short(paste(w$text[side][seq_len(min(12, sum(side)))], collapse = " "), 80)))
+    w <- w[!side, ]
+  }
+  w$bold <- .dr_bold(w)
+  # The size of the letters, when the PDF says it, is better than their height.
+  known <- !anyNA(w$size) && abs(log(stats::median(w$size / pmax(w$height, 1)))) < log(1.6)
+  if (!known) w$size <- w$height
   w <- w[.dr_pages_order(w), ]
   n <- nrow(w)
   before <- function(z) c(z[1], z[-n])
@@ -207,15 +278,25 @@ dr_text <- function(path, source = NULL) {
   l <- data.frame(page = w$page[first], x = w$x[first], end = w$x[last] + w$width[last], low = low[first],
                   height = as.numeric(tapply(w$height, id, stats::median)),
                   text = as.vector(tapply(w$text, id, paste, collapse = " ")), stringsAsFactors = FALSE)
+  l$size <- as.numeric(tapply(w$size, id, stats::median))
   l$letter <- as.vector(tapply(w$width, id, sum)) / as.vector(tapply(nchar(w$text), id, sum))
+  l$bold <- as.vector(tapply(w$bold * nchar(w$text), id, sum)) >= 0.9 * as.vector(tapply(nchar(w$text), id, sum))
+  # The cells of a table leave wide blanks between them. The number of a heading can be followed by one.
+  blank <- ifelse(new | c(FALSE, new[-n]) & grepl("^[0-9.]+[.)]?$", before(w$text)), 0, w$x - before(w$x + w$width))
+  l$cells <- as.vector(tapply(blank, id, max)) > 1.5 * l$height
   gone <- .dr_page_edges(l)
   if (any(gone) && !all(gone)) {
     note("page_edges", n = sum(gone), detail = paste("Repeated at the edges of the pages:",
                                                      paste(utils::head(unique(.dr_short(l$text[gone], 60)), 3), collapse = " | ")))
     l <- l[!gone, ]
   }
-  # The lines of an index join a heading and its page with dots.
-  dots <- grepl("([.][ ]?){5}", l$text)
+  # The lines of an index join a heading and its page with dots. In a form, the dots are the place to answer.
+  number <- suppressWarnings(as.numeric(sub("^.*[. ]", "", l$text)))
+  dots <- grepl("([.\u2026][ ]?){5}[^[:alnum:]]*([1-9][0-9]{0,3}|[ivxlc]+)$", l$text) & (is.na(number) | number <= 2 * max(w$page) + 20)
+  l$text <- ifelse(dots, l$text, .dr_trim(gsub("([.\u2026][ ]?){5,}|_{4,}", " ", l$text)))
+  some <- nzchar(l$text)
+  l <- l[some, ]
+  dots <- dots[some]
   if (any(dots) && !all(dots)) {
     note("index", n = sum(dots), detail = "Lines of the index left out.")
     l <- l[!dots, ]
@@ -228,19 +309,73 @@ dr_text <- function(path, source = NULL) {
   usual <- .dr_common(gap[!other & gap < 4 * size], rep(1, sum(!other & gap < 4 * size)))
   if (!length(usual) || is.na(usual)) usual <- 1.2 * size
   # The height that a PDF gives is that of the typeface, which can be the same in the headings: their letters are wider.
-  wider <- l$letter > 1.3 * stats::median(rep(l$letter, pmin(nchar(l$text), 200L))) & nchar(l$text) %in% 6:120 & !grepl("[.,;:]$", l$text)
-  big <- (l$height >= 1.12 * size | wider) & grepl("[[:alpha:]]{3}", l$text)
+  wider <- !known & l$letter > 1.3 * stats::median(rep(l$letter, pmin(nchar(l$text), 200L))) & nchar(l$text) %in% 6:120 & !grepl("[.,;:]$", l$text)
+  # Letters that take a good part of the text are not those of headings: the rest can be tables with small letters.
+  full <- nchar(l$text) >= 45
+  share <- tapply(nchar(l$text) * full, round(l$size), sum) / sum(nchar(l$text))
+  body <- max(.dr_common(l$size, nchar(l$text)), as.numeric(names(share))[share >= 0.15])
+  item <- grepl("^([\u2022\u25aa\u25cf\u25e6\u2023\u2013\u2014*-]|[0-9]{1,2}[.)]|[a-z][)])( |$)", l$text)
+  big <- (l$size >= 1.12 * body | wider) & grepl("[[:alpha:]]{3}", l$text) & !(item & grepl("^[^0-9]", l$text))
+  strong <- l$bold & !l$cells & l$size >= 0.85 * body & grepl("[[:alpha:]]{3}", l$text) & nchar(l$text) <= 150
+  strong[strong] <- !.dr_beside(l, which(strong))
+  part <- grepl(.dr_law_part, l$text, perl = TRUE)
   ended <- grepl("[.:;?!\u2026][\u201d\u00bb\")]*$", prev(l$text))
   lower <- grepl("^[[:lower:]]", l$text)
   short <- prev(l$end) - prev(l$x) < 0.75 * .dr_common(l$end - l$x, nchar(l$text))
-  item <- grepl("^([\u2022\u25aa\u25cf\u25e6\u2023\u2013\u2014*-]|[0-9]{1,2}[.)]|[a-z][)])( |$)", l$text)
-  cut <- big != prev(big) | (big & abs(l$height - prev(l$height)) > 1) |
+  cut <- big != prev(big) | (big & abs(l$size - prev(l$size)) > 1) |
     ifelse(other, !lower & (ended | big), gap > 1.35 * usual * pmax(1, l$height / size) | item | (ended & !lower & (short | l$x > prev(l$x) + 0.6 * size)))
-  cut[1] <- TRUE
+  # Bold letters, or the name of a part of a law, are a heading when they have their own lines.
+  apart <- big | other | ended | short | gap > 1.35 * usual
+  for (i in which((strong | part) & !big)) {
+    alike <- i > 1 && !other[i] && !part[i] && strong[i - 1] && big[i - 1] && gap[i] <= 1.35 * usual
+    after <- i == m || l$page[i + 1] != l$page[i] || !lower[i + 1] || strong[i + 1]
+    if ((alike || apart[i]) && after) {
+      big[i] <- TRUE
+      cut[i] <- !alike
+      if (i < m && !(strong[i + 1] && !other[i + 1])) cut[i + 1] <- TRUE
+    } else if (i > 1 && strong[i - 1] && big[i - 1] && !other[i]) big[i] <- FALSE
+  }
+  cut[c(TRUE, big[-1] != big[-m])[seq_len(m)]] <- TRUE
   p <- cumsum(cut)
   out <- data.frame(text = as.vector(tapply(l$text, p, .dr_join_lines)), level = as.integer(big[cut]), page = l$page[cut],
                     stringsAsFactors = FALSE)
   out$level[nchar(out$text) > 200] <- 0L
+  out
+}
+
+# Names of the parts of a law or of a contract, alone in their line or followed by a title.
+.dr_law_part <- paste0("(?i)^(art[i\u00ed]culo|article|cap[i\u00ed]tulo|chapter|t[i\u00ed]tulo|secci[o\u00f3]n|section|anexo|annex|appendix|",
+                       "disposici[o\u00f3]n (?:adicional|transitoria|final|derogatoria))",
+                       " ([0-9]+|[ivxlc]+|[[:alpha:]]{5,12})( ?[\u00ba\u00aa\u00b0]| bis| ter)?($|[.:] ?-?$|[.:] ?[-\u2013\u2014]? ?[[:upper:]\u00c0-\u00dd\u00bf][^.]{2,110}[.]?$)|",
+                       # The clauses of a contract or of a call, which always have a title.
+                       "^(primer|segund|tercer|cuart|quint|sext|s[e\u00e9]ptim|octav|noven|(?:un|duo)?d[e\u00e9]cim|vig[e\u00e9]sim|[u\u00fa]nic)[oa]( [[:alpha:]]{5,8})?[.:] ?[-\u2013\u2014]? ?[[:upper:]\u00c0-\u00dd].{2,120}[.]$")
+
+# Lines with something short at their side are the cells of a table.
+.dr_beside <- function(l, k) {
+  brief <- which(nchar(l$text) <= 25)
+  brief <- split(brief, l$page[brief])
+  vapply(k, function(i) {
+    j <- setdiff(brief[[as.character(l$page[i])]], i)
+    any(abs(l$low[j] - l$low[i]) < 0.7 * l$height[i] & (l$x[j] > l$end[i] | l$end[j] < l$x[i]))
+  }, NA)
+}
+
+# Which words are bold. When most of the text is, it says nothing.
+.dr_bold <- function(w) {
+  b <- grepl("bold|black|heavy|demi|(CMBX|SFBX)[0-9]|-(Medi|Bd)|TB$", w$font, ignore.case = FALSE) |
+    grepl("bold|black|heavy", w$font, ignore.case = TRUE)
+  if (sum(nchar(w$text[b])) > 0.4 * sum(nchar(w$text))) rep(FALSE, nrow(w)) else b
+}
+
+# Words written from bottom to top: they are higher than wide. A page that is all like that is kept.
+.dr_vertical <- function(w) {
+  sure <- nchar(w$text) > 3 & w$height > 1.5 * w$width
+  out <- rep(FALSE, nrow(w))
+  for (i in split(seq_len(nrow(w)), w$page)[unique(as.character(w$page[sure]))]) {
+    k <- i[sure[i]]
+    near <- vapply(i, function(j) any(abs(w$x[k] - w$x[j]) <= 1 & abs(w$width[k] - w$width[j]) <= 1), NA)
+    if (sum(near) < 0.5 * length(i)) out[i[near]] <- TRUE
+  }
   out
 }
 

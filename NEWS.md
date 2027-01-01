@@ -1,3 +1,12 @@
+# datareuseR 3.3.0
+
+Reading was measured with real public documents, and these faults were corrected:
+
+* `dr_text()` and `dr_tables()` took up to a minute with a long ODT, Word or HTML document. They now take less than a second.
+* `dr_text()` finds the headings written in bold and the names of the parts of a law ("Article 5", "CHAPTER II"), in PDF, Word and ODT.
+* The questions of a form followed by dots are no longer taken for an index and left out.
+* Text written vertically in a PDF, such as the stamp of an electronic signature, no longer breaks the paragraphs. It is left out, and the log says so.
+
 # datareuseR 3.2.0
 
 * The example data are also in Spanish: `dr_example("prestamos_csv")`, `"municipios_csv"` and `"personal_csv"`.

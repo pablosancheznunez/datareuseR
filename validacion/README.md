@@ -46,6 +46,36 @@ aclarasen; cuando no se puede saber, `dr_read()` avisa y pregunta por
 - Los cambios hechos a propósito (quitar totales, notas, unidades) no cuentan
   como diferencias: quedan en el registro de cambios que devuelve el paquete.
 
+# Validación de la lectura de documentos
+
+¿Lee bien `dr_text()` los documentos reales? Fecha: enero de 2027, versión 3.3.0.
+
+Se tomaron 60 documentos públicos: 47 PDF, 12 de Word u ODT y una página web. Son normas del BOE y de la Unión
+Europea, ordenanzas y actas de ayuntamientos, memorias de bibliotecas universitarias, notas del INE,
+publicaciones del Gobierno británico y artículos científicos a dos columnas. Los PDF suman 1560 páginas. La
+lista está en [documents.csv](documents.csv).
+
+La lectura del PDF se comparó con el texto que la misma institución publica en XML o HTML.
+
+| | |
+|---|---|
+| Palabras conservadas, 11 normas del BOE y de la UE (378 páginas) | entre el 99,5 % y el 100 % |
+| Palabras conservadas, 8 artículos científicos a dos columnas | entre el 92 % y el 99 % |
+| Títulos encontrados en 4 normas de la UE | 501 de 528 |
+| Títulos señalados que no lo son, en esas 4 normas | 1 de 505 |
+| PDF en los que encuentra títulos | 46 de 47 (antes, 41) |
+| Word y ODT en los que encuentra títulos | 10 de 12 (antes, 3) |
+
+Límites:
+
+- La muestra no es aleatoria, y los fallos que aparecieron se corrigieron con estos mismos documentos. Con otros, el
+  resultado puede ser peor.
+- Los títulos son lo menos fiable. En memorias con muchas tablas y en artículos científicos señala algunos que no lo
+  son, como nombres de autores o celdas en negrita, y en las disposiciones del BOE se le escapan varios.
+- En los artículos, parte de la diferencia se debe a las fórmulas, que se escriben de otra manera en cada versión.
+- Un párrafo que sigue en la página siguiente puede quedar partido en dos.
+- Ningún documento de la muestra estaba escaneado: esos no se leen.
+
 # Comparación con otras herramientas
 
 ¿Se abren mejor estos archivos con `dr_read()` que con las funciones más usadas de R?

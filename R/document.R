@@ -40,6 +40,20 @@
   gsub("&amp;", "&", x, fixed = TRUE)
 }
 
+# The marks of a document and the text after each one. The document is cut first: looking for
+# the marks in all of it takes minutes when it is long.
+.dr_marks <- function(txt) {
+  p <- strsplit(enc2utf8(txt), "<", fixed = TRUE, useBytes = TRUE)[[1]][-1]
+  Encoding(p) <- "UTF-8"
+  end <- as.integer(regexpr(">", p, fixed = TRUE))
+  # Some pages write "<" in their text: it opens no mark.
+  real <- end > 0 & grepl("^[/!?A-Za-z]", p)
+  after <- ifelse(real, substring(p, end + 1L), paste0("<", p))
+  g <- cumsum(real)
+  if (!all(real)) after <- vapply(split(after, factor(g, levels = 0:max(g, 0))), paste, "", collapse = "")[-1]
+  list(tags = paste0("<", substr(p[real], 1L, end[real])), after = unname(after))
+}
+
 # All the tables of a document, as matrices of text. A cell that takes several
 # rows is repeated in each one; one that takes several columns leaves the rest empty.
 .dr_document_tables <- function(path, format) {
@@ -65,9 +79,9 @@
     want <- "^</?(table:table|table:table-row|table:table-cell|table:covered-table-cell|text:p|text:h|text:s|text:tab|text:line-break)(?=[ />])"
   }
   if (!grepl(paste0("<", tag[["table"]]), txt, ignore.case = format == "HTML")) return(list())
-  at <- gregexpr("<[^>]*>", txt, perl = TRUE)
-  tags <- regmatches(txt, at)[[1]]
-  after <- regmatches(txt, at, invert = TRUE)[[1]][-1]
+  marks <- .dr_marks(txt)
+  tags <- marks$tags
+  after <- marks$after
   keep <- grepl(want, tags, perl = TRUE, ignore.case = TRUE)
   # In a web page a word can have other marks inside: its text goes with the tag before.
   if (format != "DOCX") {

@@ -155,3 +155,71 @@ test_that("a document is cited as a document", {
   expect_match(dr_cite(dr_source("Loans")), "[Data set]", fixed = TRUE)
   expect_equal(attr(dr_text(dr_example("report"), source = s), "dr_source"), s)
 })
+
+line <- function(text, low, x = 50, size = 10, font = "Arial", page = 1) {
+  t <- strsplit(text, " ", fixed = TRUE)[[1]]
+  wide <- nchar(t) * size / 2
+  data.frame(x = x + c(0, cumsum(wide + 3)[-length(t)]), y = low - size, width = wide, height = size, text = t, font = font, size = size,
+             page = page, stringsAsFactors = FALSE)
+}
+
+test_that("headings in bold and the parts of a law are found in a PDF, but not the cells of a table", {
+  prose <- "The council shall publish the data that it holds and keep them up to date every year"
+  w <- rbind(line("Scope of the rules", 20, font = "Arial-Bold"), line(prose, 34), line(paste(prose, "."), 46),
+             line("Article 2", 70), line("Definitions", 84, font = "Arial-Bold"), line(prose, 98), line(paste(prose, "."), 110),
+             line("Total", 140, font = "Arial-Bold"), line("1.234", 140, x = 300), line(prose, 170), line(prose, 182))
+  p <- datareuseR:::.dr_pdf_paragraphs(w, function(...) NULL)
+  expect_equal(p$text[p$level > 0], c("Scope of the rules", "Article 2", "Definitions"))
+  # A bold line in the middle of a paragraph is not a heading.
+  w <- rbind(line(prose, 20), line(prose, 32, font = "Arial-Bold"), line(prose, 44), line(prose, 56))
+  expect_true(all(datareuseR:::.dr_pdf_paragraphs(w, function(...) NULL)$level == 0))
+})
+
+test_that("the dots of a form are not an index, and vertical text is left out", {
+  ask <- "Did your business buy new machines ..........."
+  stamp <- data.frame(x = 20, y = c(100, 200), width = 8, height = 60, text = c("Validation:", "XKCD1234"), font = "", size = 8, page = 1)
+  w <- rbind(line("Answer these questions about your business in the last year", 20), line(ask, 40), line("1. Results ........... 7", 60), stamp)
+  said <- list()
+  p <- datareuseR:::.dr_pdf_paragraphs(w, function(step, ...) said[[step]] <<- list(...)$n)
+  expect_match(paste(p$text, collapse = " "), "Did your business buy new machines")
+  expect_false(any(grepl("Results|Validation|XKCD", p$text)))
+  expect_equal(said, list(vertical = 2L, index = 1L))
+})
+
+test_that("a long document is opened quickly and keeps the text with a loose <", {
+  f <- tempfile(fileext = ".html")
+  on.exit(unlink(f))
+  writeLines(c("<html><head><meta charset=\"utf-8\"></head><body><h1>T\u00edtulo</h1><p>If a < b, the <b>result</b> changes.</p>",
+               rep("<p>A\u00f1o de la <i>publicaci\u00f3n</i> y n\u00famero de p\u00e1ginas.</p>", 20000), "</body></html>"), f, useBytes = TRUE)
+  took <- system.time(d <- dr_text(f))[["elapsed"]]
+  expect_equal(d$text[2], "If a < b, the result changes.")
+  expect_equal(nrow(d), 20002)
+  # It took minutes: the limit is wide, for slow computers.
+  skip_on_cran()
+  expect_lt(took, 30)
+})
+
+test_that("short paragraphs in bold are the headings of a document without styles", {
+  ask <- function(name, file, text) {
+    dir <- tempfile("doc")
+    dir.create(file.path(dir, dirname(file)), recursive = TRUE, showWarnings = FALSE)
+    writeLines(text, file.path(dir, file), useBytes = TRUE)
+    if (name == "odt") writeLines("application/vnd.oasis.opendocument.text", file.path(dir, "mimetype"))
+    out <- tempfile(fileext = paste0(".", name))
+    old <- setwd(dir)
+    on.exit(setwd(old))
+    utils::zip(out, list.files(recursive = TRUE), flags = "-q")
+    out
+  }
+  skip_if(Sys.which("zip") == "")
+  p <- function(t, b = FALSE) paste0("<w:p><w:r>", if (b) "<w:rPr><w:b/></w:rPr>", "<w:t>", t, "</w:t></w:r></w:p>")
+  f <- ask("docx", "word/document.xml", paste0("<w:document><w:body>", p("Purpose", TRUE), p("The council keeps the data."), p("It is open."),
+                                               p("Costs", TRUE), p("There are none."), p("None at all."), "</w:body></w:document>"))
+  expect_equal(unique(dr_text(f)$section), c("Purpose", "Costs"))
+  f <- ask("odt", "content.xml", paste0(
+    "<office:document-content><office:automatic-styles><style:style style:name=\"P1\" style:family=\"paragraph\"><style:text-properties fo:font-weight=\"bold\"/></style:style>",
+    "<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:font-weight=\"bold\"/></style:style></office:automatic-styles><office:body><office:text>",
+    "<text:p text:style-name=\"P1\">Purpose</text:p><text:p>The council keeps the data.</text:p><text:p>It is <text:span text:style-name=\"T1\">open</text:span>.</text:p>",
+    "<text:p><text:span text:style-name=\"T1\">Costs</text:span></text:p><text:p>There are none.</text:p></office:text></office:body></office:document-content>"))
+  expect_equal(unique(dr_text(f)$section), c("Purpose", "Costs"))
+})

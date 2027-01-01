@@ -78,6 +78,9 @@ It was tested with 222 real files of 14 countries. In the 212 with data, 10,837,
 compared with an independent reading: 3 were different. The [method, results and
 limits](validacion/README.md) (in Spanish) include a comparison with other packages.
 
+The reading of documents was tested with 60 public documents. In 11 laws and official notices, between 99.5% and 100% of
+the words of the PDF were kept. Headings and paragraphs are reconstructed, and can be wrong.
+
 ## To teach and to learn
 
 There are [exercises with solutions](https://pablosancheznunez.com/datareuseR/clase/), an
