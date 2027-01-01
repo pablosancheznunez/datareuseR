@@ -76,6 +76,9 @@ later <- function(site, wanted) {
   text <- paste(utils::capture.output(utils::write.csv(own, row.names = FALSE)), collapse = "\n")
   files[[length(files) + 1L]] <- list(name = "pkg/later.csv", content = paste0(text, "\n"), type = "text")
   write(jsonlite::toJSON(files, auto_unbox = TRUE), a)
+  h <- file.path(site, "index.html")
+  now <- swap("@SVG@", paste(own$path[own$wanted == "svglite"], collapse = ","), readLines(h, encoding = "UTF-8"))
+  write(now, h)
 }
 if (!is.na(site)) {
   wanted <- c("readxl", "svglite")

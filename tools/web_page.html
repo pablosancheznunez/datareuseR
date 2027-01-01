@@ -76,6 +76,20 @@ while the first time. It is only of the web: it is not part of the package. -->
     }, true);
   }
 
+  // What is needed to save a chart as SVG is brought with the first one: a download that waits for it would be lost.
+  var svg = "@SVG@".split(","), has = false;
+  function first(d) {
+    d.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a.shiny-download-link");
+      if (has || !a || !/svg$/.test(a.id)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (a.getAttribute("aria-busy")) return;
+      a.setAttribute("aria-busy", "true"); a.style.cssText = "opacity:.5;cursor:progress";
+      var go = function () { has = true; a.removeAttribute("aria-busy"); a.style.cssText = ""; a.click(); };
+      Promise.all(svg.map(function (u) { return fetch("shinylive/webr/" + u).then(function (x) { return x.arrayBuffer(); }); })).then(go, go);
+    }, true);
+  }
+
   function enter() { $("wait").hidden = true; var f = document.querySelector("iframe"); if (f) f.focus(); }
   $("wgo").onclick = enter;
   // The application needs a service worker. Where they are not allowed, waiting or reloading is no use.
@@ -104,6 +118,7 @@ while the first time. It is only of the web: it is not part of the package. -->
       if (b && d.documentElement.lang === L && tries++ % 40 === 0) b.click();
     }, 150);
     $("ws").textContent = T.ready;
+    first(d);
     listen(d);
     if (used) { $("wgo").hidden = false; $("wgo").focus(); } else setTimeout(function () { if (used) $("wgo").hidden = false; else enter(); }, 150);
   }, 250);
