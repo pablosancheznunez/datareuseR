@@ -99,12 +99,13 @@ while the first time. It is only of the web: it is not part of the package. -->
     // "Try an example" opens the sample data by itself.
     if (/[?&]sample=1(?:&|$)/.test(location.search)) var tries = 0, demo = setInterval(function () {
       var b = d.getElementById("sample");
-      if (d.querySelector(".band h1") || ++tries > 20) return clearInterval(demo);
-      if (b && d.documentElement.lang === L) b.click();
-    }, 1500);
+      if (d.querySelector(".band h1") || tries > 200) return clearInterval(demo);
+      // Once, and again only if nothing has happened in some seconds.
+      if (b && d.documentElement.lang === L && tries++ % 40 === 0) b.click();
+    }, 150);
     $("ws").textContent = T.ready;
     listen(d);
-    if (used) { $("wgo").hidden = false; $("wgo").focus(); } else setTimeout(function () { if (used) $("wgo").hidden = false; else enter(); }, 700);
+    if (used) { $("wgo").hidden = false; $("wgo").focus(); } else setTimeout(function () { if (used) $("wgo").hidden = false; else enter(); }, 150);
   }, 250);
 })();
 </script>
