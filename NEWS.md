@@ -1,7 +1,7 @@
 # datareuseR 3.3.1
 
-* The application of the website opens in about half the time, and downloads half as much. What is needed to read Excel files and to
-  save charts as SVG is loaded only when it is used.
+* The application of the website opens sooner and downloads half as much. What is needed to read Excel files is loaded only
+  when one is opened.
 
 # datareuseR 3.3.0
 

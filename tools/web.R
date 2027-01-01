@@ -19,7 +19,8 @@ for (p in c("ggplot2", "pdftools", "readxl", "svglite")) {
   code <- swap(sprintf("requireNamespace(\"%s\", quietly = TRUE)", p), sprintf("web_need(\"%s\")", p), code)
 }
 code <- swap("requireNamespace(\"curl\", quietly = TRUE)", "FALSE", code)
-# Excel and SVG come from this same site; the rest, from the public collection of webR.
+# What reads Excel comes from this same site; the rest, from the public collection of webR.
+# The R of the browser saves SVG on its own, without svglite.
 code <- c(code, "web_need <- function(p) {", 
           "  # Asking for a package that is not there makes webR bring it from its collection: those of this site go first.",
           "  own <- utils::read.csv(\"pkg/later.csv\", stringsAsFactors = FALSE)", "  own <- own[own$wanted == p, ]",
@@ -76,12 +77,9 @@ later <- function(site, wanted) {
   text <- paste(utils::capture.output(utils::write.csv(own, row.names = FALSE)), collapse = "\n")
   files[[length(files) + 1L]] <- list(name = "pkg/later.csv", content = paste0(text, "\n"), type = "text")
   write(jsonlite::toJSON(files, auto_unbox = TRUE), a)
-  h <- file.path(site, "index.html")
-  now <- swap("@SVG@", paste(own$path[own$wanted == "svglite"], collapse = ","), readLines(h, encoding = "UTF-8"))
-  write(now, h)
 }
 if (!is.na(site)) {
-  wanted <- c("readxl", "svglite")
+  wanted <- "readxl"
   # shinylive puts in the site the packages that it finds in the code.
   write(sprintf("library(%s)", wanted), file.path(out, "packages.R"))
   shinylive::export(out, site, template_params = list(title = "datareuseR", include_before_body = paste(page, collapse = "\n")))
