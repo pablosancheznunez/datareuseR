@@ -27,6 +27,8 @@ code <- c(code, "web_need <- function(p) {",
           "  for (i in seq_len(nrow(own))) {", "    at <- file.path(\"/shinylive/webr/packages\", own$name[i])",
           "    if (!file.exists(at)) try(webr::mount(at, paste0(get(\".base_url\", globalenv()), own$path[i])), silent = TRUE)", "  }",
           "  requireNamespace(p, quietly = TRUE) || { try(webr::install(p), silent = TRUE); requireNamespace(p, quietly = TRUE) }", "}")
+code <- swap("pdftools::pdf_data(path, font_info = TRUE)", "if (web_pdf_fonts(path)) pdftools::pdf_data(path, font_info = TRUE)", code)
+code <- c(code, readLines("tools/web_pdf.R"))
 write <- function(x, f) {
   con <- file(f, "wb")
   on.exit(close(con))

@@ -1,3 +1,8 @@
+# datareuseR 3.3.2
+
+* The application of the website opens PDF files that do not carry their typefaces inside, which stopped it before. If another
+  file stops it, it says so and can be opened again.
+
 # datareuseR 3.3.1
 
 * The application of the website opens sooner and downloads half as much. What is needed to read Excel files is loaded only
