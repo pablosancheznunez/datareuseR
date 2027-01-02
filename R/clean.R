@@ -131,6 +131,14 @@
   ifelse(grepl("^[0-9]", x), paste0("x", x), x)
 }
 
+# Names for the columns: simple, or as they are, but never empty nor repeated.
+.dr_new_names <- function(old, simple = TRUE) {
+  new <- if (simple) .dr_simple_names(old) else trimws(gsub("[[:space:]\u00a0]+", " ", old))
+  blank <- is.na(new) | !nzchar(new)
+  new[blank] <- paste0("column_", which(blank))
+  make.unique(new, sep = "_")
+}
+
 .dr_eu <- "^-?([0-9]{1,3}(\\.[0-9]{3})+|[0-9]+)(,[0-9]+)?$"
 .dr_en <- "^-?([0-9]{1,3}(,[0-9]{3})+|[0-9]+)(\\.[0-9]+)?$"
 
@@ -335,10 +343,7 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   typed <- rep_len(typed, ncol(tab))
   old <- unlist(tab[1, ], use.names = FALSE)
   tab <- tab[-1, , drop = FALSE]
-  new <- if (simple_names) .dr_simple_names(old) else old
-  empty_name <- !nzchar(new)
-  new[empty_name] <- paste0("column_", which(empty_name))
-  names(tab) <- make.unique(new, sep = "_")
+  names(tab) <- .dr_new_names(old, simple_names)
   tab <- .dr_clean_rows(tab, drop_totals, blank_lines, note)
   s <- .dr_clean_columns(tab, old, typed, note)
   # In a list, because changing one column of a data frame copies the others.

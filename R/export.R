@@ -376,8 +376,9 @@
 }
 
 .dr_table_xml <- function(d) {
-  tag <- gsub("[^A-Za-z0-9_.-]", "_", names(d))
-  tag <- make.unique(ifelse(grepl("^[A-Za-z_]", tag), tag, paste0("_", tag)), sep = "_")
+  # XML takes letters with accents in its names.
+  tag <- gsub("[^\\p{L}\\p{N}_.-]", "_", enc2utf8(names(d)), perl = TRUE)
+  tag <- make.unique(ifelse(grepl("^[\\p{L}_]", tag, perl = TRUE), tag, paste0("_", tag)), sep = "_")
   cells <- lapply(seq_along(d), function(j) ifelse(is.na(d[[j]]), "",
                                                    paste0("<", tag[j], ">",
                                                           .dr_xml(if (is.numeric(d[[j]])) .dr_digits(d[[j]]) else as.character(d[[j]])), "</", tag[j],
@@ -452,6 +453,11 @@
                           sep = "_")
   if (ext == "xpt" && any(nchar(names(d)) > 8)) names(d) <- paste0("v", seq_along(d))
   names(d) <- ifelse(grepl("^[A-Za-z]", names(d)), names(d), paste0("v", names(d)))
+  # Words that Stata and SPSS keep for themselves.
+  own <- tolower(names(d)) %in% c("if", "in", "int", "long", "byte", "float", "double", "using", "with", "str", "strl", "all", "and",
+                                  "by", "eq", "ge", "gt", "le", "lt", "ne", "not", "or", "to")
+  names(d)[own] <- paste0("v_", names(d)[own])
+  names(d) <- make.unique(names(d), sep = "_")
   for (j in seq_along(d)) {
     if (is.logical(d[[j]])) d[[j]] <- as.integer(d[[j]])
     attr(d[[j]], "label") <- substr(full[j], 1, if (ext == "xpt") 40 else 80)

@@ -1,3 +1,10 @@
+# datareuseR 3.3.5
+
+* The application shows the names of the columns as they are in the file: "Año", and not "anio". The code that it writes does the same.
+* `dr_read()` has the argument `simple_names` for all the formats. By default, names are still simplified.
+* XML files keep the letters with accents in the names of the columns.
+* Columns with names that Stata or SPSS reserve, such as "if" or "long", can be exported to them.
+
 # datareuseR 3.3.4
 
 * `dr_aggregate()` and bar charts lost the names of the groups when their column was called "value", "rows", "missing" or "share". Scatter plots lost a column called "group".

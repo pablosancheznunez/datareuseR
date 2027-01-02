@@ -103,17 +103,19 @@ open_any <- function(path, name, text = NA) {
   kind <- tolower(sub("^.*[.]", "", name))
   if (isTRUE(text)) return(list(data = dr_text(path), text = TRUE))
   mixed <- kind %in% c("docx", "odt", "html", "htm")
-  if (!mixed && !kind %in% c("pdf", "md", "txt") || identical(text, FALSE)) return(list(data = dr_read(path), text = FALSE))
-  if (kind == "txt" && is.na(text) && !is_prose(path)) return(list(data = dr_read(path), text = FALSE))
+  if (!mixed && !kind %in% c("pdf", "md", "txt") || identical(text, FALSE)) return(list(data = read_table(path), text = FALSE))
+  if (kind == "txt" && is.na(text) && !is_prose(path)) return(list(data = read_table(path), text = FALSE))
   d <- tryCatch(dr_text(path), error = identity)
   t <- if (mixed) tryCatch(dr_tables(path), error = function(e) NULL)
   bad <- inherits(d, "error")
   # Most of what is written is in its tables.
   tables <- !is.null(t) && (bad || sum(t$rows * t$columns) > sum(d$words))
-  if (is.na(text) && tables) return(list(data = dr_read(path), text = FALSE, words = !bad))
+  if (is.na(text) && tables) return(list(data = read_table(path), text = FALSE, words = !bad))
   if (bad) stop(d)
   list(data = d, text = TRUE, words = TRUE)
 }
+# Here the columns keep the names of the file.
+read_table <- function(...) dr_read(..., simple_names = FALSE)
 site <- "https://pablosancheznunez.com/datareuseR/"
 # Only for screen readers.
 sr <- function(x) tags$span(class = "sr", x)
@@ -416,7 +418,7 @@ server <- function(input, output, session) {
   observeEvent(input$sample, open_sample("loans"))
   observeEvent(input$sample_doc, open_sample("text"))
   # The line of code that opens a file.
-  read_code <- function(what, more = "") paste0(if (isTRUE(st$text)) "dr_text(" else "dr_read(", what, more, ")")
+  read_code <- function(what, more = "") paste0(if (isTRUE(st$text)) "dr_text(" else "dr_read(", what, more, if (!isTRUE(st$text)) ", simple_names = FALSE", ")")
 
   # Combine
   # `code` writes the lines that open it, given its number.
@@ -435,7 +437,7 @@ server <- function(input, output, session) {
 {
     # Read now: the code is written later, when the language may be another.
     f <- samples()[[k]]
-    second(dr_read(dr_example(f)), sample_name(k), function(i) sprintf("d%d <- dr_read(dr_example(\"%s\"))", i, f))
+    second(read_table(dr_example(f)), sample_name(k), function(i) sprintf("d%d <- dr_read(dr_example(\"%s\"), simple_names = FALSE)", i, f))
   }))
   bring <- function(f, bad = NULL) {
     keep <- c(st$doubt, st$dates)
@@ -596,7 +598,7 @@ server <- function(input, output, session) {
     # An Excel sheet can also be called "text" or "all".
     own <- isTRUE(st$parts$txt) || isTRUE(st$parts$table)
     text <- own && identical(sheet, "text")
-    d <- load(if (text) dr_text(st$path) else dr_read(st$path, decimal = decimal, date_order = order,
+    d <- load(if (text) dr_text(st$path) else read_table(st$path, decimal = decimal, date_order = order,
       sheet = if (!is.null(sheet) && !(own && sheet == "all")) if (st$parts$table) as.integer(sheet) else sheet))
     if (is.null(d)) return()
     st$text <- text

@@ -11,6 +11,7 @@ dr_read(
   inside = NULL,
   date_order = c("auto", "dmy", "mdy"),
   source = NULL,
+  simple_names = TRUE,
   ...
 )
 }
@@ -32,6 +33,9 @@ one, with a warning, unless some date is only possible in the other.}
 
 \item{source}{Optional: where the file comes from, made with \code{\link[=dr_source]{dr_source()}}. Charts and reports
 made with the data will credit it.}
+
+\item{simple_names}{With \code{TRUE}, names of columns in lower case, without spaces or accents, easy to
+write in code: \code{"Total loans"} becomes \code{"total_loans"}. With \code{FALSE}, as they are in the file.}
 
 \item{...}{For CSV and Excel files and documents, arguments of \code{\link[=dr_clean_csv]{dr_clean_csv()}}, such as
 \code{decimal}.}

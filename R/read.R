@@ -170,6 +170,8 @@
 #'   one, with a warning, unless some date is only possible in the other.
 #' @param source Optional: where the file comes from, made with [dr_source()]. Charts and reports
 #'   made with the data will credit it.
+#' @param simple_names With `TRUE`, names of columns in lower case, without spaces or accents, easy to
+#'   write in code: `"Total loans"` becomes `"total_loans"`. With `FALSE`, as they are in the file.
 #' @param ... For CSV and Excel files and documents, arguments of [dr_clean_csv()], such as
 #'   `decimal`.
 #' @return A data frame. The attribute `dr_log` keeps the changes made, and
@@ -179,7 +181,7 @@
 #' d <- dr_read(dr_example("loans_csv"))
 #' str(d)
 dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order = c("auto", "dmy", "mdy"),
-                    source = NULL, ...) {
+                    source = NULL, simple_names = TRUE, ...) {
   date_order <- .dr_pick(date_order)
   .dr_need_file(path)
   if (is.null(format)) format <- dr_format_normalise(NA, url = path)
@@ -200,7 +202,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     format <- found
   }
   if (format %in% c("CSV", "TSV", "TXT")) {
-    x <- dr_clean_csv(path, ...)
+    x <- dr_clean_csv(path, simple_names = simple_names, ...)
     data <- x$data
     log <- x$log
   } else if (format %in% c("JSON", "GEOJSON")) {
@@ -216,7 +218,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     }
     data <- data[, !vapply(data, is.list, logical(1)), drop = FALSE]
     data <- data[, !grepl("^(type|geometry\\..*)$", names(data)) | format == "JSON", drop = FALSE]
-    names(data) <- make.unique(.dr_simple_names(sub("^properties\\.", "", names(data))), sep = "_")
+    names(data) <- .dr_new_names(sub("^properties\\.", "", names(data)), simple_names)
   } else if (format == "JSONL") {
     data <- tryCatch(jsonlite::fromJSON(paste0("[", paste(grep("[^[:space:]]",
       strsplit(paste(.dr_csv_text(path)$text, collapse = "\n"), "\r?\n")[[1]], value = TRUE), collapse = ","), "]"),
@@ -224,17 +226,17 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
                      error = function(e) stop("The file is not valid JSON: ", conditionMessage(e), call. = FALSE))
     if (!is.data.frame(data)) stop("No table of records was found in the JSON file.", call. = FALSE)
     data <- data[, !vapply(data, is.list, NA), drop = FALSE]
-    names(data) <- make.unique(.dr_simple_names(names(data)), sep = "_")
+    names(data) <- .dr_new_names(names(data), simple_names)
   } else if (format %in% c("ODS", "SPSS", "STATA", "SAS", "PARQUET")) {
-    x <- .dr_read_with(path, original, format, sheet)
+    x <- .dr_read_with(path, original, format, sheet, simple_names)
     data <- x$data
     log <- x$log
   } else if (format %in% c("XLSX", "XLS")) {
-    x <- .dr_read_excel(path, sheet, ...)
+    x <- .dr_read_excel(path, sheet, simple_names = simple_names, ...)
     data <- x$data
     log <- x$log
   } else if (format %in% c("DOCX", "ODT", "HTML")) {
-    x <- .dr_read_document(path, format, sheet, ...)
+    x <- .dr_read_document(path, format, sheet, simple_names = simple_names, ...)
     data <- x$data
     log <- x$log
   } else {
@@ -313,7 +315,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
 .dr_readable <- c("CSV", "TSV", "XLSX", "XLS", "ODS", "GEOJSON", "JSON", "JSONL", "PARQUET", "SPSS", "STATA", "SAS",
                   "ZIP", "TXT", "DOCX", "ODT")
 
-.dr_read_with <- function(path, original, format, sheet) {
+.dr_read_with <- function(path, original, format, sheet, simple_names = TRUE) {
   pkg <- switch(format, ODS = "readODS", PARQUET = "nanoparquet", "haven")
   if (!requireNamespace(pkg, quietly = TRUE)) {
     stop("Reading ", format, " files needs the package '", pkg, "': install.packages(\"", pkg, "\").", call. = FALSE)
@@ -340,7 +342,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     if (inherits(v, "Date")) return(as.Date(as.vector(unclass(v)), origin = "1970-01-01"))
     as.vector(v)
   })
-  names(data) <- make.unique(.dr_simple_names(names(data)), sep = "_")
+  names(data) <- .dr_new_names(names(data), simple_names)
   log <- if (any(coded)) data.frame(step = "labels", column = names(data)[coded], n = nrow(data),
                                     detail = "Codes replaced by their labels when all have one.",
                                     stringsAsFactors = FALSE)
@@ -445,7 +447,7 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
       dates <- vapply(v, inherits, logical(1), "POSIXt")
       if ((typed[j] || (any(dates) && all(dates | t == "" | coded))) && any(coded)) {
         note("missing_codes", paste("Read as missing:", paste(unique(t[coded]), collapse = ", ")),
-             make.unique(.dr_simple_names(head), sep = "_")[j], sum(coded))
+             .dr_new_names(head, simple_names)[j], sum(coded))
         t[coded] <- ""
       }
       txt[[j]] <- t

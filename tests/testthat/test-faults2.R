@@ -96,3 +96,42 @@ test_that("the application survives these columns and answers", {
     expect_setequal(as.character(payload(drawn(), args())$label), c("a", "b"))
   })
 })
+
+# The names of the columns as they are in the file, in 3.3.5.
+test_that("the names of the file can be kept in every format", {
+  k <- c("A\u00f1o", "Pr\u00e9stamos (total, %)", "a \"b\"[1].c", "if")
+  d <- stats::setNames(data.frame(2001:2006, c(1.5, 2, 3, 4, 5, 7), letters[1:6], 6:1), k)
+  for (e in c("csv", "json", "jsonl", "docx", "html", "odt", if (requireNamespace("readxl", quietly = TRUE)) "xlsx",
+              if (requireNamespace("haven", quietly = TRUE)) c("sav", "dta"))) {
+    f <- tempfile(fileext = paste0(".", e))
+    dr_export(d, f)
+    r <- dr_read(f, simple_names = FALSE)
+    if (!e %in% c("sav", "dta")) expect_equal(names(r), k, info = e)
+    expect_equal(r[[2]], d[[2]], info = e)
+  }
+  expect_equal(names(dr_read(csv("A\u00f1o;;A\u00f1o", "1;2;3", "4;5;6"), simple_names = FALSE)), c("A\u00f1o", "column_2", "A\u00f1o_1"))
+  expect_equal(names(dr_read(csv("A\u00f1o;Total loans", "1;2", "4;5"))), c("anio", "total_loans"))
+  f <- tempfile(fileext = ".xml")
+  dr_export(d, f)
+  expect_match(paste(readLines(f, encoding = "UTF-8"), collapse = ""), "<A\u00f1o>2001</A\u00f1o>", fixed = TRUE)
+})
+
+test_that("the application shows the names of the file, and its code repeats the work", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  f <- csv("Biblioteca/sede;A\u00f1o;Pr\u00e9stamos (%)", paste(c("Sur", "Norte"), rep(2001:2010, each = 2), c(1.5, 2.25, 7), sep = ";"))
+  shiny::testServer(system.file("app", package = "datareuseR"), {
+    session$setInputs(lang = "es", own = data.frame(name = f, size = 1, type = "", datapath = f))
+    expect_equal(names(dat()), c("Biblioteca/sede", "A\u00f1o", "Pr\u00e9stamos (%)"))
+    expect_equal(cols("year"), "A\u00f1o")
+    session$setInputs(nav = "filter", f_what = "rows", f_col = "A\u00f1o", f_from = 2003, f_to = 2010)
+    session$setInputs(f_add = 1)
+    session$setInputs(f_what = "name", f_col = "Pr\u00e9stamos (%)", a_name = "Nuevo (1)")
+    session$setInputs(f_add = 2)
+    env <- new.env()
+    eval(parse(text = prep()), env)
+    expect_equal(as.data.frame(env$d), as.data.frame(dat()), ignore_attr = TRUE)
+    session$setInputs(nav = "chart", x = "A\u00f1o", y = "Nuevo (1)", type = "auto", fun = "mean", by = "Biblioteca/sede", look = "classic", top = 12)
+    expect_equal(payload(drawn(), args())$xlab, "A\u00f1o")
+  })
+})
