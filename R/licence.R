@@ -90,6 +90,24 @@ dr_licence_compatible <- function(x) {
             class = c("dr_compatibility", "list"))
 }
 
+# The reasons of dr_licence_compatible() in Spanish.
+.dr_reasons_es <- function(x) {
+  tr <- c("Read the terms of:" = "Lee las condiciones de:", "(no licence declared)" = "(sin licencia declarada)",
+          "Merged data cannot be published under no-derivatives licences:" =
+            "No se pueden publicar datos combinados con licencias que no permiten obras derivadas:",
+          "Each of these share-alike licences requires its own licence in the result:" =
+            "Cada una de estas licencias exige que el resultado lleve la misma licencia:",
+          " must allow commercial use, but " = " tiene que permitir el uso comercial, pero ", " forbids it" = " lo proh\u00edbe",
+          "Putting CC BY data under ODbL is contested; ask the publisher of the CC BY data for permission" =
+            "No hay acuerdo sobre si unos datos CC BY se pueden publicar con ODbL; pide permiso a quien los publica",
+          "ODC-By asks to keep its own terms, which may conflict with" =
+            "ODC-By pide mantener sus propias condiciones, que pueden ser contrarias a las de",
+          "The version of a Creative Commons share-alike licence is not known; version 1.0 cannot be upgraded" =
+            "No consta la versi\u00f3n de una licencia Creative Commons de compartir igual; la 1.0 no permite usar una posterior")
+  for (i in seq_along(tr)) x <- gsub(names(tr)[i], tr[[i]], x, fixed = TRUE)
+  x
+}
+
 #' @export
 print.dr_compatibility <- function(x, ...) {
   cat("Can they be combined and published? ",

@@ -3,7 +3,8 @@
 # every value is a date.
 .dr_as_date <- function(v, month_first = FALSE) {
   if (inherits(v, "Date")) return(v)
-  if (inherits(v, "POSIXt")) return(as.Date(v))
+  # The day in its own time zone: in that of Greenwich it can be the day before.
+  if (inherits(v, "POSIXt")) return(as.Date(v, tz = c(attr(v, "tzone"), "")[1]))
   if (!is.character(v)) return(NULL)
   ok <- !is.na(v) & nzchar(v)
   x <- v[ok]
@@ -415,10 +416,11 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   same <- ncol(body) == length(head)
   if (!same) body <- raw[-seq_len(start), ]
   as_text <- function(v) {
+    none <- is.na(v)
     v <- if (inherits(v, "POSIXt")) .dr_moment(v) else
       if (is.numeric(v)) formatC(v, digits = 15, format = "g", width = 1) else
       .dr_trim(as.character(v))
-    v[is.na(v) | v == "NA"] <- ""
+    v[none | is.na(v)] <- ""
     v
   }
   typed <- vapply(body, is.numeric, logical(1))

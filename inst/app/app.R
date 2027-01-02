@@ -24,7 +24,7 @@ send <- function(id, value) sprintf("dr.set('%s',%s)", id, value)
 filter_keep <- function(d, f) {
   v <- d[[f$col]]
   switch(f$kind, set = which(as.character(v) %in% f$values),
-         text = grep(f$values, v, ignore.case = TRUE, fixed = FALSE),
+         text = grep(tolower(f$values), tolower(v), fixed = TRUE),
          range = which((is.null(f$from) | v >= if (is.null(f$from)) v else f$from) &
                        (is.null(f$to) | v <= if (is.null(f$to)) v else f$to)))
 }
@@ -35,7 +35,7 @@ filter_code <- function(f) {
   cond <- switch(f$kind, set = paste0("as.character(", k, ") %in% c(", paste(quoted(f$values), collapse = ", "), ")"),
                  range = paste(c(if (!is.null(f$from)) paste(k, ">=", one(f$from)),
                                  if (!is.null(f$to)) paste(k, "<=", one(f$to))), collapse = " & "))
-  if (f$kind == "text") return(paste0("d <- d[grep(", quoted(f$values), ", ", k, ", ignore.case = TRUE), ]"))
+  if (f$kind == "text") return(paste0("d <- d[grep(", quoted(tolower(f$values)), ", tolower(", k, "), fixed = TRUE), ]"))
   paste0("d <- d[which(", cond, "), ]")
 }
 # A step of the page to adapt the data: some rows, or a change of dr_adapt().
@@ -296,9 +296,10 @@ server <- function(input, output, session) {
       tags$button(type = "button", class = "btn", onclick = send("nav", quoted_js(after)), sprintf(w("onward"), w(after)))))
   })
   cell <- function(z) {
+    none <- is.na(z)
     z <- if (is.numeric(z)) format(z, digits = 6, trim = TRUE, scientific = FALSE, drop0trailing = TRUE,
                                    decimal.mark = if (lang() == "es") "," else ".") else as.character(z)
-    z[is.na(z) | z == "NA"] <- ""
+    z[none] <- ""
     ifelse(nchar(z) > 120, paste0(substr(z, 1, 120), "\u2026"), z)
   }
   # Results, unlike the data, have a mark for the thousands.
@@ -517,7 +518,7 @@ server <- function(input, output, session) {
     if (anyNA(ids)) return(w("lic_own"))
     cmp <- dr_licence_compatible(ids)
     if (isTRUE(cmp$compatible)) sprintf(w("lic_ok"), paste(cmp$result_licence, collapse = " / ")) else
-      sprintf(w("lic_no"), paste(cmp$reasons, collapse = " "))
+      sprintf(w("lic_no"), paste(if (lang() == "es") ns$.dr_reasons_es(cmp$reasons) else cmp$reasons, collapse = "; "))
   }
   observeEvent(input$combine_go, {
     sets <- st$sets

@@ -186,6 +186,8 @@
     r <- seq_len(n) + 1L
     cells <- lapply(seq_along(d), function(j) {
       v <- d[[j]]
+      # Excel has no dates before 1900, and counts one day too many until March of that year.
+      if (inherits(v, "Date") && any(v < as.Date("1900-03-01"), na.rm = TRUE)) v <- format(v, "%Y-%m-%d")
       ref <- paste0(let[j], r)
       out <- if (inherits(v, "Date")) paste0("<c r=\"", ref, "\" s=\"2\"><v>", as.numeric(v) + 25569, "</v></c>") else
         if (is.logical(v)) paste0("<c r=\"", ref, "\" t=\"b\"><v>", as.integer(v), "</v></c>") else
@@ -350,11 +352,8 @@
                    "parquet", "rds", "docx", "odt", "html", "tex", "md")
 
 .dr_tsv <- function(d) {
-  v <- lapply(d, function(z) { z <- if (is.numeric(z)) format(z, digits = 15, trim = TRUE, scientific = FALSE) else
-    as.character(z); z <- gsub("[\t\r\n]+", " ", z); z <- ifelse(grepl("\"", z, fixed = TRUE),
+  v <- lapply(d, function(z) { if (is.numeric(z)) return(ifelse(is.na(z), "", .dr_digits(z))); z <- as.character(z); z <- gsub("[\t\r\n]+", " ", z); z <- ifelse(grepl("\"", z, fixed = TRUE),
       paste0("\"", gsub("\"", "\"\"", z, fixed = TRUE), "\""), z); ifelse(is.na(z), "", z) })
-  for (j in which(vapply(d, is.numeric, NA))) v[[j]] <- ifelse(is.na(d[[j]]), "",
-    vapply(d[[j]], function(z) format(z, digits = 15, trim = TRUE), ""))
   c(paste(gsub("[\t\r\n]+", " ", names(d)), collapse = "\t"), if (nrow(d)) do.call(paste, c(unname(v), sep = "\t")))
 }
 
@@ -381,8 +380,7 @@
   tag <- make.unique(ifelse(grepl("^[A-Za-z_]", tag), tag, paste0("_", tag)), sep = "_")
   cells <- lapply(seq_along(d), function(j) ifelse(is.na(d[[j]]), "",
                                                    paste0("<", tag[j], ">",
-                                                          .dr_xml(if (is.numeric(d[[j]])) format(d[[j]], digits = 15,
-                                                            trim = TRUE) else as.character(d[[j]])), "</", tag[j],
+                                                          .dr_xml(if (is.numeric(d[[j]])) .dr_digits(d[[j]]) else as.character(d[[j]])), "</", tag[j],
                                                             ">")))
   c("<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<data>", if (nrow(d)) paste0("<row>", do.call(paste0, cells),
     "</row>"), "</data>")
@@ -395,7 +393,7 @@
                  if (is.integer(v)) "INTEGER" else if (is.numeric(v)) "DOUBLE PRECISION" else "TEXT", "")
   name <- q(.dr_simple_names(name))
   cells <- lapply(d, function(v) ifelse(is.na(v), "NULL", if (is.logical(v)) ifelse(v, "TRUE", "FALSE") else
-                                        if (is.numeric(v)) format(v, digits = 15, trim = TRUE) else
+                                        if (is.numeric(v)) .dr_digits(v) else
     paste0("'", gsub("'", "''", as.character(v), fixed = TRUE), "'")))
   c(paste0("CREATE TABLE ", name, " (", paste(q(names(d)), type, collapse = ", "), ");"),
     if (nrow(d)) paste0("INSERT INTO ", name, " VALUES (", do.call(paste, c(unname(cells), sep = ", ")), ");"))
@@ -410,7 +408,7 @@
     d <- tables[[i]]
     cells <- lapply(d, function(v) {
       none <- if (is.numeric(v)) !is.finite(v) else is.na(v)
-      n <- if (is.numeric(v)) vapply(v, function(z) format(z, digits = 15, trim = TRUE), "") else as.character(v)
+      n <- if (is.numeric(v)) .dr_digits(v) else as.character(v)
       out <- if (inherits(v, "Date")) {
         paste0("<table:table-cell table:style-name=\"d\" office:value-type=\"date\" office:date-value=\"", n, "\"><text:p>",
                n, "</text:p></table:table-cell>")
@@ -473,7 +471,8 @@
 #' * to be read: `.docx` (Word), `.odt` (LibreOffice Writer), `.html`, `.tex` and `.md`.
 #'
 #' In those to be read, numbers are rounded and written in the style of the
-#' language. The rest keep the values in full. For one chart, use the argument `file` of [dr_plot()].
+#' language. The rest keep the values in full. Excel has no dates before 1900: a column with
+#' dates before March of that year is written as text, such as `1875-05-10`. For one chart, use the argument `file` of [dr_plot()].
 #'
 #' To put a report together, Word, ODT and HTML also take, in the same list,
 #' texts and the paths of charts saved as `.png`.

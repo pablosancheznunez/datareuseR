@@ -1,10 +1,18 @@
 # Values of a key in one form: without case, accents, punctuation or, when it
-# is a number on the other side, leading zeros.
+# is a number on the other side, leading zeros. The signs that change what is
+# said stay: -5 is not 5, "A+" is not "A-" and "<18" is not ">18".
 .dr_key <- function(v, zeros = FALSE) {
   s <- if (is.numeric(v)) format(v, scientific = FALSE, trim = TRUE, digits = 15) else as.character(v)
-  simple <- gsub("^_+|_+$", "", gsub("[^[:alnum:]]+", "_", .dr_fold(s)))
+  s <- trimws(s)
+  # The minus sign, and not a hyphen, is before a number or at the end.
+  simple <- gsub("~", " ", .dr_fold(s), fixed = TRUE)
+  simple <- sub("^[-\u2212] ?(?=[.,]?[0-9])", "~", simple, perl = TRUE)
+  simple <- sub("(?<=[[:alnum:]]) ?[-\u2212]$", "~", simple, perl = TRUE)
+  simple <- sub("^[+](?=[.,]?[0-9])", "", simple, perl = TRUE)
+  simple <- gsub("[^[:alnum:]~+<>\u2264\u2265]+", "_", simple)
+  simple <- gsub("^_+|_+$", "", gsub("_*([~+<>\u2264\u2265])_*", "\\1", simple))
   s <- ifelse(nzchar(simple), simple, s)
-  if (zeros) s <- sub("^0+(?=.)", "", s, perl = TRUE)
+  if (zeros) s <- sub("^(~?)0+(?=.)", "\\1", s, perl = TRUE)
   s[is.na(v)] <- NA
   s
 }

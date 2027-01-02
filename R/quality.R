@@ -17,13 +17,27 @@ dr_licence_normalise <- function(x) {
   lic <- dr_licences()
   x <- as.character(x)
   low <- tolower(enc2utf8(x))
-  id <- rep(NA_character_, length(x))
+  id <- lic$licence_id[match(trimws(low), tolower(lic$name))]
+  low <- .dr_cc_short(low)
   for (i in seq_len(nrow(lic))) {
     hit <- is.na(id) & !is.na(low) & grepl(paste0("(*UCP)", lic$regex[i]), low, perl = TRUE)
     id[hit] <- lic$licence_id[i]
   }
   data.frame(declared = x, licence_id = id, open = lic$open[match(id, lic$licence_id)],
              stringsAsFactors = FALSE)
+}
+
+# The long name of a Creative Commons licence, in English or Spanish, as its code: "cc-by-nc 4.0".
+.dr_cc_short <- function(x) {
+  i <- which(grepl("creative commons", x, fixed = TRUE) & grepl("attribution|reconocimiento|atribuci", x))
+  s <- x[i]
+  has <- function(p, code) ifelse(grepl(p, s, perl = TRUE), code, "")
+  found <- regexpr("(?<![0-9.])[1-4](?=[.][0-9]|[^0-9.]|$)", s, perl = TRUE)
+  version <- rep("", length(s))
+  version[found > 0] <- paste0(" ", regmatches(s, found), ".0")
+  x[i] <- paste0("cc-by", has("non?[- ]?co(m)?mercial", "-nc"), has("no[- ]?deriv|sin[- ]?(obras?[- ]?)?derivad", "-nd"),
+                 has("share[- ]?alike|compartir[- ]?igual", "-sa"), version)
+  x
 }
 
 #' Normalise distribution formats

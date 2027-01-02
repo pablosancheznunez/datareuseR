@@ -1,3 +1,21 @@
+# datareuseR 3.3.3
+
+These faults could give wrong results:
+
+* Joining tables ignored the signs: "A+" matched "A-", and -5 matched 5. They are now different, as are "<18" and ">18".
+* In a data frame with times, a date could become the day before, because the time zone was not taken into account.
+* Dates before March 1900 were lost or moved by a day when exported to Excel. They are now written as text.
+* In the application, the filter that looks for a text failed with signs such as "+" or "(", and "5.000" also found "51000".
+* `dr_test()` treated numbers in a row, such as 101, 102 and 103, as categories.
+
+And these smaller ones were corrected:
+
+* The text "NA", the code of Namibia, is no longer taken for a missing value when reading Excel, grouping, comparing or checking.
+* `dr_replication()` stops when two files of code have the same name, instead of leaving one out.
+* `dr_licence_normalise()` recognises the full names of the licences, those of Creative Commons also in Spanish.
+* The reasons about licences are in Spanish when the rest is.
+* Large and very small numbers are written in full in `.tsv`, `.txt`, `.xml`, `.sql` and `.ods` files, not as "1e+05".
+
 # datareuseR 3.3.2
 
 * The application of the website opens PDF files that do not carry their typefaces inside, which stopped it before. If another

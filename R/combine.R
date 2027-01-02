@@ -30,7 +30,7 @@ dr_compare <- function(old, new, key = NULL) {
                         stringsAsFactors = FALSE)
   txt <- function(v) ifelse(is.na(v), NA, if (is.numeric(v)) trimws(formatC(v, digits = 15, format = "g")) else
                             as.character(v))
-  id <- function(d, cols) do.call(paste, c(lapply(cols, function(c) txt(d[[c]])), sep = "\r"))
+  id <- function(d, cols) do.call(paste, c(lapply(cols, function(c) .dr_known(txt(d[[c]]))), sep = "\r"))
   changed <- NULL
   if (is.null(key)) {
     o <- id(old, common); n <- id(new, common)

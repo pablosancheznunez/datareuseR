@@ -171,6 +171,7 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
   if (length(code) && !all(file.exists(code))) {
     stop("Not found: ", paste(code[!file.exists(code)], collapse = ", "), call. = FALSE)
   }
+  if (anyDuplicated(basename(as.character(code)))) stop("Two files of code have the same name.", call. = FALSE)
   for (f in originals) .dr_need_file(f)
   if (anyDuplicated(basename(as.character(originals)))) stop("Two original files have the same name.", call. = FALSE)
   sources <- .dr_sources(sources)
@@ -230,7 +231,7 @@ dr_replication <- function(dir, data, title, authors, sources = NULL, originals 
     # The licence of the result is checked together with those of the sources.
     comp <- dr_licence_compatible(ids)
     if (!isTRUE(comp$compatible)) {
-      why <- paste(comp$reasons, collapse = "; ")
+      why <- paste(if (es) .dr_reasons_es(comp$reasons) else comp$reasons, collapse = "; ")
       say(paste("Check the licences of the sources:", why), paste("Revisa las licencias de las fuentes:", why))
     } else if (!is.null(licence) && !licence %in% comp$result_licence && !(length(ids) == 1 && licence %in% ids)) {
       say(paste0("The licences of the sources suggest ", paste(comp$result_licence, collapse = " or "), ", not ",

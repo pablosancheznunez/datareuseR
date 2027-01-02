@@ -39,7 +39,8 @@ with the package 'haven', and \code{.parquet} with 'nanoparquet';
 }
 \details{
 In those to be read, numbers are rounded and written in the style of the
-language. The rest keep the values in full. For one chart, use the argument \code{file} of \code{\link[=dr_plot]{dr_plot()}}.
+language. The rest keep the values in full. Excel has no dates before 1900: a column with
+dates before March of that year is written as text, such as \code{1875-05-10}. For one chart, use the argument \code{file} of \code{\link[=dr_plot]{dr_plot()}}.
 
 To put a report together, Word, ODT and HTML also take, in the same list,
 texts and the paths of charts saved as \code{.png}.

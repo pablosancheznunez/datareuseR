@@ -51,7 +51,7 @@ dr_validate <- function(data, required = NULL, unique = NULL, between = NULL, am
       some <- !Reduce(`&`, lapply(data[k], blank))
       key <- do.call(paste, c(lapply(data[k], as.character), sep = ", "))
       # The parts are kept apart, so that "a, b" and "c" is not "a" and "b, c".
-      id <- do.call(paste, c(lapply(data[k], as.character), sep = "\r"))
+      id <- do.call(paste, c(lapply(data[k], .dr_known), sep = "\r"))
       add(paste(k, collapse = " + "), "unique", "", sum(some), some & (duplicated(id) | duplicated(id, fromLast = TRUE)), key)
     }),
     lapply(names(between), function(k) {

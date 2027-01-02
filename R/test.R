@@ -204,6 +204,8 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   u <- length(unique(v[!is.na(v)]))
   if (t == "empty") stop("Column '", k, "' is empty.", call. = FALSE)
   if (u < 2) .dr_same_value(k)
+  # Numbers in a row, such as 1, 2, 3, are only codes when their name says so.
+  if (t == "identifier" && is.numeric(v) && !grepl(.dr_id_name, .dr_simple_names(k))) t <- "number"
   if (t %in% c("number", "coordinate", "year", "date") && u > 2) return("number")
   if (u > 20) .dr_too_many(k)
   "category"

@@ -15,7 +15,8 @@
     if (grepl(.dr_year_name, nm) && whole && all(x >= 1500 & x <= 2200)) return("year")
     if (grepl(.dr_geo_name, nm)) return("coordinate")
     if (grepl(.dr_id_name, nm) && whole) return("identifier")
-    if (whole && u == length(x) && u > 5 && all(diff(x) == 1)) return("identifier")
+    # A run of numbers counts the rows. A short one that starts at another number can be a measure.
+    if (whole && u == length(x) && u > 5 && all(diff(x) == 1) && (x[1] %in% 0:1 || u > 20)) return("identifier")
     return("number")
   }
   if (!is.null(.dr_month(x))) return("date")
@@ -120,6 +121,9 @@ dr_describe <- function(data) {
 
 .dr_funs <- c("sum", "mean", "median", "min", "max", "count")
 
+# Values as text, where a missing one is not the text "NA", which is the code of Namibia.
+.dr_known <- function(v) ifelse(is.na(v), "\002", as.character(v))
+
 .dr_apply <- function(v, fun) {
   v <- v[!is.na(v)]
   if (fun == "count") return(length(v))
@@ -158,7 +162,7 @@ dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median"
   }
   if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
   .dr_warn_mixed(data, value, fun, by)
-  key <- do.call(paste, c(lapply(by, function(b) as.character(data[[b]])), sep = "\r"))
+  key <- do.call(paste, c(lapply(by, function(b) .dr_known(data[[b]])), sep = "\r"))
   first <- !duplicated(key)
   g <- factor(key, levels = key[first])
   out <- data[first, by, drop = FALSE]
