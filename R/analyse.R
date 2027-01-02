@@ -48,7 +48,7 @@
 
 # Signs of personal data that call for care before publishing.
 .dr_personal <- function(v, name) {
-  x <- as.character(v[!is.na(v)])
+  x <- .dr_txt(v[!is.na(v)])
   if (!length(x)) return("")
   text <- !is.numeric(v)
   if (text && mean(grepl("^[^@[:space:]]+@[^@[:space:]]+\\.[a-z]{2,}$", x,
@@ -100,7 +100,7 @@ dr_describe <- function(data) {
     } else if (types[j] %in% c("date", "year")) {
       r$from <- as.character(min(x)); r$to <- as.character(max(x))
     } else if (types[j] == "category") {
-      t <- utils::head(sort(table(as.character(x)), decreasing = TRUE), 3)
+      t <- utils::head(sort(table(.dr_txt(x)), decreasing = TRUE), 3)
       r$top <- paste0(names(t), " (", t, ")", collapse = "; ")
     }
     pers <- .dr_personal(v, names(data)[j])
@@ -122,7 +122,7 @@ dr_describe <- function(data) {
 .dr_funs <- c("sum", "mean", "median", "min", "max", "count")
 
 # Values as text, where a missing one is not the text "NA", which is the code of Namibia.
-.dr_known <- function(v) ifelse(is.na(v), "\002", as.character(v))
+.dr_known <- function(v) ifelse(is.na(v), "\002", .dr_txt(v))
 
 .dr_apply <- function(v, fun) {
   v <- v[!is.na(v)]

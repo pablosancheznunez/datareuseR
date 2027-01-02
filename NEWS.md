@@ -1,3 +1,12 @@
+# datareuseR 3.3.6
+
+* `dr_join()` and `dr_combine()` match the numbers of two tables when only one of them has decimals. Before, no row was matched.
+* Round numbers such as 100000 are no longer written as "1e+05" when they are turned into text: in `dr_stack()`, rules, tests, charts and the application.
+* `dr_validate()` finds a number in a list of values written as text, and does not accept a lower limit above the upper one.
+* Amounts with "$" or "£", and those with the symbol before the number, are read as numbers.
+* Dates written in words, in English or Spanish, are read as dates: "31 de enero de 2024", "January 31, 2024".
+* In Markdown files, each item of a list is a paragraph.
+
 # datareuseR 3.3.5
 
 * The application shows the names of the columns as they are in the file: "Año", and not "anio". The code that it writes does the same.

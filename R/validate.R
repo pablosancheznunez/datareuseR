@@ -39,7 +39,7 @@ dr_validate <- function(data, required = NULL, unique = NULL, between = NULL, am
   rows <- list()
   add <- function(column, rule, expected, checked, bad, shown) {
     bad <- which(bad)
-    first <- utils::head(base::unique(as.character(shown)[bad]), 3)
+    first <- utils::head(base::unique(.dr_txt(shown)[bad]), 3)
     rows[[length(rows) + 1]] <<- bad
     data.frame(column = column, rule = rule, expected = expected, checked = checked, failed = length(bad),
                pass = !length(bad), examples = if (rule == "required") "" else paste(first, collapse = "; "),
@@ -49,7 +49,7 @@ dr_validate <- function(data, required = NULL, unique = NULL, between = NULL, am
     lapply(required, function(k) add(k, "required", "", nrow(data), blank(data[[k]]), data[[k]])),
     lapply(unique, function(k) {
       some <- !Reduce(`&`, lapply(data[k], blank))
-      key <- do.call(paste, c(lapply(data[k], as.character), sep = ", "))
+      key <- do.call(paste, c(lapply(data[k], .dr_txt), sep = ", "))
       # The parts are kept apart, so that "a, b" and "c" is not "a" and "b, c".
       id <- do.call(paste, c(lapply(data[k], .dr_known), sep = "\r"))
       add(paste(k, collapse = " + "), "unique", "", sum(some), some & (duplicated(id) | duplicated(id, fromLast = TRUE)), key)
@@ -58,7 +58,7 @@ dr_validate <- function(data, required = NULL, unique = NULL, between = NULL, am
       x <- data[[k]]
       lim <- between[[k]]
       if (length(lim) != 2 || all(is.na(lim))) stop("Give two limits for '", k, "', or one and NA.", call. = FALSE)
-      shown <- as.character(x)
+      shown <- .dr_txt(x)
       month <- .dr_month(x)
       if (!is.null(month)) x <- month
       if (inherits(x, "Date")) {
@@ -69,6 +69,7 @@ dr_validate <- function(data, required = NULL, unique = NULL, between = NULL, am
       } else if (!is.numeric(x) || !(is.numeric(lim) || is.logical(lim))) {
         stop("Column '", k, "' and its limits must be numbers or dates.", call. = FALSE)
       }
+      if (!anyNA(lim) && lim[1] > lim[2]) stop("The lower limit of '", k, "' is above the upper one.", call. = FALSE)
       some <- !is.na(x)
       bad <- some & ((!is.na(lim[1]) & x < lim[1]) | (!is.na(lim[2]) & x > lim[2]))
       say <- function(z) if (inherits(z, "Date")) format(z) else format(z, digits = 15, trim = TRUE, scientific = FALSE)
@@ -76,9 +77,12 @@ dr_validate <- function(data, required = NULL, unique = NULL, between = NULL, am
                               collapse = ", "), sum(some), bad %in% TRUE, shown)
     }),
     lapply(names(among), function(k) {
-      x <- as.character(data[[k]])
+      x <- .dr_txt(data[[k]])
       some <- !blank(x)
-      add(k, "among", paste(among[[k]], collapse = "; "), sum(some), some & !x %in% as.character(among[[k]]), x)
+      good <- .dr_txt(among[[k]])
+      # "100000" and 100000 are the same value.
+      same <- if (is.numeric(data[[k]])) .dr_txt(suppressWarnings(as.numeric(good))) else good
+      add(k, "among", paste(good, collapse = "; "), sum(some), some & !x %in% same[!is.na(same)], x)
     }))
   out <- do.call(rbind, out)
   attr(out, "rows") <- rows

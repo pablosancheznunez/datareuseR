@@ -91,7 +91,7 @@
 .dr_two_columns <- function(tab, alone) {
   none <- list(above = integer(0), below = integer(0))
   if (ncol(tab) != 2 || nrow(tab) < 3 || mean(alone) > 0.5) return(none)
-  number <- "^-?[0-9][0-9., ]*( ?[%\u20ac$])?$"
+  number <- "^-?[\u20ac$\u00a3]? ?[0-9][0-9., ]*( ?[%\u20ac$\u00a3])?$"
   body <- which(!alone)
   # Without names that differ from the values, the first line may be the header.
   if (alone[1] && !grepl(number, tab[body[1], 2]) && mean(grepl(number, tab[body[-1], 2])) > 0.5) {
@@ -430,20 +430,20 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   as_is <- list(x = v, typed = FALSE)
   ok <- v != "" & !.dr_coded(v, na)
   minus <- ok & grepl("^\u2212[0-9]", v, perl = TRUE)
-  if (any(minus) && all(grepl("^[-\u2212]?[0-9][0-9., \u00a0\u202f]*[%\u20ac]?$", v[ok]))) {
+  if (any(minus) && all(grepl("^[-\u2212]?[0-9][0-9., \u00a0\u202f]*[%\u20ac$\u00a3]?$", v[ok]))) {
     note("number_format", name, sum(minus), sprintf("Minus sign written with another character, e.g. '%s'.", v[minus][1]))
     v[minus] <- sub("^\u2212", "-", v[minus])
     as_is$x <- v
   }
   # "+5" next to "-3" is a number; a telephone with its country is longer.
   plus <- ok & startsWith(v, "+")
-  if (any(plus) && all(grepl("^[-+]?[0-9][0-9., \u00a0\u202f]*[%\u20ac]?$", v[ok])) &&
+  if (any(plus) && all(grepl("^[-+]?[0-9][0-9., \u00a0\u202f]*[%\u20ac$\u00a3]?$", v[ok])) &&
       all(nchar(gsub("[^0-9]", "", sub("[.,][0-9]*[^0-9]*$", "", v[plus]))) < 9) && !grepl("tel|phone|fax|movil|mobil|prefi", name)) {
     note("number_format", name, sum(plus), sprintf("Plus sign removed, e.g. '%s'.", v[plus][1]))
     v[plus] <- substring(v[plus], 2)
     as_is$x <- v
   }
-  if (!any(ok) || !any(grepl("^-?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) return(as_is)
+  if (!any(ok) || !any(grepl("^-?[\u20ac$\u00a3]? ?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) return(as_is)
   x <- v[ok]
   missing <- function() {
     coded <- !ok & v != ""
@@ -458,7 +458,11 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
     v[!ok] <- ""
     return(list(x = v, typed = TRUE))
   }
-  unit <- c("%", "\u20ac")
+  unit <- c("\u20ac", "$", "\u00a3")
+  # "$5" and "-$5" are read as "5$" and "-5$".
+  front <- unit[vapply(unit, function(u) all(startsWith(sub("^-", "", x), u)), logical(1))]
+  if (length(front)) x <- paste0(sub(paste0("^(-?)[", front, "] ?"), "\\1", x), front)
+  unit <- c("%", unit)
   unit <- unit[vapply(unit, function(u) all(endsWith(x, u)), logical(1))]
   if (length(unit)) x <- trimws(substr(x, 1, nchar(x) - 1), whitespace = "[ \u00a0\u202f]")
   gap <- grepl("^-?[0-9]{1,3}([ \u00a0\u202f][0-9]{3})+([.,][0-9]+)?$", x, perl = TRUE)
@@ -568,6 +572,18 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   odd <- which(is.finite(v) & v != 0 & (abs(v) < 1e-4 | abs(v) >= 1e15))
   s[odd] <- vapply(v[odd], format, "", digits = 15, scientific = FALSE)
   s
+}
+
+# Values as text: R writes 100000 as "1e+05".
+.dr_txt <- function(v) {
+  if (!is.double(v) || is.object(v)) return(as.character(v))
+  s <- .dr_digits(v)
+  s[is.na(v)] <- NA
+  s
+}
+# Groups in the order of their values, with names that can be read.
+.dr_factor <- function(v) {
+  if (!is.double(v) || is.object(v)) factor(v) else factor(.dr_txt(v), levels = unique(.dr_txt(sort(unique(v)))))
 }
 
 .dr_csv_lines <- function(d) {

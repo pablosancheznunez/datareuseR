@@ -196,7 +196,7 @@
 
 # Keep the largest groups and fold the others.
 .dr_fold_levels <- function(v, max, w) {
-  v <- as.character(v)
+  v <- .dr_txt(v)
   v[is.na(v) | v == ""] <- w[["missing"]]
   t <- sort(table(v), decreasing = TRUE)
   if (length(t) > max) {
@@ -337,7 +337,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   # Periods and other ordered values keep their order.
   ordered <- .dr_type(data[[s$x]], s$x) %in% c("date", "year", "number")
   a <- if (ordered) a[order(a[[1]]), , drop = FALSE] else utils::head(a, s$top)
-  lab <- as.character(a[[1]])
+  lab <- .dr_txt(a[[1]])
   lab[is.na(lab) | lab == ""] <- s$w[["missing"]]
   title <- if (is.null(s$title)) paste(what, s$w[["by"]], s$x) else s$title
   sub <- if (nrow(a) < total) sprintf("%s %d / %d", s$w[["first"]], nrow(a), total) else ""

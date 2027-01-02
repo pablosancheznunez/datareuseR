@@ -42,6 +42,11 @@
     v <- data[[name]]
     if (!is.character(v)) next
     ok <- !is.na(v) & nzchar(v)
+    words <- if (any(ok)) .dr_word_dates(v[ok])
+    if (!is.null(words)) {
+      log$note("dates", name, sum(ok), sprintf("Dates written in words, e.g. '%s'.", v[ok][1]))
+      v[ok] <- words
+    }
     if (!any(ok) || !grepl("^[0-9]{1,4}[-/.][0-9]{1,2}[-/.][0-9]{1,4}", v[ok][1])) next
     timed <- ok & grepl(time, v)
     day <- sub(time, "", v)
@@ -86,6 +91,32 @@
   }
   steps <- log$all()
   list(data = data, log = if (length(steps)) do.call(rbind, steps))
+}
+
+# Dates such as "31 de enero de 2024" or "January 31, 2024", as 2024-01-31;
+# NULL if some value is something else.
+.dr_word_dates <- function(v) {
+  u <- unique(v)
+  x <- tolower(.dr_trim(u))
+  form <- c("^([0-9]{1,2})(?:st|nd|rd|th|\u00ba)?[ -](?:de |of )?([a-z]{3,10})[.]?,?[ -](?:de |del )?([0-9]{4})$",
+            "^([a-z]{3,10})[.]? ([0-9]{1,2})(?:st|nd|rd|th)?,? ([0-9]{4})$")
+  k <- which(vapply(form, function(f) all(grepl(f, x, perl = TRUE)), NA))[1]
+  if (is.na(k)) return(NULL)
+  part <- function(i) sub(form[k], paste0("\\", i), x, perl = TRUE)
+  name <- part(3 - k)
+  month <- rep(NA_integer_, length(x))
+  for (l in list(c("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"),
+                 c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"))) {
+    at <- match(name, l)
+    short <- match(sub("^sept$", "sep", name), substr(l, 1, 3))
+    month <- ifelse(is.na(month), ifelse(is.na(at), short, at), month)
+  }
+  month[name == "setiembre"] <- 9L
+  if (anyNA(month)) return(NULL)
+  day <- as.integer(part(k))
+  out <- sprintf("%s-%02d-%02d", part(3), month, day)
+  if (anyNA(as.Date(out, format = "%Y-%m-%d"))) return(NULL)
+  out[match(v, u)]
 }
 
 # Months written as 2025-09, as the first day of each one; NULL if they are

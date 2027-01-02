@@ -117,7 +117,7 @@ dr_caption <- function(chart, labels = NULL, lang = NULL) {
 .dr_caption_bar <- function(chart, m, s) {
   tx <- s$tx
   N <- s$N
-  lab <- as.character(chart[[1]])
+  lab <- .dr_txt(chart[[1]])
   lab[is.na(lab) | lab == ""] <- s$w[["missing"]]
   v <- chart$value
   hi <- max(v)

@@ -130,7 +130,7 @@ dr_join <- function(x, y, by, suffix = "_y") {
   names(add) <- utils::tail(make.unique(c(names(x), names(add)), sep = "_"), length(add))
   data <- cbind(x, add)
   rownames(data) <- NULL
-  show <- function(d, cols, i) unique(do.call(paste, c(lapply(cols, function(c) as.character(d[[c]][i])), sep = " / ")))
+  show <- function(d, cols, i) unique(do.call(paste, c(lapply(cols, function(c) .dr_txt(d[[c]][i])), sep = " / ")))
   left <- !seq_along(ky) %in% m
   structure(list(data = data, matched = sum(!is.na(m)), unmatched_x = sum(is.na(m)), unmatched_y = sum(left),
                  unmatched_x_keys = show(x, bx, is.na(m)), unmatched_y_keys = show(y, by, left)),
@@ -213,7 +213,7 @@ dr_stack <- function(x, source = "source", ...) {
     t <- if (length(t) == 1) t else "text"
     blank <- switch(t, date = as.Date(NA), number = NA_real_, logical = NA, NA_character_)
     do.call(c, unname(Map(function(z, d) {
-      if (is.null(z) || !any(!is.na(z))) rep(blank, nrow(d)) else if (t == "text") as.character(z) else z
+      if (is.null(z) || !any(!is.na(z))) rep(blank, nrow(d)) else if (t == "text") .dr_txt(z) else z
     }, v, x)))
   })
   names(cols) <- name

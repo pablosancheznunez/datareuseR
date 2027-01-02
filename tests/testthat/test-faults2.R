@@ -135,3 +135,52 @@ test_that("the application shows the names of the file, and its code repeats the
     expect_equal(payload(drawn(), args())$xlab, "A\u00f1o")
   })
 })
+
+# Faults found in the third review, corrected in 3.3.6.
+test_that("round numbers are never written as 1e+05", {
+  d <- data.frame(code = c(100000, 200000, 300000, 100000), v = c(1, 2, 3, 4))
+  expect_warning(s <- dr_stack(list(a = d["code"], b = data.frame(code = "x"))), "different types")
+  expect_equal(s$data$code, c("100000", "200000", "300000", "100000", "x"))
+  r <- dr_validate(d, among = list(code = c("100000", "200000")))
+  expect_equal(r$failed, 1L)
+  expect_equal(r$examples, "300000")
+  expect_equal(dr_validate(d, among = list(code = c(100000, 200000)))$failed, 1L)
+  expect_equal(dr_join(d, data.frame(code = 1e5, z = 1), "code")$unmatched_x_keys, c("200000", "300000"))
+  f <- tempfile(fileext = ".png")
+  expect_match(dr_caption(dr_plot(d, "code", "v", file = f)), "300000", fixed = TRUE)
+  out <- paste(utils::capture.output(print(dr_test(d[rep(1:4, 10), ], "v", "code"))), collapse = " ")
+  expect_match(out, "100000", fixed = TRUE)
+  expect_no_match(out, "e+05", fixed = TRUE)
+})
+
+test_that("numbers are joined when only one of the tables has decimals", {
+  r <- dr_join(data.frame(k = c(1, 2, 3)), data.frame(k = c(1, 2.5, 3), z = 1:3), "k")
+  expect_equal(r$data$z, c(1, NA, 3))
+  expect_equal(dr_join(data.frame(k = c(0.5, 10)), data.frame(k = c("10", "0.5"), z = 1:2), "k")$data$z, 2:1)
+})
+
+test_that("limits in the wrong order are not a rule", {
+  d <- data.frame(v = c(1, 5), d = as.Date(c("2024-01-01", "2024-02-01")))
+  expect_error(dr_validate(d, between = list(v = c(10, 1))), "above the upper one")
+  expect_error(dr_validate(d, between = list(d = c("2024-03-01", "2024-01-01"))), "above the upper one")
+  expect_equal(dr_validate(d, between = list(v = c(5, 5)))$failed, 1L)
+})
+
+test_that("amounts of money with the symbol before, and dates in words, are read", {
+  expect_equal(dr_read(csv("k,v", "x,\"$1,234.50\"", "y,-$6.25"))$v, c(1234.5, -6.25))
+  expect_equal(dr_read(csv("k;v", "x;\u20ac 5,5", "y;\u20ac 7"))$v, c(5.5, 7))
+  expect_equal(dr_read(csv("k;v", "x;5 \u00a3", "y;7 \u00a3"))$v, c(5, 7))
+  expect_type(dr_read(csv("k;v", "x;$5", "y;\u20ac7"))$v, "character")
+  day <- as.Date(c("2024-01-31", "2024-05-01"))
+  expect_equal(dr_read(csv("d;v", "31 de enero de 2024;1", "1 de mayo de 2024;2"))$d, day)
+  expect_equal(dr_read(csv("d;v", "January 31, 2024;1", "May 1, 2024;2"))$d, day)
+  expect_equal(dr_read(csv("d;v", "31-ene-2024;1", "01-may-2024;2"))$d, day)
+  expect_type(dr_read(csv("d;v", "31 de febrero de 2024;1", "1 de mayo de 2024;2"))$d, "character")
+  expect_type(dr_read(csv("d;v", "Mayor 5 2024;1", "Calle 6 2023;2"))$d, "character")
+})
+
+test_that("each item of a list in Markdown is a paragraph", {
+  f <- tempfile(fileext = ".md")
+  writeLines(c("Uses:", "- first one", "  goes on", "- second", "1. third", "", "End"), f)
+  expect_equal(dr_text(f)$text, c("Uses:", "first one goes on", "second", "1. third", "End"))
+})

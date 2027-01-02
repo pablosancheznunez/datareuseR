@@ -2,7 +2,7 @@
 # is a number on the other side, leading zeros. The signs that change what is
 # said stay: -5 is not 5, "A+" is not "A-" and "<18" is not ">18".
 .dr_key <- function(v, zeros = FALSE) {
-  s <- if (is.numeric(v)) format(v, scientific = FALSE, trim = TRUE, digits = 15) else as.character(v)
+  s <- if (is.numeric(v)) .dr_digits(v) else as.character(v)
   s <- trimws(s)
   # The minus sign, and not a hyphen, is before a number or at the end.
   simple <- gsub("~", " ", .dr_fold(s), fixed = TRUE)

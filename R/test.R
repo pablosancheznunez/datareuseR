@@ -228,10 +228,10 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
     stop("`outcome`, `by` and `id` must be different columns.", call. = FALSE)
   }
   if (!is.null(groups)) {
-    miss <- setdiff(as.character(groups), as.character(data[[by]]))
+    miss <- setdiff(.dr_txt(groups), .dr_txt(data[[by]]))
     if (length(miss)) stop("Not a value of '", by, "': ", paste(miss, collapse = ", "), call. = FALSE)
-    if (length(unique(as.character(groups))) < 2) stop("Give at least two values in `groups`.", call. = FALSE)
-    data <- data[as.character(data[[by]]) %in% as.character(groups), , drop = FALSE]
+    if (length(unique(.dr_txt(groups))) < 2) stop("Give at least two values in `groups`.", call. = FALSE)
+    data <- data[.dr_txt(data[[by]]) %in% .dr_txt(groups), , drop = FALSE]
   }
   keep <- stats::complete.cases(data[c(outcome, by, id)])
   data <- data[keep, , drop = FALSE]
@@ -246,7 +246,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
             noun = say$B("rows", "filas"), said = character(0))
   # A category that may change with a number is the same question the other way round.
   if (ky == "category" && kx == "number") s[c("yn", "xn", "ky", "kx")] <- list(by, outcome, "number", "category")
-  as <- function(k, kind) if (kind == "number") as.numeric(data[[k]]) else factor(data[[k]])
+  as <- function(k, kind) if (kind == "number") as.numeric(data[[k]]) else .dr_factor(data[[k]])
   s$y <- as(s$yn, s$ky)
   s$x <- as(s$xn, s$kx)
   s$x_type <- .dr_type(data[[s$xn]], s$xn)

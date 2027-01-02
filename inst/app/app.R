@@ -2,6 +2,7 @@
 library(shiny)
 library(datareuseR)
 ns <- getNamespace("datareuseR")
+txt <- ns$.dr_txt
 options(shiny.maxRequestSize = 300 * 1024^2)
 source("words.R", local = TRUE, encoding = "UTF-8")
 
@@ -754,7 +755,7 @@ server <- function(input, output, session) {
   found_t <- reactive({
     d <- dat()
     if (!is.null(v("find_t"))) d <- d[Reduce(`|`, lapply(d, function(z) grepl(tolower(v("find_t")),
-      tolower(as.character(z)), fixed = TRUE))), , drop = FALSE]
+      tolower(txt(z)), fixed = TRUE))), , drop = FALSE]
     j <- abs(view$sort)
     if (j && j <= ncol(d)) d <- d[order(d[[j]], decreasing = view$sort < 0), , drop = FALSE]
     d
@@ -795,7 +796,7 @@ server <- function(input, output, session) {
         numericInput(id, label, NA))
       tagList(div(class = "bar", style = "margin-bottom:14px", box("v_from", w("f_from")), box("v_to", w("f_to"))))
     } else if (input$v_rule == "among") {
-      t <- sort(table(as.character(z)), decreasing = TRUE)
+      t <- sort(table(txt(z)), decreasing = TRUE)
       if (length(t) > 60) return(textInput("v_text", w("v_text")))
       tagList(tags$label(w("v_vals")), div(class = "pick", style = "margin-bottom:14px",
         checkboxGroupInput("v_set", NULL, setNames(names(t), paste0(names(t), " (", t, ")")))))
@@ -930,7 +931,7 @@ server <- function(input, output, session) {
     if (is.numeric(z) || inherits(z, "Date")) "range" else if (length(unique(z)) <= 60) "set" else "text"
   })
   # Values of a column to choose from; with too many, they are written.
-  f_few <- function(z) { u <- sort(unique(z[!is.na(z)])); if (length(u) <= 200) as.character(u) }
+  f_few <- function(z) { u <- sort(unique(z[!is.na(z)])); if (length(u) <= 200) txt(u) }
   output$f_body <- renderUI({
     if (doing() == "cols") return(tagList(tags$label(w("a_keep")), div(class = "pick", style = "margin-bottom:14px",
       checkboxGroupInput("a_cols", NULL, names(dat()), names(dat())))))
@@ -1112,6 +1113,7 @@ server <- function(input, output, session) {
              "Para los archivos \\2 hace falta el paquete \\3: install.packages(\"\\3\").", m)
     m <- sub("^Column '(.*)' has no dates or years[.]$", "La columna \u00ab\\1\u00bb no tiene fechas ni a\u00f1os.", m)
     m <- sub("^Column '(.*)' is empty[.]$", "La columna \u00ab\\1\u00bb est\u00e1 vac\u00eda.", m)
+    m <- sub("^The lower limit of '(.*)' is above the upper one[.]$", "El m\u00ednimo de \u00ab\\1\u00bb es mayor que el m\u00e1ximo.", m)
     m <- sub("^Column '(.*)' always has the same value[.]$",
              "La columna \u00ab\\1\u00bb tiene siempre el mismo valor.", m)
     m <- sub("^Column '(.*)' has too many different values to compare them as groups[.]$",
@@ -1233,7 +1235,7 @@ server <- function(input, output, session) {
     if (m$type %in% c("scatter", "map") && nrow(p) > 4000) p <- p[round(seq(1, nrow(p), length.out = 4000)), ]
     of <- if (is.null(m$by)) NULL else as.character(if (m$type == "line") p$group else p[[3]])
     g <- if (is.null(m$by)) list() else list(group = I0(of), groups = I0(unique(of)))
-    lab <- function(z) { z <- as.character(z); ifelse(is.na(z) | z == "", paste0("(", w("nodata"), ")"), z) }
+    lab <- function(z) { z <- txt(z); ifelse(is.na(z) | z == "", paste0("(", w("nodata"), ")"), z) }
     c(base, switch(m$type, line = c(list(x = I0(as.numeric(p$start)), period = I0(p$period), value = I0(p$value)), g),
       bar = list(label = I0(lab(p[[1]])), value = I0(p$value), rows = I0(p$rows)),
       histogram = list(from = I0(p$from), to = I0(p$to), value = I0(p$rows)),

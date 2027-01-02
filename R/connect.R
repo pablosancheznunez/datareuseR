@@ -16,7 +16,7 @@
   attr(d, "dr_chart") <- NULL
   out <- switch(m$type,
     line = data.frame(d$period, d$value, stringsAsFactors = FALSE),
-    bar = data.frame(as.character(d[[1]]), d$value, stringsAsFactors = FALSE),
+    bar = data.frame(.dr_txt(d[[1]]), d$value, stringsAsFactors = FALSE),
     histogram = data.frame(paste0(format(d$from, trim = TRUE), " - ", format(d$to, trim = TRUE)), d$rows,
                            stringsAsFactors = FALSE), data.frame(d[[1]], d[[2]]))
   names(out) <- if (m$type %in% c("scatter", "map")) c(m$x, m$y) else c(m$x, y)
@@ -64,7 +64,7 @@ dr_ggplot <- function(p) {
         labels = u$period)
     },
     bar = {
-      d$label <- as.character(d[[1]])
+      d$label <- .dr_txt(d[[1]])
       d$label[is.na(d$label) | d$label == ""] <- .dr_words(m$lang)[["missing"]]
       d$label <- factor(d$label, rev(unique(d$label)))
       ggplot2::ggplot(d, aes(x = "value", y = "label")) + ggplot2::geom_col(fill = first, width = 0.7)

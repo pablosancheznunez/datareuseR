@@ -34,7 +34,7 @@ dr_codebook <- function(data, labels = NULL, units = NULL, file = NULL, lang = c
       v <- range(data[[i]], na.rm = TRUE)
       paste(N(v[1]), "-", N(v[2]))
     }, date = , year = paste(d$from[i], "-", d$to[i]), category = {
-      u <- sort(unique(as.character(data[[i]][!is.na(data[[i]])])))
+      u <- unique(.dr_txt(sort(data[[i]])))
       paste0(paste(utils::head(u, 10), collapse = "; "), if (length(u) > 10) sprintf("; ... (%d)", length(u)))
     }, "")
   }, character(1))

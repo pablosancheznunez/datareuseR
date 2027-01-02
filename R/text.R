@@ -80,13 +80,17 @@ dr_text <- function(path, source = NULL) {
   lines <- unlist(strsplit(lines, "\r?\n|\r"))
   empty <- !grepl("[^[:space:]]", lines)
   level <- rep(0L, length(lines))
+  item <- rep(FALSE, length(lines))
   if (marks) {
+    # Each item of a list is a paragraph.
+    item <- grepl("^[[:space:]]*([*+-]|[0-9]{1,3}[.)]) +", lines)
+    lines[item] <- sub("^[[:space:]]+", "", lines[item])
     h <- grepl("^#{1,6} ", lines)
     level[h] <- 1L
     lines <- gsub("[*_]{2}|`", "", gsub("!?\\[([^]]*)\\]\\([^)]*\\)", "\\1", sub("^(#{1,6}|[*+-]|>) +", "", lines)))
   }
   # Without empty lines between them, each line is a paragraph.
-  id <- if (any(empty[-c(1, length(empty))])) cumsum(empty | level > 0 | c(FALSE, utils::head(level, -1) > 0)) else seq_along(lines)
+  id <- if (any(empty[-c(1, length(empty))])) cumsum(empty | item | level > 0 | c(FALSE, utils::head(level, -1) > 0)) else seq_along(lines)
   keep <- !empty
   data.frame(text = vapply(split(lines[keep], id[keep]), .dr_join_lines, ""),
              level = vapply(split(level[keep], id[keep]), max, 1L), stringsAsFactors = FALSE)
