@@ -16,11 +16,11 @@
   attr(d, "dr_chart") <- NULL
   out <- switch(m$type,
     line = data.frame(d$period, d$value, stringsAsFactors = FALSE),
-    bar = data.frame(as.character(d[[m$x]]), d$value, stringsAsFactors = FALSE),
+    bar = data.frame(as.character(d[[1]]), d$value, stringsAsFactors = FALSE),
     histogram = data.frame(paste0(format(d$from, trim = TRUE), " - ", format(d$to, trim = TRUE)), d$rows,
                            stringsAsFactors = FALSE), data.frame(d[[1]], d[[2]]))
   names(out) <- if (m$type %in% c("scatter", "map")) c(m$x, m$y) else c(m$x, y)
-  if (!is.null(m$by)) out[[m$by]] <- d$group
+  if (!is.null(m$by)) out[[m$by]] <- if (m$type == "line") d$group else d[[3]]
   out
 }
 
@@ -46,6 +46,9 @@ dr_ggplot <- function(p) {
   d <- as.data.frame(p)
   s <- m$look
   grouped <- !is.null(m$by)
+  at <- c(m$x, m$y)
+  # A column of the person called "group" is not the group of the chart.
+  if (m$type %in% c("scatter", "map") && "group" %in% at) names(d)[1:2] <- at <- c("x_value", "y_value")
   if (grouped) d$group <- factor(d$group, unique(d$group))
   aes <- function(...) do.call(ggplot2::aes, lapply(list(...), as.name))
   first <- s$pal[1]
@@ -61,7 +64,7 @@ dr_ggplot <- function(p) {
         labels = u$period)
     },
     bar = {
-      d$label <- as.character(d[[m$x]])
+      d$label <- as.character(d[[1]])
       d$label[is.na(d$label) | d$label == ""] <- .dr_words(m$lang)[["missing"]]
       d$label <- factor(d$label, rev(unique(d$label)))
       ggplot2::ggplot(d, aes(x = "value", y = "label")) + ggplot2::geom_col(fill = first, width = 0.7)
@@ -70,8 +73,8 @@ dr_ggplot <- function(p) {
       list(xmin = as.name("from"), xmax = as.name("to"), ymin = 0, ymax = as.name("rows"))), fill = first,
       colour = s$bg),
     {
-      g <- ggplot2::ggplot(d, if (grouped) aes(x = m$x, y = m$y, colour = "group", shape = "group") else
-                           aes(x = m$x, y = m$y))
+      g <- ggplot2::ggplot(d, if (grouped) aes(x = at[1], y = at[2], colour = "group", shape = "group") else
+                           aes(x = at[1], y = at[2]))
       g <- if (grouped) g + ggplot2::geom_point(size = 2, alpha = 0.8) else
         g + ggplot2::geom_point(size = 2, alpha = 0.8, colour = first)
       if (m$type == "map") g <- g + ggplot2::coord_fixed(if (all(abs(d[[1]]) <= 180) &&

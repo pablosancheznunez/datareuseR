@@ -56,10 +56,14 @@
 }
 .dr_not_blank <- function(v) grepl("[^ \t\r\n]", v, perl = TRUE)
 
+# What Excel writes in a cell that it could not calculate, in English and Spanish.
+.dr_excel_errors <- c("#N/A", "#N/D", "#DIV/0!", "#\u00a1DIV/0!", "#VALUE!", "#\u00a1VALOR!", "#REF!", "#\u00a1REF!",
+                      "#NAME?", "#\u00bfNOMBRE?", "#NUM!", "#\u00a1NUM!", "#NULL!", "#\u00a1NULO!")
+
 # Which values are codes for missing data, ignoring case?
 .dr_coded <- function(v, na) {
   na <- tolower(na)
-  out <- v %in% na
+  out <- v %in% na | v %in% .dr_excel_errors
   i <- if (any(grepl("^[0-9]", na))) which(!out) else which(!out & !grepl("^[0-9]", v, perl = TRUE))
   out[i] <- tolower(v[i]) %in% na
   out
@@ -424,6 +428,14 @@ dr_clean_csv <- function(path, file = NULL, decimal = c("auto", ",", "."),
   if (any(minus) && all(grepl("^[-\u2212]?[0-9][0-9., \u00a0\u202f]*[%\u20ac]?$", v[ok]))) {
     note("number_format", name, sum(minus), sprintf("Minus sign written with another character, e.g. '%s'.", v[minus][1]))
     v[minus] <- sub("^\u2212", "-", v[minus])
+    as_is$x <- v
+  }
+  # "+5" next to "-3" is a number; a telephone with its country is longer.
+  plus <- ok & startsWith(v, "+")
+  if (any(plus) && all(grepl("^[-+]?[0-9][0-9., \u00a0\u202f]*[%\u20ac]?$", v[ok])) &&
+      all(nchar(gsub("[^0-9]", "", sub("[.,][0-9]*[^0-9]*$", "", v[plus]))) < 9) && !grepl("tel|phone|fax|movil|mobil|prefi", name)) {
+    note("number_format", name, sum(plus), sprintf("Plus sign removed, e.g. '%s'.", v[plus][1]))
+    v[plus] <- substring(v[plus], 2)
     as_is$x <- v
   }
   if (!any(ok) || !any(grepl("^-?[0-9]", v[ok][seq_len(min(200, sum(ok)))]))) return(as_is)

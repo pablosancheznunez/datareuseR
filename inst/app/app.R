@@ -593,9 +593,11 @@ server <- function(input, output, session) {
   # Review
   reopen <- function(decimal, order, sheet = st$sheet) {
     keep <- c(st$doubt, st$dates)
-    text <- identical(sheet, "text")
+    # An Excel sheet can also be called "text" or "all".
+    own <- isTRUE(st$parts$txt) || isTRUE(st$parts$table)
+    text <- own && identical(sheet, "text")
     d <- load(if (text) dr_text(st$path) else dr_read(st$path, decimal = decimal, date_order = order,
-      sheet = if (!is.null(sheet) && sheet != "all") if (st$parts$table) as.integer(sheet) else sheet))
+      sheet = if (!is.null(sheet) && !(own && sheet == "all")) if (st$parts$table) as.integer(sheet) else sheet))
     if (is.null(d)) return()
     st$text <- text
     if (!identical(sheet, st$sheet)) { st$filters <- st$rules <- list(); st$sheet <- sheet; keep <- c(st$doubt, st$dates) }
@@ -604,6 +606,10 @@ server <- function(input, output, session) {
     if (order == "auto") st$dates <- keep[2]
     st$decimal <- decimal
     st$order <- order
+    # A change made before may not fit in columns that are read in another way.
+    left <- steps_left(d, st$filters)
+    if (length(left) < length(st$filters)) showNotification(w("f_gone"), duration = 6)
+    st$filters <- left
     st$data <- d
     changed()
     if (!cur() %in% unlist(pages())) { st$last <- list(); go(pages()[[1]][1]) }
@@ -964,10 +970,12 @@ server <- function(input, output, session) {
       f$from <- v("f_from")
       f$to <- v("f_to")
       full <- range(dat()[[f$col]], na.rm = TRUE)
-      if (!is.null(f$from) && f$from <= full[1]) f$from <- NULL
-      if (!is.null(f$to) && f$to >= full[2]) f$to <- NULL
+      # The box shows 15 digits: the last ones are not a limit that somebody wrote.
+      near <- if (is.numeric(full)) 1e-14 * max(abs(full)) else 0
+      if (!is.null(f$from) && f$from <= full[1] + near) f$from <- NULL
+      if (!is.null(f$to) && f$to >= full[2] - near) f$to <- NULL
       if (is.null(f$from) && is.null(f$to)) return()
-      f$label <- paste(c(if (!is.null(f$from)) paste("\u2265", f$from), if (!is.null(f$to)) paste("\u2264", f$to)),
+      f$label <- paste(c(if (!is.null(f$from)) paste("\u2265", cell(f$from)), if (!is.null(f$to)) paste("\u2264", cell(f$to))),
                        collapse = ", ")
     } else {
       f$values <- if (f$kind == "set") input$f_set else v("f_text")
@@ -1221,11 +1229,11 @@ server <- function(input, output, session) {
     I0 <- function(z) I(unname(z))
     # Too many points would freeze the screen; saved images have them all.
     if (m$type %in% c("scatter", "map") && nrow(p) > 4000) p <- p[round(seq(1, nrow(p), length.out = 4000)), ]
-    g <- if (is.null(m$by)) list() else list(group = I0(as.character(p$group)),
-                                             groups = I0(unique(as.character(p$group))))
+    of <- if (is.null(m$by)) NULL else as.character(if (m$type == "line") p$group else p[[3]])
+    g <- if (is.null(m$by)) list() else list(group = I0(of), groups = I0(unique(of)))
     lab <- function(z) { z <- as.character(z); ifelse(is.na(z) | z == "", paste0("(", w("nodata"), ")"), z) }
     c(base, switch(m$type, line = c(list(x = I0(as.numeric(p$start)), period = I0(p$period), value = I0(p$value)), g),
-      bar = list(label = I0(lab(p[[m$x]])), value = I0(p$value), rows = I0(p$rows)),
+      bar = list(label = I0(lab(p[[1]])), value = I0(p$value), rows = I0(p$rows)),
       histogram = list(from = I0(p$from), to = I0(p$to), value = I0(p$rows)),
       c(list(x = I0(p[[1]]), value = I0(p[[2]])), g)))
   }
@@ -1261,7 +1269,7 @@ server <- function(input, output, session) {
   prep <- reactive({
     dec <- if (st$decimal != "auto") paste0(", decimal = ", quoted(st$decimal)) else ""
     if (st$order != "auto") dec <- paste0(dec, ", date_order = ", quoted(st$order))
-    if (isTRUE(st$text)) dec <- "" else if (!is.null(st$sheet) && st$sheet != "all") dec <- paste0(dec, ", sheet = ", if (st$parts$table) st$sheet else quoted(st$sheet))
+    if (isTRUE(st$text)) dec <- "" else if (!is.null(st$sheet) && !(isTRUE(st$parts$txt) && st$sheet == "all")) dec <- paste0(dec, ", sheet = ", if (st$parts$table) st$sheet else quoted(st$sheet))
     c(paste0("d <- ", read_code(if (st$sample) paste0("dr_example(", quoted(st$example), ")") else quoted(st$origin), dec)),
       st$extra$lines, vapply(st$filters, step_code, ""))
   })
@@ -1361,19 +1369,24 @@ server <- function(input, output, session) {
     g <- grouped()
     names(g)[names(g) == "value"] <- attr(g, "label")
     for (k in c("rows", "missing", "share")) names(g)[names(g) == k] <- w(k)
+    # The groups keep the names that they have in the data.
+    by <- unique(c(v("g1"), v("g2")))
+    names(g) <- make.unique(c(by, names(g)[-seq_along(by)]), sep = "_")
     g
   })
   output$groups_t <- renderUI({
     g <- grouped()
     top <- max(0, abs(g$value), na.rm = TRUE)
-    g$bar <- rep("", nrow(g))
+    g[[".bar"]] <- rep("", nrow(g))
     show <- utils::head(g, 200)
     heads <- names(show)
     heads[heads == "value"] <- attr(grouped(), "label")
     for (k in c("rows", "missing", "share")) heads[heads == k] <- w(k)
-    heads[heads == "bar"] <- ""
+    heads[heads == ".bar"] <- ""
+    by <- unique(c(v("g1"), v("g2")))
+    heads[seq_along(by)] <- by
     if (!is.null(show$share)) show$share <- round(show$share, 1)
-    table_ui(show, heads, list(bar = function(i) if (is.finite(show$value[i]) && top > 0) meter(show$value[i], top)),
+    table_ui(show, heads, list(.bar = function(i) if (is.finite(show$value[i]) && top > 0) meter(show$value[i], top)),
              big = "value", tall = TRUE)
   })
   observeEvent(input$add_groups, { g <- named_groups(); add_item(paste(attr(grouped(), "label"),

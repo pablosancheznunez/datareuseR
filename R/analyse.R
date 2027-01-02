@@ -147,7 +147,8 @@ dr_describe <- function(data) {
 #'   and percentages cannot.
 #' @return A data frame with the groups, `rows`, `missing` (rows without
 #'   value) and `value`, from the largest value to the smallest; without
-#'   `value`, also `share` of the rows.
+#'   `value`, also `share` of the rows. A group with one of these names gets a
+#'   number, such as `value_1`.
 #' @export
 #' @examples
 #' d <- dr_read(dr_example("loans_csv"))
@@ -166,6 +167,9 @@ dr_aggregate <- function(data, by, value = NULL, fun = c("mean", "sum", "median"
   first <- !duplicated(key)
   g <- factor(key, levels = key[first])
   out <- data[first, by, drop = FALSE]
+  # A group called like one of the results would be lost under it.
+  own <- c("rows", "missing", "value", "share")
+  names(out) <- utils::tail(make.unique(c(own, names(out)), sep = "_"), length(by))
   out$rows <- as.integer(table(g))
   if (is.null(value)) {
     out$value <- out$rows

@@ -23,13 +23,24 @@ dr_caption <- function(chart, labels = NULL, lang = NULL) {
   if (is.null(m)) stop("`chart` must be what dr_plot() returns.", call. = FALSE)
   if (is.null(lang)) lang <- m$lang
   lang <- .dr_pick(lang, c("en", "es"))
-  if (m$type == "connections") return(.dr_conn_caption(chart, labels, lang))
+  if (m$type == "connections") return(.dr_one(.dr_conn_caption(chart, labels, lang)))
   s <- .dr_caption_say(m, labels, lang)
   describe <- switch(m$type,
     line = if (is.null(m$by)) .dr_caption_line else .dr_caption_lines,
     bar = .dr_caption_bar, histogram = .dr_caption_histogram, map = .dr_caption_map, scatter = .dr_caption_scatter)
   # The pieces of a bar chart already have their spaces.
-  gsub(" +", " ", paste(describe(chart, m, s), collapse = if (m$type == "bar") "" else " "))
+  .dr_one(gsub(" +", " ", paste(describe(chart, m, s), collapse = if (m$type == "bar") "" else " ")))
+}
+
+# "1 points" is one point.
+.dr_one <- function(x) {
+  x <- gsub("los 1 primeros", "el primero", gsub("the first 1 of", "the first one of", x, fixed = TRUE), fixed = TRUE)
+  x <- gsub("(?<![0-9.,])1 parejas comparten", "1 pareja comparte", x, perl = TRUE)
+  x <- gsub("(?<![0-9.,])1 parejas var\u00edan juntas", "1 pareja var\u00eda junta", x, perl = TRUE)
+  x <- gsub("(?<![0-9.,])1 pairs share", "1 pair shares", x, perl = TRUE)
+  x <- gsub("(?<![0-9.,])1 pairs vary", "1 pair varies", x, perl = TRUE)
+  x <- gsub("(?<![0-9.,])1 (point|value|group|pair|punto|grupo|pareja)s\\b", "1 \\1", x, perl = TRUE)
+  gsub("(?<![0-9.,])1 valores\\b", "1 valor", x, perl = TRUE)
 }
 
 # Words, figures and names of the columns for a description.
@@ -106,7 +117,7 @@ dr_caption <- function(chart, labels = NULL, lang = NULL) {
 .dr_caption_bar <- function(chart, m, s) {
   tx <- s$tx
   N <- s$N
-  lab <- as.character(chart[[m$x]])
+  lab <- as.character(chart[[1]])
   lab[is.na(lab) | lab == ""] <- s$w[["missing"]]
   v <- chart$value
   hi <- max(v)

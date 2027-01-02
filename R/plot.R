@@ -65,9 +65,9 @@
 
 # Labels of an axis: the same decimals and the same style in all of them.
 .dr_ticks <- function(at, lang) {
-  dec <- max(0, -floor(log10(min(diff(at))) + 1e-9))
+  dec <- if (length(at) > 1) max(0, -floor(log10(min(diff(at))) + 1e-9)) else 0
   big <- if (max(abs(at)) < 1e4 && lang == "es") "" else if (lang == "es") "." else ","
-  formatC(at, format = "f", digits = min(dec, 6), big.mark = big, decimal.mark = if (lang == "es") "," else ".")
+  formatC(at, format = "f", digits = min(dec, 15), big.mark = big, decimal.mark = if (lang == "es") "," else ".")
 }
 
 # Whether cairo works. In a Mac without XQuartz capabilities() says yes, but
@@ -288,6 +288,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   data <- .dr_finite(data, c(x, y))
   source <- .dr_source_text(data, source, w)
   if (!nrow(data)) stop("`data` has no rows.", call. = FALSE)
+  if (!is.numeric(top) || length(top) != 1 || is.na(top) || top < 1) stop("`top` must be 1 or more.", call. = FALSE)
   type <- .dr_plot_type(data, x, y, by, type)
   s <- list(x = x, y = y, by = by, type = type, fun = fun, unit = unit, top = top, title = title, source = source,
             lang = lang, w = w, look = look, ring = if (background == "white") look$bg else NA,
@@ -335,8 +336,8 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   what <- if (!is.null(s$y) && all(a$rows == 1)) s$y else s$what
   # Periods and other ordered values keep their order.
   ordered <- .dr_type(data[[s$x]], s$x) %in% c("date", "year", "number")
-  a <- if (ordered) a[order(a[[s$x]]), , drop = FALSE] else utils::head(a, s$top)
-  lab <- as.character(a[[s$x]])
+  a <- if (ordered) a[order(a[[1]]), , drop = FALSE] else utils::head(a, s$top)
+  lab <- as.character(a[[1]])
   lab[is.na(lab) | lab == ""] <- s$w[["missing"]]
   title <- if (is.null(s$title)) paste(what, s$w[["by"]], s$x) else s$title
   sub <- if (nrow(a) < total) sprintf("%s %d / %d", s$w[["first"]], nrow(a), total) else ""
@@ -379,6 +380,7 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
   one <- is.null(s$by)
   graphics::par(mar = c(4, 4.6, if (one) 4 else 5.6, 2))
   lim <- .dr_line_limits(range(a$value, na.rm = TRUE))
+  if (diff(lim) == 0) lim <- c(0, 1)
   graphics::plot.new()
   graphics::plot.window(range(a$start), lim, yaxs = "i")
   .dr_axis(2, s$lang, lim)
@@ -439,8 +441,8 @@ dr_plot <- function(data, x, y = NULL, by = NULL, type = c("auto", "line", "bar"
     title <- if (s$type == "map") paste(sum(ok), tolower(s$w[["rows"]])) else paste(s$y, s$w[["and"]], s$x)
   }
   s$draw(function() .dr_draw_points(a, levels(g), title, s))
-  names(a)[1:2] <- c(s$x, s$y)
   if (is.null(s$by)) a$group <- NULL
+  names(a)[1:2] <- c(s$x, s$y)
   list(data = a, title = title)
 }
 

@@ -61,7 +61,7 @@ test_that("a histogram can have a single value", {
   on.exit(unlink(f))
   p <- dr_plot(data.frame(n = 5), "n", type = "histogram", file = f, dpi = 50)
   expect_equal(sum(p$rows), 1)
-  expect_match(dr_caption(p), "with 1 values from 5 to 5", fixed = TRUE)
+  expect_match(dr_caption(p), "with 1 value from 5 to 5", fixed = TRUE)
   p <- dr_plot(data.frame(n = c(NA, -3e6)), "n", type = "histogram", file = f, dpi = 50)
   expect_equal(sum(p$rows), 1)
 })

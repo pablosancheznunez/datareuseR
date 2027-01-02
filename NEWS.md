@@ -1,3 +1,13 @@
+# datareuseR 3.3.4
+
+* `dr_aggregate()` and bar charts lost the names of the groups when their column was called "value", "rows", "missing" or "share". Scatter plots lost a column called "group".
+* In the application, changing a value and then choosing the decimal mark or the order of the dates left all the pages with an error. A change that no longer fits is now removed, with a notice.
+* `dr_test()` writes the mean of some dates as a date, and not as a number of days. Years have no mark for the thousands.
+* Numbers with a plus sign, such as "+5.3%", are read as numbers, and the errors of Excel, such as "#DIV/0!", as missing values.
+* On screen, the marks of an axis have the decimals they need. In maps of a small place several had the same label, and very small values were shown as 0. Short names of bars, such as "a", were shown as "…".
+* A line chart whose values are all zero is drawn without warnings, and `top` must be 1 or more.
+* Descriptions say "1 point", and not "1 points".
+
 # datareuseR 3.3.3
 
 These faults could give wrong results:

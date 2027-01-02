@@ -17,9 +17,14 @@
     return e;
   }
 
+  // Marks of an axis: the decimals that its step needs, so that no two are the same.
+  function mark(v, step, lang) {
+    var d = Math.min(20, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
+    return new Intl.NumberFormat(lang, { maximumFractionDigits: d, useGrouping: Math.abs(v) >= 10000 || lang === "en" }).format(v);
+  }
   function fmt(v, lang) {
     if (v === null || v === undefined || isNaN(v)) return "";
-    var a = Math.abs(v), d = a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : 4;
+    var a = Math.abs(v), d = a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : a >= 0.01 || a === 0 ? 4 : Math.min(20, 2 - Math.floor(Math.log10(a)));
     return new Intl.NumberFormat(lang, { maximumFractionDigits: d, useGrouping: a >= 10000 || lang === "en" }).format(v);
   }
   function ticks(lo, hi, n) {
@@ -27,6 +32,7 @@
     var raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
     var s = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, out = [];
     for (var v = Math.ceil(lo / s - 1e-9) * s; v <= hi + s * 1e-9; v += s) out.push(Math.abs(v) < s * 1e-9 ? 0 : v);
+    out.step = s;
     return out;
   }
   function short(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; }
@@ -77,7 +83,7 @@
       var X = function (v) { return lw + (v - lo) / (hi - lo) * rw; };
       c.label.forEach(function (s, i) {
         var y = 8 + i * 36, a = X(Math.min(0, c.value[i])), b = X(Math.max(0, c.value[i]));
-        el("text", { x: lw - 10, y: y + 19, "text-anchor": "end", "class": "val" }, svg, short(s, Math.floor((lw - 14) / 7.4)));
+        el("text", { x: lw - 10, y: y + 19, "text-anchor": "end", "class": "val" }, svg, short(s, Math.floor((lw - 14) / 7.4 + 0.01)));
         el("rect", { x: a, y: y + 3, width: Math.max(1, b - a), height: 22, fill: "var(--c1)" }, svg);
         el("text", { x: b + 7, y: y + 19, "class": "val" }, svg, fmt(c.value[i], L));
         el("rect", { x: 0, y: y - 4, width: W, height: 36, fill: "transparent" }, svg)
@@ -107,9 +113,10 @@
     ys[1] += c.type === "line" || c.type === "histogram" ? (ys[1] - ys[0]) * 0.05 : 0;
     var PX = function (v) { return m.l + (xs[1] === xs[0] ? 0.5 : (v - xs[0]) / (xs[1] - xs[0])) * iw; };
     var PY = function (v) { return m.t + ih - (v - ys[0]) / (ys[1] - ys[0]) * ih; };
-    ticks(ys[0], ys[1], 5).forEach(function (v) {
+    var ty = ticks(ys[0], ys[1], 5);
+    ty.forEach(function (v) {
       el("line", { x1: m.l, x2: W - m.r, y1: PY(v), y2: PY(v), "class": "grid" }, svg);
-      el("text", { x: m.l - 9, y: PY(v) + 5, "text-anchor": "end" }, svg, fmt(v, L));
+      el("text", { x: m.l - 9, y: PY(v) + 5, "text-anchor": "end" }, svg, mark(v, ty.step, L));
     });
     if (c.type === "line") {
       var u = [], seen = {};
@@ -141,9 +148,10 @@
       });
       return;
     }
-    ticks(xs[0], xs[1], Math.max(3, Math.floor(iw / 95))).forEach(function (v) {
+    var tx = ticks(xs[0], xs[1], Math.max(3, Math.floor(iw / 95)));
+    tx.forEach(function (v) {
       if (c.type !== "histogram") el("line", { x1: PX(v), x2: PX(v), y1: m.t, y2: m.t + ih, "class": "grid" }, svg);
-      el("text", { x: PX(v), y: H - 22, "text-anchor": "middle" }, svg, fmt(v, L));
+      el("text", { x: PX(v), y: H - 22, "text-anchor": "middle" }, svg, mark(v, tx.step, L));
     });
     el("text", { x: m.l + iw / 2, y: H - 3, "text-anchor": "middle" }, svg, c.xlab);
     if (c.type === "histogram") {

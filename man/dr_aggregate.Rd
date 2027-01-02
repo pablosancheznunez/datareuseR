@@ -25,7 +25,8 @@ and percentages cannot.}
 \value{
 A data frame with the groups, \code{rows}, \code{missing} (rows without
 value) and \code{value}, from the largest value to the smallest; without
-\code{value}, also \code{share} of the rows.
+\code{value}, also \code{share} of the rows. A group with one of these names gets a
+number, such as \code{value_1}.
 }
 \description{
 Counts rows, or summarises a numeric column, for each group.

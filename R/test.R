@@ -122,6 +122,11 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   df <- r$res$t$parameter
   e <- r$res$effect
   row.names(r$groups) <- NULL
+  wrote <- .dr_test_write(s, r, p, say)
+  for (k in intersect(c("mean", "median", "min", "max"), if (s$ky == "number") names(r$groups))) {
+    if (s$dates[["y"]]) r$groups[[k]] <- as.Date(round(r$groups[[k]]), origin = "1970-01-01")
+  }
+  if (s$ky == "number" && identical(s$y_type, "year") && !is.null(r$groups)) attr(r$groups, "years") <- TRUE
   one <- data.frame(
     outcome = s$yn, by = s$xn, test = name, statistic = if (length(stat)) unname(stat) else NA_real_,
     df = if (length(df)) paste(vapply(df, function(z) format(round(z, 2), scientific = FALSE), ""),
@@ -132,7 +137,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
     list(question = r$question, test = name, why = r$why, statistic = stat, df = df, p_value = p, effect = e,
          groups = r$groups, pairs = r$pairs, checks = checks, other = other,
          text = .dr_test_text(r, p, other, trust, say), notes = s$said,
-         write = .dr_test_write(s, r, p, say), summary = one, code = .dr_test_code(s, r$res$key, by, groups),
+         write = wrote, summary = one, code = .dr_test_code(s, r$res$key, by, groups),
          n = r$n, follow = rows$who, lang = say$lang),
     class = "dr_test"
   )
@@ -245,6 +250,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   s$y <- as(s$yn, s$ky)
   s$x <- as(s$xn, s$kx)
   s$x_type <- .dr_type(data[[s$xn]], s$xn)
+  s$y_type <- .dr_type(data[[s$yn]], s$yn)
   s$dates <- c(y = inherits(data[[s$yn]], "Date"), x = inherits(data[[s$xn]], "Date"))
   if (s$kx == "category" && nlevels(s$x) > 20) .dr_too_many(s$xn)
   if (is.null(id)) s$follow <- .dr_unit(data) else s <- .dr_test_units(s, factor(data[[id]]), say)
@@ -419,7 +425,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
     } else if (no_means) {
       B(", and the values do not vary within some group.", ", y en alg\u00fan grupo los valores no var\u00edan.")
     } else paste0(B(", and ", ", y "), if (method != "auto") say$asked else say[[use]], "."))
-  found <- if (!two) .dr_found_many(table, use, s$yn, say) else .dr_found_two(table, parts, res, use, paired, s, say)
+  found <- if (!two) .dr_found_many(table, use, s, say) else .dr_found_two(table, parts, res, use, paired, s, say)
   list(
     res = res, other = other, groups = table, use = use, lev = lev, found = found, why = why,
     pairs = if (length(lev) > 2 && length(lev) <= 10) .dr_two_by_two(parts, table, use, paired),
@@ -508,28 +514,38 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   .dr_check(title, "yes", B("Without extreme values that pull it.", "Sin valores extremos que la arrastren."))
 }
 
-.dr_found_many <- function(table, use, yn, say) {
+# A mean or a median of dates is a date, and a year has no mark for the thousands.
+.dr_say_value <- function(s, say) {
+  if (s$dates[["y"]]) return(function(z) ifelse(is.na(z), "", format(as.Date(round(z), origin = "1970-01-01"))))
+  if (!identical(s$y_type, "year")) return(say$N)
+  function(z) ifelse(is.na(z), "", sub(".", say$B(".", ","), format(round(z, 1), trim = TRUE, nsmall = 0), fixed = TRUE))
+}
+
+.dr_found_many <- function(table, use, s, say) {
+  V <- .dr_say_value(s, say)
   mid <- if (use == "means") table$mean else table$median
   i <- which.max(mid)
   j <- which.min(mid)
   middle <- if (use == "means") say$B("mean", "media") else say$B("median", "mediana")
   sprintf(say$B("In these data, the highest %s of %s is that of %s (%s), and the lowest that of %s (%s).",
                 "En estos datos, la %s de %s m\u00e1s alta es la de %s (%s), y la m\u00e1s baja la de %s (%s)."),
-          middle, say$Q(yn), table$group[i], say$N(mid[i]), table$group[j], say$N(mid[j]))
+          middle, say$Q(s$yn), table$group[i], V(mid[i]), table$group[j], V(mid[j]))
 }
 
 .dr_found_two <- function(table, parts, res, use, paired, s, say) {
   B <- say$B
   N <- say$N
+  V <- .dr_say_value(s, say)
+  more <- if (s$dates[["y"]]) B(" days", " d\u00edas") else ""
   up <- if (use == "means") table$mean[1] >= table$mean[2] else res$effect$value >= 0
   hi <- table[if (up) 1 else 2, ]
   lo <- table[if (up) 2 else 1, ]
   if (use == "means") {
     if (hi$mean == lo$mean) return(B("In these data, both means are the same.",
                                      "En estos datos, las dos medias son iguales."))
-    return(sprintf(B("In these data, the mean of %s is higher in %s (%s) than in %s (%s): %s more.",
-                     "En estos datos, la media de %s es mayor en %s (%s) que en %s (%s): %s m\u00e1s."),
-                   say$Q(s$yn), hi$group, N(hi$mean), lo$group, N(lo$mean), N(hi$mean - lo$mean)))
+    return(sprintf(B("In these data, the mean of %s is higher in %s (%s) than in %s (%s): %s%s more.",
+                     "En estos datos, la media de %s es mayor en %s (%s) que en %s (%s): %s%s m\u00e1s."),
+                   say$Q(s$yn), hi$group, V(hi$mean), lo$group, V(lo$mean), N(hi$mean - lo$mean), more))
   }
   if (paired) {
     d <- parts[[1]] - parts[[2]]
@@ -539,7 +555,7 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
   }
   sprintf(B("In these data, if you take one value of %s and one of %s, that of %s is the higher one %s%% of the times, counting ties as half. The medians are %s and %s.",
             "En estos datos, si coges un valor de %s y otro de %s, el de %s es el mayor el %s %% de las veces, contando los empates como la mitad. Las medianas son %s y %s."),
-          hi$group, lo$group, hi$group, N(100 * (abs(res$effect$value) + 1) / 2), N(hi$median), N(lo$median))
+          hi$group, lo$group, hi$group, N(100 * (abs(res$effect$value) + 1) / 2), V(hi$median), V(lo$median))
 }
 
 # Two numbers
@@ -808,6 +824,8 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
              "Cohen's d" = "d", "Cohen's dz" = "dz", "Cohen's g" = "g", "Cramer's V" = "V", "V de Cramer" = "V", "Kendall's W" = "W",
              "W de Kendall" = "W", "rho" = "\u03c1")
   sign <- if (e$measure %in% names(short)) short[[e$measure]] else if (e$measure == say$biserial) "r" else e$measure
+  # In a perfect correlation the statistic has no limit.
+  if (key %in% c("pearson", "within") && abs(e$value) > 1 - 1e-10) symbol <- ""
   one <- function(z) if (abs(z - round(z)) < 1e-6) format(round(z), scientific = FALSE) else say$F2(z)
   dfs <- if (length(df)) paste0("(", paste(vapply(df, one, ""), collapse = B(", ", "; ")), ")")
   between <- if (!is.na(e$low)) {
@@ -820,9 +838,10 @@ dr_test <- function(data, outcome, by, id = NULL, groups = NULL, method = c("aut
                 "p ", say$P(p), ", ", sign, " = ", say$F2(e$value), between, ", n = ", say$N(r$n), ".")
   if (s$ky != "number" || s$kx != "category" || length(r$lev) > 6) return(out)
   g <- r$groups
-  each <- if (r$use == "means") sprintf(B("%s: M = %s, SD = %s", "%s: M = %s, DT = %s"), r$lev, say$N(g$mean),
+  V <- .dr_say_value(s, say)
+  each <- if (r$use == "means") sprintf(B("%s: M = %s, SD = %s", "%s: M = %s, DT = %s"), r$lev, V(g$mean),
                                         say$N(g$sd)) else
-    sprintf(B("%s: median = %s, n = %s", "%s: mediana = %s, n = %s"), r$lev, say$N(g$median), say$N(g$n))
+    sprintf(B("%s: median = %s, n = %s", "%s: mediana = %s, n = %s"), r$lev, V(g$median), say$N(g$n))
   paste0(out, " ", paste(each, collapse = "; "), ".")
 }
 
@@ -861,6 +880,8 @@ print.dr_test <- function(x, ...) {
     cat("\n")
     g <- x$groups
     for (k in names(g)) if (is.numeric(g[[k]])) g[[k]] <- .dr_num(g[[k]], x$lang, 4)
+    # A year has no mark for the thousands.
+    if (isTRUE(attr(x$groups, "years"))) for (k in setdiff(names(g), c("n", "group"))) g[[k]] <- sub(if (es) "[.]" else ",", "", g[[k]])
     print(g, row.names = FALSE)
   }
   cat("\n", if (es) "Para escribirlo:" else "To write it:", "\n", sep = "")
