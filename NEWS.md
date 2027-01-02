@@ -1,3 +1,9 @@
+# datareuseR 3.3.7
+
+* ZIP files made by Windows are read when the names of the files inside have accents, such as "población.csv".
+* A damaged Excel or Word file gives a clear message, or the text that can be read, and not an internal error.
+* In the application, a choice of columns that are no longer in the data does not close the session.
+
 # datareuseR 3.3.6
 
 * `dr_join()` and `dr_combine()` match the numbers of two tables when only one of them has decimals. Before, no row was matched.

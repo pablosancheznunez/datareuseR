@@ -990,13 +990,13 @@ server <- function(input, output, session) {
     changed()
   })
   add_change <- function() {
-    k <- if (doing() == "cols") input$a_cols else req(input$f_col)
     all <- names(dat())
+    k <- intersect(if (doing() == "cols") input$a_cols else input$f_col, all)
     if (!length(k)) return(f_error(w("f_need")))
     if (doing() == "cols" && setequal(k, all)) return(f_error(w("a_all")))
     a <- switch(doing(), cols = list(columns = intersect(all, k)),
       sort = c(list(sort = k), if (identical(input$a_dir, "down")) list(decreasing = TRUE)),
-      move = list(columns = append(setdiff(all, k), k, if (is.null(v("a_after"))) 0 else match(input$a_after, setdiff(all, k)))),
+      move = list(columns = append(setdiff(all, k), k, match(input$a_after, setdiff(all, k), nomatch = 0))),
       name = { if (is.null(v("a_name"))) return(f_error(w("a_need"))); list(rename = setNames(trimws(input$a_name), k)) },
       value = { if (is.null(v("a_old"))) return(f_error(w("a_need_old")))
                 list(replace = setNames(list(setNames(if (is.null(v("a_new"))) NA else trimws(input$a_new), trimws(input$a_old))), k)) })

@@ -184,3 +184,37 @@ test_that("each item of a list in Markdown is a paragraph", {
   writeLines(c("Uses:", "- first one", "  goes on", "- second", "1. third", "", "End"), f)
   expect_equal(dr_text(f)$text, c("Uses:", "first one goes on", "second", "1. third", "End"))
 })
+
+# Faults found in the fourth review, corrected in 3.3.7.
+test_that("a ZIP file made by Windows with accents in its names is read", {
+  f <- tempfile(fileext = ".zip")
+  .dr_zip(f, list("poblaciQn.csv" = charToRaw("a;b\n1;2\n3;4\n"), "notes.txt" = charToRaw("x")))
+  b <- readBin(f, "raw", 1e5)
+  # The letter with an accent, as the old alphabet of Windows writes it.
+  at <- which(b == charToRaw("Q"))
+  at <- at[vapply(at, function(i) i > 8 && identical(b[i - 8:1], charToRaw("poblaci")[c(1, 1:7)]) ||
+                    i > 7 && identical(b[i - 7:1], charToRaw("poblaci")), NA)]
+  expect_length(at, 2)
+  b[at] <- as.raw(0xa2)
+  writeBin(b, f)
+  d <- dr_read(f)
+  expect_equal(d$a, c(1, 3))
+  expect_match(attr(d, "dr_log")$detail[1], "poblaci\u00f3n.csv", fixed = TRUE)
+  expect_equal(dr_read(f, inside = "poblaci\u00f3n.csv")$b, c(2, 4))
+})
+
+test_that("a choice of columns that are no longer there does not stop the application", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+  f <- csv("a;b;c", "1;2;x", "3;4;y")
+  shiny::testServer(system.file("app", package = "datareuseR"), {
+    session$setInputs(lang = "en", own = data.frame(name = f, size = 1, type = "", datapath = f))
+    session$setInputs(nav = "filter", f_what = "cols", f_col = "a", a_cols = c("old", ""))
+    session$setInputs(f_add = 1)
+    expect_length(st$filters, 0)
+    session$setInputs(f_what = "move", f_col = "c", a_after = "old")
+    session$setInputs(f_add = 2)
+    expect_equal(names(dat()), c("c", "a", "b"))
+    expect_match(code(), "columns = c(\"c\", \"a\", \"b\")", fixed = TRUE)
+  })
+})

@@ -97,6 +97,7 @@
 # NULL if some value is something else.
 .dr_word_dates <- function(v) {
   u <- unique(v)
+  if (!all(validUTF8(u))) return(NULL)
   x <- tolower(.dr_trim(u))
   form <- c("^([0-9]{1,2})(?:st|nd|rd|th|\u00ba)?[ -](?:de |of )?([a-z]{3,10})[.]?,?[ -](?:de |del )?([0-9]{4})$",
             "^([a-z]{3,10})[.]? ([0-9]{1,2})(?:st|nd|rd|th)?,? ([0-9]{4})$")
@@ -315,6 +316,11 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   if (!identical(readBin(path, "raw", 4), as.raw(c(0x50, 0x4B, 3, 4)))) return(NULL)
   l <- tryCatch(suppressWarnings(utils::unzip(path, list = TRUE)), error = function(e) NULL)
   if (is.null(l) || !nrow(l)) stop("The ZIP or Excel file is damaged: ", path, call. = FALSE)
+  # Windows writes names such as "poblaci\u00f3n.csv" in an old alphabet.
+  kept <- l$Name
+  odd <- !validUTF8(kept)
+  l$Name[odd] <- tryCatch(iconv(kept[odd], "CP850", "UTF-8", sub = "_"), error = function(e) iconv(kept[odd], "latin1", "UTF-8", sub = "_"))
+  l$at <- seq_along(kept)
   if (any(grepl("^xl/", l$Name))) return(list(path = path, format = "XLSX"))
   if ("word/document.xml" %in% l$Name) return(list(path = path, format = "DOCX"))
   if ("content.xml" %in% l$Name) {
@@ -331,7 +337,8 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   if (is.na(i)) stop("Not in the ZIP file. It has: ", paste(basename(l$Name), collapse = ", "), call. = FALSE)
   if (l$Length[i] > 2e9) stop("The file inside the ZIP is too large; unzip it first.", call. = FALSE)
   tmp <- tempfile("unzip")
-  out <- suppressWarnings(utils::unzip(path, files = l$Name[i], exdir = tmp, junkpaths = TRUE))
+  out <- if (!odd[l$at[i]]) suppressWarnings(utils::unzip(path, files = kept[l$at[i]], exdir = tmp, junkpaths = TRUE)) else
+    .dr_unzip_odd(path, kept[l$at[i]], l$Length[i], tmp, paste0("data.", ext[l$rank[i]]))
   if (!length(out)) stop("The ZIP file could not be opened: ", path, call. = FALSE)
   others <- basename(l$Name[-i])
   detail <- paste0("Read '", basename(l$Name[i]), "' from the ZIP file.", if (length(others))
@@ -340,6 +347,19 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
   list(path = out[1], format = switch(ext[l$rank[i]], sav = "SPSS", dta = "STATA", sas7bdat = "SAS",
                                       toupper(ext[l$rank[i]])), tmp = tmp,
        log = data.frame(step = "zip", column = NA_character_, n = nrow(l), detail = detail, stringsAsFactors = FALSE))
+}
+
+# A file whose name cannot be used in this computer is taken out with another one.
+.dr_unzip_odd <- function(path, name, size, dir, as) {
+  b <- tryCatch({
+    con <- unz(path, name, open = "rb")
+    on.exit(close(con), add = TRUE)
+    suppressWarnings(readBin(con, "raw", size))
+  }, error = function(e) raw(0))
+  if (!length(b)) return(character(0))
+  dir.create(dir, showWarnings = FALSE)
+  writeBin(b, file.path(dir, as))
+  file.path(dir, as)
 }
 
 # Formats that dr_read() opens, from the easiest to reuse to the hardest.
@@ -406,8 +426,8 @@ dr_read <- function(path, format = NULL, sheet = NULL, inside = NULL, date_order
     }
     stop("The Excel file could not be opened: ", conditionMessage(e), call. = FALSE)
   })
-  get <- function(s, ...) suppressWarnings(suppressMessages(readxl::read_excel(path, sheet = s, col_names = FALSE,
-    .name_repair = "minimal", ...)))
+  get <- function(s, ...) tryCatch(suppressWarnings(suppressMessages(readxl::read_excel(path, sheet = s, col_names = FALSE,
+    .name_repair = "minimal", ...))), error = function(e) stop("The Excel file could not be opened: ", conditionMessage(e), call. = FALSE))
   full <- function(d) if (nrow(d)) rowSums(!is.na(as.matrix(d))) else integer(0)
   raw <- NULL
   pick <- if (is.null(sheet)) sheets else sheet

@@ -171,7 +171,7 @@ dr_text <- function(path, source = NULL) {
     # Many documents have no styles: their headings are short paragraphs in bold.
     if (!any(x$level > 0)) {
       bold <- vapply(split(strong[i] | !some[i], id[i]), all, NA) & grepl("[[:alpha:]]{3}", x$text) & nchar(x$text) <= 150
-      if (mean(bold[grepl("[[:alnum:]]", x$text)]) <= 0.4) x$level[bold] <- 1L
+      if (isTRUE(mean(bold[grepl("[[:alnum:]]", x$text)]) <= 0.4)) x$level[bold] <- 1L
       x$level[grepl(.dr_law_part, .dr_trim(gsub("[[:space:]\u00a0]+", " ", x$text)), perl = TRUE)] <- 1L
     }
     x
